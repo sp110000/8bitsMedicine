@@ -41,3 +41,19 @@ herramienta llamada, resultado, captura si es posible. Sólo con ese registro se
 * El servidor exige token (cabecera `Authorization: Bearer`, `X-Token` o ruta `/mcp/<token>`); sin token responde 401.
 * El túnel es temporal y se cierra con el Colab. No se exponen puertos sin token.
 * Los planos no pueden ejecutar código: listas cerradas, números acotados, rutas restringidas a `projects/` y `output/uploads/`.
+
+## Comando único para una conversación nueva de ChatGPT
+
+Sustituye `<URL_MCP>` por la línea «ChatGPT conector MCP» que imprime la celda 3 (añádela antes como conector).
+
+> Eres el director de 8bitsMedicine Studio. Usa SOLO el conector MCP 8bitsMedicine (<URL_MCP>). Ejecuta la prueba de
+> aceptación V8.1 paso a paso y no inventes resultados: si una herramienta falla, cópiame el error literal.
+> 1) initialize/tools: confirma que el servidor es la versión 8.1.0 y lista las herramientas. 2) get_capabilities_3d:
+> resume qué escalas cubre y cuáles faltan. 3) Diseña un plan cine3d ORIGINAL de 8 s (corte transversal del tronco
+> embrionario que termine en la cresta gonadal) y llama a validate_plan. 4) Añade a science.requires
+> {"structure": "alantoides"} y vuelve a validar: dime qué capacidad falta. 5) preview_plan con 2 tiempos: abre los PNG
+> y describe lo que ves en cada uno. 6) Cambia el look a "dramatico", acerca la cámara al mesenterio y vuelve a
+> previsualizar. 7) render_plan con profile "preview", t0 0 y t1 3; consulta get_render_status hasta done y dame el
+> enlace del MP4. 8) render_plan del plan projects/v81/multiescala_cgp.plan.json con profile "cinematic" (sin esperar
+> a que termine si tarda: dame el job_id). 9) drive_acceptance con phase "escribir" y muéstrame los 7 criterios.
+> Termina con una tabla: paso | herramienta | resultado (OK/FALLO) | evidencia.
