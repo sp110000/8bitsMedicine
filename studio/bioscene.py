@@ -49,8 +49,18 @@ def narration_for(doc, out, log=print, align_method=None):
 
 def produce(src, outdir=None, quality="final", video=True, qa=True, log=print, frames_every=None, align_method=None):
     t0 = time.time()
-    doc = dsl.load(src) if not isinstance(src, dict) else src
-    probs = dsl.validate(doc)
+    if not isinstance(src, dict):
+        _raw = json.loads(Path(src).read_text(encoding="utf-8"))
+        doc = _raw if _raw.get("engine") == "cine" else dsl.load(src)
+    else:
+        doc = src
+    if doc.get("engine") == "cine":
+        from .cine import schema as cine_schema
+        probs = cine_schema.validate(doc)
+        for w in cine_schema.warnings(doc):
+            log(f"[cine] aviso: {w}")
+    else:
+        probs = dsl.validate(doc)
     if probs:
         raise dsl.BioSceneError("\n".join(probs))
     out = Path(outdir or OUTPUT / _slug(doc)); out.mkdir(parents=True, exist_ok=True)

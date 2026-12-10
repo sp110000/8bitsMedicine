@@ -9,15 +9,23 @@ from __future__ import annotations
 import json
 
 PROTOCOL = "2025-06-18"
-SERVER = {"name": "8bitsmedicine-studio", "version": "7.0.0"}
+SERVER = {"name": "8bitsmedicine-studio", "version": "8.0.0"}
 INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kokoro. Flujo: validate_project → "
                 "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result y entrega al usuario el enlace downloads.mp4.url "
                 "(HTTPS, firmado, caduca). Para vídeos ya hechos usa list_renders → get_render_result, sin volver a renderizar. "
                 "Formato de proyecto: ver docs/CHATGPT.md (MKR 1.0, BioScene 2.0 o remaster de un vídeo original). "
-                "No inventes referencias; el médico responsable aprueba cada episodio.")
+                "No inventes referencias; el médico responsable aprueba cada episodio. "
+                "V8: consulta get_capabilities antes de escribir un proyecto BioScene 2.1 (engine cine); usa sólo mundos, "
+                "anclas y mecanismos existentes y comunica las capacidades que falten. Presenta un enlace de Drive como "
+                "permanente sólo si persistent.storage_state == 'drive_api_verified'.")
 
 _T = {"string": {"type": "string"}, "number": {"type": "number"}, "boolean": {"type": "boolean"},
       "array": {"type": "array", "items": {"type": "number"}},
+      "changes": {"type": "array", "items": {"type": "object", "properties": {
+          "op": {"type": "string", "enum": ["set", "append", "insert", "remove"]},
+          "path": {"type": "string", "description": "p. ej. scenes/2/shots/0/zoom"}, "value": {}},
+          "required": ["path"]}},
+      "scenes": {"type": "array", "items": {"type": "object"}, "description": "escenas BioScene 2.1 (ver docs/v8/BIOSCENE_2.1.md)"},
       "object|string": {"description": "Proyecto JSON (objeto) o ruta dentro de projects/ u output/uploads/",
                         "anyOf": [{"type": "object"}, {"type": "string"}]}}
 
@@ -31,7 +39,10 @@ def tools():
                     "inputSchema": {"type": "object", "properties": props,
                                     "required": [k for k, v in schema.items() if v.endswith("*")]},
                     "annotations": {"readOnlyHint": name in ("list_voices", "validate_project", "get_render_status",
-                                                             "get_render_result", "render_preview")}})
+                                                             "get_render_result", "render_preview", "get_capabilities",
+                                                             "list_entities", "list_mechanisms", "list_materials",
+                                                             "list_cameras", "list_simulations", "inspect_scene",
+                                                             "get_quality_metrics", "request_changes", "create_project")}})
     return out
 
 

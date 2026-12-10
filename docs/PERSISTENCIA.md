@@ -52,3 +52,40 @@ referencias.json · qa/remaster_report.json · manifest.json (SHA-256, bytes, du
   buscando la carpeta `8bitsMedicine`.
 - Drive muestra una página de confirmación para descargar archivos > 100 MB (los episodios de 60 s ocupan ~35 MB).
 - La URL del túnel cambia en cada sesión: hay que actualizar el conector en ChatGPT (lo resolverá un servidor fijo).
+
+## V8 — Corrección de los IDs falsos (`local-165`) y persistencia verificada
+
+**Causa demostrada.** En Colab, Google Drive se monta con DriveFS. Al escribir un archivo nuevo, DriveFS le
+asigna de inmediato un identificador **temporal** `local-NNN` (atributo extendido `user.drive.id`) y lo sube
+después, en segundo plano. V7.3 leía ese atributo justo después de copiar y lo aceptaba como ID de Drive:
+`https://drive.google.com/file/d/local-165/view` no existe. Además, la búsqueda por la API sólo se usaba si el
+atributo faltaba, nunca para confirmar.
+
+**Corrección (studio/storage.py).**
+
+1. `valid_drive_id()` rechaza `local-…` y cualquier valor que no tenga forma de ID de Drive.
+2. `drive_id()` reintenta con espera exponencial (hasta `BITS_DRIVE_SYNC_TIMEOUT`, 120 s) leyendo el atributo
+   **y** buscando por la API (nombre + carpeta padre desde «Mi unidad»), hasta obtener un ID auténtico.
+3. `verify_remote()` consulta `files.get` (id, tamaño, `sha256Checksum`, papelera) y `permissions.list`;
+   el archivo sólo se considera persistido si el **tamaño y el SHA-256 remotos coinciden con los locales**.
+4. Cada archivo y cada versión tienen un **estado** explícito:
+
+| estado | significado | ¿enlace permanente? |
+|---|---|---|
+| `local` | sólo en el disco del servidor | no |
+| `simulated` | carpeta de pruebas (`BITS_STORAGE_DIR`), no es Google Drive | no |
+| `drive_mount_unverified` | escrito en el montaje, sin ID auténtico verificado todavía | no (`pending_sync_id` informativo) |
+| `drive_api_verified` | ID auténtico; existencia, tamaño y SHA-256 confirmados por la API | **sí** |
+
+5. `links()` sólo genera URL para `drive_api_verified`. Un ID local **nunca** produce un enlace.
+6. `verify_persistence` (MCP) y `storage.verify()` re-verifican más tarde una versión que quedó pendiente.
+7. `storage.diagnose()` (celda 1 de Colab) hace una prueba real de extremo a extremo con un archivo de sonda.
+
+Escrituras seguras, versiones `v###_fecha` sin sobrescritura, deduplicación por SHA-256 y privacidad por defecto
+se mantienen de V7.3.
+
+**Qué está probado y qué no.** Las pruebas `tests/test_v8.py` cubren el rechazo de `local-…`, el estado
+`simulated` de una carpeta de pruebas, la transición `drive_mount_unverified → drive_api_verified` y el rechazo
+por SHA-256 distinto **con un doble de la API** (prueba simulada). En este contenedor no hay Colab ni cuenta de
+Google: la integración con Google Drive real **no se ha podido probar aquí**; debe confirmarse ejecutando la
+celda 1 (que imprime el nivel alcanzado) y un `render_video` en Colab.

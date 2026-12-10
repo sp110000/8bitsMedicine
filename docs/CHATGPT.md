@@ -69,3 +69,43 @@ Ningún formato admite código, comandos ni rutas fuera de `projects/`, `samples
 - La celda 3 fija `BITS_PUBLIC_URL` con la URL del túnel; si falta, se usa la cabecera Host que llega por el túnel.
 - Recuerda: el enlace deja de funcionar si se apaga Colab o el túnel (la URL `trycloudflare` cambia cada vez).
   Descarga el MP4 en cuanto lo recibas.
+
+## V8 — Motor cinematográfico: cómo debe operar ChatGPT
+
+Todas las operaciones anteriores siguen funcionando igual. V8 añade (MCP, REST `/api/v1/<op>` y CLI):
+
+| operación | para qué |
+|---|---|
+| `get_capabilities(section?)` | catálogo **real**: mundos, entidades, mecanismos, materiales, cámara, transiciones, fidelidad, límites, perfiles, hardware y lo que **falta** |
+| `list_entities(world?)` · `list_mechanisms(world?)` · `list_materials()` · `list_cameras()` · `list_simulations()` | detalle de cada catálogo |
+| `create_project(title, subject, unit, episode, topic, scenes?, duration?)` | esqueleto BioScene 2.1 validado (el guion lo escribe el director con el médico) |
+| `validate_project(project)` | problemas bloqueantes + avisos + clasificación de fidelidad de cada mecanismo |
+| `request_changes(project, changes)` | edición estructurada (`set`/`append`/`insert`/`remove` por ruta) y revalidación |
+| `inspect_scene(project, scene, times?)` | fotogramas + entidades visibles, agentes, cámara y mecanismos con tiempos resueltos |
+| `render_preview(project, times?)` | fotogramas PNG inmediatos |
+| `render_sequence(project, scene? | t0,t1, profile?)` | clip MP4 ≤ 12 s (perfiles `preview`, `draft`, `cinematic`) |
+| `generate_narration(project)` | voz Kokoro + alineación por palabras (la imagen se ajusta a la voz) |
+| `render_video(project, quality, persist, public_links)` | episodio completo (asíncrono → `job_id`) |
+| `get_render_status(job_id)` · `get_render_result(job_id)` | progreso y resultado |
+| `get_quality_metrics(job_id)` | métricas objetivas del MP4 (nitidez, rejilla de píxel, shimmer, repetidos, estáticos, negros…) |
+| `persist_render(job_id)` · `verify_persistence(job_id | production_id)` | guardar en Drive y **verificar** con la API |
+| `list_productions` · `find_production` · `get_production` | recuperar producciones guardadas sin re-render |
+
+### Instrucciones para pegar en ChatGPT (V8)
+
+1. Antes de escribir un proyecto, llama a `get_capabilities`. Usa **sólo** mundos, anclas, mecanismos y
+   easings que existan. Si el contenido pide algo que no existe (p. ej., un órgano sin mundo), dilo al usuario:
+   no lo sustituyas por otra cosa.
+2. No inventes ciencia ni referencias. El guion lo aprueba el Dr. Santiago Polo; mientras `review.status` no
+   sea `aprobado`, el vídeo es un borrador.
+3. Para mecanismos con evidencia limitada (`chemotaxis`, `ligand_receptor`) indica `evidence`
+   (p. ej., «modelos animales») y nómbralo en la narración.
+4. Flujo: `validate_project` → `inspect_scene` / `render_preview` de las escenas clave → corrige con
+   `request_changes` → `render_video` → `get_render_status` hasta `done` → `get_render_result`.
+5. **Enlaces**: entrega `persistent.view_url` como permanente **sólo** si
+   `persistent.storage_state == "drive_api_verified"`. Si es `drive_mount_unverified`, llama a
+   `verify_persistence(job_id)` unos minutos después; no presentes ningún enlace como permanente mientras
+   tanto (usa el temporal `downloads.mp4.url` diciendo que caduca). `simulated` significa carpeta de pruebas,
+   no Google Drive.
+6. Informa al usuario de las clasificaciones de fidelidad (`aproximada` / `esquemática`) que devuelve la
+   validación cuando sean relevantes para la docencia.

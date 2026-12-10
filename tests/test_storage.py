@@ -42,8 +42,10 @@ def test_recovery_and_integrity_check(tmp_path, monkeypatch):
 
 
 def test_links_format():
-    l = storage.links("ABC")
-    assert l["view_url"] == "https://drive.google.com/file/d/ABC/view" and "id=ABC" in l["download_url"]
+    fid = "1AbCdEfGhIjKlMnOpQrStUvWxYz012345"
+    l = storage.links(fid)
+    assert l["view_url"] == f"https://drive.google.com/file/d/{fid}/view" and f"id={fid}" in l["download_url"]
+    assert storage.links("local-165")["view_url"] is None  # V8: un ID temporal nunca produce enlace
 
 
 def test_no_storage_reports_not_configured(tmp_path, monkeypatch):

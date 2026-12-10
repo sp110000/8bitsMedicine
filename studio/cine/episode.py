@@ -71,7 +71,7 @@ class CineEpisode(Episode):
     def draw_scene(self, k, t):
         W = self.worlds[k]
         x, y, z = self.cams[k].at(t)
-        view = View(self.aw, self.ah, x, y, z)
+        view = View(self.aw, self.ah, x, y, z * self.aw / 540.0)  # el encuadre no depende de la resolución interna
         cv = Canvas(self.aw, self.ah, view.dither_offset)
         W.draw(cv, view, t)
         # viñeta cinematográfica (en niveles de luz → sigue cuantizada a la paleta)

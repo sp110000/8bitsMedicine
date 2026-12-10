@@ -1,5 +1,6 @@
 """Narración por escenas con marcas temporales y ajuste automático a la duración objetivo."""
 from __future__ import annotations
+import math
 import json
 import numpy as np
 from .config import SAMPLE_RATE, DEFAULT_DURATION
@@ -35,6 +36,16 @@ def narrate(project: dict, log=print):
         log(f"[fit] narración {need:.1f}s > {target:.0f}s → velocidad {speed:.2f}→{new:.2f}")
         speed = new; audio, tl = _build(scenes, voice, speed, gap0, lead)
         need = len(audio) / SAMPLE_RATE + TAIL
+    while need > target and gap0 > 0.3 and len(scenes) > 1:
+        # V8: antes que acelerar más o recortar, se acortan las pausas entre escenas (mín. 0,3 s)
+        gap0 = max(0.3, gap0 - 0.15)
+        audio, tl = _build(scenes, voice, speed, gap0, lead)
+        need = len(audio) / SAMPLE_RATE + TAIL
+        log(f"[fit] pausas entre escenas → {gap0:.2f}s · narración {need:.1f}s")
+    if need > target and project.get("overflow", "extend") == "extend":
+        # nunca se corta contenido académico: la duración se amplía y se informa
+        log(f"[warn] la narración ({need:.1f}s) no cabe en {target:.0f}s sin cortar: duración ampliada a {math.ceil(need * 10) / 10:.1f}s.")
+        target = math.ceil(need * 10) / 10
     slack = target - need
     if slack > 0 and len(scenes) > 1:
         # reparte parte del tiempo sobrante como respiración entre escenas; el resto es el cierre

@@ -37,6 +37,7 @@ class World:
     @classmethod
     def describe(cls):
         return {"id": cls.id, "title": cls.title, "entities": cls.entities, "mechanisms": cls.mechanisms,
+                "routes": getattr(cls, "routes", []),
                 "anchors": sorted(cls.entities)}
 
 
@@ -53,6 +54,8 @@ class SagittalEmbryo(World):
         "hindgut": "intestino posterior", "dorsal_mesentery": "mesenterio dorsal (raíz)",
         "pgc": "células germinales primordiales", "pgc_origin": "zona de origen discutida (amnios/epiblasto posterior)",
         "caudal_midline": "región sacrococcígea (línea media caudal)", "embryo": "cuerpo embrionario",
+        "neural_tube": "tubo neural (dorsal, tras el plegamiento)", "notochord": "notocorda", "somites": "somitas",
+        "heart": "prominencia cardíaca", "chorion": "corion con vellosidades (cavidad coriónica)",
     }
     mechanisms = {
         "specification": "células del epiblasto posterior adquieren identidad germinal (cambio de estado, esquemático)",
@@ -62,19 +65,21 @@ class SagittalEmbryo(World):
         "ectopic": "CGP extraviadas en la línea media caudal (esquemático, origen en estudio)",
     }
 
+    routes = ["epiblast_to_yolk_sac", "hindgut_wall"]
+
     # puntos de control: estado plano (fold=0) y plegado (fold=1), mismos tamaños
     BODY0 = [(-160, -14), (-80, -20), (0, -20), (80, -20), (160, -14), (168, 8), (160, 26), (80, 30), (0, 30), (-80, 30), (-160, 26), (-168, 8)]
-    BODY1 = [(-120, -90), (-50, -128), (30, -122), (100, -86), (138, -20), (122, 40), (92, 52), (60, 20), (10, 34), (-50, 26), (-112, 10), (-142, -40)]
+    BODY1 = [(-128, 0), (-96, -104), (10, -134), (112, -84), (130, 0), (116, 50), (90, 30), (60, -8), (10, 10), (-50, 8), (-96, 34), (-122, 38)]
     ECTO0 = [(-160, -14), (-80, -20), (0, -20), (80, -20), (160, -14)]
-    ECTO1 = [(-142, -48), (-60, -126), (30, -122), (102, -84), (136, -16)]
+    ECTO1 = [(-128, 10), (-100, -100), (10, -130), (110, -80), (122, 20)]
     GUT0 = [(-150, 22), (-75, 24), (0, 24), (75, 24), (150, 22)]
-    GUT1 = [(-96, -30), (-40, -20), (0, 0), (52, -18), (100, -38)]
+    GUT1 = [(-90, -14), (-40, -28), (0, -26), (50, -32), (96, -20)]
     AMN0 = [(-160, -14), (-120, -80), (0, -110), (120, -80), (160, -14)]
-    AMN1 = [(-176, -40), (-110, -178), (40, -176), (160, -100), (186, 20)]
+    AMN1 = [(-128, 10), (-160, -150), (20, -196), (176, -120), (122, 20)]
     SAC0 = (0, 135, 118)    # cx, cy, r
     SAC1 = (-10, 172, 62)
     ALL0 = [(120, 40), (160, 30), (200, 6), (232, -30)]
-    ALL1 = [(90, -30), (112, 4), (126, 46), (134, 96)]
+    ALL1 = [(94, -18), (112, 10), (126, 50), (134, 96)]
     STALK0 = [(150, 0), (210, -20), (262, -70)]
     STALK1 = [(108, 30), (126, 90), (140, 160)]
 
@@ -101,7 +106,11 @@ class SagittalEmbryo(World):
              "allantois": g["all"][2], "connecting_stalk": g["stalk"][1],
              "hindgut": G.point_at(G.catmull(g["gut"], 16), 0.86)[0],
              "dorsal_mesentery": G.point_at(G.catmull(g["gut"], 16), 0.8)[0] + [0, -26 * g["f"]],
-             "pgc_origin": np.array(g["ecto"][4]) + [-14, -4], "caudal_midline": np.array(g["body"][5]) + [0, -6]}
+             "pgc_origin": np.array(g["ecto"][4]) + [-14, -4], "caudal_midline": np.array(g["body"][5]) + [0, -6],
+             "neural_tube": G.point_at(self._offset(g["ecto"], 14), 0.5)[0],
+             "notochord": G.point_at(self._offset(g["ecto"], 26), 0.5)[0],
+             "somites": G.point_at(self._offset(g["ecto"], 38), 0.45)[0],
+             "heart": lerp_pts((-60, 60), (-80, 20), g["f"]), "chorion": np.array([10.0, -310.0])}
         p = self.pgc_positions(t)
         if len(p):
             A["pgc"] = p.mean(0)
@@ -160,9 +169,30 @@ class SagittalEmbryo(World):
             return _sstep((t - m["_t0"] - 0.25 * i) / 1.2)
         return 1.0
 
+    def _offset(self, curve, d, n=16):
+        """Curva paralela hacia el interior del cuerpo (normal izquierda de la tangente)."""
+        C = G.catmull(curve, n)
+        tg = np.gradient(C, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9
+        return C + np.stack([-tg[:, 1], tg[:, 0]], 1) * d
+
+    def _chorion(self, cv, view, t):
+        """Corion: anillo de mesodermo extraembrionario con vellosidades ramificadas (entorno lejano, parallax)."""
+        R, c = 330.0, np.array([10.0, 20.0])
+        ring = [c + R * np.array([math.cos(a), math.sin(a)]) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)]
+        E.epithelium(cv, view, ring, 14, "mesenchyme", z=-5, cell_w=10, seed=41, closed=True, eid="chorion")
+        for k in range(26):
+            a = k * 2 * math.pi / 26 + G.hash1(k, 3) * 0.12
+            base = c + (R + 6) * np.array([math.cos(a), math.sin(a)])
+            L = 34 + 22 * G.hash1(k, 5); u = np.array([math.cos(a), math.sin(a)]); v = np.array([-u[1], u[0]])
+            sway = math.sin(t * 0.6 + k) * 3
+            E.tube(cv, view, [base, base + u * L * 0.5 + v * sway, base + u * L + v * (sway * 2 + 6 * (G.hash1(k, 7) - .5))],
+                   0.1, 5, "mesenchyme", "mesenchyme", z=-5.1, seed=50 + k, cell_w=8)
+
     def draw(self, cv, view, t):
         g = self.geom(t); f = g["f"]
         E.background(cv, view, t, seed=4)
+        if view.z < 1.6:
+            self._chorion(cv, view, t)
         cx, cy, r = g["sac"]
         # pedículo / cordón (mesénquima) y alantoides dentro
         E.tube(cv, view, g["stalk"], 0.1, 22 - 4 * f, "mesenchyme", "mesenchyme", z=0.5, seed=2, cell_w=9, eid="connecting_stalk")
@@ -174,7 +204,8 @@ class SagittalEmbryo(World):
         ring = [(cx + (r + 6) * math.cos(a), cy + (r + 6) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 18, endpoint=False)]
         E.tissue(cv, view, ring, "mesenchyme", z=0.8, seed=5, cell_size=12, eid="yolk_sac")
         inner = [(cx + (r - 6) * math.cos(a), cy + (r - 6) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 18, endpoint=False)]
-        E.tissue(cv, view, inner, "vitelline", z=0.85, seed=6, cells=False, bevel=6, wob=(2, 30), level=0.5)
+        E.tissue(cv, view, inner, "vitelline", z=0.85, seed=6, cells=True, cell_size=9, texture=0.35, bevel=8,
+                 wob=(2, 30), level=0.62)
         circ = [(cx + (r - 3) * math.cos(a), cy + (r - 3) * math.sin(a)) for a in np.linspace(-2.6, 2.6 + 0.0, 20)]
         E.epithelium(cv, view, circ, 7, "endoderm", z=1.0, cell_w=7, seed=8, apical=-1)
         for k in range(6):  # islotes sanguíneos en la pared ventral/caudal
@@ -190,6 +221,27 @@ class SagittalEmbryo(World):
         E.epithelium(cv, view, g["ecto"], 12 - 4 * f, "epiblast", z=1.4, cell_w=6.5, seed=13, eid="epiblast",
                      cells_highlight=None)
         E.tube(cv, view, g["gut"], 5.5 * f, 6 + 2 * f, "endoderm", "coelom", z=1.35, seed=14, cell_w=6.5, eid="hindgut")
+        # estructuras axiales que aparecen con el plegamiento (esquemáticas, semanas 4–5)
+        if f > 0.3:
+            k = _sstep((f - 0.3) / 0.6)
+            E.tube(cv, view, self._offset(g["ecto"], 13 + 2 * k)[2:-2:6], 2.5 * k, 3 + 2 * k, "neural", "neural", z=1.45,
+                   seed=17, cell_w=6, eid="neural_tube")
+            E.tube(cv, view, self._offset(g["ecto"], 25 + 3 * k)[6:-6:6], 0.1, 2.2 * k + 0.5, "notochord", "notochord",
+                   z=1.44, seed=18, cell_w=5, eid="notochord")
+            arc = self._offset(g["ecto"], 36 + 3 * k)
+            for j in range(13):
+                p, tg = G.point_at(arc, 0.14 + j * 0.055)
+                a = math.atan2(tg[1], tg[0]); rr = 5.5 * k
+                blob = [p + rr * np.array([math.cos(q) * 1.0 * math.cos(a) - math.sin(q) * 0.75 * math.sin(a),
+                                           math.cos(q) * 1.0 * math.sin(a) + math.sin(q) * 0.75 * math.cos(a)])
+                        for q in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
+                E.tissue(cv, view, blob, "mesen_cell", z=1.43, seed=60 + j, cells=False, bevel=3, shadow=1, wob=None,
+                         eid=f"somite:{j}")
+            hc = lerp_pts((-60, 60), (-80, 20), f); hr = 20 * k
+            heart = [hc + hr * np.array([math.cos(q) * 1.1, math.sin(q) * 0.9]) for q in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
+            E.tissue(cv, view, heart, "vessel_wall", z=1.25, seed=19, cell_size=7, bevel=6, eid="heart")
+            E.tube(cv, view, [hc + [-hr * .5, -hr * .2], hc + [0, hr * .3], hc + [hr * .5, -hr * .1]], 3 * k, 2, "vessel_wall",
+                   "blood", z=1.26, seed=20, blood=4, t=t, flow=8)
         # alantoides (divertículo endodérmico hacia el pedículo)
         E.tube(cv, view, g["all"], 2.5, 4, "endoderm", "coelom", z=1.3, seed=15, cell_w=6, eid="allantois")
         # raíz del mesenterio dorsal (plegado)
@@ -231,6 +283,7 @@ class TransverseSection(World):
                   "apoptosis": "CGP extraviadas: condensación, burbujas y fragmentación (esquemático)",
                   "blood_flow": "flujo en la aorta dorsal (esquemático)"}
     RIDGE = {"l": (-58, 18), "r": (58, 18)}
+    routes = ["hindgut_to_ridges"]
 
     def __init__(self, mech=None, fps=30, state=None):
         super().__init__(mech, fps, state)

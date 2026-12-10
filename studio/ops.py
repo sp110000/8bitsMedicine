@@ -65,6 +65,13 @@ def resolve(project):
         except CompileError as e:
             raise OpError(str(e))
         return "bioscene", bs, {"compiled_from": "mkr", "science": mkr.science_report(d), "direction_log": logs[-40:]}
+    if d.get("engine") == "cine":
+        from .cine import schema as cine_schema
+        probs = cine_schema.validate(d)
+        if probs:
+            raise OpError("BioScene 2.1 (cine) inválido: " + "; ".join(probs))
+        return "bioscene", d, {"engine": "cine", "warnings": cine_schema.warnings(d),
+                               "fidelity": cine_schema.fidelity_report(d)}
     from .engine import dsl
     bs = dsl.migrate(json.loads(json.dumps(d)))
     probs = dsl.validate(bs)
@@ -175,6 +182,8 @@ def validate_project(project):
         tl = estimate_timeline(doc)
         res.update({"title": doc.get("meta", {}).get("title"), "scenes": [s["id"] for s in doc["scenes"]],
                     "estimated_seconds": tl["duration"], "review": doc.get("review", {}).get("status", "borrador")})
+        if info.get("engine") == "cine":
+            res.update({"engine": "cine", "warnings": info["warnings"], "fidelity": info["fidelity"]})
         if "science" in info:
             res["science"] = {k: info["science"].get(k) for k in ("errors", "warnings", "medical_approval")}
     else:
@@ -264,12 +273,20 @@ def _persist_summary(man):
         return man
     vid = next((k for k in ("video.mp4", "video_preview.mp4") if k in man["files"]), None)
     f = man["files"].get(vid, {})
-    return {"persistence": man["persistence"], "backend": man.get("backend"), "production_id": man["production_id"],
+    st = man.get("storage_state")
+    return {"persistence": man["persistence"], "storage_state": st, "permanent_links": bool(man.get("permanent_links")),
+            "storage_state_meaning": {
+                "drive_api_verified": "verificado por la API de Drive (ID auténtico, tamaño y SHA-256 coinciden): enlace permanente",
+                "drive_mount_unverified": "escrito en el montaje de Drive pero aún sin ID auténtico verificado: SIN enlace; reintenta verify_persistence",
+                "simulated": "carpeta local de pruebas (no es Google Drive): SIN enlace permanente",
+                "local": "sólo en el disco del servidor: SIN persistencia"}.get(st),
+            "backend": man.get("backend"), "production_id": man["production_id"],
             "version": man["version"], "path": man.get("path"), "drive_file_id": f.get("drive_id"),
             "view_url": f.get("view_url"), "download_url": f.get("download_url"), "bytes": f.get("bytes"),
             "duration_seconds": man.get("duration_seconds"), "sha256": f.get("sha256"), "public": bool(f.get("public")),
             "visibility": "pública (cualquiera con el enlace)" if f.get("public") else "privada (requiere tu cuenta de Google)",
-            "other_files": {k: {x: v.get(x) for x in ("drive_id", "view_url", "download_url", "bytes", "sha256")}
+            "remote_check": f.get("remote_check"),
+            "other_files": {k: {x: v.get(x) for x in ("state", "drive_id", "view_url", "download_url", "bytes", "sha256")}
                             for k, v in man["files"].items() if k != vid},
             "technical_validation": man.get("technical_validation"),
             "academic_review": man.get("academic_review")}
@@ -283,7 +300,7 @@ def get_render_result(job_id, expires_hours=24, include_mp4_base64=False, public
     if j["status"] != "done":
         return {"status": j["status"], "error": j.get("error"), "downloads": None}
     pers = (j.get("result") or {}).get("persistent")
-    if not pers or pers.get("persistence") not in ("guardado",) or not pers.get("drive_file_id"):
+    if not pers or pers.get("storage_state") != "drive_api_verified":
         try:
             pers = _persist_summary(storage.persist(j["outdir"], job=j, public_links=public_links, log=lambda *_: None))
             j.setdefault("result", {})["persistent"] = pers; _save(j)
@@ -293,7 +310,8 @@ def get_render_result(job_id, expires_hours=24, include_mp4_base64=False, public
     res = {"status": "done", "job_id": job_id, "persistent": pers, "downloads": files, "summary": _public(j["result"]),
            "technical_validation": ((j.get("result") or {}).get("qa") or {}).get("passed"),
            "academic_review": pers.get("academic_review") or {"status": (j.get("result") or {}).get("review", "pendiente")},
-           "how_to_deliver": "Entrega persistent.view_url (permanente, Google Drive). downloads.mp4.url es temporal "
+           "how_to_deliver": "Entrega persistent.view_url SOLO si persistent.storage_state == 'drive_api_verified' "
+                             "(permanente, Google Drive verificado). Si no, NO presentes ningún enlace como permanente. downloads.mp4.url es temporal "
                              "(depende del túnel). Respaldo: get_file_chunk(file_id). La validación técnica NO es "
                              "aprobación científica."}
     mp4 = files.get("mp4")
@@ -311,6 +329,25 @@ def persist_render(job_id, public_links=None):
     pers = _persist_summary(storage.persist(j["outdir"], job=j, public_links=public_links, log=lambda *_: None))
     j.setdefault("result", {})["persistent"] = pers; _save(j)
     return pers
+
+
+def verify_persistence(production_id=None, version=None, path=None, job_id=None, timeout=60):
+    """Re-verifica en la API de Drive una versión guardada: ID auténtico (nunca `local-…`), existencia, papelera,
+    tamaño, SHA-256 y permisos. Úsala cuando storage_state sea 'drive_mount_unverified'."""
+    from . import storage
+    if job_id:
+        j = _load(job_id); pers = (j.get("result") or {}).get("persistent") or {}
+        path = path or pers.get("path")
+        if not path:
+            raise OpError("el trabajo no tiene una versión persistente; usa persist_render")
+    try:
+        man = storage.verify(production_id, version, path, timeout=min(float(timeout), 300))
+    except FileNotFoundError as e:
+        raise OpError(str(e))
+    out = _persist_summary(man)
+    if job_id:
+        j.setdefault("result", {})["persistent"] = out; _save(j)
+    return out
 
 
 def list_productions(subject=None):
@@ -370,6 +407,246 @@ def get_file_chunk(file_id, index=0):
         raise OpError(str(e))
 
 
+
+# ============================================================================ V8 — motor cinematográfico
+def _system_info():
+    """Hardware y bibliotecas disponibles (decide GPU/CPU; nunca promete lo que no hay)."""
+    import os, shutil as _sh
+    info = {"cpus": os.cpu_count(), "ffmpeg": bool(_sh.which("ffmpeg")), "gpu": None, "gl_context": False, "libs": {}}
+    for mod in ("numpy", "scipy", "cv2", "numba", "moderngl", "torch", "taichi"):
+        try:
+            m = __import__(mod); info["libs"][mod] = getattr(m, "__version__", "sí")
+        except Exception:
+            info["libs"][mod] = None
+    if _sh.which("nvidia-smi"):
+        try:
+            import subprocess
+            info["gpu"] = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+                                         capture_output=True, text=True, timeout=10).stdout.strip() or None
+        except Exception:
+            pass
+    if info["libs"].get("moderngl"):
+        try:
+            import moderngl
+            ctx = moderngl.create_standalone_context(backend="egl"); ctx.release(); info["gl_context"] = True
+        except Exception:
+            info["gl_context"] = False
+    info["renderer"] = "cpu: NumPy + OpenCV (rasterizador de píxel diferido)" + (" · GPU detectada (no requerida)" if info["gpu"] else "")
+    return info
+
+
+def get_capabilities(section=None):
+    """Catálogo real del motor V8: mundos, entidades, mecanismos, materiales, cámara, transiciones, fidelidad,
+    límites, perfiles de render, hardware y capacidades que FALTAN."""
+    from .cine import schema
+    cap = schema.capabilities()
+    cap["render_profiles"] = RENDER_PROFILES
+    cap["system"] = _system_info()
+    cap["legacy_engines"] = {"bioscene_0.1/2.0": "motor V6/V7 (compatible)", "mkr": "compilador de conocimiento V7",
+                             "remaster": "remasterización de vídeos existentes"}
+    if section:
+        if section not in cap:
+            raise OpError(f"sección '{section}' no existe ({sorted(cap)})")
+        return {section: cap[section]}
+    return cap
+
+
+RENDER_PROFILES = {
+    "preview": {"internal": [270, 480], "final": [540, 960], "fps": 15, "crf": 26, "audio": True,
+                "use": "comprobar encuadres y ritmo en segundos"},
+    "draft": {"internal": [540, 960], "final": [1080, 1920], "fps": 15, "crf": 22, "audio": True,
+              "use": "revisión de movimiento y textos a resolución final"},
+    "cinematic": {"internal": [540, 960], "final": [1080, 1920], "fps": 30, "crf": 16, "audio": True,
+                  "use": "entrega (H.264 High, AAC 192 kbps, duración exacta)", "default": True},
+}
+
+
+def _world_list(world=None):
+    from .cine.worlds import WORLDS
+    if world and world not in WORLDS:
+        raise OpError(f"mundo '{world}' no existe ({sorted(WORLDS)})")
+    return {k: W for k, W in WORLDS.items() if not world or k == world}
+
+
+def list_entities(world=None):
+    return {k: {"title": W.title, "entities": W.entities} for k, W in _world_list(world).items()}
+
+
+def list_mechanisms(world=None):
+    from .cine.schema import FIDELITY, SIMULATION_PARAMS
+    return {"worlds": {k: {"mechanisms": W.mechanisms, "routes": getattr(W, "routes", [])} for k, W in _world_list(world).items()},
+            "fidelity": FIDELITY, "params": SIMULATION_PARAMS}
+
+
+def list_materials():
+    from .cine.materials import describe
+    return {"materials": describe(),
+            "note": "rampas de paleta cuantizadas con tramado anclado al mundo; luz clave, borde, oclusión y emisión por material"}
+
+
+def list_cameras():
+    from .cine.schema import capabilities
+    c = capabilities()
+    return {"camera": c["camera"], "transitions": c["transitions"],
+            "example_shot": {"at": {"word": "mesenterio"}, "anchor": "dorsal_mesentery", "zoom": 2.6, "ease": "cine", "track_w": 0.6}}
+
+
+def list_simulations():
+    from .cine.schema import FIDELITY, SIMULATION_PARAMS
+    return {"agent_simulation": {"model": "paseo aleatorio persistente (Ornstein-Uhlenbeck) + guía de contacto + quimiotaxis + "
+                                          "confinamiento al corredor + repulsión + división conservativa + apoptosis",
+                                 "classification": "aproximada", "params": SIMULATION_PARAMS, "deterministic": True},
+            "fidelity": FIDELITY}
+
+
+def create_project(title, subject="embriologia", unit="", episode=1, topic="", scenes=None, duration=60):
+    """Esqueleto BioScene 2.1 (engine cine) validado. Las escenas las define el director (ChatGPT): este
+    servidor NO inventa guion científico."""
+    doc = {"bioscene": "2.1", "engine": "cine",
+           "meta": {"series": subject, "unit": unit, "episode": int(episode), "topic": topic or title, "title": title, "lang": "es"},
+           "output": {"internal": [540, 960], "duration": float(duration)},
+           "narration": {"voice": "kokoro:em_alex", "speed": 1.0},
+           "science": {"references": []}, "review": {"status": "pendiente"},
+           "scenes": scenes or []}
+    probs = []
+    if scenes:
+        from .cine.schema import validate
+        probs = validate(doc)
+    return {"project": doc, "valid": not probs and bool(scenes), "problems": probs or (["añade escenas"] if not scenes else [])}
+
+
+def _set_path(doc, path, value, op):
+    parts = [int(x) if x.isdigit() else x for x in str(path).strip("/").split("/") if x != ""]
+    if not parts:
+        raise OpError("ruta vacía")
+    cur = doc
+    for k in parts[:-1]:
+        cur = cur[k]
+    k = parts[-1]
+    if op == "set":
+        cur[k] = value
+    elif op == "append":
+        cur[k].append(value)
+    elif op == "remove":
+        del cur[k]
+    elif op == "insert":
+        cur.insert(int(k), value)
+    else:
+        raise OpError(f"operación '{op}' desconocida (set, append, insert, remove)")
+
+
+def request_changes(project, changes):
+    """Aplica cambios estructurados a un proyecto y lo revalida. changes = [{"op":"set|append|insert|remove",
+    "path":"scenes/2/shots/0/zoom","value":3.0}, …]. No se ejecuta nada: sólo se editan datos."""
+    doc = json.loads(json.dumps(_read_project(project)))
+    if not isinstance(changes, list) or len(changes) > 200:
+        raise OpError("changes debe ser una lista (≤ 200)")
+    applied, errors = 0, []
+    for i, c in enumerate(changes):
+        try:
+            _set_path(doc, c["path"], c.get("value"), c.get("op", "set")); applied += 1
+        except (KeyError, IndexError, TypeError, ValueError, OpError) as e:
+            errors.append(f"cambio {i} ({c.get('path')}): {e}")
+    v = validate_project(doc)
+    return {"project": doc, "applied": applied, "errors": errors, "valid": v["valid"] and not errors, "problems": v["problems"],
+            "warnings": v.get("warnings", [])}
+
+
+def inspect_scene(project, scene, times=None):
+    """Inspección de una escena: mundo, entidades visibles (ids persistentes), agentes, cámara, mecanismos con
+    tiempos resueltos y fotogramas PNG. Sirve para que el director compruebe lo que se verá."""
+    kind, doc, _ = resolve(project)
+    if doc.get("engine") != "cine":
+        raise OpError("inspect_scene requiere un proyecto BioScene 2.1 (engine cine)")
+    from .bioscene import estimate_timeline
+    from .cine.episode import CineEpisode
+    tl_p = OUTPUT / "api" / _slug(kind, doc) / "timeline.json"
+    tl = json.loads(tl_p.read_text(encoding="utf-8")) if tl_p.exists() else estimate_timeline(doc)
+    ids = [s["id"] for s in doc["scenes"]]
+    k = ids.index(scene) if scene in ids else (int(scene) if str(scene).isdigit() else None)
+    if k is None or not 0 <= k < len(ids):
+        raise OpError(f"escena '{scene}' no existe ({ids})")
+    ep = CineEpisode(doc, tl)
+    st = ep.stl[k]; t0, t1 = st["start"], st["end"]
+    times = [float(x) for x in (times or [t0 + (t1 - t0) * f for f in (0.1, 0.5, 0.9)])][:6]
+    out = OUTPUT / "api" / _slug(kind, doc) / "inspect"; out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for t in times:
+        img, low = ep.frame(t)
+        p = out / f"{ids[k]}_{t:05.1f}.png"; img.save(p)
+        rows.append({"t": round(t, 2), "png": _rel(p), "report": ep.entity_report(t, low)})
+    W = ep.worlds[k]
+    return {"scene": ids[k], "world": W.id, "start": round(t0, 2), "end": round(t1, 2),
+            "timeline": "medido" if tl_p.exists() else "estimado",
+            "mechanisms": [{x: m.get(x) for x in ("type", "route", "ligand", "receptor", "evidence", "count")} |
+                           {"t0": round(m["_t0"], 2), "t1": round(m["_t1"], 2)} for m in W.mech],
+            "camera_keys": ep.cams[k].keys if hasattr(ep.cams[k], "keys") else None, "samples": rows}
+
+
+def render_sequence(project, scene=None, t0=None, t1=None, profile="draft"):
+    """Clip MP4 corto (≤ 12 s) de una escena o intervalo, sin narración nueva (usa la medida si existe). Síncrono."""
+    kind, doc, _ = resolve(project)
+    if doc.get("engine") != "cine":
+        raise OpError("render_sequence requiere un proyecto BioScene 2.1 (engine cine)")
+    from .bioscene import estimate_timeline
+    from .cine.episode import CineEpisode
+    import subprocess
+    prof = RENDER_PROFILES.get(profile) or RENDER_PROFILES["draft"]
+    tl_p = OUTPUT / "api" / _slug(kind, doc) / "timeline.json"
+    tl = json.loads(tl_p.read_text(encoding="utf-8")) if tl_p.exists() else estimate_timeline(doc)
+    ep = CineEpisode(doc, tl)
+    if scene is not None:
+        ids = [s["id"] for s in doc["scenes"]]
+        if scene not in ids:
+            raise OpError(f"escena '{scene}' no existe ({ids})")
+        st = ep.stl[ids.index(scene)]; a, b = st["start"], st["end"]
+    else:
+        a, b = float(t0 or 0), float(t1 if t1 is not None else (t0 or 0) + 6)
+    b = min(b, a + 12.0, tl["duration"])
+    fps = prof["fps"]; W, H = prof["final"]
+    out = OUTPUT / "api" / _slug(kind, doc) / "secuencias"; out.mkdir(parents=True, exist_ok=True)
+    mp4 = out / f"{scene or 'tramo'}_{a:05.1f}-{b:05.1f}_{profile}.mp4"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
+           "-c:v", "libx264", "-preset", "medium", "-crf", str(prof["crf"]), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    import time as _t
+    t_start = _t.time(); n = 0
+    from PIL import Image
+    for i in range(int((b - a) * fps)):
+        img, _ = ep.frame(a + i / fps)
+        if img.size != (W, H):
+            img = img.resize((W, H), Image.NEAREST)
+        p.stdin.write(img.convert("RGB").tobytes()); n += 1
+    p.stdin.close(); p.wait()
+    return {"mp4": _rel(mp4), "path": str(mp4), "seconds": [round(a, 2), round(b, 2)], "frames": n, "profile": profile,
+            "render_seconds": round(_t.time() - t_start, 1), "timeline": "medido" if tl_p.exists() else "estimado"}
+
+
+def get_quality_metrics(job_id=None, path=None):
+    """Métricas objetivas del MP4 (SI/TI, nitidez, rejilla de píxel, colores, fotogramas repetidos, shimmer,
+    bloqueo de compresión, estáticos, negros) + el informe QA del render."""
+    from .cine.metrics import analyze
+    if job_id:
+        j = _load(job_id); outdir = Path(j["outdir"])
+        mp4 = next((outdir / n for n in ("video.mp4", "preview.mp4") if (outdir / n).exists()), None)
+        qa_p = outdir / "qa" / "qa_report.json"
+    elif path:
+        mp4 = (OUTPUT / path).resolve()
+        if OUTPUT.resolve() not in mp4.parents:
+            raise OpError("ruta fuera de output/")
+        qa_p = None
+    else:
+        raise OpError("indica job_id o path")
+    if not mp4 or not mp4.exists():
+        raise OpError("no hay MP4")
+    m = analyze(mp4, samples=10, windows=2); m.pop("per_sample", None); m["file"] = mp4.name
+    if qa_p and qa_p.exists():
+        rep = json.loads(qa_p.read_text(encoding="utf-8"))
+        m["qa"] = {"passed": rep["passed"], "failed": [c["check"] for c in rep["checks"] if not c["pass"]]}
+    m["note"] = "Métricas reproducibles; no sustituyen la revisión visual humana ni la aprobación médica."
+    return m
+
+
 OPS = {
     "list_voices": (list_voices, "Voces neuronales disponibles (Kokoro por defecto, masculina em_alex).", {}),
     "preview_voice": (preview_voice, "Sintetiza un texto corto (≤600 caracteres) y devuelve un MP3 de prueba.",
@@ -398,6 +675,29 @@ OPS = {
     "list_renders": (list_renders, "Vídeos ya producidos y sus job_id (recuperar enlaces sin volver a renderizar).", {"limit": "number"}),
     "get_file_chunk": (get_file_chunk, "Descarga por MCP un archivo entregable (file_id de get_render_result) en trozos de ≤ 4 MB.",
                        {"file_id": "string*", "index": "number"}),
+    # ---- V8
+    "get_capabilities": (get_capabilities, "Catálogo real del motor V8 (mundos, entidades, mecanismos, materiales, cámara, "
+                         "fidelidad, perfiles, hardware) y lo que FALTA. Consúltalo antes de escribir un proyecto.",
+                         {"section": "string"}),
+    "list_entities": (list_entities, "Entidades anatómicas (ids de ancla) de cada mundo.", {"world": "string"}),
+    "list_mechanisms": (list_mechanisms, "Mecanismos biológicos por mundo, rutas y su clasificación de fidelidad.", {"world": "string"}),
+    "list_materials": (list_materials, "Materiales de píxel (rampa, difusa, translucidez, emisión).", {}),
+    "list_cameras": (list_cameras, "Movimientos, easings, campos de plano y transiciones de cámara.", {}),
+    "list_simulations": (list_simulations, "Modelo de simulación de agentes y parámetros.", {}),
+    "create_project": (create_project, "Crea un esqueleto BioScene 2.1 (engine cine); las escenas las aporta el director.",
+                       {"title": "string*", "subject": "string", "unit": "string", "episode": "number", "topic": "string",
+                        "scenes": "scenes", "duration": "number"}),
+    "request_changes": (request_changes, "Aplica cambios estructurados (set/append/insert/remove por ruta) y revalida.",
+                        {"project": "object|string*", "changes": "changes*"}),
+    "inspect_scene": (inspect_scene, "Fotogramas + entidades visibles, agentes, cámara y mecanismos de una escena.",
+                      {"project": "object|string*", "scene": "string*", "times": "array"}),
+    "render_sequence": (render_sequence, "Clip MP4 corto (≤ 12 s) de una escena o intervalo (perfil preview/draft/cinematic).",
+                        {"project": "object|string*", "scene": "string", "t0": "number", "t1": "number", "profile": "string"}),
+    "get_quality_metrics": (get_quality_metrics, "Métricas objetivas de calidad del MP4 de un trabajo.",
+                            {"job_id": "string", "path": "string"}),
+    "verify_persistence": (verify_persistence, "Re-verifica en la API de Drive (ID auténtico, SHA-256, permisos) una versión "
+                           "guardada; sólo entonces hay enlace permanente.",
+                           {"production_id": "string", "version": "string", "path": "string", "job_id": "string", "timeout": "number"}),
 }
 
 
