@@ -1,0 +1,141 @@
+{
+ "client": "simulado (tools/mcp_acceptance.py) — NO es una prueba con ChatGPT",
+ "server": {
+  "name": "8bitsmedicine-studio",
+  "version": "8.1.0"
+ },
+ "when": "2026-12-10T18:22:10",
+ "passed": 25,
+ "total": 25,
+ "steps": [
+  {
+   "check": "rechaza_sin_token",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "initialize",
+   "ok": true,
+   "detail": "{'name': '8bitsmedicine-studio', 'version': '8.1.0'}"
+  },
+  {
+   "check": "tools_list_v81",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "tool": "get_capabilities_3d",
+   "ok": true,
+   "seconds": 0.13
+  },
+  {
+   "check": "consultar_capacidades",
+   "ok": true,
+   "detail": "['organica', 'sistemica']"
+  },
+  {
+   "tool": "validate_plan",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "check": "validar_escena_original",
+   "ok": true,
+   "detail": "{'valid': True, 'duration': 3.0, 'shots': 1, 'scenes': ['m'], 'missing_capabilities': [], 'complete': True, 'library': {'by_scale': {'molecular': ['lipid_bilayer', 'receptor_population', 'ligand_population', 'particles'], 'subcelular': ['mitochondrion'], 'celular': ['cell_population'], 'histologica'"
+  },
+  {
+   "tool": "validate_plan",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "check": "informa_capacidad_faltante",
+   "ok": true,
+   "detail": "[{'escena': 'm', 'falta': \"capacidad faltante — entidad 'ribosoma_inexistente' no existe (disponibles: ['amnion', 'asset', 'cell_population', 'ecm_fibers', 'embryo_cs13', 'ligand_population', 'lipid_bilayer', 'mitochondrion', 'neonate', 'particles', 'receptor_population', 'tissue_block', 'vessel', '"
+  },
+  {
+   "tool": "validate_plan",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "check": "rechaza_valores_no_numericos",
+   "ok": true,
+   "detail": "{'valid': False, 'problems': ['plano a.camera.dist: no es un número']}"
+  },
+  {
+   "tool": "preview_plan",
+   "ok": true,
+   "seconds": 8.84
+  },
+  {
+   "check": "solicitar_previsualizacion",
+   "ok": true,
+   "detail": "['/out/api/cine3d/plan_aceptacion_mcp/preview/biolum_t00.50.png', '/out/api/cine3d/plan_aceptacion_mcp/preview/biolum_t02.50.png']"
+  },
+  {
+   "check": "inspeccionar_fotogramas",
+   "ok": true,
+   "detail": "{'size': (540, 960), 'colors': 28}"
+  },
+  {
+   "tool": "preview_plan",
+   "ok": true,
+   "seconds": 0.43
+  },
+  {
+   "check": "modificar_escena",
+   "ok": true,
+   "detail": "/out/api/cine3d/plan_aceptacion_mcp/preview/dramatico_t02.50.png"
+  },
+  {
+   "tool": "render_plan",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "tool": "get_render_status",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "tool": "get_render_status",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "tool": "get_render_status",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "check": "renderizar_secuencia",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "tool": "export_mesh",
+   "ok": true,
+   "seconds": 0.5
+  },
+  {
+   "check": "exportar_malla",
+   "ok": true,
+   "detail": "{'obj': '/out/api/cine3d/mallas/plan_aceptacion_mcp_m.obj', 'path': '/home/user/8bitsMedicine/output/api/cine3d/mallas/plan_aceptacion_mcp_m.obj', 'bytes': 724570, 'vertices': 12144, 'faces': 23680, 'materials': ['lipid_head', 'lipid_tail'], 'bounds': [[-40.0, -42.5, -40.0], [40.0, 42.5, 40.0]]}"
+  },
+  {
+   "tool": "drive_acceptance",
+   "ok": true,
+   "seconds": 0.0
+  },
+  {
+   "check": "persistencia_drive_estado_honesto",
+   "ok": true,
+   "detail": "{'montaje_real': False, 'autenticacion_api': False, 'subida_efectiva': None, 'id_autentico': None, 'sha256_integro': None, 'enlace_permanente': None, 'recuperacion_tras_reinicio': None}"
+  }
+ ],
+ "pending_real_tests": [
+  "ChatGPT (modo desarrollador / conector) — docs/v81/ACEPTACION_CHATGPT.md",
+  "Google Drive real en Colab — drive_acceptance escribir → reiniciar → recuperar"
+ ]
+}

@@ -1,0 +1,620 @@
+{
+  "engine": "cine3d",
+  "title": "V81 multiescala CGP",
+  "look": "atlas",
+  "fps": 24,
+  "size": [
+    540,
+    960
+  ],
+  "scenes": {
+    "embrion": {
+      "detail": 0.5,
+      "entities": [
+        {
+          "id": "emb",
+          "type": "embryo_cs13"
+        },
+        {
+          "id": "amn",
+          "type": "amnion"
+        },
+        {
+          "id": "ys",
+          "type": "yolk_sac"
+        }
+      ]
+    },
+    "embrion_corte": {
+      "detail": 0.5,
+      "entities": [
+        {
+          "id": "emb",
+          "type": "embryo_cs13"
+        },
+        {
+          "id": "ys",
+          "type": "yolk_sac"
+        }
+      ]
+    },
+    "tejido": {
+      "detail": 1.4,
+      "fog": 0.006,
+      "entities": [
+        {
+          "id": "ecm",
+          "type": "ecm_fibers",
+          "params": {
+            "lo": [
+              -34,
+              -22,
+              -18
+            ],
+            "hi": [
+              34,
+              -3,
+              10
+            ],
+            "n": 22
+          }
+        },
+        {
+          "id": "epi",
+          "type": "cell_population",
+          "params": {
+            "group": "epi",
+            "kind": "epi",
+            "max": 100
+          }
+        },
+        {
+          "id": "mes",
+          "type": "cell_population",
+          "params": {
+            "group": "mesen",
+            "kind": "mesen",
+            "max": 10
+          }
+        },
+        {
+          "id": "cgp",
+          "type": "cell_population",
+          "params": {
+            "group": "pgc",
+            "kind": "pgc",
+            "max": 6
+          }
+        },
+        {
+          "id": "vaso",
+          "type": "vessel",
+          "params": {
+            "pts": [
+              [
+                -44,
+                -16,
+                -12
+              ],
+              [
+                0,
+                -15,
+                -13
+              ],
+              [
+                44,
+                -16,
+                -12
+              ]
+            ],
+            "r": 3.0
+          }
+        },
+        {
+          "id": "gr",
+          "type": "cell_population",
+          "params": {
+            "group": "rbc",
+            "kind": "rbc",
+            "max": 10
+          }
+        }
+      ]
+    },
+    "membrana": {
+      "detail": 2.0,
+      "fog": 0.01,
+      "entities": [
+        {
+          "id": "bic",
+          "type": "lipid_bilayer",
+          "params": {
+            "extent": [
+              70,
+              70
+            ],
+            "spacing": 1.15
+          }
+        },
+        {
+          "id": "kit",
+          "type": "receptor_population",
+          "params": {
+            "group": "kit",
+            "max": 10
+          }
+        },
+        {
+          "id": "scf",
+          "type": "ligand_population",
+          "params": {
+            "group": "scf",
+            "max": 5
+          }
+        },
+        {
+          "id": "pho",
+          "type": "particles",
+          "params": {
+            "group": "pho",
+            "max": 20,
+            "material": "phosphate"
+          }
+        },
+        {
+          "id": "sig",
+          "type": "particles",
+          "params": {
+            "group": "sig",
+            "max": 20,
+            "material": "signal"
+          }
+        }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "id": "s1_embrion",
+      "scene": "embrion",
+      "dur": 4.0,
+      "type": "plano_general",
+      "intent": "Establecer escala y forma: embrión humano en C dentro del amnios, con saco vitelino. Órbita lenta para revelar volumen.",
+      "camera": {
+        "move": "orbita",
+        "target": [
+          0,
+          -4,
+          0
+        ],
+        "dist": [
+          150,
+          125
+        ],
+        "yaw": [
+          -25,
+          20
+        ],
+        "pitch": [
+          8,
+          14
+        ],
+        "fov": 40,
+        "ease": "suave"
+      },
+      "labels": [
+        {
+          "text": "Prosencéfalo",
+          "anchor": "emb.head",
+          "t": [
+            0.25,
+            1.0
+          ]
+        },
+        {
+          "text": "Prominencia cardíaca",
+          "anchor": "emb.heart",
+          "t": [
+            0.4,
+            1.0
+          ]
+        },
+        {
+          "text": "Saco vitelino",
+          "anchor": "ys.yolk_sac",
+          "t": [
+            0.55,
+            1.0
+          ]
+        }
+      ],
+      "caption": "Embrión humano · ~5 semanas (estadio de Carnegie 13–14)",
+      "scale_bar": "1 mm",
+      "transition_in": {
+        "type": "corte"
+      }
+    },
+    {
+      "id": "s2_corte",
+      "scene": "embrion_corte",
+      "dur": 4.0,
+      "type": "plano_medio",
+      "intent": "Cortar el tronco a nivel mesonéfrico y girar hasta ver la cara de corte: el lector entra al compartimento donde migran las CGP.",
+      "camera": {
+        "move": "orbita",
+        "target": "emb.cut_mesentery",
+        "up": "dorsal_de:emb.cut_trunk",
+        "axis": "normal_de:emb.cut_trunk",
+        "dist": [
+          95,
+          34
+        ],
+        "yaw": [
+          80,
+          8
+        ],
+        "pitch": [
+          5,
+          0
+        ],
+        "fov": [
+          40,
+          36
+        ],
+        "ease": "suave"
+      },
+      "cut": {
+        "plane": "emb.cut_trunk",
+        "offset": [
+          26,
+          0
+        ]
+      },
+      "labels": [
+        {
+          "text": "Tubo neural",
+          "anchor": "emb.cut_neural_tube",
+          "t": [
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "text": "Aorta dorsal",
+          "anchor": "emb.cut_aorta",
+          "t": [
+            0.66,
+            1.0
+          ]
+        },
+        {
+          "text": "Mesenterio dorsal",
+          "anchor": "emb.cut_mesentery",
+          "t": [
+            0.72,
+            1.0
+          ]
+        },
+        {
+          "text": "Cresta gonadal",
+          "anchor": "emb.cut_gonadal_ridge",
+          "t": [
+            0.78,
+            1.0
+          ]
+        }
+      ],
+      "caption": "Corte transversal del tronco",
+      "scale_bar": "200 µm",
+      "transition_in": {
+        "type": "disolucion",
+        "dur": 0.6
+      },
+      "lighting": {
+        "key": "camara"
+      }
+    },
+    {
+      "id": "s3_tejido",
+      "scene": "tejido",
+      "dur": 4.5,
+      "type": "primer_plano",
+      "intent": "Escala celular: CGP grandes y redondeadas, con pseudópodos, migrando entre mesénquima estrellado bajo el epitelio celómico; un vaso con eritrocitos da contexto.",
+      "camera": {
+        "move": "seguimiento",
+        "target": {
+          "follow": "pgc",
+          "index": 2,
+          "offset": [
+            0,
+            2,
+            0
+          ]
+        },
+        "dist": [
+          46,
+          36
+        ],
+        "yaw": [
+          30,
+          10
+        ],
+        "pitch": [
+          12,
+          18
+        ],
+        "fov": 42,
+        "ease": "suave",
+        "handheld": 0.25
+      },
+      "mechanism": {
+        "type": "tejido",
+        "params": {
+          "epi_extent": [
+            34,
+            14
+          ],
+          "epi_spacing": 2.5,
+          "n_mesen": 10,
+          "n_pgc": 6,
+          "n_rbc": 10,
+          "route": [
+            [
+              -30,
+              -9,
+              4
+            ],
+            [
+              -10,
+              -8,
+              2
+            ],
+            [
+              10,
+              -7,
+              0
+            ],
+            [
+              30,
+              -5,
+              -2
+            ]
+          ],
+          "vessel": [
+            [
+              -44,
+              -16,
+              -12
+            ],
+            [
+              0,
+              -15,
+              -13
+            ],
+            [
+              44,
+              -16,
+              -12
+            ]
+          ],
+          "pgc_speed": 0.03,
+          "epi_r": 1.9
+        }
+      },
+      "labels": [
+        {
+          "text": "Célula germinal primordial",
+          "anchor": {
+            "follow": "pgc",
+            "index": 2
+          },
+          "t": [
+            0.15,
+            1.0
+          ]
+        },
+        {
+          "text": "Mesénquima",
+          "anchor": {
+            "follow": "mesen",
+            "index": 3
+          },
+          "t": [
+            0.35,
+            1.0
+          ]
+        },
+        {
+          "text": "Epitelio celómico",
+          "anchor": {
+            "follow": "epi",
+            "index": 30
+          },
+          "t": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "caption": "Migración de las CGP hacia las crestas gonadales",
+      "scale_bar": "20 µm",
+      "time_note": "tiempo comprimido",
+      "transition_in": {
+        "type": "zoom_a_traves",
+        "dur": 0.7
+      }
+    },
+    {
+      "id": "s4_membrana",
+      "scene": "membrana",
+      "dur": 6.0,
+      "type": "macro",
+      "intent": "Escala molecular en la membrana de la CGP, en sección (bicapa cortada) para ver a la vez el exterior (SCF, dominios Ig de KIT) y el interior (dominios cinasa, fosfatos, señal).",
+      "camera": {
+        "move": "dolly",
+        "target": [
+          -5,
+          1.5,
+          0
+        ],
+        "dist": [
+          42,
+          31
+        ],
+        "yaw": [
+          24,
+          -10
+        ],
+        "pitch": [
+          10,
+          5
+        ],
+        "fov": [
+          44,
+          40
+        ],
+        "ease": "suave"
+      },
+      "mechanism": {
+        "type": "union_scf_kit",
+        "params": {
+          "t_union": 2.0,
+          "t_dim": 3.0,
+          "t_fos": 3.8
+        }
+      },
+      "labels": [
+        {
+          "text": "SCF (ligando)",
+          "anchor": {
+            "follow": "scf",
+            "index": 0
+          },
+          "t": [
+            0.05,
+            0.6
+          ]
+        },
+        {
+          "text": "KIT (receptor tirosina-cinasa)",
+          "anchor": {
+            "follow": "kit",
+            "index": 1
+          },
+          "t": [
+            0.2,
+            0.75
+          ]
+        },
+        {
+          "text": "Autofosforilación",
+          "anchor": {
+            "follow": "pho",
+            "index": 0
+          },
+          "t": [
+            0.68,
+            1.0
+          ]
+        },
+        {
+          "text": "Señal: supervivencia y migración",
+          "anchor": {
+            "follow": "sig",
+            "index": 1
+          },
+          "t": [
+            0.8,
+            1.0
+          ]
+        }
+      ],
+      "caption": "SCF–KIT en la membrana de la CGP",
+      "scale_bar": "10 nm",
+      "time_note": "tiempo comprimido",
+      "transition_in": {
+        "type": "zoom_a_traves",
+        "dur": 0.7
+      },
+      "cut": {
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "w": 2.6,
+        "offset": 0
+      }
+    }
+  ],
+  "science": {
+    "status": "borrador del motor — requiere verificación del director científico antes de producción",
+    "claims": [
+      {
+        "id": "c1",
+        "text": "Las CGP migran desde la pared del saco vitelino por el mesenterio dorsal del intestino posterior hasta las crestas gonadales durante las semanas 4–6.",
+        "refs": [
+          {
+            "type": "ISBN",
+            "value": "9781496383907",
+            "cite": "Sadler TW. Langman's Medical Embryology, 14.ª ed. Wolters Kluwer; 2019."
+          }
+        ],
+        "evidence": "libro de texto",
+        "verified": false
+      },
+      {
+        "id": "c2",
+        "text": "La unión de SCF dimérico a los dominios D1–D3 de KIT induce la dimerización del receptor y la autofosforilación de su dominio cinasa.",
+        "refs": [
+          {
+            "type": "DOI",
+            "value": "10.1016/j.cell.2007.05.055",
+            "cite": "Yuzawa S, et al. Cell. 2007;130(2):323-334."
+          }
+        ],
+        "evidence": "estructural (primario)",
+        "verified": false
+      },
+      {
+        "id": "c3",
+        "text": "La señalización KIT/SCF contribuye a la supervivencia y migración de las CGP.",
+        "refs": [
+          {
+            "type": "DOI",
+            "value": "10.1152/physrev.00046.2011",
+            "cite": "Lennartsson J, Rönnstrand L. Physiol Rev. 2012;92(4):1619-1649."
+          }
+        ],
+        "evidence": "revisión (gran parte de la evidencia proviene de modelos murinos)",
+        "verified": false
+      }
+    ],
+    "requires": [
+      {
+        "entity": "embryo_cs13"
+      },
+      {
+        "entity": "yolk_sac"
+      },
+      {
+        "anchor": "emb.cut_gonadal_ridge"
+      },
+      {
+        "anchor": "emb.cut_mesentery"
+      },
+      {
+        "mechanism": "tejido"
+      },
+      {
+        "mechanism": "union_scf_kit"
+      },
+      {
+        "structure": "alantoides (origen de las CGP en la pared del saco vitelino cerca de la alantoides)"
+      },
+      {
+        "structure": "cascadas posteriores a KIT (PI3K/AKT, MAPK) — sólo representadas como partículas de señal genéricas"
+      }
+    ]
+  }
+}

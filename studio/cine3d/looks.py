@@ -1,0 +1,90 @@
+"""Direcciones de arte (paletas + iluminación) para el motor 3D. Todas sobre la identidad azul marino.
+
+Cada «look» define: rampas por material (oscuro → claro, sombras frías y luces cálidas), luz clave/relleno/
+borde, niebla y fondo. El director médico elige una; el resto del pipeline no cambia.
+"""
+from __future__ import annotations
+import numpy as np
+
+
+def _hx(h):
+    h = h.lstrip("#"); return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def _r(*c):
+    return [_hx(x) for x in c]
+
+
+# material → (rampa, translucidez 0–1, emisión 0–1, contorno)
+BASE = {
+    "bg":          (_r("#04071a", "#070c24", "#0b1330", "#101b40", "#16244f"), 0, 0, 0),
+    "chorion":     (_r("#1a0f24", "#2c1a34", "#43263f", "#5e344d", "#7c4760", "#9c6074"), 0, 0, 1),
+    "amnion":      (_r("#1b2350", "#2a3772", "#3d4f95", "#5a70b8", "#87a0dc", "#c0d0f4"), 0.75, 0, 0),
+    "skin":        (_r("#2a1424", "#45202f", "#65303c", "#88444b", "#ad5e5c", "#d0806f", "#f0aa8a"), 0.35, 0, 1),
+    "neural":      (_r("#14183c", "#1f2a5e", "#2f4486", "#4566b0", "#6a92d4", "#a2c4f0"), 0.2, 0, 1),
+    "somite":      (_r("#3a1a2c", "#572638", "#7a3646", "#a04c56", "#c66a68", "#e8907e"), 0.3, 0, 1),
+    "heart":       (_r("#2a060e", "#4e0c18", "#7a1424", "#a82232", "#d23a40", "#f2705a"), 0.25, 0.05, 1),
+    "yolk":        (_r("#2a1406", "#4a260c", "#714014", "#9c5e1e", "#c6822c", "#eaae48", "#fcd88a"), 0.5, 0.08, 1),
+    "vessel":      (_r("#32060e", "#5a0c1a", "#86182a", "#b42a38", "#de4a4a"), 0.2, 0, 1),
+    "endothelium": (_r("#2a0a1a", "#4a1428", "#702236", "#983448", "#c0505e", "#e47c84"), 0.3, 0, 1),
+    "ecm":         (_r("#1c1424", "#2a1e34", "#3c2c48", "#52405e", "#6c5878"), 0.1, 0, 0),
+    "blood":       (_r("#3a0408", "#680a12", "#9c1420", "#cc2a2c", "#f05a44"), 0.1, 0, 1),
+    "gut":         (_r("#2c1606", "#4c280c", "#744012", "#a05e1c", "#ca8228", "#eeaa44"), 0.3, 0, 1),
+    "mesenchyme":  (_r("#24122a", "#3a1e3c", "#55304e", "#734462", "#925a72", "#b47a88"), 0.35, 0, 1),
+    "mesen_cell":  (_r("#2a1430", "#42203e", "#5e3050", "#7e4462", "#a05c76", "#c47c8e"), 0.3, 0, 1),
+    "epithelium":  (_r("#2a1030", "#46184a", "#682466", "#903482", "#b84c9e", "#de74ba"), 0.3, 0, 1),
+    "ridge":       (_r("#26122a", "#3e1c40", "#5c2a5a", "#7e3c76", "#a45494", "#c876b0"), 0.3, 0, 1),
+    "pgc":         (_r("#06262a", "#0c4044", "#16625e", "#24887a", "#3ab096", "#64d6b2", "#a8f4d6"), 0.55, 0.12, 1),
+    "pgc_nucleus": (_r("#081830", "#0e2848", "#183c66", "#26568a", "#3a76ae"), 0.0, 0, 1),
+    "nucleolus":   (_r("#04060e", "#0a0e1e", "#141a32"), 0, 0, 0),
+    "notochord":   (_r("#1c2440", "#2a3660", "#3c4e84", "#5a70a8", "#86a0cc"), 0.2, 0, 1),
+    "coelom":      (_r("#03050f", "#060a1a", "#0a1026", "#0e1632"), 0, 0, 0),
+    "lipid_head":  (_r("#2a2038", "#40304e", "#5c4468", "#7c5e86", "#a080a8", "#c8a8cc"), 0.2, 0, 1),
+    "lipid_tail":  (_r("#1e1424", "#2c1e32", "#3c2a42", "#4e3854"), 0.1, 0, 0),
+    "kit":         (_r("#0a2a3a", "#104458", "#186078", "#22809a", "#32a4bc", "#56c8dc", "#9ae8f2"), 0.2, 0.05, 1),
+    "kinase":      (_r("#0e1e3c", "#163060", "#224686", "#3260ac", "#4a80cc", "#70a6e8"), 0.2, 0, 1),
+    "scf":         (_r("#3a2a04", "#5e4408", "#86620e", "#b08418", "#d8a826", "#f6d050", "#fff0a0"), 0.2, 0.25, 1),
+    "phosphate":   (_r("#3a0a2a", "#601040", "#901a5a", "#c02a76", "#ec4c96", "#ff8cc0"), 0.0, 0.7, 1),
+    "signal":      (_r("#2a3a08", "#46600e", "#668a16", "#8ab622", "#b2de3a", "#e0ff80"), 0.0, 0.8, 0),
+}
+
+LOOKS = {
+    "atlas": {
+        "title": "Atlas cálido",
+        "desc": "Luz clave cálida desde arriba-izquierda, relleno frío, sombras suaves; legible y docente.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.28, "rim_i": 0.55,
+        "ambient": 0.16, "fog": 0.0018, "shadow_k": 10.0, "contrast": 1.0, "emissive_boost": 1.0,
+        "ramps": {},
+    },
+    "biolum": {
+        "title": "Bioluminiscente",
+        "desc": "Clave baja, entorno muy oscuro, borde y emisión intensos (células y señales «brillan»).",
+        "key": [-0.3, 0.8, 0.5], "key_i": 0.55, "fill": [0.7, -0.4, 0.3], "fill_i": 0.12, "rim_i": 1.0,
+        "ambient": 0.08, "fog": 0.0035, "shadow_k": 6.0, "contrast": 1.15, "emissive_boost": 2.2,
+        "ramps": {"bg": _r("#020410", "#04081a", "#060c24", "#0a1230", "#0e1a3e"),
+                  "skin": _r("#160a1e", "#26102e", "#3c1a44", "#58285e", "#7a3a7c", "#a054a0", "#cc7ec6")},
+    },
+    "dramatico": {
+        "title": "Clínico dramático",
+        "desc": "Luz lateral dura, contraluz marcado y sombras largas; máximo volumen y profundidad.",
+        "key": [-0.85, 0.35, 0.3], "key_i": 1.25, "fill": [0.5, 0.1, 0.8], "fill_i": 0.1, "rim_i": 0.9,
+        "ambient": 0.06, "fog": 0.0025, "shadow_k": 22.0, "contrast": 1.3, "emissive_boost": 1.3,
+        "ramps": {},
+    },
+}
+
+NAMES = list(BASE)
+INDEX = {n: i for i, n in enumerate(NAMES)}
+
+
+def palette(look="atlas"):
+    """→ (LUT[mat, i, 3], niveles[mat], props[mat, 3] = translucidez, emisión, contorno)."""
+    L = LOOKS[look]
+    ramps = [L["ramps"].get(n, BASE[n][0]) for n in NAMES]
+    nmax = max(len(r) for r in ramps)
+    lut = np.zeros((len(NAMES), nmax, 3), np.uint8)
+    for i, r in enumerate(ramps):
+        lut[i, :len(r)] = r; lut[i, len(r):] = r[-1]
+    lev = np.array([len(r) for r in ramps])
+    props = np.array([[BASE[n][1], BASE[n][2], BASE[n][3]] for n in NAMES], np.float32)
+    return lut, lev, props

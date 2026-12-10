@@ -89,3 +89,13 @@ se mantienen de V7.3.
 por SHA-256 distinto **con un doble de la API** (prueba simulada). En este contenedor no hay Colab ni cuenta de
 Google: la integración con Google Drive real **no se ha podido probar aquí**; debe confirmarse ejecutando la
 celda 1 (que imprime el nivel alcanzado) y un `render_video` en Colab.
+
+## V8.1 — Aceptación real en dos fases
+
+`storage.acceptance('escribir')` (o la operación MCP `drive_acceptance`, o el parámetro `prueba_aceptacion_drive`
+de la celda 1) escribe un archivo de aceptación en `Mi unidad/8bitsMedicine/.aceptacion_drive/`, espera su ID
+auténtico, lo verifica por la API (tamaño + SHA-256) y registra el resultado. Tras **reiniciar el entorno de
+ejecución**, `acceptance('recuperar')` comprueba que la sesión es otra (`boot_id`), que el archivo sigue ahí con el
+mismo ID y SHA-256 y que la API lo confirma. Criterios: `montaje_real`, `autenticacion_api`, `subida_efectiva`,
+`id_autentico`, `sha256_integro`, `enlace_permanente`, `recuperacion_tras_reinicio`. Sólo `accepted: true` en la
+fase 2 certifica persistencia real; una carpeta local nunca pasa `montaje_real`.

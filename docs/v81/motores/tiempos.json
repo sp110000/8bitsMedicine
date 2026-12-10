@@ -1,0 +1,31 @@
+{
+ "mesh_export": {
+  "vertices": 34626,
+  "faces": 69120,
+  "materials": [
+   "epithelium",
+   "gut",
+   "heart",
+   "mesenchyme",
+   "neural",
+   "ridge",
+   "skin",
+   "somite",
+   "vessel",
+   "yolk"
+  ]
+ },
+ "BLENDER_EEVEE": 23.5,
+ "CYCLES": 8.64,
+ "cine3d_atlas_first": 3.67,
+ "cine3d_atlas": 3.69,
+ "cine3d_biolum_first": 3.6,
+ "cine3d_biolum": 3.5,
+ "cine3d_dramatico_first": 3.52,
+ "cine3d_dramatico": 3.45,
+ "gl": {
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "gpu": false
+ }
+}

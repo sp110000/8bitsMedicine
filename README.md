@@ -1,3 +1,21 @@
+# 8bitsMedicine Studio V8.1 — Cinematic Production Readiness
+
+**V8.1** añade el motor 3D `cine3d` (trazado de rayos SDF en GLSL vía ModernGL, GPU o CPU) con identidad píxel
+nativa, una biblioteca anatómica **componible** por escalas (molecular → organismo), un **lenguaje de dirección**
+(plan de rodaje JSON: tipo de plano, cámara 3D, cortes animados, mecanismos biológicos, rótulos 3D, transiciones
+multiescala) con informe explícito de capacidades faltantes, render reanudable por PNG máster + H.264 (opcional 4K),
+6 operaciones MCP nuevas y la prueba de aceptación real de Drive en dos fases. Informe: [`docs/V8.1.md`](docs/V8.1.md).
+
+```bash
+PYTHONPATH=. python3 -c "import json;from studio.cine3d.director import render_plan;\
+render_plan(json.load(open('samples/v81_multiescala/plan.json')),'output/v81',look='atlas')"
+python tools/compare_engines.py      # 2.5D vs cine3d vs Blender (mismo sujeto)
+python tools/stability3d.py          # estabilidad temporal del 3D
+python tools/mcp_acceptance.py --render   # cliente MCP SIMULADO (no sustituye la prueba con ChatGPT)
+```
+
+---
+
 # 8bitsMedicine Studio V8 — Biomedical Cinematic Engine
 
 **V8** añade el motor cinematográfico de píxel (`engine: "cine"`, BioScene 2.1): geometría anatómica procedural,

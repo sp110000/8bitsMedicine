@@ -39,3 +39,19 @@
 - **Guion**: el EP01 V8 usa el borrador revisado de V6; no es un guion definitivo.
 - **Resoluciones superiores** (1440×2560, 2160×3840): no se ofrecen por defecto; el experimento de resolución
   documenta por qué 540×960 ×2 es el punto elegido.
+
+---
+
+# V8.1 — Probado y no probado
+
+**Probado aquí** (4 CPU, sin GPU, Mesa llvmpipe por EGL): motor `cine3d`, biblioteca, director, demo de 18,5 s
+en tres looks, comparativa con Blender 5.1 (EEVEE y Cycles), estabilidad 2.5D/3D, cliente MCP **simulado** 25/25
+(`docs/v81/mcp_aceptacion_simulada.json`), `pytest`: 69 pruebas.
+
+**No probado** (no se declara): Google Drive real (dos fases), ChatGPT real, GPU (Colab T4), rendimiento en el Colab
+gratuito (2 CPU: esperar ~2× el tiempo de CPU medido aquí si no hay GPU).
+
+**Limitaciones del motor 3D**: compilación del shader ~20–65 s por escena y look en CPU (una vez por proceso);
+anatomía esquemática (sin escala orgánica/sistémica); niebla, no volumétrica real; ≤ 160 instancias animadas por
+escena; travelling rápido con ~0,17 de A→B→A por unidad de movimiento (ver `docs/V8.1.md` §1); los rótulos no
+comprueban oclusión (un rótulo puede señalar algo oculto, p. ej. «KIT» anclado a la base del receptor).

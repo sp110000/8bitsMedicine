@@ -647,6 +647,118 @@ def get_quality_metrics(job_id=None, path=None):
     return m
 
 
+
+# ============================================================================ V8.1 — motor 3D «cine3d» (plan de rodaje)
+def _plan_slug(d):
+    return "plan_" + "".join(c if c.isalnum() else "_" for c in str(d.get("title", "plan")))[:40]
+
+
+def _plan(plan):
+    d = _read_project(plan)
+    if d.get("engine") != "cine3d":
+        raise OpError("se esperaba un plan con engine='cine3d' (ver docs/v81/DIRECCION_3D.md)")
+    return d
+
+
+def get_capabilities_3d():
+    """Biblioteca anatómica por escala (con fuentes/licencias/fidelidad), mecanismos, looks, tipos de plano,
+    movimientos, transiciones, límites, contexto GL y escalas sin cobertura."""
+    from .cine3d import library, director, mechanisms, looks, renderer
+    return {"engine": "cine3d", "library": library.catalog(),
+            "mechanisms": {k: {kk: vv for kk, vv in v.items() if kk != "fn"} for k, v in mechanisms.MECHANISMS.items()},
+            "looks": sorted(looks.LOOKS), "materials": looks.NAMES,
+            "shot_types": sorted(director.SHOT_TYPES), "camera_moves": sorted(director.MOVES), "eases": sorted(director.EASES),
+            "transitions": sorted(director.TRANSITIONS), "limits": director.LIMITS, "gl": renderer.gl_thread(renderer.gl_info),
+            "rules": ["El plan no contiene código: sólo entidades, mecanismos y parámetros de las listas.",
+                      "Lo que no existe se informa en missing_capabilities; no se sustituye por geometría genérica.",
+                      "Declara 'time_note: tiempo comprimido' cuando el plano comprima la escala temporal biológica."]}
+
+
+def validate_plan(plan):
+    from .cine3d.director import validate, PlanError
+    try:
+        _, rep = validate(_plan(plan))
+    except PlanError as e:
+        return {"valid": False, "problems": [str(e)]}
+    return {"valid": True, **rep}
+
+
+def preview_plan(plan, times=None, look=None):
+    from .cine3d.renderer import gl_thread
+    return gl_thread(_preview_plan, plan, times, look)
+
+
+def _preview_plan(plan, times=None, look=None):
+    """Fotogramas PNG finales (con rótulos) en los tiempos pedidos (≤ 8). Síncrono; render interno sin supermuestreo."""
+    from .cine3d.director import Director, PlanError
+    from PIL import Image
+    d = _plan(plan)
+    try:
+        D = Director(d, look=look, ss=1)
+    except PlanError as e:
+        raise OpError(str(e))
+    _, T = D.timeline()
+    times = [float(x) for x in (times or [T * (k + 0.5) / 4 for k in range(4)])][:8]
+    out = OUTPUT / "api" / "cine3d" / _plan_slug(d) / "preview"; out.mkdir(parents=True, exist_ok=True)
+    files = []
+    for x in times:
+        img, (i, sid) = D.frame(min(max(0.0, x), T - 1e-3))
+        p = out / f"{D.plan['look']}_t{x:05.2f}.png"; Image.fromarray(img).save(p)
+        files.append({"t": x, "shot": sid, "png": _rel(p), "path": str(p)})
+    return {"frames": files, "report": D.report}
+
+
+def render_plan(plan, look=None, profile="cinematic", t0=None, t1=None):
+    """Render del plan por fotogramas PNG reanudables (máster sin pérdida) + MP4 H.264 High (asíncrono → job_id).
+    Perfiles: preview (12 fps, sin supermuestreo) · cinematic (24 fps, cobertura 2×) · master4k (cinematic + MP4 2160×3840)."""
+    from .cine3d.director import render_plan as _rp, PlanError, validate
+    d = _plan(plan)
+    try:
+        validate(d)
+    except PlanError as e:
+        raise OpError(str(e))
+    prof = {"preview": dict(ss=1, fps=12, upscale=2, crf=22), "cinematic": dict(ss=2, fps=None, upscale=2, crf=16),
+            "master4k": dict(ss=2, fps=None, upscale=4, crf=16)}.get(profile)
+    if prof is None:
+        raise OpError("perfil desconocido (preview|cinematic|master4k)")
+    out = OUTPUT / "api" / "cine3d" / _plan_slug(d)
+    rng = (float(t0), float(t1)) if t0 is not None and t1 is not None else None
+
+    def fn(log):
+        from .cine3d.renderer import gl_thread
+        m = gl_thread(_rp, d, out, look=look, ss=prof["ss"], fps=prof["fps"], upscale=prof["upscale"], crf=prof["crf"], t_range=rng, log=log)
+        m["mp4_url"] = _rel(m["mp4"]); return m
+    return _start("render3d", fn, {"outdir": str(out), "quality": profile})
+
+
+def export_mesh(plan, scene, resolution=128):
+    """Exporta una escena del plan como malla OBJ por material (marching cubes): Blender, visores web, impresión 3D."""
+    from .cine3d.library import compose
+    from .cine3d.renderer import export_obj
+    import numpy as np
+    d = _plan(plan)
+    if scene not in d.get("scenes", {}):
+        raise OpError(f"escena '{scene}' no existe")
+    n = int(min(224, max(48, resolution)))
+    root, A, _ = compose(d["scenes"][scene])
+    pts = [v for v in A.values() if hasattr(v, "shape") and getattr(v, "shape", None) == (3,)]
+    lo = (np.min(pts, 0) - 40).tolist() if pts else [-60, -60, -40]
+    hi = (np.max(pts, 0) + 40).tolist() if pts else [60, 60, 40]
+    out = OUTPUT / "api" / "cine3d" / "mallas"; out.mkdir(parents=True, exist_ok=True)
+    p = out / f"{_plan_slug(d)}_{scene}.obj"
+    from .cine3d.renderer import gl_thread
+    info = gl_thread(export_obj, root, p, lo, hi, n)
+    return {"obj": _rel(p), "path": str(p), "bytes": p.stat().st_size, **info, "bounds": [lo, hi]}
+
+
+def drive_acceptance(phase="escribir"):
+    """Prueba de aceptación REAL de Google Drive en dos fases (escribir → reiniciar Colab → recuperar).
+    Sólo `accepted: true` en la fase «recuperar» certifica persistencia real."""
+    from . import storage
+    if phase not in ("escribir", "recuperar"):
+        raise OpError("fase: escribir | recuperar")
+    return storage.acceptance(phase)
+
 OPS = {
     "list_voices": (list_voices, "Voces neuronales disponibles (Kokoro por defecto, masculina em_alex).", {}),
     "preview_voice": (preview_voice, "Sintetiza un texto corto (≤600 caracteres) y devuelve un MP3 de prueba.",
@@ -698,6 +810,20 @@ OPS = {
     "verify_persistence": (verify_persistence, "Re-verifica en la API de Drive (ID auténtico, SHA-256, permisos) una versión "
                            "guardada; sólo entonces hay enlace permanente.",
                            {"production_id": "string", "version": "string", "path": "string", "job_id": "string", "timeout": "number"}),
+    # ---- V8.1 (motor 3D cine3d)
+    "get_capabilities_3d": (get_capabilities_3d, "Catálogo del motor 3D: biblioteca anatómica por escala (fuente, licencia, fidelidad), "
+                            "mecanismos, looks, tipos de plano, movimientos, transiciones, límites y escalas sin cobertura.", {}),
+    "validate_plan": (validate_plan, "Valida un plan de rodaje 3D y devuelve las capacidades que faltan (nunca las sustituye).",
+                      {"plan": "object|string*"}),
+    "preview_plan": (preview_plan, "Fotogramas PNG con rótulos de un plan 3D en los tiempos indicados (≤ 8, síncrono).",
+                     {"plan": "object|string*", "times": "array", "look": "string"}),
+    "render_plan": (render_plan, "Renderiza un plan 3D (PNG máster reanudable + MP4 H.264) — asíncrono → job_id. "
+                    "profile: preview | cinematic | master4k; t0/t1 para un tramo.",
+                    {"plan": "object|string*", "look": "string", "profile": "string", "t0": "number", "t1": "number"}),
+    "export_mesh": (export_mesh, "Exporta una escena del plan como malla OBJ (Blender/visores web).",
+                    {"plan": "object|string*", "scene": "string*", "resolution": "number"}),
+    "drive_acceptance": (drive_acceptance, "Prueba de aceptación real de Google Drive: fase 'escribir' y, tras reiniciar Colab, 'recuperar'.",
+                         {"phase": "string"}),
 }
 
 

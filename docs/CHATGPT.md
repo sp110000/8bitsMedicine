@@ -109,3 +109,17 @@ Todas las operaciones anteriores siguen funcionando igual. V8 añade (MCP, REST 
    no Google Drive.
 6. Informa al usuario de las clasificaciones de fidelidad (`aproximada` / `esquemática`) que devuelve la
    validación cuando sean relevantes para la docencia.
+
+## V8.1 — Motor 3D y plan de rodaje
+
+1. `get_capabilities_3d` — biblioteca anatómica por escala, mecanismos, looks, vocabulario de cámara y transiciones.
+2. Escribe un **plan de rodaje** (`engine: "cine3d"`): especificación en [`docs/v81/DIRECCION_3D.md`](v81/DIRECCION_3D.md),
+   ejemplo en `samples/v81_multiescala/plan.json`.
+3. `validate_plan` → comunica al usuario `missing_capabilities` (nunca las sustituyas).
+4. `preview_plan` (≤ 8 PNG con rótulos) → inspecciona → corrige el JSON.
+5. `render_plan` (`preview` | `cinematic` | `master4k`; `t0/t1` para tramos) → `get_render_status`.
+6. `export_mesh` si se quiere la geometría en Blender o un visor web.
+7. `drive_acceptance` (`escribir` → reiniciar Colab → `recuperar`) para certificar la persistencia real.
+
+La prueba con ChatGPT real se documenta en [`docs/v81/ACEPTACION_CHATGPT.md`](v81/ACEPTACION_CHATGPT.md); el cliente
+`tools/mcp_acceptance.py` es **simulado** y no la sustituye.

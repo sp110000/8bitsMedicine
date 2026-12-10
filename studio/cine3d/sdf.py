@@ -1,0 +1,278 @@
+"""Generador de GLSL a partir de una escena de DATOS (lista blanca de primitivas y operaciones).
+
+Un nodo es un dict JSON. Ningún texto del documento llega al shader: sólo números validados (se emiten con
+formato numérico) y nombres de materiales/operaciones que se buscan en tablas fijas.
+
+Primitivas : sphere{c,r} · ellipsoid{c,r[3],rot} · capsule{a,b,r} · cone{a,b,ra,rb} · torus{c,R,r,rot}
+             box{c,b[3],rot,round} · chain{pts[],radii[]} (tubo/cuerpo orgánico por conos redondeados)
+             lattice{y,spacing,r,extent} (repetición de esferas: cabezas lipídicas)
+             slab{y,h,extent} (lámina: colas lipídicas)
+Operaciones: union · smooth{k} · subtract{k} · intersect · nest (la primera define la forma; las internas
+             sólo dan material en cortes) · displace{amp,freq,speed} · shell{t}
+Instancias : instances{group, kind}: poblaciones animadas desde la CPU (células, receptores…), con
+             cuatro vec4 por instancia en uniforms.
+Material   : `mat` en cualquier nodo (se hereda).
+"""
+from __future__ import annotations
+import math
+from .looks import INDEX
+
+MAXI = 160         # instancias máximas por escena (4×160 vec4 uniformes: dentro del mínimo de GL 3.3)
+KINDS = {"pgc": 0, "mesen": 1, "epi": 2, "rbc": 3, "receptor": 4, "ligand": 5, "phosphate": 6, "generic": 7}
+PRIMS = {"sphere", "ellipsoid", "capsule", "cone", "torus", "box", "chain", "lattice", "slab"}
+OPS = {"union", "smooth", "subtract", "intersect", "nest", "displace", "shell", "instances", "group"}
+LIMIT_NODES = 600
+
+
+class SceneError(ValueError):
+    pass
+
+
+def _f(x):
+    x = float(x)
+    if not math.isfinite(x) or abs(x) > 1e5:
+        raise SceneError(f"número fuera de rango: {x}")
+    return f"{x:.5f}" if x >= 0 else f"({x:.5f})"  # negativos entre paréntesis: evita «p.y--2.0» en GLSL
+
+
+def _v3(v):
+    if not (isinstance(v, (list, tuple)) and len(v) == 3):
+        raise SceneError(f"se esperaba [x,y,z]: {v}")
+    return f"vec3({_f(v[0])},{_f(v[1])},{_f(v[2])})"
+
+
+def _rot(r):
+    """Euler XYZ en grados → mat3 inversa (para llevar p al espacio local)."""
+    if not r:
+        return None
+    ax, ay, az = [math.radians(float(a)) for a in r]
+    cx, sx, cy, sy, cz, sz = math.cos(ax), math.sin(ax), math.cos(ay), math.sin(ay), math.cos(az), math.sin(az)
+    Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]; Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]; Rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    mm = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    R = mm(Rz, mm(Ry, Rx)); RT = [[R[j][i] for j in range(3)] for i in range(3)]
+    # GLSL mat3 es por columnas: mat3(c0, c1, c2); queremos q = RT * p
+    cols = [[RT[r][c] for r in range(3)] for c in range(3)]
+    return "mat3(" + ",".join(_f(x) for c in cols for x in c) + ")"
+
+
+PRELUDE = r"""
+float hash13(vec3 p){ p = fract(p*0.1031); p += dot(p, p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float vnoise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x),mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm3(vec3 p){ return 0.55*vnoise(p)+0.3*vnoise(p*2.03+7.1)+0.15*vnoise(p*4.1+3.3); }
+float sdSphere(vec3 p, float r){ return length(p)-r; }
+float sdEllipsoid(vec3 p, vec3 r){ float k0=length(p/r); float k1=length(p/(r*r)); return k0*(k0-1.0)/max(k1,1e-5); }
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h)-r; }
+float sdRoundCone(vec3 p, vec3 a, vec3 b, float r1, float r2){
+  vec3 ba=b-a; float l2=dot(ba,ba); float rr=r1-r2; float a2=l2-rr*rr; float il2=1.0/l2;
+  vec3 pa=p-a; float y=dot(pa,ba); float z=y-l2; vec3 xv=pa*l2-ba*y; float x2=dot(xv,xv);
+  float y2=y*y*l2; float z2=z*z*l2; float k=sign(rr)*rr*rr*x2;
+  if(sign(z)*a2*z2>k) return sqrt(x2+z2)*il2-r2;
+  if(sign(y)*a2*y2<k) return sqrt(x2+y2)*il2-r1;
+  return (sqrt(x2*a2*il2)+y*rr)*il2-r1; }
+float sdTorus(vec3 p, vec2 t){ vec2 q=vec2(length(p.xz)-t.x,p.y); return length(q)-t.y; }
+float sdBox(vec3 p, vec3 b, float r){ vec3 q=abs(p)-b+r; return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0)-r; }
+vec2 U(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+vec2 SU(vec2 a, vec2 b, float k){ float h=clamp(0.5+0.5*(b.x-a.x)/k,0.0,1.0); return vec2(mix(b.x,a.x,h)-k*h*(1.0-h), h>0.5?a.y:b.y); }
+vec2 SUB(vec2 a, vec2 b, float k){ if(k<=0.0) return vec2(max(a.x,-b.x),a.y);
+  float h=clamp(0.5-0.5*(a.x+b.x)/k,0.0,1.0); return vec2(mix(a.x,-b.x,h)+k*h*(1.0-h), a.y); }
+vec2 INTR(vec2 a, vec2 b){ return a.x>b.x?a:vec2(b.x,a.y); }
+"""
+
+INSTANCE_FN = r"""
+uniform vec4 uI0[MAXI]; // pos.xyz, radio
+uniform vec4 uI1[MAXI]; // dir.xyz (rumbo / eje), fase
+uniform vec4 uI2[MAXI]; // motilidad, división 0..1, apoptosis 0..1, estado (unión/fosforilación)
+uniform vec4 uI3[MAXI]; // tipo, material principal, material secundario, oculto(1)
+vec2 instCell(vec3 p, int i, bool inclT){
+  vec4 a=uI0[i], b=uI1[i], c=uI2[i], e=uI3[i];
+  if(e.w>0.5) return vec2(1e5,0.0);
+  vec3 q=p-a.xyz; float r=a.w; float L=length(q);
+  int kind=int(e.x+0.5);
+  float B = kind==4 ? 5.6 : (kind==1 ? 2.8 : (kind==0 ? 2.5 : 1.3));  // radio envolvente por tipo
+  if(L>r*(B+1.0)) return vec2(L-r*B,e.y); vec3 dir=normalize(b.xyz+vec3(1e-4)); float ph=b.w; float mot=c.x;
+  vec2 res=vec2(1e5,e.y);
+  if(kind==0){ // CGP: citoplasma translúcido con pseudópodo + núcleo opaco excéntrico + nucléolo
+    float sep=r*0.95*c.y;
+    vec3 q1=q-dir*sep, q2=q+dir*sep;
+    float rr=r*(1.0-0.18*c.y)*(1.0-0.45*c.z);
+    float d=sdEllipsoid(q1, vec3(rr*(1.0+0.18*mot), rr*0.92, rr));
+    if(c.y>0.01) d=min(d, sdSphere(q2, rr));
+    d+= (fbm3(q/r*2.2+ph)-0.5)*r*0.22;
+    float pp=sdCapsule(q, vec3(0.0), dir*r*(1.0+0.9*mot*(0.6+0.4*sin(uTime*1.7+ph))), r*0.32);
+    float k=r*0.45; float h=clamp(0.5+0.5*(pp-d)/k,0.0,1.0); d=mix(pp,d,h)-k*h*(1.0-h);
+    if(c.z>0.01){ d+= c.z*r*0.5*(vnoise(q/r*5.0+ph*3.0)-0.4); }
+    if(inclT) res=vec2(d,e.y);
+    float dn=sdSphere(q-dir*r*(-0.18+0.95*c.y), r*0.46*(1.0-0.3*c.z));
+    if(c.y>0.01) dn=min(dn, sdSphere(q+dir*r*0.95*c.y, r*0.42));
+    res=U(res, vec2(dn, e.z));
+  } else if(kind==1){ // célula mesenquimal estrellada
+    float d=sdEllipsoid(q, vec3(r, r*0.7, r*0.8));
+    for(int j=0;j<4;j++){ float an=ph+float(j)*1.6; vec3 pd=vec3(cos(an),sin(an*1.3)*0.6,sin(an));
+      d=min(d, sdCapsule(q, vec3(0.0), pd*r*(2.0+0.4*sin(uTime*0.6+an)), r*0.16)); }
+    res=vec2(d, e.y);
+  } else if(kind==2){ // célula epitelial cilíndrica (eje = dir)
+    vec3 up=dir; vec3 t1=normalize(cross(up, vec3(0.0,0.0,1.0)+vec3(1e-3))); vec3 t2=cross(up,t1);
+    vec3 l=vec3(dot(q,t1),dot(q,up),dot(q,t2));
+    res=vec2(sdBox(l, vec3(r*0.5, r*1.0, r*0.5), r*0.32)+(vnoise(q/r*3.0+ph)-0.5)*r*0.12, e.y);
+    res=U(res, vec2(sdSphere(l-vec3(0.0,-r*0.45,0.0), r*0.3), e.z));
+  } else if(kind==3){ // eritrocito bicóncavo
+    vec3 up=dir; vec3 t1=normalize(cross(up, vec3(0.3,0.1,0.9))); vec3 t2=cross(up,t1);
+    vec3 l=vec3(dot(q,t1),dot(q,up),dot(q,t2));
+    float d=sdTorus(l, vec2(r*0.62, r*0.38)); d=min(d, sdEllipsoid(l, vec3(r*0.7,r*0.16,r*0.7)));
+    res=vec2(d, e.y);
+  } else if(kind==4){ // receptor transmembrana: 5 dominios Ig extracelulares + hélice TM + cinasa intracelular
+    vec3 ax=dir; float tilt=c.w; float d=1e5; float dk=1e5;
+    vec3 side=normalize(cross(ax, vec3(0.0,0.0,1.0)+vec3(1e-3)));
+    for(int j=0;j<5;j++){ float s=float(j); vec3 cc=ax*(r*(1.2+s*0.95))+side*(sin(s*1.3+ph)*r*0.25 - tilt*r*s*0.12);
+      d=min(d, sdEllipsoid(q-cc, vec3(r*0.42,r*0.5,r*0.42))); }
+    d=min(d, sdCapsule(q, -ax*r*0.6, ax*r*0.8, r*0.16));
+    dk=sdEllipsoid(q+ax*r*1.5+side*tilt*r*0.3, vec3(r*0.7,r*0.55,r*0.65));
+    dk=min(dk, sdEllipsoid(q+ax*r*2.5+side*tilt*r*0.5, vec3(r*0.6,r*0.5,r*0.55)));
+    res=U(vec2(d,e.y), vec2(dk,e.z));
+  } else if(kind==5){ // ligando dímero (dos subunidades)
+    vec3 s1=normalize(cross(dir, vec3(0.0,0.0,1.0)+vec3(1e-3)));
+    float d=min(sdEllipsoid(q-s1*r*0.55, vec3(r*0.6,r*0.75,r*0.55)), sdEllipsoid(q+s1*r*0.55, vec3(r*0.6,r*0.75,r*0.55)));
+    d+=(vnoise(q/r*4.0+ph)-0.5)*r*0.12; res=vec2(d,e.y);
+  } else { // fosfato / partícula genérica
+    res=vec2(sdSphere(q, r*(0.7+0.3*c.w)), e.y);
+  }
+  return res;
+}
+"""
+
+
+class Gen:
+    def __init__(self, translucent):
+        self.lines = []; self.n = 0; self.nodes = 0; self.trans = translucent; self.groups = {}; self.used_inst = 0
+
+    def var(self, expr):
+        v = f"v{self.n}"; self.n += 1; self.lines.append(f"  vec2 {v} = {expr};"); return v
+
+    def emit(self, node, mat="mesenchyme", p="p"):
+        self.nodes += 1
+        if self.nodes > LIMIT_NODES:
+            raise SceneError(f"escena demasiado compleja (> {LIMIT_NODES} nodos)")
+        if not isinstance(node, dict):
+            raise SceneError("nodo inválido")
+        mat = node.get("mat", mat)
+        if mat not in INDEX:
+            raise SceneError(f"material '{mat}' no existe (disponibles: {sorted(INDEX)})")
+        mid = f"{INDEX[mat]}.0"
+        tcond = "true" if mat not in self.trans else "inclT"
+        if "rot" in node and node.get("prim") not in ("ellipsoid", "torus", "box"):
+            pass
+        if "prim" in node:
+            t = node["prim"]
+            if t not in PRIMS:
+                raise SceneError(f"primitiva '{t}' desconocida ({sorted(PRIMS)})")
+            q = p
+            if node.get("c") is not None and t in ("sphere", "ellipsoid", "torus", "box"):
+                q = f"({p}-{_v3(node['c'])})"
+                R = _rot(node.get("rot"))
+                if R:
+                    q = f"({R}*{q})"
+            if t == "sphere":
+                d = f"sdSphere({q},{_f(node['r'])})"
+            elif t == "ellipsoid":
+                d = f"sdEllipsoid({q},{_v3(node['r'])})"
+            elif t == "capsule":
+                d = f"sdCapsule({p},{_v3(node['a'])},{_v3(node['b'])},{_f(node['r'])})"
+            elif t == "cone":
+                d = f"sdRoundCone({p},{_v3(node['a'])},{_v3(node['b'])},{_f(node['ra'])},{_f(node['rb'])})"
+            elif t == "torus":
+                d = f"sdTorus({q},vec2({_f(node['R'])},{_f(node['r'])}))"
+            elif t == "box":
+                d = f"sdBox({q},{_v3(node['b'])},{_f(node.get('round', 0))})"
+            elif t == "chain":
+                pts, rad = node["pts"], node["radii"]
+                if len(pts) < 2 or len(pts) != len(rad) or len(pts) > 64:
+                    raise SceneError("chain: 2–64 puntos con un radio por punto")
+                parts = [f"sdRoundCone({p},{_v3(pts[i])},{_v3(pts[i + 1])},{_f(rad[i])},{_f(rad[i + 1])})" for i in range(len(pts) - 1)]
+                v = self.var(f"vec2({parts[0]},{mid})")
+                for x in parts[1:]:
+                    k = node.get("k", 0)
+                    v = self.var(f"SU({v},vec2({x},{mid}),{_f(k)})" if k else f"U({v},vec2({x},{mid}))")
+                return self.var(f"({tcond}) ? {v} : vec2(1e5,{mid})")
+            elif t == "lattice":
+                sp = _f(node["spacing"]); ex = node.get("extent", [40, 40])
+                d = (f"max(sdSphere(vec3(mod({p}.x+{sp}*0.5,{sp})-{sp}*0.5,{p}.y-({_f(node['y'])}),mod({p}.z+{sp}*0.5,{sp})-{sp}*0.5),"
+                     f"{_f(node['r'])}), max(abs({p}.x)-{_f(ex[0])}, abs({p}.z)-{_f(ex[1])}))")
+            elif t == "slab":
+                ex = node.get("extent", [40, 40])
+                d = f"sdBox({p}-vec3(0.0,{_f(node['y'])},0.0), vec3({_f(ex[0])},{_f(node['h'])},{_f(ex[1])}), {_f(node.get('round', 0.3))})"
+            v = self.var(f"vec2({d},{mid})")
+            return self.var(f"({tcond}) ? {v} : vec2(1e5,{mid})") if tcond != "true" else v
+        op = node.get("op")
+        if op not in OPS:
+            raise SceneError(f"operación '{op}' desconocida ({sorted(OPS)})")
+        if op == "instances":
+            g = node["group"]; kind = node.get("kind", "generic")
+            if kind not in KINDS:
+                raise SceneError(f"tipo de instancia '{kind}' desconocido ({sorted(KINDS)})")
+            cnt = int(node.get("max", 16))
+            if cnt < 1 or self.used_inst + cnt > MAXI:
+                raise SceneError(f"demasiadas instancias (máx. {MAXI} por escena)")
+            s0 = self.used_inst; self.used_inst += cnt
+            self.groups[g] = {"start": s0, "max": cnt, "kind": KINDS[kind], "mat": INDEX[mat],
+                              "mat2": INDEX[node.get("mat2", "pgc_nucleus")]}
+            acc = f"acc{self.n}"; self.n += 1
+            b = node.get("bound")  # esfera envolvente opcional del grupo: si p está lejos, no se recorren las instancias
+            pre = f"  vec2 {acc}=vec2(1e5,0.0);"
+            loop = f"for(int i={s0};i<{s0 + cnt};i++){{ {acc}=U({acc}, instCell({p},i,inclT)); }}"
+            if b:
+                bd = f"sdSphere({p}-{_v3(b[:3])},{_f(b[3])})"
+                self.lines.append(f"{pre} {{ float bd={bd}; if(bd>1.0) {acc}=vec2(bd,{INDEX[mat]}.0); else {{ {loop} }} }}")
+            else:
+                self.lines.append(f"{pre} {loop}")
+            return acc
+        kids = node.get("children", [])
+        if op in ("displace", "shell"):
+            if len(kids) != 1:
+                raise SceneError(f"{op} necesita exactamente un hijo")
+            c = self.emit(kids[0], mat, p)
+            if op == "displace":
+                amp, fr, spd = _f(node.get("amp", 1)), _f(node.get("freq", 0.1)), _f(node.get("speed", 0))
+                # el ruido sólo se evalúa cerca de la superficie (aceleración sin cambiar la forma)
+                return self.var(f"({c}.x>{amp}*3.0) ? {c} : vec2({c}.x+(fbm3({p}*{fr}+vec3(uTime*{spd}))-0.5)*2.0*{amp},{c}.y)")
+            return self.var(f"vec2(abs({c}.x)-{_f(node['t'])},{c}.y)")
+        if not kids:
+            raise SceneError(f"{op} sin hijos")
+        vs = [self.emit(k, mat, p) for k in kids]
+        if op in ("union", "group"):
+            v = vs[0]
+            for x in vs[1:]:
+                v = self.var(f"U({v},{x})")
+            return v
+        if op == "smooth":
+            v = vs[0]
+            for x in vs[1:]:
+                v = self.var(f"SU({v},{x},{_f(node.get('k', 2))})")
+            return v
+        if op == "subtract":
+            v = vs[0]
+            for x in vs[1:]:
+                v = self.var(f"SUB({v},{x},{_f(node.get('k', 0))})")
+            return v
+        if op == "intersect":
+            v = vs[0]
+            for x in vs[1:]:
+                v = self.var(f"INTR({v},{x})")
+            return v
+        if op == "nest":  # forma = primer hijo; material = el hijo interno más profundo que contiene a p
+            v = vs[0]
+            out = self.var(f"{v}")
+            for x in vs[1:]:
+                self.lines.append(f"  if({x}.x<0.0 && {v}.x<0.0) {out}.y={x}.y;")
+            return out
+        raise SceneError(op)
+
+
+def compile_scene(root, translucent):
+    g = Gen(set(translucent))
+    v = g.emit(root)
+    body = "\n".join(g.lines)
+    code = PRELUDE + "\nuniform float uTime;\n" + INSTANCE_FN.replace("MAXI", str(MAXI)) + \
+        f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
+    return code, g.groups, g.nodes

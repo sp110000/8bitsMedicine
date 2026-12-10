@@ -1,0 +1,67 @@
+{
+ "ss1": {
+  "travelling": {
+   "shimmer": 0.0235,
+   "moving": 0.193,
+   "shimmer_per_motion": 0.122,
+   "edge_density": 0.0774,
+   "colors": 99,
+   "ms_frame": 587,
+   "residual_compensated": 0.0046,
+   "flicker_compensated": 0.0001
+  },
+  "dolly": {
+   "shimmer": 0.0312,
+   "moving": 0.2161,
+   "shimmer_per_motion": 0.144,
+   "edge_density": 0.0876,
+   "colors": 114,
+   "ms_frame": 758,
+   "residual_compensated": 0.052,
+   "flicker_compensated": 0.0057
+  },
+  "seguimiento": {
+   "shimmer": 0.01,
+   "moving": 0.0963,
+   "shimmer_per_motion": 0.104,
+   "edge_density": 0.0678,
+   "colors": 107,
+   "ms_frame": 734,
+   "residual_compensated": 0.0219,
+   "flicker_compensated": 0.0016
+  }
+ },
+ "ss2": {
+  "travelling": {
+   "shimmer": 0.0238,
+   "moving": 0.1884,
+   "shimmer_per_motion": 0.126,
+   "edge_density": 0.0752,
+   "colors": 99,
+   "ms_frame": 2574,
+   "residual_compensated": 0.0373,
+   "flicker_compensated": 0.0246
+  },
+  "dolly": {
+   "shimmer": 0.0323,
+   "moving": 0.2176,
+   "shimmer_per_motion": 0.148,
+   "edge_density": 0.0918,
+   "colors": 115,
+   "ms_frame": 3171,
+   "residual_compensated": 0.0535,
+   "flicker_compensated": 0.0095
+  },
+  "seguimiento": {
+   "shimmer": 0.0084,
+   "moving": 0.0932,
+   "shimmer_per_motion": 0.09,
+   "edge_density": 0.0681,
+   "colors": 107,
+   "ms_frame": 3090,
+   "residual_compensated": 0.0445,
+   "flicker_compensated": 0.0109
+  }
+ },
+ "nota": "motor 2.5D (studio/cine), 36 fotogramas por movimiento, 540x960; flicker_compensated = parpadeo tras compensar exactamente la cámara. Decisión: SUPERSAMPLE=1 (ss2 no reduce el parpadeo y cuesta ~4x)."
+}

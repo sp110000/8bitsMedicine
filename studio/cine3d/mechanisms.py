@@ -1,0 +1,131 @@
+"""Mecanismos biológicos animados (V8.1): producen, para cada instante, las instancias de cada grupo.
+
+Son deterministas (semilla fija) para que un plano se pueda re-renderizar por segmentos y reanudar.
+Cada mecanismo declara los grupos que necesita; si la escena no los tiene, el director lo informa como
+capacidad faltante (no se sustituye por otra cosa).
+
+Los tiempos son CINEMATOGRÁFICOS: la migración de las CGP dura días y la señalización KIT segundos–minutos;
+el plano los comprime y el plan debe declararlo (rótulo «tiempo comprimido»).
+"""
+from __future__ import annotations
+import math
+import numpy as np
+
+
+def _smooth(x):
+    x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+
+
+def _polyline(pts, u):
+    """Punto y tangente en la fracción u ∈ [0,1] de una polilínea."""
+    P = np.asarray(pts, float); seg = np.linalg.norm(np.diff(P, axis=0), axis=1); L = seg.sum()
+    s = (u % 1.0) * L if u >= 0 else 0.0
+    for i, l in enumerate(seg):
+        if s <= l or i == len(seg) - 1:
+            f = min(1.0, s / max(l, 1e-6)); d = (P[i + 1] - P[i]) / max(l, 1e-6)
+            return P[i] + (P[i + 1] - P[i]) * f, d
+        s -= l
+    return P[-1], np.array([1.0, 0, 0])
+
+
+def tejido(p, t, groups):
+    """Escena histológica: lámina epitelial (epi), mesénquima estrellado disperso (mesen), CGP que migran
+    por una ruta (pgc) y eritrocitos que fluyen por un vaso (rbc)."""
+    rng = np.random.default_rng(int(p.get("seed", 3))); out = {}
+    if "epi" in groups:
+        ext = p.get("epi_extent", [44, 26]); y = float(p.get("epi_y", 0.0)); sp = float(p.get("epi_spacing", 3.2))
+        items = []
+        for i, x in enumerate(np.arange(-ext[0] / 2, ext[0] / 2 + 0.1, sp)):
+            for j, z in enumerate(np.arange(-ext[1] / 2, ext[1] / 2 + 0.1, sp)):
+                jit = rng.normal(0, 0.25, 3)
+                items.append({"pos": [x + jit[0] * 0.5, y + 0.15 * math.sin(x * 0.4 + z * 0.3 + t * 0.8), z + jit[2] * 0.5], "r": float(p.get("epi_r", 1.55)),
+                              "dir": [0, 1, 0], "phase": float(i + j)})
+        out["epi"] = items
+    if "mesen" in groups:
+        lo, hi = np.array(p.get("mesen_lo", [-24, -18, -14])), np.array(p.get("mesen_hi", [24, -4, 8]))
+        items = []
+        for k in range(int(p.get("n_mesen", 14))):
+            a = rng.uniform(lo, hi); ph = rng.uniform(0, 6.28)
+            items.append({"pos": (a + 0.3 * np.array([math.sin(t * 0.5 + ph), math.cos(t * 0.4 + ph), 0])).tolist(),
+                          "r": float(rng.uniform(1.2, 1.7)), "phase": ph})
+        out["mesen"] = items
+    if "pgc" in groups:
+        route = p.get("route", [[-26, -10, 4], [-8, -8, 2], [10, -6, 0], [26, -4, -2]])
+        n = int(p.get("n_pgc", 6)); speed = float(p.get("pgc_speed", 0.035)); items = []
+        for k in range(n):
+            u = (k / n) * 0.9 + t * speed * (0.8 + 0.4 * ((k * 37) % 7) / 7)
+            pos, d = _polyline(route, u)
+            off = np.array([math.sin(k * 2.3) * 4, math.cos(k * 1.7) * 2.2, math.sin(k * 3.1) * 4])
+            wob = 0.4 * np.array([math.sin(t * 1.3 + k), 0.5 * math.sin(t * 0.9 + 2 * k), math.cos(t * 1.1 + k)])
+            items.append({"pos": (pos + off + wob).tolist(), "r": 2.3, "dir": (d + 0.3 * wob).tolist(),
+                          "phase": float(k * 1.9), "mot": 0.75})
+        out["pgc"] = items
+    if "rbc" in groups:
+        path = p.get("vessel", [[-40, 6, -10], [0, 7, -12], [40, 6, -10]])
+        n = int(p.get("n_rbc", 12)); v = float(p.get("flow", 0.09)); items = []
+        for k in range(n):
+            pos, d = _polyline(path, (k / n + t * v) % 1.0)
+            off = np.array([0, math.sin(k * 2.1) * 1.0, math.cos(k * 1.3) * 1.0])
+            items.append({"pos": (pos + off).tolist(), "r": 0.95, "dir": [math.sin(k + t), 1.0, math.cos(k * 0.7)], "phase": float(k)})
+        out["rbc"] = items
+    return out
+
+
+def union_scf_kit(p, t, groups):
+    """SCF (dímero) se une a los dominios D1–D3 de dos KIT → dimerización del receptor → autofosforilación
+    de los dominios cinasa (partículas de fosfato emisivas) → señal intracelular (partículas que descienden).
+    Fases (s, relativas al plano): llegada [0, t_union], dimerización [t_union, t_dim], fosforilación
+    [t_dim, t_fos], señal [t_fos, …]. Topología según estructuras cristalográficas KIT–SCF (Yuzawa et al., 2007)."""
+    tu, td, tf = float(p.get("t_union", 2.0)), float(p.get("t_dim", 3.0)), float(p.get("t_fos", 3.8))
+    r = float(p.get("r_kit", 1.3)); rng = np.random.default_rng(int(p.get("seed", 11))); out = {}
+    pairs = p.get("pairs", [[-5, 0], [9, -6], [-14, -9], [16, -14], [-2, -15]])
+    focus = 0  # el par 0 es el foco del plano
+    kit, lig, pho, sig = [], [], [], []
+    for k, (x, z) in enumerate(pairs):
+        delay = 0.0 if k == focus else 0.6 + 0.5 * k
+        a_dim = _smooth((t - td - delay) / max(0.1, td - tu))  # 0→1 acercamiento
+        gap = 3.6 - 1.6 * a_dim
+        bound = t > tu + delay
+        for s in (-1, 1):
+            tilt = 0.0 if not bound else -s * 0.5 * a_dim
+            kit.append({"pos": [x + s * gap / 2, 0.0, z], "r": r, "dir": [0, 1, 0], "phase": float(k * 2 + (s > 0)),
+                        "state": tilt})
+        # ligando: desciende con trayectoria browniana amortiguada hasta el sitio de unión entre ambos receptores
+        y_site = r * 3.9
+        start = np.array([x + 6 * math.sin(k * 1.7), 16.0 + 2 * k, z + 5 * math.cos(k * 2.3)])
+        site = np.array([x, y_site, z])
+        u = _smooth((t - delay * 0.5) / max(0.1, tu))
+        jit = (1 - u) * 0.8 * np.array([math.sin(t * 3.1 + k), math.sin(t * 2.3 + 2 * k), math.cos(t * 2.7 + k)])
+        lig.append({"pos": (start + (site - start) * u + jit).tolist(), "r": 1.15, "dir": [0, 1, 0], "phase": float(k)})
+        # fosforilación: tirosinas en los dominios cinasa (debajo de la membrana)
+        a_f = _smooth((t - tf - delay) / 0.6)
+        if a_f > 0.02:
+            for s in (-1, 1):
+                for j in range(2):
+                    base = np.array([x + s * (gap / 2 + 0.9), -r * (1.6 + j * 0.9), z + (0.8 if j else -0.8)])
+                    pho.append({"pos": base.tolist(), "r": 0.55 * a_f, "phase": float(j), "state": 0.6 + 0.4 * math.sin(t * 6 + j + k)})
+        # señal: partículas que parten de los dominios cinasa hacia el citoplasma
+        if t > tf + delay + 0.3:
+            for j in range(4):
+                ph = (t - tf - delay - 0.3) * 0.45 + j * 0.25
+                f = ph % 1.0
+                q = np.array([x + math.sin(j * 2.1 + k) * (2 + 6 * f), -r * 3.2 - 14 * f, z + math.cos(j * 1.7 + k) * (2 + 6 * f)])
+                sig.append({"pos": q.tolist(), "r": 0.5 * (1 - 0.5 * f), "phase": float(j), "state": 1.0})
+    if "kit" in groups: out["kit"] = kit
+    if "scf" in groups: out["scf"] = lig
+    if "pho" in groups: out["pho"] = pho
+    if "sig" in groups: out["sig"] = sig
+    return out
+
+
+def ninguno(p, t, groups):
+    return {}
+
+
+MECHANISMS = {
+    "tejido": dict(fn=tejido, groups=["epi", "mesen", "pgc", "rbc"], scale="celular/histológica",
+                   description="lámina epitelial, mesénquima estrellado, CGP migrando por una ruta, eritrocitos en flujo"),
+    "union_scf_kit": dict(fn=union_scf_kit, groups=["kit", "scf", "pho", "sig"], scale="molecular",
+                          description="unión SCF–KIT, dimerización, autofosforilación y señal intracelular"),
+    "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas"),
+}

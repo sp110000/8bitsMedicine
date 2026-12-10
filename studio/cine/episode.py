@@ -16,6 +16,20 @@ from .worlds import WORLDS
 from . import geom as G
 
 
+SUPERSAMPLE = 1  # V8.1: pixelización por cobertura (ver raster.Canvas.downsample)
+
+
+class _Scaled:
+    """Vista supermuestreada vista desde la rejilla final (para anclar rótulos e informes)."""
+    def __init__(self, v, k):
+        self.v, self.k = v, k
+        self.cx, self.cy, self.z = v.cx, v.cy, v.z / k
+
+    def s(self, x, y, par=1.0):
+        a, b = self.v.s(x, y, par)
+        return np.asarray(a) / self.k, np.asarray(b) / self.k
+
+
 def _scene_tl(tl, k):
     s = dict(tl["scenes"][k]); s["end"] = tl["scenes"][k + 1]["start"] if k + 1 < len(tl["scenes"]) else tl["duration"]
     return s
@@ -71,10 +85,13 @@ class CineEpisode(Episode):
     def draw_scene(self, k, t):
         W = self.worlds[k]
         x, y, z = self.cams[k].at(t)
-        view = View(self.aw, self.ah, x, y, z * self.aw / 540.0)  # el encuadre no depende de la resolución interna
-        cv = Canvas(self.aw, self.ah, view.dither_offset)
+        ss = int(self.doc.get("output", {}).get("supersample", SUPERSAMPLE))
+        view = View(self.aw * ss, self.ah * ss, x, y, z * self.aw * ss / 540.0)  # encuadre independiente de la resolución
+        cv = Canvas(self.aw * ss, self.ah * ss, view.dither_offset, ss=ss)
         cv.dither = float(self.doc.get("output", {}).get("dither", 0.0))
         W.draw(cv, view, t)
+        cv = cv.downsample()
+        view = _Scaled(view, ss)
         # viñeta cinematográfica (en niveles de luz → sigue cuantizada a la paleta)
         if not hasattr(self, "_vig"):
             yy, xx = np.mgrid[0:self.ah, 0:self.aw]

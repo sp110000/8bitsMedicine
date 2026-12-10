@@ -393,6 +393,75 @@ def diagnose(timeout=120):
     return rep
 
 
+ACCEPTANCE_DIR = ".aceptacion_drive"
+CRITERIA = ("montaje_real", "autenticacion_api", "subida_efectiva", "id_autentico", "sha256_integro",
+            "enlace_permanente", "recuperacion_tras_reinicio")
+
+
+def _boot_id():
+    try:
+        return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    except OSError:
+        return None
+
+
+def acceptance(phase="escribir", timeout=180):
+    """Prueba de ACEPTACIÓN de Drive en dos fases, con criterios explícitos (V8.1).
+
+    fase «escribir» (sesión 1 de Colab): escribe un archivo de aceptación (no se borra), espera su ID auténtico,
+    lo verifica por la API (tamaño + SHA-256), obtiene su enlace permanente y lo anota en un registro.
+    fase «recuperar» (sesión 2, DESPUÉS de reiniciar el entorno de ejecución de Colab): lee el registro, comprueba
+    que la máquina/sesión es otra (boot_id), que el archivo sigue allí con el mismo ID y SHA-256 y que la API lo
+    confirma. Sólo si TODOS los criterios pasan, la persistencia real queda aceptada.
+    Un directorio local o BITS_STORAGE_DIR nunca pasa «montaje_real»."""
+    res = {c: None for c in CRITERIA}; rep = {"phase": phase, "criteria": res, "backend": backend_name(), "detail": []}
+    r = root()
+    res["montaje_real"] = rep["backend"] == "drive" and DRIVE_MOUNT.is_dir()
+    res["autenticacion_api"] = _Drive.svc() is not None
+    if not res["montaje_real"]:
+        rep["detail"].append("no hay Google Drive montado (una carpeta local no cuenta)")
+        rep["accepted"] = False; return rep
+    reg_dir = r / ACCEPTANCE_DIR; reg_dir.mkdir(parents=True, exist_ok=True); reg = reg_dir / "registro.json"
+    if phase == "escribir":
+        f = reg_dir / f"aceptacion_{time.strftime('%Y%m%d_%H%M%S')}.txt"
+        f.write_text(f"8bitsMedicine · prueba de aceptación de Drive · {time.time()} · {os.urandom(8).hex()}\n", encoding="utf-8")
+        h, n = sha256(f), f.stat().st_size
+        t0 = time.time(); fid = drive_id(f, timeout=timeout); rep["sync_seconds"] = round(time.time() - t0, 1)
+        res["subida_efectiva"] = res["id_autentico"] = valid_drive_id(fid)
+        v = verify_remote(fid, h, n) if fid else {"ok": False, "reason": "sin_id"}
+        rep["remote_check"] = v; res["sha256_integro"] = bool(v.get("ok"))
+        lk = links(fid, "drive_api_verified" if v.get("ok") else None); rep["links"] = lk
+        res["enlace_permanente"] = bool(lk.get("view_url"))
+        rec = {"file": f.name, "id": fid, "sha256": h, "bytes": n, "written_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "boot_id": _boot_id(), "phase1_ok": all(res[c] for c in CRITERIA[:-1])}
+        prev = json.loads(reg.read_text(encoding="utf-8")) if reg.exists() else []
+        reg.write_text(json.dumps(prev + [rec], indent=2), encoding="utf-8")
+        rep["record"] = rec
+        rep["next"] = "Reinicia el entorno de ejecución de Colab (o ábrelo otro día) y ejecuta acceptance('recuperar')."
+        rep["accepted"] = False  # sólo la fase 2 puede aceptar
+        return rep
+    if not reg.exists():
+        rep["detail"].append("no hay registro de la fase «escribir»"); rep["accepted"] = False; return rep
+    recs = [x for x in json.loads(reg.read_text(encoding="utf-8")) if x.get("phase1_ok")]
+    if not recs:
+        rep["detail"].append("ninguna fase «escribir» completó sus criterios"); rep["accepted"] = False; return rep
+    rec = recs[-1]; f = reg_dir / rec["file"]; rep["record"] = rec
+    same_boot = rec.get("boot_id") and rec["boot_id"] == _boot_id()
+    if same_boot:
+        rep["detail"].append("misma sesión/máquina que la fase 1: reinicia el entorno de ejecución antes de recuperar")
+    ok_local = f.exists() and sha256(f) == rec["sha256"]
+    fid_now = drive_id(f, timeout=30) if f.exists() else None
+    v = verify_remote(rec["id"], rec["sha256"], rec["bytes"])
+    rep["remote_check"] = v
+    res["subida_efectiva"] = ok_local
+    res["id_autentico"] = valid_drive_id(rec["id"]) and fid_now == rec["id"]
+    res["sha256_integro"] = bool(v.get("ok"))
+    res["enlace_permanente"] = bool(links(rec["id"], "drive_api_verified" if v.get("ok") else None).get("view_url"))
+    res["recuperacion_tras_reinicio"] = bool(ok_local and v.get("ok") and not same_boot)
+    rep["accepted"] = all(res.values())
+    return rep
+
+
 def verify(production_id=None, version=None, path=None, timeout=60):
     """Re-verifica una versión ya guardada (p. ej., cuando el montaje terminó de subirla)."""
     r = root()

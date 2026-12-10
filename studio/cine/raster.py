@@ -22,8 +22,9 @@ DITHER = 0.0  # amplitud del tramado ordenado (0 = bandas de paleta limpias; 0,9
 
 
 class Canvas:
-    def __init__(self, w, h, dither_offset=(0, 0)):
+    def __init__(self, w, h, dither_offset=(0, 0), ss=1):
         self.w, self.h = w, h
+        self.ss = ss  # factor de supermuestreo: los parámetros en píxeles (bisel, sombra, contorno) se escalan
         self.mat = np.full((h, w), INDEX["void"], np.int16)
         self.lev = np.zeros((h, w), np.float32)        # nivel de luz 0..1
         self.edge = np.zeros((h, w), np.int8)          # 1 = contorno oscuro, 2 = contorno de luz (rim)
@@ -53,6 +54,8 @@ class Canvas:
             return
         x0, y0, x1, y1 = box
         m = INDEX[material]; dif, has_out, wrap, em = PROPS[m]
+        k = self.ss
+        bevel, shadow = bevel * k, shadow * k
         zr = self.z[y0:y1, x0:x1]
         vis = mask & (zr <= z)
         if not vis.any():
@@ -80,7 +83,7 @@ class Canvas:
         if flat:
             nx = np.zeros_like(h); ny = np.zeros_like(h); nz = np.ones_like(h)
         else:
-            gy, gx = np.gradient(h * bevel * 0.9)
+            gy, gx = np.gradient(h * bevel * 0.9 / k)
             nz = np.ones_like(h); n = np.sqrt(gx * gx + gy * gy + 1)
             nx, ny, nz = -gx / n, -gy / n, nz / n
         ndl = nx * KEY[0] + ny * KEY[1] + nz * KEY[2]
@@ -90,7 +93,7 @@ class Canvas:
             base = base * 0.4 + level * 0.6 if dif > 0 else np.full_like(h, level)
         if detail is not None:
             base = base + detail
-        rimt = np.clip(nx * RIM[0] + ny * RIM[1], 0, 1) * (d <= 1.5) * rim
+        rimt = np.clip(nx * RIM[0] + ny * RIM[1], 0, 1) * (d <= 1.5 * k) * rim
         lev = np.clip(base + rimt * 0.6, 0, 1)
         sl = (slice(y0, y1), slice(x0, x1))
         self.mat[sl][vis] = m
@@ -98,13 +101,42 @@ class Canvas:
         self.z[sl][vis] = z + h[vis] * 0.01
         self.emit[sl][vis] = max(em, emit)
         if outline and has_out:
-            border = vis & (d <= 1.0)
+            border = vis & (d <= 1.0 * k)
             e = self.edge[sl]
             e[vis] = 0
             e[border & (ndl < 0.35)] = 1
             e[border & (rimt > 0.25)] = 2
         if eid:
             self.ids[eid] = (x0, y0, x1, y1)
+
+    # ------------------------------------------------------------------ supermuestreo
+    def downsample(self):
+        """V8.1 — pixelización temporalmente coherente. Reduce un lienzo supermuestreado (ss×ss) a la rejilla
+        final por COBERTURA: material = el mayoritario del bloque; nivel de luz = media de las muestras de ese
+        material; contorno si alguna muestra es contorno; emisión media. Así un borde o una textura que se
+        desplaza una fracción de píxel cambia el nivel de forma gradual (umbral cruzado una sola vez) en vez de
+        alternar valores (A→B→A)."""
+        k = self.ss
+        if k == 1:
+            return self
+        h, w = self.h // k, self.w // k
+        out = Canvas(w, h, (0, 0), 1)
+        M = self.mat[:h * k, :w * k].reshape(h, k, w, k).transpose(0, 2, 1, 3).reshape(h, w, k * k)
+        L = self.lev[:h * k, :w * k].reshape(h, k, w, k).transpose(0, 2, 1, 3).reshape(h, w, k * k)
+        cnt = (M[..., :, None] == M[..., None, :]).sum(-1)          # votos de cada muestra
+        best = np.take_along_axis(M, cnt.argmax(-1)[..., None], -1)[..., 0]
+        same = M == best[..., None]
+        out.mat = best.astype(np.int16)
+        out.lev = ((L * same).sum(-1) / np.maximum(1, same.sum(-1))).astype(np.float32)
+        E = self.edge[:h * k, :w * k].reshape(h, k, w, k).transpose(0, 2, 1, 3).reshape(h, w, k * k)
+        out.edge = np.where((E == 1).any(-1), 1, np.where((E == 2).sum(-1) * 2 >= k * k, 2, 0)).astype(np.int8)
+        out.emit = self.emit[:h * k, :w * k].reshape(h, k, w, k).mean((1, 3)).astype(np.float32)
+        out.z = self.z[:h * k, :w * k].reshape(h, k, w, k).max((1, 3))
+        out.dither = self.dither; out.ids = {i: tuple(v / k for v in b) for i, b in self.ids.items()}
+        ox, oy = getattr(self, "_doff", (0, 0))
+        yy, xx = np.mgrid[0:h, 0:w]
+        out.bayer = BAYER4[(yy + oy) % 4, (xx + ox) % 4]
+        return out
 
     # ------------------------------------------------------------------ salida
     def resolve(self, fog=None):

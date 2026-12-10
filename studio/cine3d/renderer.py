@@ -1,0 +1,285 @@
+"""Trazado de rayos SDF con ModernGL + pipeline de píxel 8bitsMedicine.
+
+GPU si existe (EGL); en CPU con Mesa llvmpipe. La salida del shader NO es color: es, por píxel,
+(nivel de luz, material, profundidad, borde). El color sale de las rampas de paleta del «look» elegido:
+así la imagen es píxel-arte nítido con una paleta controlada, no un render 3D genérico.
+"""
+from __future__ import annotations
+import math
+import numpy as np
+import cv2
+from .looks import palette, LOOKS, NAMES, INDEX, BASE
+from .sdf import compile_scene, MAXI
+
+_CTX = None
+# materiales que se ven a través (translucidez real, 2 pasadas); el resto sólo tiene luz envolvente (SSS aprox.)
+SEE_THROUGH = {"amnion": 0.8, "pgc": 0.5, "endothelium": 0.55}
+
+
+_GL_EXEC = None
+
+
+def gl_thread(fn, *a, **k):
+    """Ejecuta fn en el hilo GL único del proceso. Un contexto OpenGL/EGL es «actual» sólo en el hilo que lo creó;
+    el servidor MCP atiende cada petición en un hilo distinto, así que todo el trabajo 3D pasa por aquí."""
+    global _GL_EXEC
+    import threading
+    if _GL_EXEC is None:
+        from concurrent.futures import ThreadPoolExecutor
+        _GL_EXEC = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gl")
+        _GL_EXEC.submit(lambda: setattr(threading.current_thread(), "_bits_gl", True)).result()
+    if getattr(threading.current_thread(), "_bits_gl", False):
+        return fn(*a, **k)
+    return _GL_EXEC.submit(fn, *a, **k).result()
+
+
+def context():
+    global _CTX
+    if _CTX is None:
+        import moderngl
+        try:
+            _CTX = moderngl.create_standalone_context(backend="egl")
+        except Exception:
+            _CTX = moderngl.create_standalone_context()
+    return _CTX
+
+
+def gl_info():
+    try:
+        c = context(); return {"renderer": c.info["GL_RENDERER"], "version": c.info["GL_VERSION"],
+                               "gpu": "llvmpipe" not in c.info["GL_RENDERER"].lower()}
+    except Exception as e:
+        return {"renderer": None, "error": str(e)[:200], "gpu": False}
+
+
+VERT = """#version 330
+in vec2 in_pos; out vec2 uv; void main(){ uv = in_pos*0.5+0.5; gl_Position = vec4(in_pos,0.0,1.0); }"""
+
+FRAG = """#version 330
+in vec2 uv; out vec4 frag;
+uniform vec2 uRes; uniform vec3 uEye; uniform vec3 uTarget; uniform float uFov; uniform float uRoll; uniform vec3 uUp;
+uniform vec3 uKey; uniform vec3 uFill; uniform float uKeyI; uniform float uFillI; uniform float uRimI;
+uniform float uAmb; uniform float uFog; uniform float uShK; uniform float uFar; uniform float uDetail;
+uniform vec4 uCut; uniform float uCutOn;
+uniform float uTrans[NMAT]; uniform float uWrap[NMAT]; uniform float uEmit[NMAT];
+SCENE
+vec2 map(vec3 p, bool inclT){ vec2 r = mapS(p, inclT);
+  if(uCutOn>0.5){ float c = dot(p,uCut.xyz)-uCut.w; if(c>r.x) r = vec2(c, r.y); } return r; }
+vec3 nrm(vec3 p, bool inclT, float e){ vec2 k=vec2(1.0,-1.0)*e;
+  return normalize(k.xyy*map(p+k.xyy,inclT).x + k.yyx*map(p+k.yyx,inclT).x + k.yxy*map(p+k.yxy,inclT).x + k.xxx*map(p+k.xxx,inclT).x); }
+vec2 march(vec3 ro, vec3 rd, bool inclT, float tmin){ float t=tmin; float m=-1.0;
+  for(int i=0;i<STEPS;i++){ vec3 p=ro+rd*t; vec2 h=map(p,inclT); if(abs(h.x)<0.0007*t){ m=h.y; break; }
+    t+=h.x*0.9; if(t>uFar) break; } return vec2(t, m); }
+float shadow(vec3 ro, vec3 rd){ float res=1.0; float t=0.05*length(ro-uEye)*0.02+0.02;
+  for(int i=0;i<24;i++){ float h=map(ro+rd*t,false).x; res=min(res, uShK*h/t); t+=clamp(h,0.02,2.0); if(res<0.02||t>40.0) break; }
+  return clamp(res,0.0,1.0); }
+float ao(vec3 p, vec3 n, float s){ float o=0.0; float w=1.0; for(int i=1;i<=4;i++){ float h=s*float(i); o+=w*(h-map(p+n*h,false).x); w*=0.6; }
+  return clamp(1.0-o*1.4/s,0.0,1.0); }
+vec2 shade(vec3 p, vec3 n, vec3 rd, int m, float dist){
+  float tr=uWrap[m]; vec3 k=normalize(uKey);
+  float w=tr*0.7; float df=clamp((dot(n,k)+w)/(1.0+w),0.0,1.0);
+  float sh= df>0.0 ? shadow(p+n*0.01*dist*0.05+n*0.02, k) : 0.0;
+  float a=ao(p,n,0.01*dist+0.05);
+  float fl=max(dot(n,normalize(uFill)),0.0)*uFillI;
+  float fres=pow(1.0-max(dot(n,-rd),0.0),3.0);
+  float rim=fres*uRimI*(0.4+0.6*max(dot(-rd,k)*-1.0+0.5,0.0));
+  float sss=pow(clamp(dot(rd,k),0.0,1.0),3.0)*tr*0.45;
+  float det=(fbm3(p*uDetail*1.7)-0.5)*0.10;
+  float lev=(uAmb + df*sh*uKeyI*0.85 + fl + sss)*(0.55+0.45*a) + det + rim*0.35 + uEmit[m]*0.45;
+  return vec2(lev, rim); }
+void main(){
+  vec2 q=(uv*uRes-0.5*uRes)/(0.5*uRes.y);
+  vec3 fw=normalize(uTarget-uEye); vec3 r0=normalize(cross(fw,normalize(uUp))); vec3 u0=cross(r0,fw);
+  vec3 rt=cos(uRoll)*r0+sin(uRoll)*u0; vec3 u2=cos(uRoll)*u0-sin(uRoll)*r0;
+  float f=1.0/tan(radians(uFov)*0.5);
+  vec3 rd=normalize(q.x*rt + q.y*u2 + f*fw);
+  vec2 h=march(uEye, rd, true, 0.05);
+  float lev; float mat; float rim=0.0; float t=h.x;
+  if(h.y<0.0){ mat=float(BGID); lev=0.18+0.25*fbm3(rd*3.0+vec3(0.0,0.0,uTime*0.02)); t=uFar;
+     lev+=pow(clamp(dot(rd,normalize(uKey)),0.0,1.0),6.0)*0.25; }
+  else {
+    int m=int(h.y+0.5); vec3 p=uEye+rd*h.x; vec3 n=nrm(p,true,0.0005*h.x+0.002);
+    vec2 s=shade(p,n,rd,m,h.x); lev=s.x; rim=s.y; mat=h.y;
+    float tr=uTrans[m];
+    if(tr>0.0){ // translúcido: lo que hay detrás (sólo opacos)
+      vec2 h2=march(uEye, rd, false, h.x);
+      float fres=pow(1.0-max(dot(n,-rd),0.0),2.0);
+      float alpha=clamp((1.0-tr)+tr*fres*1.2,0.0,1.0);
+      float blev=0.18; float bmat=float(BGID);
+      if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=nrm(p2,false,0.0005*h2.x+0.002);
+        blev=shade(p2,n2,rd,m2,h2.x).x; bmat=h2.y; }
+      if(alpha>=0.5){ lev=mix(blev*0.85, lev, alpha); }
+      else { mat=bmat; lev=mix(blev, lev, alpha)+0.05; rim*=0.5; t=h2.y>=0.0?h2.x:uFar; }
+    }
+    float fo=1.0-exp(-t*uFog);
+    float bgl=0.18+0.25*fbm3(rd*3.0);
+    lev=mix(lev, bgl, fo);
+    if(fo>0.7) mat=float(BGID);
+  }
+  frag=vec4(lev, mat, t, rim);
+}
+"""
+
+
+class Renderer3D:
+    """Compila una escena (nodo raíz de datos) y la dibuja con cámaras/estado por fotograma."""
+
+    def __init__(self, scene_root, w=540, h=960, look="atlas", ss=2, steps=110):
+        self.w, self.h, self.ss, self.look = w, h, ss, look
+        self.lut, self.levels, self.props = palette(look)
+        trans = sorted(SEE_THROUGH)
+        code, self.groups, self.nodes = compile_scene(scene_root, trans)
+        src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("BGID", str(INDEX["bg"])) \
+                  .replace("STEPS", str(int(steps)))
+        ctx = context()
+        self.prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
+        vbo = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
+        self.vao = ctx.vertex_array(self.prog, [(vbo, "2f", "in_pos")])
+        W, H = w * ss, h * ss
+        self.tex = ctx.texture((W, H), 4, dtype="f4")
+        self.fbo = ctx.framebuffer(color_attachments=[self.tex])
+        self.W, self.H = W, H
+        L = LOOKS[look]
+        self._set("uRes", (float(W), float(H)))
+        self._set("uKey", tuple(L["key"])); self._set("uFill", tuple(L["fill"]))
+        for k, u in (("key_i", "uKeyI"), ("fill_i", "uFillI"), ("rim_i", "uRimI"), ("ambient", "uAmb"), ("shadow_k", "uShK")):
+            self._set(u, float(L[k]))
+        self._set("uTrans", [float(SEE_THROUGH.get(n, 0.0)) for n in NAMES])
+        self._set("uWrap", [float(BASE[n][1]) for n in NAMES])
+        self._set("uEmit", [float(BASE[n][2]) * L["emissive_boost"] for n in NAMES])
+        self.fog_base = L["fog"]; self.contrast = L["contrast"]
+        self.inst = np.zeros((4, MAXI, 4), np.float32); self.inst[3, :, 3] = 1.0  # todas ocultas
+
+    def _set(self, name, v):
+        if name in self.prog:
+            self.prog[name].value = v
+
+    def set_instances(self, group, items):
+        """items: lista de dicts {pos, r, dir, phase, mot, div, apo, state}; se ocultan las sobrantes."""
+        g = self.groups.get(group)
+        if g is None:
+            raise KeyError(f"grupo de instancias '{group}' no existe en la escena")
+        s0, mx = g["start"], g["max"]
+        self.inst[3, s0:s0 + mx, 3] = 1.0
+        for j, it in enumerate(items[:mx]):
+            i = s0 + j
+            self.inst[0, i] = [*it["pos"], it.get("r", 1.0)]
+            self.inst[1, i] = [*it.get("dir", (1, 0, 0)), it.get("phase", j * 1.7)]
+            self.inst[2, i] = [it.get("mot", 0.3), it.get("div", 0.0), it.get("apo", 0.0), it.get("state", 0.0)]
+            self.inst[3, i] = [g["kind"], it.get("mat", g["mat"]), it.get("mat2", g["mat2"]), 0.0]
+
+    def render(self, t, eye, target, fov=40.0, roll=0.0, cut=None, fog=None, far=400.0, detail=0.5, up=(0.0, 1.0, 0.0), key=None):
+        self._set("uKey", tuple(map(float, key)) if key is not None else tuple(LOOKS[self.look]["key"]))
+        self._set("uUp", tuple(map(float, up)))
+        self._set("uTime", float(t)); self._set("uEye", tuple(map(float, eye))); self._set("uTarget", tuple(map(float, target)))
+        self._set("uFov", float(fov)); self._set("uRoll", float(roll)); self._set("uFar", float(far))
+        self._set("uFog", float(self.fog_base if fog is None else fog)); self._set("uDetail", float(detail))
+        if cut is not None:
+            self._set("uCut", tuple(map(float, cut))); self._set("uCutOn", 1.0)
+        else:
+            self._set("uCutOn", 0.0)
+        for k, nm in enumerate(("uI0", "uI1", "uI2", "uI3")):
+            if nm in self.prog:
+                self.prog[nm].write(self.inst[k].tobytes())
+        self.fbo.use(); self.vao.render(mode=0x0005)  # TRIANGLE_STRIP
+        raw = np.frombuffer(self.fbo.read(components=4, dtype="f4"), np.float32).reshape(self.H, self.W, 4)[::-1]
+        return self.pixelize(raw)
+
+    # ------------------------------------------------------------------ píxel
+    def pixelize(self, raw):
+        """Buffers de alta resolución → rejilla final por cobertura → rampas de paleta + contornos."""
+        k = self.ss; h, w = self.h, self.w
+        lev, mat, dep, rim = raw[..., 0], np.rint(raw[..., 1]).astype(np.int16), raw[..., 2], raw[..., 3]
+        mat = np.clip(mat, 0, len(NAMES) - 1)
+        # contornos en alta resolución: discontinuidad de profundidad o de material (sólo el lado cercano)
+        edge = np.zeros(mat.shape, bool)
+        for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            m2 = np.roll(mat, (dy, dx), (0, 1)); d2 = np.roll(dep, (dy, dx), (0, 1))
+            edge |= ((np.abs(d2 - dep) > 0.08 * dep) & (dep < d2)) | ((m2 != mat) & (dep <= d2))
+        edge &= self.props[mat, 2] > 0
+        # cobertura k×k
+        def blocks(a):
+            return a[:h * k, :w * k].reshape(h, k, w, k).transpose(0, 2, 1, 3).reshape(h, w, k * k)
+        M, L, E, R = blocks(mat), blocks(lev), blocks(edge), blocks(rim)
+        if k > 1:
+            cnt = (M[..., :, None] == M[..., None, :]).sum(-1)
+            best = np.take_along_axis(M, cnt.argmax(-1)[..., None], -1)[..., 0]
+            same = M == best[..., None]
+            lv = (L * same).sum(-1) / np.maximum(1, same.sum(-1))
+            ed = E.sum(-1) * 2 >= k * k - 1
+            rm = R.mean(-1)
+        else:
+            best, lv, ed, rm = M[..., 0], L[..., 0], E[..., 0], R[..., 0]
+        lv = np.clip((lv - 0.45) * self.contrast + 0.45, 0, 1)
+        n = self.levels[best].astype(np.float32)
+        q = np.clip(np.floor(lv * n), 0, n - 1).astype(np.int16)
+        q[(rm > 0.55) & ~ed] = np.minimum(q[(rm > 0.55) & ~ed] + 1, (n - 1)[(rm > 0.55) & ~ed].astype(np.int16))
+        q[ed] = 0
+        img = self.lut[best, q]
+        # halo de emisión cuantizado (sin difuminar bordes: se suma en pasos)
+        em = self.props[best, 1] * (lv > 0.5)
+        if em.max() > 0:
+            g = cv2.GaussianBlur(em.astype(np.float32), (0, 0), 5) * 0.9
+            g = np.floor(g * 5 + 0.5) / 5
+            img = np.clip(img.astype(np.int16) + (g[..., None] * np.array([90, 100, 70])).astype(np.int16), 0, 255).astype(np.uint8)
+        self.last = {"mat": best, "lev": lv, "edge": ed}
+        return img
+
+
+def look_at_orbit(target, dist, yaw, pitch):
+    """Posición de cámara en órbita alrededor de un objetivo (grados)."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    return [target[0] + dist * math.cos(p) * math.sin(y), target[1] + dist * math.sin(p), target[2] + dist * math.cos(p) * math.cos(y)]
+
+
+SLICE = """#version 330
+in vec2 uv; out vec4 frag;
+uniform vec3 uLo; uniform vec3 uHi; uniform float uZ; uniform float uDetail;
+uniform float uTrans[NMAT]; uniform float uWrap[NMAT]; uniform float uEmit[NMAT];
+SCENE
+void main(){ vec3 p=vec3(mix(uLo.x,uHi.x,uv.x), mix(uLo.y,uHi.y,uv.y), uZ); vec2 h=mapS(p,true); frag=vec4(h.x,h.y,0.0,1.0); }"""
+
+
+def sample_volume(scene_root, lo, hi, n=128, t=0.0):
+    """Evalúa la SDF compuesta en una rejilla n³ (por cortes, en GL). Devuelve (dist[z,y,x], mat[z,y,x])."""
+    code, groups, _ = compile_scene(scene_root, sorted(SEE_THROUGH))
+    src = SLICE.replace("SCENE", code).replace("NMAT", str(len(NAMES)))
+    ctx = context(); prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
+    vbo = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
+    vao = ctx.vertex_array(prog, [(vbo, "2f", "in_pos")])
+    tex = ctx.texture((n, n), 4, dtype="f4"); fbo = ctx.framebuffer(color_attachments=[tex])
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    prog["uLo"].value = tuple(lo); prog["uHi"].value = tuple(hi)
+    if "uTime" in prog: prog["uTime"].value = float(t)
+    for nm in ("uI0", "uI1", "uI2", "uI3"):
+        if nm in prog:
+            z = np.zeros((MAXI, 4), np.float32)
+            if nm == "uI3": z[:, 3] = 1.0
+            prog[nm].write(z.tobytes())
+    D = np.zeros((n, n, n), np.float32); M = np.zeros((n, n, n), np.int16)
+    for k, z in enumerate(np.linspace(lo[2], hi[2], n)):
+        prog["uZ"].value = float(z); fbo.use(); vao.render(mode=0x0005)
+        a = np.frombuffer(fbo.read(components=4, dtype="f4"), np.float32).reshape(n, n, 4)
+        D[k] = a[..., 0]; M[k] = np.round(a[..., 1]).astype(np.int16)
+    for o in (fbo, tex, vao, vbo, prog): o.release()
+    return D, M
+
+
+def export_obj(scene_root, path, lo, hi, n=160):
+    """SDF → malla OBJ por material (marching cubes). Para Blender, visores web o impresión 3D."""
+    from skimage.measure import marching_cubes
+    D, M = sample_volume(scene_root, lo, hi, n)
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float); step = (hi - lo) / (n - 1)
+    v, f, nn, _ = marching_cubes(D, 0.0, spacing=(step[2], step[1], step[0]))
+    v = v[:, ::-1] + lo  # (z,y,x) → (x,y,z)
+    idx = np.clip(np.round((v - lo) / step).astype(int), 0, n - 1)
+    vm = M[idx[:, 2], idx[:, 1], idx[:, 0]]
+    fm = vm[f[:, 0]]
+    with open(path, "w") as fh:
+        fh.write("# 8bitsMedicine cine3d SDF export\n")
+        for p in v: fh.write(f"v {p[0]:.4f} {p[1]:.4f} {p[2]:.4f}\n")
+        for m in np.unique(fm):
+            name = NAMES[m] if 0 <= m < len(NAMES) else "skin"
+            fh.write(f"usemtl {name}\n")
+            for a, b, c in f[fm == m]: fh.write(f"f {c+1} {b+1} {a+1}\n")
+    return {"vertices": int(len(v)), "faces": int(len(f)), "materials": sorted({NAMES[m] for m in np.unique(fm) if 0 <= m < len(NAMES)})}
