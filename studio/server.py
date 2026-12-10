@@ -6,28 +6,45 @@ POST /api/say               {text, voice, speed} → {wav, mp3, marks}
 POST /api/produce           {project, video} → {job}
 GET  /api/jobs/<id>         estado + log + resultados
 GET  /api/projects          proyectos de ejemplo en projects/
-GET  /out/<ruta>            archivos generados (wav, mp3, mp4, srt, json)"""
+GET  /out/<ruta>            archivos generados (wav, mp3, mp4, srt, json)
+GET  /api/bioscenes         episodios BioScene en projects/
+POST /api/bioscene/validate {doc} → {problems}
+POST /api/bioscene/frame    {doc, t} → PNG de previsualización
+POST /api/bioscene/produce  {doc, quality: preview|final} → {job}
+
+Seguridad: toda ruta /api y /out exige el token (cabecera X-Token o ?token=).
+El token sale de BITS_TOKEN o se genera aleatoriamente al arrancar y se imprime.
+La interfaz estática (HTML/JS/iconos) no contiene datos y es pública."""
 from __future__ import annotations
-import json, mimetypes, threading, time, traceback, uuid
+import hmac, io, json, mimetypes, os, secrets, threading, time, traceback, uuid
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse, parse_qs
 from .config import OUTPUT, ROOT
 
 WEB = Path(__file__).parent / "web"
 JOBS: dict = {}
+TOKEN = os.environ.get("BITS_TOKEN") or secrets.token_urlsafe(18)
+MAX_BODY = 4 * 1024 * 1024
 LOCK = threading.Lock()  # un render a la vez: protege RAM en Colab gratuito
 
 def _url(p): return "/out/" + str(Path(p).resolve().relative_to(OUTPUT.resolve())).replace("\\", "/")
 
-def _run_job(jid, project, video):
+def _run_job(jid, project, video, kind="classic", quality="final"):
     job = JOBS[jid]; log = lambda m: job["log"].append(m)
     try:
         with LOCK:
             job["status"] = "running"
-            from .pipeline import produce
-            r = produce(project, video=video, log=log)
-        job["result"] = {k: _url(v) for k, v in r.items() if k in ("wav", "mp3", "mp4", "srt", "timeline")}
+            if kind == "bioscene":
+                from .bioscene import produce as produce_bs
+                r = produce_bs(project, quality=quality, log=log)
+                job["qa"] = r.get("qa"); job["review"] = r.get("review")
+            else:
+                from .pipeline import produce
+                r = produce(project, video=video, log=log)
+        keys = ("wav", "mp3", "mp4", "srt", "timeline", "bioscene")
+        job["result"] = {k: _url(v) for k, v in r.items() if k in keys}
+        if r.get("qa"): job["result"]["sheet"] = _url(r["qa"]["sheet"])
         job["status"] = "done"
     except Exception as e:
         job["status"] = "error"; log(f"[error] {e}"); log(traceback.format_exc())
@@ -43,10 +60,21 @@ class H(BaseHTTPRequestHandler):
         if base.resolve() not in p.parents or not p.is_file(): return self._send(404, {"error": "no encontrado"})
         self._send(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] or "application/octet-stream")
     def _json(self):
-        n = int(self.headers.get("Content-Length", 0)); return json.loads(self.rfile.read(n) or b"{}")
+        n = int(self.headers.get("Content-Length", 0))
+        if n > MAX_BODY: raise ValueError("cuerpo demasiado grande")
+        return json.loads(self.rfile.read(n) or b"{}")
+
+    def _authorized(self):
+        q = parse_qs(urlparse(self.path).query)
+        tok = self.headers.get("X-Token") or (q.get("token") or [""])[0]
+        return hmac.compare_digest(tok.encode(), TOKEN.encode())
 
     def do_GET(self):
         path = unquote(self.path.split("?")[0])
+        if (path.startswith("/api") or path.startswith("/out")) and not self._authorized():
+            return self._send(401, {"error": "token requerido"})
+        if path == "/api/bioscenes":
+            return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.bioscene.json"))})
         if path in ("/", "/index.html"): return self._file(WEB / "index.html", WEB)
         if path == "/api/voices":
             from .tts import VOICES, DEFAULT_VOICE
@@ -59,8 +87,28 @@ class H(BaseHTTPRequestHandler):
         return self._file(WEB / path.lstrip("/"), WEB)
 
     def do_POST(self):
+        if not self._authorized():
+            return self._send(401, {"error": "token requerido"})
         try:
             data = self._json()
+            if self.path.startswith("/api/bioscene/"):
+                from .engine import dsl
+                doc = data["doc"]; probs = dsl.validate(doc)
+                if self.path == "/api/bioscene/validate":
+                    return self._send(200, {"problems": probs})
+                if probs:
+                    return self._send(400, {"problems": probs})
+                if self.path == "/api/bioscene/frame":
+                    from .bioscene import estimate_timeline
+                    from .engine.render import Episode
+                    img, _ = Episode(doc, estimate_timeline(doc)).frame(float(data.get("t", 0)))
+                    buf = io.BytesIO(); img.resize((540, 960)).save(buf, "PNG")
+                    return self._send(200, buf.getvalue(), "image/png")
+                if self.path == "/api/bioscene/produce":
+                    jid = uuid.uuid4().hex[:10]; JOBS[jid] = {"id": jid, "status": "queued", "log": [], "created": time.time()}
+                    q = "final" if data.get("quality") == "final" else "preview"
+                    threading.Thread(target=_run_job, args=(jid, doc, True, "bioscene", q), daemon=True).start()
+                    return self._send(200, {"job": jid})
             if self.path == "/api/say":
                 from .tts import synthesize, DEFAULT_VOICE
                 from .audio import write_wav, to_mp3, normalize_peak
@@ -79,7 +127,7 @@ class H(BaseHTTPRequestHandler):
 def serve(host="0.0.0.0", port=8000):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     srv = ThreadingHTTPServer((host, port), H)
-    print(f"8bitsMedicine Studio → http://localhost:{port}")
+    print(f"8bitsMedicine Studio → http://localhost:{port}/?token={TOKEN}")
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     return srv
@@ -88,4 +136,6 @@ def serve_background(port=8000):
     """Para Colab: arranca el servidor en un hilo y devuelve inmediatamente."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     srv = ThreadingHTTPServer(("0.0.0.0", port), H)
-    threading.Thread(target=srv.serve_forever, daemon=True).start(); return srv
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    srv.token = TOKEN
+    return srv

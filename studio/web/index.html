@@ -28,8 +28,16 @@ video{width:100%;max-height:70vh;background:#000;border-radius:4px}audio{width:1
 .links a{color:var(--acc);margin-right:12px}.hide{display:none}
 </style></head><body>
 <header><div class="logo"><b>✚</b> 8bitsMedicine <span style="color:var(--mut)">Studio</span></div>
-<nav><button data-tab="proj" class="on">Proyecto</button><button data-tab="voz">Voz rápida</button></nav></header>
+<nav><button data-tab="bio">BioScene</button><button data-tab="proj" class="on">Proyecto</button><button data-tab="voz">Voz rápida</button></nav></header>
 <main>
+<section id="bio" class="hide"><div class="grid"><div><div class="card"><h2>Episodio BioScene</h2>
+ <div class="row"><select id="bsList"></select><button class="sec" id="bsVal">✓ Validar</button></div>
+ <label>Documento (JSON editable · se guarda en el navegador)</label><textarea id="bsDoc" style="min-height:340px;font:13px ui-monospace,monospace"></textarea>
+ <pre id="bsMsg" class="small"></pre></div></div>
+ <div><div class="card"><h2>Previsualizar</h2><img id="bsImg" style="width:100%;image-rendering:pixelated;background:#03061a;border-radius:4px">
+ <label>Instante <span id="bsT">10.0</span> s (tiempos estimados sin voz)</label><input id="bsSlider" type="range" min="0" max="60" step="0.5" value="10">
+ <p class="row"><button class="sec" id="bsPrev">⚡ Video rápido</button><button class="pri" id="bsFinal">🎬 Calidad máxima</button></p>
+ <div id="bsOut"></div></div></div></div></section>
 <section id="voz" class="hide"><div class="card"><h2>Síntesis de voz</h2>
  <label>Texto</label><textarea id="sayText">Las células germinales primordiales son las precursoras de los gametos.</textarea>
  <div class="row"><div><label>Voz</label><select class="voiceSel" id="sayVoice"></select></div>
@@ -58,7 +66,10 @@ video{width:100%;max-height:70vh;background:#000;border-radius:4px}audio{width:1
  </div></div></div></section>
 </main>
 <script>
-const $=s=>document.querySelector(s), api=(p,b)=>fetch(p,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const qp=new URLSearchParams(location.search);if(qp.get("token")){localStorage.setItem("bitsToken",qp.get("token"));history.replaceState(null,"",location.pathname)}
+const TOKEN=localStorage.getItem("bitsToken")||prompt("Token de acceso del estudio (lo imprime Colab):")||"";localStorage.setItem("bitsToken",TOKEN);
+const H={"X-Token":TOKEN}, tk=u=>u+(u.includes("?")?"&":"?")+"token="+encodeURIComponent(TOKEN);
+const $=s=>document.querySelector(s), api=(p,b)=>fetch(p,b?{method:"POST",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify(b)}:{headers:H}).then(r=>r.json());
 const WPS=2.55; // palabras/segundo medidas con Kokoro em_alex
 let P={title:"",voice:"",duration:60,scenes:[]}, EX={};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
@@ -84,11 +95,11 @@ $("#addScene").onclick=()=>{P.scenes.push({heading:"",text:"",bullets:[]});save(
 function estimate(){const w=P.scenes.reduce((a,s)=>a+(s.text||"").split(/\s+/).filter(Boolean).length,0);
  const sec=w/WPS+P.scenes.length*0.8+1.7, D=P.duration||60, r=sec/D; $("#meter i").style.width=Math.min(100,r*100)+"%";$("#meter").classList.toggle("over",r>1);
  $("#est").textContent=`${w} palabras · ≈${sec.toFixed(0)} s de ${D} s`+(r>1.3?" · demasiado largo: acorta el guion":r>1?" · se acelerará la voz para encajar":"")}
-function links(r){return `<p class="links">${Object.entries(r).map(([k,v])=>`<a href="${v}" download>${k.toUpperCase()}</a>`).join("")}</p>`}
+function links(r){return `<p class="links">${Object.entries(r).map(([k,v])=>`<a href="${tk(v)}" download>${k.toUpperCase()}</a>`).join("")}</p>`}
 async function produce(video){const log=$("#log");log.classList.remove("hide");log.textContent="Enviando…";$("#result").innerHTML="";
  const {job}=await api("/api/produce",{project:P,video});
  const poll=async()=>{const j=await api("/api/jobs/"+job);log.textContent=j.log.join("\n")||j.status;log.scrollTop=1e9;
-  if(j.status==="done"){const r=j.result,t="?t="+Date.now();$("#result").innerHTML=(r.mp4?`<video controls playsinline src="${r.mp4+t}"></video>`:`<audio controls src="${r.mp3+t}"></audio>`)+links(r)}
+  if(j.status==="done"){const r=j.result,t="?t="+Date.now();$("#result").innerHTML=(r.mp4?`<video controls playsinline src="${tk(r.mp4+t)}"></video>`:`<audio controls src="${tk(r.mp3+t)}"></audio>`)+links(r)}
   else if(j.status!=="error")setTimeout(poll,1500)};poll()}
 $("#produce").onclick=()=>produce(true);$("#audioOnly").onclick=()=>produce(false);
 $("#loadEx").onclick=()=>{const k=$("#examples").value;if(k&&EX[k]){P=structuredClone(EX[k]);save();render()}};
@@ -97,10 +108,27 @@ $("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=a
 $("#saySpeed").oninput=e=>$("#sayV").textContent=(+e.target.value).toFixed(2);
 $("#sayBtn").onclick=async()=>{const b=$("#sayBtn");b.disabled=true;b.textContent="Generando…";
  try{const r=await api("/api/say",{text:$("#sayText").value,voice:$("#sayVoice").value,speed:+$("#saySpeed").value});
- $("#sayOut").innerHTML=r.error?`<pre>${esc(r.error)}</pre>`:`<audio controls autoplay src="${r.mp3}"></audio>${links({wav:r.wav,mp3:r.mp3})}`}
+ $("#sayOut").innerHTML=r.error?`<pre>${esc(r.error)}</pre>`:`<audio controls autoplay src="${tk(r.mp3)}"></audio>${links({wav:r.wav,mp3:r.mp3})}`}
  finally{b.disabled=false;b.textContent="▶ Generar audio"}};
 (async()=>{const v=await api("/api/voices");document.querySelectorAll(".voiceSel").forEach(s=>{s.innerHTML=Object.entries(v.voices).map(([k,x])=>`<option value="${k}">${x.label}</option>`).join("");s.value=v.default});
  EX=await api("/api/projects");$("#examples").innerHTML=Object.keys(EX).map(k=>`<option>${k}</option>`).join("");
  const saved=localStorage.getItem("bits.project");P=saved?JSON.parse(saved):structuredClone(EX[Object.keys(EX)[0]]||P);if(!P.voice)P.voice=v.default;render()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
+// ---- BioScene
+let BS={};const bsDoc=()=>{try{return JSON.parse($("#bsDoc").value)}catch(e){$("#bsMsg").textContent="JSON inválido: "+e.message;throw e}};
+api("/api/bioscenes").then(d=>{BS=d;$("#bsList").innerHTML=Object.keys(d).map(k=>`<option>${k}</option>`).join("");
+ const saved=localStorage.getItem("bsDraft");$("#bsDoc").value=saved||JSON.stringify(d[Object.keys(d)[0]],null,1);bsFrame()});
+$("#bsList").onchange=e=>{$("#bsDoc").value=JSON.stringify(BS[e.target.value],null,1);bsFrame()};
+$("#bsDoc").oninput=()=>localStorage.setItem("bsDraft",$("#bsDoc").value);
+$("#bsVal").onclick=()=>api("/api/bioscene/validate",{doc:bsDoc()}).then(r=>$("#bsMsg").textContent=r.problems.length?r.problems.join("\n"):"✓ BioScene válido");
+let bsTimer;function bsFrame(){clearTimeout(bsTimer);bsTimer=setTimeout(()=>{const t=$("#bsSlider").value;$("#bsT").textContent=(+t).toFixed(1);
+ fetch("/api/bioscene/frame",{method:"POST",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({doc:bsDoc(),t})})
+ .then(r=>r.ok?r.blob():r.json().then(j=>{throw j})).then(b=>$("#bsImg").src=URL.createObjectURL(b)).catch(e=>$("#bsMsg").textContent=JSON.stringify(e))},250)}
+$("#bsSlider").oninput=bsFrame;
+function bsProduce(q){api("/api/bioscene/produce",{doc:bsDoc(),quality:q}).then(r=>{if(!r.job){$("#bsOut").innerHTML=`<pre>${esc(JSON.stringify(r))}</pre>`;return}
+ const poll=()=>api("/api/jobs/"+r.job).then(j=>{$("#bsOut").innerHTML=`<pre>${esc(j.log.slice(-6).join("\n"))}</pre>`;
+  if(j.status==="done"){const x=j.result;$("#bsOut").innerHTML=`<video controls playsinline src="${tk(x.mp4)}"></video><p class="links">`+
+   Object.entries(x).map(([k,u])=>`<a href="${tk(u)}" download>${k}</a>`).join("")+`</p><p class="small">QA: ${esc(JSON.stringify(j.qa||"—"))} · revisión: ${esc(j.review||"")}</p>`}
+  else if(j.status==="error")$("#bsOut").innerHTML=`<pre>${esc(j.log.join("\n"))}</pre>`;else setTimeout(poll,2000)});poll()})}
+$("#bsPrev").onclick=()=>bsProduce("preview");$("#bsFinal").onclick=()=>bsProduce("final");
 </script></body></html>

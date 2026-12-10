@@ -8,9 +8,9 @@ from .tts import synthesize, DEFAULT_VOICE
 LEAD_IN, SCENE_GAP, TAIL = 0.5, 0.55, 1.2
 MAX_SPEED, MIN_SPEED = 1.30, 0.90
 
-def _build(scenes, voice, speed, gap=SCENE_GAP):
+def _build(scenes, voice, speed, gap=SCENE_GAP, lead=LEAD_IN):
     sil = lambda s: np.zeros(int(s * SAMPLE_RATE), np.float32)
-    parts, timeline, t = [sil(LEAD_IN)], [], LEAD_IN
+    parts, timeline, t = [sil(lead)], [], lead
     for i, sc in enumerate(scenes):
         audio, marks = synthesize(sc.get("text", ""), voice=voice, speed=speed)
         d = len(audio) / SAMPLE_RATE
@@ -26,19 +26,21 @@ def narrate(project: dict, log=print):
     speed = float(project.get("speed", 1.0))
     target = float(project.get("duration", DEFAULT_DURATION))
     scenes = project["scenes"]
-    audio, tl = _build(scenes, voice, speed)
+    max_speed = float(project.get("max_speed", MAX_SPEED))
+    gap0 = float(project.get("gap", SCENE_GAP)); lead = float(project.get("lead_in", LEAD_IN))
+    audio, tl = _build(scenes, voice, speed, gap0, lead)
     need = len(audio) / SAMPLE_RATE + TAIL
     if project.get("fit", True) and need > target:
-        new = min(MAX_SPEED, speed * need / target * 1.02)
+        new = min(max_speed, speed * need / target * 1.02)
         log(f"[fit] narración {need:.1f}s > {target:.0f}s → velocidad {speed:.2f}→{new:.2f}")
-        speed = new; audio, tl = _build(scenes, voice, speed)
+        speed = new; audio, tl = _build(scenes, voice, speed, gap0, lead)
         need = len(audio) / SAMPLE_RATE + TAIL
     slack = target - need
     if slack > 0 and len(scenes) > 1:
         # reparte parte del tiempo sobrante como respiración entre escenas; el resto es el cierre
         extra = min(0.9, slack * 0.4 / len(scenes))
         if extra > 0.05:
-            audio, tl = _build(scenes, voice, speed, SCENE_GAP + extra)
+            audio, tl = _build(scenes, voice, speed, gap0 + extra, lead)
     if need > target:
         log(f"[warn] la narración ({need:.1f}s) excede {target:.0f}s aun acelerada: se recorta. Acorta el guion.")
     n = int(target * SAMPLE_RATE)

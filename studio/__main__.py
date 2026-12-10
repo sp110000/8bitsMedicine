@@ -1,4 +1,8 @@
-"""CLI:  python -m studio projects/celulas_germinales.json [--no-video]
+"""CLI:  python -m studio projects/embriologia_ep01_cgp.bioscene.json [--preview] [--frames 2]   (BioScene, motor V6)
+        python -m studio validate archivo.bioscene.json
+        python -m studio frame archivo.bioscene.json 12.5 -o frame.png
+        python -m studio library -o biblioteca.png
+        python -m studio projects/celulas_germinales.json [--no-video]                (formato clásico)
         python -m studio say "texto" -o salida [--voice kokoro:em_alex]
         python -m studio serve [--port 8000]"""
 import argparse, json, sys
@@ -17,6 +21,27 @@ def main(argv=None):
         a = p.parse_args(argv[1:]); audio, marks = synthesize(a.text, a.voice, a.speed)
         w = write_wav(a.o + ".wav", normalize_peak(audio)); to_mp3(w, a.o + ".mp3")
         Path(a.o + ".json").write_text(json.dumps(marks, ensure_ascii=False, indent=2), encoding="utf-8"); print(w); return
+    if argv and argv[0] == "validate":
+        from .engine import dsl
+        probs = dsl.validate(json.loads(Path(argv[1]).read_text(encoding="utf-8")))
+        print("✓ BioScene válido" if not probs else "\n".join(probs)); return 1 if probs else 0
+    if argv and argv[0] == "frame":
+        from .engine import dsl
+        from .bioscene import preview_png
+        p = argparse.ArgumentParser(); p.add_argument("src"); p.add_argument("t", type=float); p.add_argument("-o", default="frame.png")
+        a = p.parse_args(argv[1:]); print(preview_png(dsl.load(a.src), a.t, a.o)); return
+    if argv and argv[0] == "library":
+        from .engine.library_sheet import sheet
+        p = argparse.ArgumentParser(); p.add_argument("-o", default="biblioteca.png")
+        a = p.parse_args(argv[1:]); print(sheet(a.o)); return
+    if argv and argv[0].endswith(".bioscene.json"):
+        from .bioscene import produce as produce_bs
+        p = argparse.ArgumentParser(); p.add_argument("src"); p.add_argument("--preview", action="store_true")
+        p.add_argument("-o", "--outdir"); p.add_argument("--frames", type=float, default=None, help="exporta PNG cada N s")
+        p.add_argument("--align", choices=["auto", "whisper", "estimate"])
+        a = p.parse_args(argv)
+        r = produce_bs(a.src, a.outdir, quality="preview" if a.preview else "final", frames_every=a.frames, align_method=a.align)
+        print(json.dumps(r, ensure_ascii=False, indent=2)); return
     from .pipeline import produce, load
     p = argparse.ArgumentParser(); p.add_argument("project"); p.add_argument("--no-video", action="store_true"); p.add_argument("-o", "--outdir")
     a = p.parse_args(argv); print(json.dumps(produce(load(a.project), a.outdir, video=not a.no_video), ensure_ascii=False, indent=2))

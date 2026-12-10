@@ -5,3 +5,5 @@ soundfile>=0.12
 numpy>=1.26
 pillow>=10
 # opcional, sólo pruebas (no comercial/no abierto): edge-tts
+jsonschema>=4          # validación BioScene DSL
+faster-whisper>=1.0    # MIT: alineación real por palabras (opcional; sin él se usa estimación declarada)

@@ -38,7 +38,8 @@ VOICES = {
     "m_patriarca": {"engine": "kokoro", "voice": "im_nicola+im_nicola+em_santa", "lang": "es", "speed": 0.80, "fx": "patriarca", "pause": 0.8, "label": "Masculina patriarca: anciana, grave y ronca", "license": "Apache-2.0"},
     "edge:es-CO-GonzaloNeural": {"engine": "edge", "voice": "es-CO-GonzaloNeural", "label": "Gonzalo · Edge · colombiano (online, no comercial)", "license": "propietaria"},
 }
-DEFAULT_VOICE = "ia_femenina"
+# Predeterminada masculina natural (coincide con la documentación). Cambiar sólo con aprobación del responsable.
+DEFAULT_VOICE = "kokoro:em_alex"
 
 def _resample(a: np.ndarray, sr: int, target: int = SAMPLE_RATE) -> np.ndarray:
     if sr == target:

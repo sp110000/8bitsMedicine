@@ -12,7 +12,7 @@ BASE_LEXICON = {
     "PGC": "células germinales primordiales", "PGCs": "células germinales primordiales",
     "CGP": "células germinales primordiales", "CGPs": "células germinales primordiales",
     "BMP4": "be eme pe cuatro", "BMP8b": "be eme pe ocho be", "SCF": "ese ce efe",
-    "c-KIT": "ce kit", "c-Kit": "ce kit", "SDF-1": "ese de efe uno", "CXCR4": "ce equis ce erre cuatro",
+    "c-KIT": "ce kit", "KIT": "kit", "c-Kit": "ce kit", "SDF-1": "ese de efe uno", "CXCR4": "ce equis ce erre cuatro",
     "BLIMP1": "blimp uno", "Blimp1": "blimp uno", "PRDM1": "pe erre de eme uno",
     "SOX17": "sox diecisiete", "OCT4": "oct cuatro", "Oct4": "oct cuatro", "NANOS3": "nanos tres",
     "DAZL": "dazl", "VASA": "vasa", "TNF": "te ene efe", "IL-6": "interleucina seis",

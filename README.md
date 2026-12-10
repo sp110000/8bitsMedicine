@@ -1,4 +1,23 @@
-# 8bitsMedicine Studio
+# 8bitsMedicine Studio V6
+
+**Motor de simulación biológica, dirección cinematográfica y animación médica procedural en pixel art.**
+Un archivo **BioScene** (JSON) describe mundos anatómicos, células, comportamientos, cámara y narración; el motor genera voz neuronal, alinea palabras, simula y renderiza el video 1080×1920 · 30 fps · 60 s, y ejecuta control de calidad.
+
+```bash
+python -m studio projects/embriologia_ep01_cgp.bioscene.json            # final + QA → output/<slug>/
+python -m studio projects/embriologia_ep01_cgp.bioscene.json --preview  # rápido 540×960·15 fps
+python -m studio validate projects/embriologia_ep01_cgp.bioscene.json
+python -m studio frame projects/embriologia_ep01_cgp.bioscene.json 30 -o f.png
+python -m studio library -o biblioteca.png                               # catálogo + sprites
+python tests/test_engine.py && python tests/test_studio.py
+```
+- EP01 remasterizado: `samples/ep01_cgp_v6/` (MP4, MP3, SRT, timeline, BioScene, QA, hoja de contacto, biblioteca).
+- Documentación: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) · [`docs/BIOSCENE_DSL.md`](docs/BIOSCENE_DSL.md) · [`docs/MATEPAD.md`](docs/MATEPAD.md) · [`docs/REFERENCIA_VISUAL_Y_HOJA_DE_RUTA.md`](docs/REFERENCIA_VISUAL_Y_HOJA_DE_RUTA.md)
+- Servidor protegido por token (`BITS_TOKEN` o aleatorio impreso al arrancar).
+- Voz predeterminada: **`kokoro:em_alex`** (masculina natural). Sin música ni efectos por defecto.
+
+---
+## Motor de voz y formato clásico (V5, conservado)
 
 Fábrica audiovisual médica **100 % gratuita y de código abierto**: guion → voz neuronal → video vertical 1080×1920 · 30 fps · 60 s, operable desde una tablet vía Google Colab.
 
