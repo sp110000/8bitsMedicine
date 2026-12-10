@@ -1,0 +1,110 @@
+{
+ "source": "/home/user/8bitsMedicine/samples/ep01_cgp_v6/video.mp4",
+ "source_info": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30.0,
+  "duration": 60.0,
+  "audio": true
+ },
+ "new_duration": 61.4,
+ "scenes": [
+  {
+   "id": "linaje",
+   "src": [
+    0.0,
+    14.16
+   ],
+   "new_start": 0.0,
+   "new_len": 14.348,
+   "slow": 1.013,
+   "hold": 0.0,
+   "how": "imagen ralentizada ×1.01",
+   "voice_at": 0.35
+  },
+  {
+   "id": "saco_vitelino",
+   "src": [
+    14.16,
+    20.67
+   ],
+   "new_start": 14.348,
+   "new_len": 6.706,
+   "slow": 1.03,
+   "hold": 0.0,
+   "how": "imagen ralentizada ×1.03",
+   "voice_at": 14.698
+  },
+  {
+   "id": "plegamiento",
+   "src": [
+    20.67,
+    28.91
+   ],
+   "new_start": 21.054,
+   "new_len": 8.483,
+   "slow": 1.029,
+   "hold": 0.0,
+   "how": "imagen ralentizada ×1.03",
+   "voice_at": 21.404
+  },
+  {
+   "id": "mesenterio",
+   "src": [
+    28.91,
+    38.13
+   ],
+   "new_start": 29.537,
+   "new_len": 9.546,
+   "slow": 1.035,
+   "hold": 0.0,
+   "how": "imagen ralentizada ×1.04",
+   "voice_at": 29.887
+  },
+  {
+   "id": "crestas",
+   "src": [
+    38.13,
+    46.3
+   ],
+   "new_start": 39.083,
+   "new_len": 8.444,
+   "slow": 1.034,
+   "hold": 0.0,
+   "how": "imagen ralentizada ×1.03",
+   "voice_at": 39.433
+  },
+  {
+   "id": "destino",
+   "src": [
+    46.3,
+    51.54
+   ],
+   "new_start": 47.527,
+   "new_len": 5.409,
+   "slow": 1.032,
+   "hold": 0.0,
+   "how": "imagen ralentizada ×1.03",
+   "voice_at": 47.877
+  },
+  {
+   "id": "clinica",
+   "src": [
+    51.54,
+    60.0
+   ],
+   "new_start": 52.936,
+   "new_len": 8.46,
+   "slow": 1.0,
+   "hold": 0.0,
+   "how": "imagen intacta",
+   "voice_at": 53.286
+  }
+ ],
+ "alignment": {
+  "method": "whisper-small",
+  "coverage": 0.927
+ },
+ "review": "pendiente",
+ "note": "La imagen procede íntegramente del vídeo original aprobado; sólo se sustituye la voz y se retemporiza."
+}

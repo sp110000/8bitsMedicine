@@ -1,0 +1,295 @@
+"""Operaciones del motor para directores externos (ChatGPT, Claude, CLI, REST, MCP).
+
+Una sola implementación; CLI (`python -m studio op <nombre> ...`), REST (`/api/v1/<nombre>`)
+y MCP (`/mcp`) son envoltorios finos de este módulo.
+
+Proyectos aceptados (`project`): dict o ruta dentro de projects/ con
+  - MKR 1.0  (clave "mkr")       → se compila a BioScene 2.0
+  - BioScene 0.1 / 2.0           → se migra y valida
+  - Remaster {"remaster": "1.0"} → vídeo original + guion nuevo (ver remaster.py)
+
+Trabajos largos (narración, render) son asíncronos: devuelven `job_id`; el estado se guarda en
+output/jobs/<id>.json (sobrevive a reinicios del servidor; un trabajo interrumpido queda «interrupted»
+y al relanzarlo reaprovecha audio y segmentos ya renderizados).
+"""
+from __future__ import annotations
+import base64, json, threading, time, traceback, uuid
+from pathlib import Path
+from .config import OUTPUT, ROOT
+
+JOBS_DIR = OUTPUT / "jobs"
+MAX_PROJECT_BYTES = 2_000_000
+_LOCK = threading.Lock()          # un render pesado a la vez (RAM de Colab gratuito)
+_JL = threading.Lock()
+
+
+class OpError(ValueError):
+    pass
+
+
+# ------------------------------------------------------------------ proyectos
+def _read_project(project):
+    if isinstance(project, str):
+        p = (ROOT / project).resolve() if not Path(project).is_absolute() else Path(project).resolve()
+        allowed = [(ROOT / "projects").resolve(), (OUTPUT / "uploads").resolve()]
+        if not any(a in p.parents for a in allowed) or not p.is_file():
+            raise OpError("ruta no permitida: sólo archivos dentro de projects/ o output/uploads/")
+        if p.stat().st_size > MAX_PROJECT_BYTES:
+            raise OpError("proyecto demasiado grande")
+        project = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(project, dict):
+        raise OpError("el proyecto debe ser un objeto JSON")
+    if len(json.dumps(project)) > MAX_PROJECT_BYTES:
+        raise OpError("proyecto demasiado grande")
+    return project
+
+
+def resolve(project):
+    """→ (kind, bioscene_doc | remaster_doc, info). Lanza OpError con problemas legibles."""
+    d = _read_project(project)
+    if "remaster" in d:
+        from . import remaster
+        probs = remaster.validate(d)
+        if probs:
+            raise OpError("; ".join(probs))
+        return "remaster", d, {}
+    if "mkr" in d:
+        from .knowledge import mkr
+        from .knowledge.compiler import compile_mkr, CompileError
+        probs = mkr.validate(d)
+        if probs:
+            raise OpError("MKR inválido: " + "; ".join(probs))
+        logs = []
+        try:
+            bs = compile_mkr(d, log=logs.append)
+        except CompileError as e:
+            raise OpError(str(e))
+        return "bioscene", bs, {"compiled_from": "mkr", "science": mkr.science_report(d), "direction_log": logs[-40:]}
+    from .engine import dsl
+    bs = dsl.migrate(json.loads(json.dumps(d)))
+    probs = dsl.validate(bs)
+    if probs:
+        raise OpError("BioScene inválido: " + "; ".join(probs))
+    return "bioscene", bs, {}
+
+
+def _slug(kind, doc):
+    if kind == "remaster":
+        return "remaster_" + "".join(c if c.isalnum() else "_" for c in doc.get("id", "episodio"))[:40]
+    from .bioscene import _slug as s
+    return s(doc)
+
+
+# ------------------------------------------------------------------ trabajos
+def _job_path(jid):
+    if not jid or not all(c in "0123456789abcdef" for c in jid):
+        raise OpError("job_id inválido")
+    return JOBS_DIR / f"{jid}.json"
+
+
+def _save(job):
+    JOBS_DIR.mkdir(parents=True, exist_ok=True)
+    with _JL:
+        tmp = _job_path(job["id"]).with_suffix(".tmp")
+        tmp.write_text(json.dumps(job, ensure_ascii=False, indent=1), encoding="utf-8"); tmp.replace(_job_path(job["id"]))
+
+
+def _load(jid):
+    p = _job_path(jid)
+    if not p.exists():
+        raise OpError("trabajo inexistente")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def _start(kind, fn, meta):
+    jid = uuid.uuid4().hex[:12]
+    job = {"id": jid, "kind": kind, "status": "queued", "progress": [], "created": time.time(), **meta}
+    _save(job)
+
+    def run():
+        def log(m):
+            job["progress"].append(str(m)[:400]); job["progress"] = job["progress"][-80:]; _save(job)
+        try:
+            with _LOCK:
+                job["status"] = "running"; job["started"] = time.time(); _save(job)
+                job["result"] = fn(log)
+            job["status"] = "done"
+        except Exception as e:
+            job["status"] = "error"; job["error"] = str(e); job["trace"] = traceback.format_exc()[-2000:]
+        job["finished"] = time.time(); _save(job)
+
+    threading.Thread(target=run, daemon=True).start()
+    return {"job_id": jid, "status": "queued"}
+
+
+def recover_jobs():
+    if not JOBS_DIR.exists():
+        return
+    for p in JOBS_DIR.glob("*.json"):
+        j = json.loads(p.read_text(encoding="utf-8"))
+        if j["status"] in ("queued", "running"):
+            j["status"] = "interrupted"; p.write_text(json.dumps(j, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _rel(p):
+    try:
+        return "/out/" + str(Path(p).resolve().relative_to(OUTPUT.resolve())).replace("\\", "/")
+    except ValueError:
+        return str(p)
+
+
+# ------------------------------------------------------------------ operaciones
+def list_voices():
+    from .tts import VOICES, DEFAULT_VOICE
+    out = []
+    for k, v in VOICES.items():
+        if k.startswith("espeak"):
+            continue  # eSpeak nunca como voz audible
+        out.append({"id": k, **({kk: vv for kk, vv in v.items() if isinstance(vv, (str, int, float, bool))} if isinstance(v, dict) else {"label": str(v)})})
+    return {"default": DEFAULT_VOICE, "voices": out}
+
+
+def preview_voice(text, voice=None, speed=1.0):
+    from .tts import synthesize, DEFAULT_VOICE
+    from .audio import write_wav, to_mp3, normalize_peak
+    text = str(text)[:600]
+    if not text.strip():
+        raise OpError("texto vacío")
+    speed = min(1.3, max(0.7, float(speed)))
+    d = OUTPUT / "_say"; d.mkdir(parents=True, exist_ok=True); name = uuid.uuid4().hex[:8]
+    t0 = time.time()
+    audio, _ = synthesize(text, voice or DEFAULT_VOICE, speed)
+    w = write_wav(d / f"{name}.wav", normalize_peak(audio)); m = to_mp3(w, d / f"{name}.mp3")
+    return {"voice": voice or DEFAULT_VOICE, "mp3": _rel(m), "path": str(m), "seconds": round(len(audio) / 24000, 2),
+            "synth_seconds": round(time.time() - t0, 2)}
+
+
+def validate_project(project):
+    try:
+        kind, doc, info = resolve(project)
+    except OpError as e:
+        return {"valid": False, "problems": [s.strip() for s in str(e).split(";") if s.strip()]}
+    res = {"valid": True, "kind": kind, "problems": []}
+    if kind == "bioscene":
+        from .bioscene import estimate_timeline
+        tl = estimate_timeline(doc)
+        res.update({"title": doc.get("meta", {}).get("title"), "scenes": [s["id"] for s in doc["scenes"]],
+                    "estimated_seconds": tl["duration"], "review": doc.get("review", {}).get("status", "borrador")})
+        if "science" in info:
+            res["science"] = {k: info["science"].get(k) for k in ("errors", "warnings", "medical_approval")}
+    else:
+        from . import remaster
+        res.update(remaster.describe(doc))
+    return res
+
+
+def generate_narration(project, outdir=None):
+    kind, doc, _ = resolve(project)
+    out = Path(outdir) if outdir else OUTPUT / "api" / _slug(kind, doc)
+
+    def fn(log):
+        out.mkdir(parents=True, exist_ok=True)
+        if kind == "remaster":
+            from . import remaster
+            return remaster.narrate(doc, out, log)
+        from .bioscene import produce
+        r = produce(doc, out, video=False, qa=False, log=log)
+        return {k: _rel(r[k]) for k in ("mp3", "srt", "timeline") if k in r}
+    return _start("narration", fn, {"outdir": str(out)})
+
+
+def render_preview(project, t=None, times=None):
+    """Fotogramas PNG inmediatos (síncrono, duraciones estimadas si aún no hay narración)."""
+    kind, doc, _ = resolve(project)
+    out = OUTPUT / "api" / _slug(kind, doc) / "preview"; out.mkdir(parents=True, exist_ok=True)
+    if kind == "remaster":
+        from . import remaster
+        return remaster.preview(doc, out, times)
+    from .bioscene import estimate_timeline, preview_png
+    tl_p = OUTPUT / "api" / _slug(kind, doc) / "timeline.json"
+    tl = json.loads(tl_p.read_text(encoding="utf-8")) if tl_p.exists() else estimate_timeline(doc)
+    times = [float(t)] if t is not None else (times or [round(tl["duration"] * k / 6 + 1, 1) for k in range(6)])
+    files = []
+    for x in times[:12]:
+        p = out / f"t{x:05.1f}.png"; preview_png(doc, x, p, tl); files.append({"t": x, "png": _rel(p), "path": str(p)})
+    return {"frames": files, "timeline": "medido" if tl_p.exists() else "estimado"}
+
+
+def render_video(project, quality="final", outdir=None):
+    kind, doc, _ = resolve(project)
+    quality = "final" if quality == "final" else "preview"
+    out = Path(outdir) if outdir else OUTPUT / "api" / _slug(kind, doc)
+
+    def fn(log):
+        out.mkdir(parents=True, exist_ok=True)
+        if kind == "remaster":
+            from . import remaster
+            return remaster.render(doc, out, log, quality=quality)
+        from .bioscene import produce
+        r = produce(doc, out, quality=quality, log=log)
+        res = {k: _rel(r[k]) for k in ("mp4", "mp3", "srt", "timeline", "bioscene") if k in r}
+        res.update({"paths": {k: r[k] for k in ("mp4", "mp3") if k in r}, "qa": r.get("qa"), "perf": r.get("perf"),
+                    "review": r.get("review")})
+        if r.get("qa"):
+            res["contact_sheet"] = _rel(r["qa"]["sheet"])
+        return res
+    return _start("render", fn, {"outdir": str(out), "quality": quality})
+
+
+def get_render_status(job_id):
+    j = _load(job_id)
+    return {k: j.get(k) for k in ("id", "kind", "status", "error", "created", "started", "finished")} | {"progress": j["progress"][-8:]}
+
+
+def get_render_result(job_id, include_mp4_base64=False):
+    j = _load(job_id)
+    if j["status"] != "done":
+        return {"status": j["status"], "error": j.get("error"), "result": None}
+    res = {"status": "done", "result": j["result"]}
+    mp4 = (j["result"].get("paths") or {}).get("mp4")
+    if include_mp4_base64 and mp4 and Path(mp4).stat().st_size < 40_000_000:
+        res["mp4_base64"] = base64.b64encode(Path(mp4).read_bytes()).decode()
+    return res
+
+
+OPS = {
+    "list_voices": (list_voices, "Voces neuronales disponibles (Kokoro por defecto, masculina em_alex).", {}),
+    "preview_voice": (preview_voice, "Sintetiza un texto corto (≤600 caracteres) y devuelve un MP3 de prueba.",
+                      {"text": "string*", "voice": "string", "speed": "number"}),
+    "validate_project": (validate_project, "Valida un proyecto (MKR, BioScene 0.1/2.0 o remaster) y devuelve problemas legibles.",
+                         {"project": "object|string*"}),
+    "generate_narration": (generate_narration, "Genera la narración neuronal + alineación por palabras (asíncrono → job_id).",
+                           {"project": "object|string*"}),
+    "render_preview": (render_preview, "Devuelve fotogramas PNG de previsualización (síncrono).",
+                       {"project": "object|string*", "t": "number", "times": "array"}),
+    "render_video": (render_video, "Produce el MP4 1080×1920 con voz, subtítulos y QA (asíncrono → job_id).",
+                     {"project": "object|string*", "quality": "string"}),
+    "get_render_status": (get_render_status, "Estado y progreso de un trabajo.", {"job_id": "string*"}),
+    "get_render_result": (get_render_result, "Resultado de un trabajo terminado (rutas/URLs del MP4, MP3, SRT, QA).",
+                          {"job_id": "string*", "include_mp4_base64": "boolean"}),
+}
+
+
+def call(name, args=None):
+    if name not in OPS:
+        raise OpError(f"operación desconocida: {name}")
+    fn, _, schema = OPS[name]
+    args = dict(args or {})
+    for k in list(args):
+        if k not in schema and k != "outdir":
+            args.pop(k)
+    args.pop("outdir", None)  # las rutas de salida las decide el servidor
+    missing = [k for k, v in schema.items() if v.endswith("*") and k not in args]
+    if missing:
+        raise OpError("faltan argumentos: " + ", ".join(missing))
+    return fn(**args)
+
+
+def wait(job_id, timeout=3600, poll=2.0):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        s = get_render_status(job_id)
+        if s["status"] in ("done", "error", "interrupted"):
+            return s
+        time.sleep(poll)
+    return get_render_status(job_id)

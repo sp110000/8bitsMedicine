@@ -1,0 +1,69 @@
+"""Servidor MCP (Model Context Protocol, transporte «Streamable HTTP», respuestas JSON) para que
+ChatGPT (conectores / modo desarrollador), Claude u otro cliente MCP dirijan la producción.
+
+Endpoint: POST /mcp  (o /mcp/<token> para clientes que no permiten cabeceras propias).
+Autenticación: el mismo token del estudio (Authorization: Bearer, X-Token, ?token= o ruta).
+Herramientas = studio.ops.OPS. No ejecuta código arbitrario: sólo esas operaciones con argumentos JSON validados.
+"""
+from __future__ import annotations
+import json
+
+PROTOCOL = "2025-06-18"
+SERVER = {"name": "8bitsmedicine-studio", "version": "7.0.0"}
+INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kokoro. Flujo: validate_project → "
+                "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result. "
+                "Formato de proyecto: ver docs/CHATGPT.md (MKR 1.0, BioScene 2.0 o remaster de un vídeo original). "
+                "No inventes referencias; el médico responsable aprueba cada episodio.")
+
+_T = {"string": {"type": "string"}, "number": {"type": "number"}, "boolean": {"type": "boolean"},
+      "array": {"type": "array", "items": {"type": "number"}},
+      "object|string": {"description": "Proyecto JSON (objeto) o ruta dentro de projects/ u output/uploads/",
+                        "anyOf": [{"type": "object"}, {"type": "string"}]}}
+
+
+def tools():
+    from .ops import OPS
+    out = []
+    for name, (_, desc, schema) in OPS.items():
+        props = {k: dict(_T[v.rstrip("*")]) for k, v in schema.items()}
+        out.append({"name": name, "description": desc,
+                    "inputSchema": {"type": "object", "properties": props,
+                                    "required": [k for k, v in schema.items() if v.endswith("*")]},
+                    "annotations": {"readOnlyHint": name in ("list_voices", "validate_project", "get_render_status",
+                                                             "get_render_result", "render_preview")}})
+    return out
+
+
+def _result(rid, result):
+    return {"jsonrpc": "2.0", "id": rid, "result": result}
+
+
+def _err(rid, code, msg):
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": msg}}
+
+
+def handle(msg):
+    if isinstance(msg, list):
+        r = [x for x in (handle(m) for m in msg) if x is not None]
+        return r or None
+    rid, method = msg.get("id"), msg.get("method", "")
+    if rid is None:  # notificación (p. ej. notifications/initialized)
+        return None
+    if method == "initialize":
+        return _result(rid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", PROTOCOL),
+                             "capabilities": {"tools": {"listChanged": False}}, "serverInfo": SERVER,
+                             "instructions": INSTRUCTIONS})
+    if method == "ping":
+        return _result(rid, {})
+    if method == "tools/list":
+        return _result(rid, {"tools": tools()})
+    if method == "tools/call":
+        from . import ops
+        p = msg.get("params", {})
+        try:
+            data = ops.call(p.get("name"), p.get("arguments") or {})
+            return _result(rid, {"content": [{"type": "text", "text": json.dumps(data, ensure_ascii=False)[:200_000]}],
+                                 "structuredContent": data, "isError": False})
+        except Exception as e:  # el error vuelve al director como texto legible
+            return _result(rid, {"content": [{"type": "text", "text": f"Error: {e}"}], "isError": True})
+    return _err(rid, -32601, f"método no soportado: {method}")

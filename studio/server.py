@@ -68,9 +68,30 @@ class H(BaseHTTPRequestHandler):
         if n > MAX_BODY: raise ValueError("cuerpo demasiado grande")
         return json.loads(self.rfile.read(n) or b"{}")
 
+    def _upload(self):
+        """Sube un vídeo original o un proyecto a output/uploads/ (nombre saneado, ≤ 500 MB)."""
+        import re
+        n = int(self.headers.get("Content-Length", 0))
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", parse_qs(urlparse(self.path).query).get("name", ["subida.bin"])[0])[:80]
+        if not name.lower().endswith((".mp4", ".mov", ".webm", ".json")):
+            return self._send(400, {"error": "sólo .mp4/.mov/.webm/.json"})
+        if n <= 0 or n > 500_000_000 or (name.endswith(".json") and n > 2_000_000):
+            return self._send(400, {"error": "tamaño no permitido"})
+        d = OUTPUT / "uploads"; d.mkdir(parents=True, exist_ok=True); p = d / name
+        with open(p, "wb") as fh:
+            left = n
+            while left:
+                b = self.rfile.read(min(1 << 20, left))
+                if not b: break
+                fh.write(b); left -= len(b)
+        return self._send(200, {"path": str(p.relative_to(OUTPUT.parent)), "bytes": n})
+
     def _authorized(self):
         q = parse_qs(urlparse(self.path).query)
-        tok = self.headers.get("X-Token") or (q.get("token") or [""])[0]
+        auth = self.headers.get("Authorization", "")
+        path = urlparse(self.path).path
+        tok = (self.headers.get("X-Token") or (auth[7:] if auth.startswith("Bearer ") else "")
+               or (q.get("token") or [""])[0] or (path[5:].strip("/") if path.startswith("/mcp/") else ""))
         return hmac.compare_digest(tok.encode(), TOKEN.encode())
 
     def do_GET(self):
@@ -93,6 +114,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"default": DEFAULT_VOICE, "voices": VOICES})
         if path == "/api/projects":
             return self._send(200, {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.json")) if f.stem != "lexicon"})
+        if path.startswith("/api/v1/"):
+            from . import ops
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items() if k != "token"}
+            try: return self._send(200, ops.call(path[8:], q))
+            except ops.OpError as e: return self._send(400, {"error": str(e)})
         if path.startswith("/api/jobs/"):
             j = JOBS.get(path.rsplit("/", 1)[1]); return self._send(200 if j else 404, j or {"error": "no existe"})
         if path.startswith("/out/"): return self._file(OUTPUT / path[5:], OUTPUT)
@@ -101,8 +127,21 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._authorized():
             return self._send(401, {"error": "token requerido"})
+        path = urlparse(self.path).path
+        if path == "/api/v1/upload":
+            return self._upload()
         try:
             data = self._json()
+            if path == "/mcp" or path.startswith("/mcp/"):
+                from .mcp import handle
+                resp = handle(data)
+                return self._send(202, b"") if resp is None else self._send(200, resp)
+            if path.startswith("/api/v1/"):
+                from . import ops
+                try:
+                    return self._send(200, ops.call(path[8:], data))
+                except ops.OpError as e:
+                    return self._send(400, {"error": str(e)})
             if self.path.startswith("/api/bioscene/"):
                 from .engine import dsl
                 doc = data["doc"]; probs = dsl.validate(doc)
@@ -168,6 +207,7 @@ class H(BaseHTTPRequestHandler):
 
 def serve(host="0.0.0.0", port=8000):
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    from .ops import recover_jobs; recover_jobs()
     srv = ThreadingHTTPServer((host, port), H)
     print(f"8bitsMedicine Studio → http://localhost:{port}/?token={TOKEN}")
     try: srv.serve_forever()

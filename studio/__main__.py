@@ -4,7 +4,9 @@
         python -m studio library -o biblioteca.png
         python -m studio projects/celulas_germinales.json [--no-video]                (formato clásico)
         python -m studio say "texto" -o salida [--voice kokoro:em_alex]
-        python -m studio serve [--port 8000]"""
+        python -m studio serve [--port 8000]
+        python -m studio op <list_voices|preview_voice|validate_project|generate_narration|render_preview|
+                             render_video|get_render_status|get_render_result> --clave valor … [--wait]"""
 import argparse, json, sys
 from pathlib import Path
 
@@ -21,6 +23,17 @@ def main(argv=None):
         a = p.parse_args(argv[1:]); audio, marks = synthesize(a.text, a.voice, a.speed)
         w = write_wav(a.o + ".wav", normalize_peak(audio)); to_mp3(w, a.o + ".mp3")
         Path(a.o + ".json").write_text(json.dumps(marks, ensure_ascii=False, indent=2), encoding="utf-8"); print(w); return
+    if argv and argv[0] == "op":  # operaciones del motor: python -m studio op render_video --project x.json [--wait]
+        from . import ops
+        name = argv[1]; rest = argv[2:]; args = {}; wait = "--wait" in rest; rest = [x for x in rest if x != "--wait"]
+        for k, v in zip(rest[::2], rest[1::2]):
+            k = k.lstrip("-").replace("-", "_")
+            try: args[k] = json.loads(v)
+            except ValueError: args[k] = v
+        r = ops.call(name, args)
+        if wait and isinstance(r, dict) and r.get("job_id"):
+            st = ops.wait(r["job_id"]); r = ops.get_render_result(r["job_id"]) if st["status"] == "done" else st
+        print(json.dumps(r, ensure_ascii=False, indent=2)); return
     if argv and argv[0] == "validate":
         from .engine import dsl
         probs = dsl.validate(json.loads(Path(argv[1]).read_text(encoding="utf-8")))

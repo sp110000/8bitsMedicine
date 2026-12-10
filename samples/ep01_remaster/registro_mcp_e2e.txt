@@ -1,0 +1,15 @@
+sin token: {'http': 401}
+init: {'name': '8bitsmedicine-studio', 'version': '7.0.0'}
+tools: ['list_voices', 'preview_voice', 'validate_project', 'generate_narration', 'render_preview', 'render_video', 'get_render_status', 'get_render_result']
+voices: kokoro:em_alex
+preview_voice: 2.68 s
+ep01_remaster valid: True []
+ep01_remaster preview frames: 7
+ep01_remaster done None ['[imagen] destino: imagen ralentizada ×1.03', '[imagen] clinica: imagen intacta']
+ep01_remaster {"mp4": "/out/api/remaster_embriologia_ep01/video.mp4", "mp3": "/out/api/remaster_embriologia_ep01/narracion.mp3", "srt": "/out/api/remaster_embriologia_ep01/subtitulos.srt", "contact_sheet": "/out/api/remaster_embriologia_ep01/hoja_de_contacto.png", "report": "/out/api/remaster_embriologia_ep01/remaster_report.json", "paths": {"mp4": "/home/user/8bitsMedicine/output/api/remaster_embriologia_ep01/video.mp4", "mp3": "/home/user/8bitsMedicine/output/api/remaster_embriologia_ep01/narracion.mp3"}, "duration": 61.4, "review": "pendiente"}
+ep02_mkr valid: True []
+ep02_mkr preview frames: 6
+ep02_mkr done None ['[qa] OK', '[revisión] episodio NO aprobado por el médico responsable: no publicar hasta su aprobación.']
+ep02_mkr {"mp4": "/out/api/embriologia-ep02-teoria-cromosomica-de-la-herencia/video.mp4", "mp3": "/out/api/embriologia-ep02-teoria-cromosomica-de-la-herencia/narracion.mp3", "srt": "/out/api/embriologia-ep02-teoria-cromosomica-de-la-herencia/subtitulos.srt", "timeline": "/out/api/embriologia-ep02-teoria-cromosomica-de-la-herencia/timeline.json", "bioscene": "/out/api/embriologia-ep02-teoria-cromosomica-de-la-herencia/episodio.bioscene.json", "paths": {"mp4": "/home/user/8bitsMedicine/output/api/embriologia-ep02-teoria-cromosomica-de-la-herencia/video.mp4", "mp3": "/home/user/8bitsMedicine/output/api/em
+
+[exited with code 0]

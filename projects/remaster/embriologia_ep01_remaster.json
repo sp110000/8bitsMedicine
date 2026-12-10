@@ -1,0 +1,66 @@
+{
+ "remaster": "1.0",
+ "id": "embriologia_ep01",
+ "title": "Embriología EP01 — Células germinales primordiales (remaster con voz neuronal)",
+ "source_video": "samples/ep01_cgp_v6/video.mp4",
+ "voice": "kokoro:em_alex",
+ "speed": 1.0,
+ "max_speed": 1.12,
+ "subtitles": {
+  "burn": true,
+  "cover_box": [
+   0.02,
+   0.805,
+   0.96,
+   0.15
+  ]
+ },
+ "scenes": [
+  {
+   "id": "linaje",
+   "start": 0.0,
+   "end": 14.16,
+   "narration": "Óvulos y espermatozoides descienden de un linaje que se separa muy pronto: las células germinales primordiales. En humanos su origen exacto aún se estudia; en primates apunta al amnios o al epiblasto posterior."
+  },
+  {
+   "id": "saco_vitelino",
+   "start": 14.16,
+   "end": 20.67,
+   "narration": "A comienzos de la cuarta semana se reconocen en la pared del saco vitelino, cerca de la alantoides."
+  },
+  {
+   "id": "plegamiento",
+   "start": 20.67,
+   "end": 28.91,
+   "narration": "Con el plegamiento, esa región forma parte del intestino posterior, y las células migran por su pared con movimientos ameboides."
+  },
+  {
+   "id": "mesenterio",
+   "start": 28.91,
+   "end": 38.13,
+   "narration": "Ascienden por el mesenterio dorsal. En modelos animales, la señal SCF y su receptor KIT favorecen su supervivencia y movimiento."
+  },
+  {
+   "id": "crestas",
+   "start": 38.13,
+   "end": 46.3,
+   "narration": "Hacia la sexta semana colonizan las crestas gonadales y siguen proliferando. Las extraviadas suelen morir por apoptosis."
+  },
+  {
+   "id": "destino",
+   "start": 46.3,
+   "end": 51.54,
+   "narration": "El entorno de la gónada determinará si serán ovogonias o espermatogonias."
+  },
+  {
+   "id": "clinica",
+   "start": 51.54,
+   "end": 60.0,
+   "narration": "Algunos tumores germinales surgen en la línea media, como el teratoma sacrococcígeo; su origen exacto sigue en estudio."
+  }
+ ],
+ "review": {
+  "status": "pendiente"
+ },
+ "note": "Fuente provisional: el MP4 V6 del repositorio. Sustituir source_video por el original aprobado (subir a output/uploads/ o projects/originales/)."
+}
