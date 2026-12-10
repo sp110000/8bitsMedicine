@@ -32,10 +32,11 @@ def test_timeline_fit_and_srt(monkeypatch=None):
 def test_real_pgc_audio(tmp_path=Path("/tmp")):
     """Narración real con Kokoro: archivo válido, 24 kHz, sin clipping, con voz."""
     if not (MODELS / "kokoro-v1.0.onnx").exists():
-        print("modelos ausentes: omitido"); return
+        raise AssertionError("Faltan modelos: ejecuta python tools/download_models.py")
     from studio.audio import write_wav, to_mp3, normalize_peak, probe
     a, marks = tts.synthesize("Las células germinales primordiales migran hacia las crestas gonadales.")
-    w = write_wav(tmp_path / "pgc.wav", normalize_peak(a)); m = to_mp3(w, tmp_path / "pgc.mp3")
+    a = normalize_peak(a)
+    w = write_wav(tmp_path / "pgc.wav", a); m = to_mp3(w, tmp_path / "pgc.mp3")
     with wave.open(str(w)) as f:
         assert f.getframerate() == 24000 and f.getnchannels() == 1 and f.getnframes() > 24000 * 2
     assert 0.05 < float(np.sqrt(np.mean(a ** 2))) and np.max(np.abs(a)) <= 1
