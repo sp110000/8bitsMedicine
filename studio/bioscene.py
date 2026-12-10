@@ -81,6 +81,9 @@ def produce(src, outdir=None, quality="final", video=True, qa=True, log=print, f
         mp4, layout, ents, perf = render_video(doc, tl, wav, out / name, quality=quality, log=log,
                                                frames_dir=(out / "frames") if frames_every else None, frame_every=frames_every)
         res["mp4"] = str(mp4)
+        if doc.get("brand", {}) is not False:  # identidad corporativa: capa independiente, a resolución final
+            from . import brand
+            res["brand"] = brand.apply(mp4, brand.config(doc.get("brand") or None), log=log)
         perf["audio_seconds"] = round(t_audio, 1)
         res["perf"] = perf; log(f"[rendimiento] {perf}")
         (out / "layout.json").write_text(json.dumps(layout), encoding="utf-8")

@@ -1,56 +1,73 @@
 {
-  "prueba": "aceptación de Google Drive REAL mediante el conector de Google Drive de la sesión de Claude (autorizada por el usuario)",
-  "fecha": "2026-12-10T20:25:48Z",
-  "archivo": "Mi unidad/8bitsMedicine/aceptacion/aceptacion_conector_v81.txt",
-  "drive_id": "1M9if-HxryJF-qKpXDhe5e_CE4et3Pzm5",
+ "prueba": "aceptación de Google Drive REAL mediante el conector de Google Drive de la sesión de Claude (autorizada por el usuario)",
+ "fecha": "2026-12-10T20:25:48Z",
+ "archivo": "Mi unidad/8bitsMedicine/aceptacion/aceptacion_conector_v81.txt",
+ "drive_id": "1M9if-HxryJF-qKpXDhe5e_CE4et3Pzm5",
+ "id_autentico": true,
+ "bytes_local": 111,
+ "bytes_drive": 111,
+ "sha256_local": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
+ "sha256_descargado_de_drive": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
+ "integridad": "idéntico bit a bit (cmp)",
+ "visibilidad": "PRIVATE (sin enlace público)",
+ "en_papelera": false,
+ "enlace_permanente": "https://drive.google.com/file/d/1M9if-HxryJF-qKpXDhe5e_CE4et3Pzm5/view (sólo accesible para el propietario)",
+ "criterios": {
+  "subida_efectiva": true,
   "id_autentico": true,
-  "bytes_local": 111,
-  "bytes_drive": 111,
-  "sha256_local": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
-  "sha256_descargado_de_drive": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
-  "integridad": "idéntico bit a bit (cmp)",
-  "visibilidad": "PRIVATE (sin enlace público)",
+  "sha256_integro": true,
+  "enlace_permanente": true,
+  "montaje_real_colab": "no probado por esta vía",
+  "recuperacion_tras_reinicio_colab": "no probado por esta vía"
+ },
+ "alcance": "Demuestra que la cuenta del usuario acepta escrituras reales, que el ID es auténtico y que el contenido persiste íntegro y privado. NO prueba el montaje DriveFS de Colab ni la recuperación tras reiniciar Colab: eso lo certifica storage.acceptance('escribir' → reiniciar → 'recuperar') en la celda 1.",
+ "reverificacion": {
+  "fecha": "2026-12-10T20:30Z",
+  "sha256_descargado": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
+  "permisos": [
+   {
+    "role": "owner",
+    "type": "user"
+   }
+  ],
+  "permisos_publicos": false,
+  "visibilidad": "PRIVATE",
   "en_papelera": false,
-  "enlace_permanente": "https://drive.google.com/file/d/1M9if-HxryJF-qKpXDhe5e_CE4et3Pzm5/view (sólo accesible para el propietario)",
-  "criterios": {
-    "subida_efectiva": true,
-    "id_autentico": true,
-    "sha256_integro": true,
-    "enlace_permanente": true,
-    "montaje_real_colab": "no probado por esta vía",
-    "recuperacion_tras_reinicio_colab": "no probado por esta vía"
+  "resultado": "superada"
+ },
+ "clips_demo": {
+  "estado": "subidos en partes ≤5,5 MB a Mi unidad/8bitsMedicine/demos_v81/partes (7 partes + manifiesto); reensamblado con la celda 1b de Colab (tools/reassemble_drive.py)",
+  "archivos": {
+   "atlas": {
+    "bytes": 10594004,
+    "sha256": "669d2d60d67dcba704ffd30db42dcbc886945b30330a1bd9f0ff8ccea2479834"
+   },
+   "biolum": {
+    "bytes": 7909885,
+    "sha256": "86cb4d85ff5e22139ea8de184bd4e2d567b8ec5ffe3c0ae8049a77e7e73b1fb1"
+   },
+   "dramatico": {
+    "bytes": 12046382,
+    "sha256": "210e2b010205d18826f23d59940e0f130f5a2585e7e9adc4026339cd5d248739"
+   }
   },
-  "alcance": "Demuestra que la cuenta del usuario acepta escrituras reales, que el ID es auténtico y que el contenido persiste íntegro y privado. NO prueba el montaje DriveFS de Colab ni la recuperación tras reiniciar Colab: eso lo certifica storage.acceptance('escribir' → reiniciar → 'recuperar') en la celda 1.",
-  "reverificacion": {
-    "fecha": "2026-12-10T20:30Z",
-    "sha256_descargado": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
-    "permisos": [
-      {
-        "role": "owner",
-        "type": "user"
-      }
-    ],
-    "permisos_publicos": false,
-    "visibilidad": "PRIVATE",
-    "en_papelera": false,
-    "resultado": "superada"
+  "verificacion_partes": "tamaños de las 7 partes confirmados por Drive; atlas.part00 descargado de Drive: SHA-256 idéntico; reensamblado local de las 7 partes: SHA-256 final idéntico en los 3 clips"
+ },
+ "aceptacion_colab_mcp_real": {
+  "resultado": "ACEPTADA (accepted=true, 7/7 criterios) — ejecutada por ChatGPT vía MCP en Colab real, informada por el usuario",
+  "archivo": {
+   "id": "1hrFvs17hfEjWLxvBKN_ADQRnG4eIsyud",
+   "nombre": "aceptacion_20261210_211416.txt",
+   "bytes": 90,
+   "sha256": "1233106b2dc65b655df9097db23c46a2b9bb2998b1d710a6ab0eb88cbd59f47a"
   },
-  "clips_demo": {
-    "estado": "subidos en partes ≤5,5 MB a Mi unidad/8bitsMedicine/demos_v81/partes (7 partes + manifiesto); reensamblado con la celda 1b de Colab (tools/reassemble_drive.py)",
-    "archivos": {
-      "atlas": {
-        "bytes": 10594004,
-        "sha256": "669d2d60d67dcba704ffd30db42dcbc886945b30330a1bd9f0ff8ccea2479834"
-      },
-      "biolum": {
-        "bytes": 7909885,
-        "sha256": "86cb4d85ff5e22139ea8de184bd4e2d567b8ec5ffe3c0ae8049a77e7e73b1fb1"
-      },
-      "dramatico": {
-        "bytes": 12046382,
-        "sha256": "210e2b010205d18826f23d59940e0f130f5a2585e7e9adc4026339cd5d248739"
-      }
-    },
-    "verificacion_partes": "tamaños de las 7 partes confirmados por Drive; atlas.part00 descargado de Drive: SHA-256 idéntico; reensamblado local de las 7 partes: SHA-256 final idéntico en los 3 clips"
-  }
+  "verificacion_independiente_conector": {
+   "fecha": "2026-12-10",
+   "sha256_descargado_coincide": true,
+   "permisos": "sólo el propietario",
+   "visibilidad": "PRIVATE",
+   "en_papelera": false
+  },
+  "nota": "Aceptación de Google Drive superada. Infraestructura de persistencia congelada (storage.py sin cambios)."
+ }
 }

@@ -243,7 +243,12 @@ class Episode:
         for i in range(seg):
             x0 = SAFE["x0"] + i * sw
             d.rectangle([x0, y, x0 + sw - 3, y + 6], fill=(self.accent if i < done else (40, 52, 100)) + (255,))
-        d.text((SAFE["x0"], y - 22), "8bitsMedicine", font=font("mono", 13), fill=MUTED)
+        if not getattr(self, "_wm", None):
+            from studio import brand
+            b = self.doc.get("brand")
+            self._wm = ("no",) if b is False or not brand.config(b or None)["watermark"]["enabled"] else ("si",)
+        if self._wm == ("no",):  # con la marca de agua corporativa activa, la marca la pone studio/brand
+            d.text((SAFE["x0"], y - 22), "8bitsMedicine", font=font("mono", 13), fill=MUTED)
         o = self.tl.get("outro_start")
         if o and t >= o:  # cierre de marca
             a = ease((t - o) / 0.6)

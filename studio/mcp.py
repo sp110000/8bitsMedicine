@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 PROTOCOL = "2025-06-18"
-SERVER = {"name": "8bitsmedicine-studio", "version": "8.1.2"}
+SERVER = {"name": "8bitsmedicine-studio", "version": "8.1.3"}
 INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kokoro. Flujo: validate_project → "
                 "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result y entrega al usuario el enlace downloads.mp4.url "
                 "(HTTPS, firmado, caduca). Para vídeos ya hechos usa list_renders → get_render_result, sin volver a renderizar. "
@@ -21,6 +21,8 @@ INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kok
                 "V8.1 (motor 3D): get_capabilities_3d → escribe un plan de rodaje (engine cine3d, docs/v81/DIRECCION_3D.md) → "
                 "validate_plan (lee missing_capabilities y comunícalas) → preview_plan (inspecciona los PNG) → ajusta → render_plan "
                 "(profile 'auto' elige según el hardware; get_render_profiles lo muestra; look por defecto: atlas = Cinematic Atlas). "
+                "Identidad 8bitsMedicine Studios (marca de agua + cierre de 1,8 s incluido en la duración; sin introducción): "
+                "se añade sola; get_brand / set_brand / preview_brand. "
                 "drive_acceptance certifica la persistencia real en dos fases.")
 
 _T = {"string": {"type": "string"}, "number": {"type": "number"}, "boolean": {"type": "boolean"},
@@ -30,6 +32,7 @@ _T = {"string": {"type": "string"}, "number": {"type": "number"}, "boolean": {"t
           "path": {"type": "string", "description": "p. ej. scenes/2/shots/0/zoom"}, "value": {}},
           "required": ["path"]}},
       "scenes": {"type": "array", "items": {"type": "object"}, "description": "escenas BioScene 2.1 (ver docs/v8/BIOSCENE_2.1.md)"},
+      "object": {"type": "object"},
       "object|string": {"description": "Proyecto JSON (objeto) o ruta dentro de projects/ u output/uploads/",
                         "anyOf": [{"type": "object"}, {"type": "string"}]}}
 
@@ -48,7 +51,7 @@ def tools():
                                                              "list_cameras", "list_simulations", "inspect_scene",
                                                              "get_quality_metrics", "request_changes", "create_project",
                                                              "get_capabilities_3d", "validate_plan", "preview_plan",
-                                                             "get_render_profiles")}})
+                                                             "get_render_profiles", "get_brand", "preview_brand")}})
     return out
 
 

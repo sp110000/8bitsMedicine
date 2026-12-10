@@ -15,8 +15,9 @@ def has_narration(plan):
     return any(s.get("narration") for s in plan["shots"])
 
 
-def prepare(plan, log=print):
-    """plan validado → (plan con duraciones ajustadas, audio float32 de toda la pieza, cues, informe)."""
+def prepare(plan, log=print, reserve_end=0.0):
+    """plan validado → (plan con duraciones ajustadas, audio float32 de toda la pieza, cues, informe).
+    reserve_end: segundos finales sin voz (cierre corporativo); si la locución llega hasta ahí, se alarga el último plano."""
     from studio.tts import synthesize, DEFAULT_VOICE
     from studio.config import SAMPLE_RATE as SR
     voice = plan.get("voice", DEFAULT_VOICE); speed = float(plan.get("speed", 1.0))
@@ -33,6 +34,17 @@ def prepare(plan, log=print):
             log(f"[voz] plano {s['id']}: la locución ({need:.1f} s) no cabe en {s['dur']:.1f} s → plano ampliado a {new:.1f} s")
             s["dur"] = new
         parts.append((s, audio, marks))
+    t0, last_end = 0.0, 0.0
+    for s, audio, marks in parts:
+        if audio is not None:
+            last_end = t0 + LEAD + len(audio) / SR
+        t0 += s["dur"]
+    deficit = last_end + 0.15 - (t0 - reserve_end)
+    if reserve_end and deficit > 0:
+        s = plan["shots"][-1]; new = math.ceil((s["dur"] + deficit) * 10) / 10
+        adjusted.append({"shot": s["id"], "from": s["dur"], "to": new, "motivo": "cierre corporativo sin voz"})
+        log(f"[voz] último plano {s['id']} ampliado a {new:.1f} s para que la voz termine antes del cierre")
+        s["dur"] = new
     T = sum(s["dur"] for s in plan["shots"])
     track = np.zeros(int(round(T * SR)) + 1, np.float32); cues = []; t0 = 0.0
     for s, audio, marks in parts:

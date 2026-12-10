@@ -176,6 +176,12 @@ def validate(plan):
         P["speed"] = _num(P["speed"], 0.7, 1.3, "speed")
     if not isinstance(P.get("subtitles", True), bool):
         raise PlanError("subtitles: true | false")
+    if "brand" in P:
+        from studio import brand
+        try:
+            brand.config(P["brand"])
+        except brand.BrandError as e:
+            raise PlanError(f"brand: {e}")
     sci = P.get("science") or {}
     for r in sci.get("requires", []):
         if "entity" in r and r["entity"] not in ENTITIES:
@@ -294,7 +300,7 @@ def zoom_nn(img, z, center=None):
     return img[ys][:, xs]
 
 
-def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None):
+def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=None):
     """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
     H, W = img.shape[0] * k, img.shape[1] * k
@@ -312,7 +318,7 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None):
     if alpha <= 0.02: return np.asarray(im)
     fl, fs = font("bold", 26), font("reg", 22)
     ink, shade, accent = (244, 236, 222), (8, 6, 18), (255, 214, 120)
-    boxes = []
+    boxes = [tuple(reserved)] if reserved else []  # marca de agua: los rótulos se apartan de ella
     for (txt, p, t0, t1) in labels_px:
         if p is None or not (t0 <= u <= t1): continue
         x, y = p[0] * k, p[1] * k
@@ -431,7 +437,17 @@ class Director:
         if self.cues and self.plan.get("subtitles", True):
             from .voice import cue_at
             sub = cue_at(self.cues, t)
-        return overlay(img, s, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub), (i, s["id"])
+        return overlay(img, s, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub, self.reserved()), (i, s["id"])
+
+    def brand_cfg(self):
+        from studio import brand
+        return brand.config(self.plan.get("brand"))
+
+    def reserved(self):
+        if not hasattr(self, "_reserved"):
+            from studio import brand
+            W, H = self.plan["size"]; self._reserved = brand.reserved_rect(W * 2, H * 2, self.brand_cfg())
+        return self._reserved
 
 
 def _code_hash():
@@ -446,6 +462,8 @@ def shot_hashes(plan, look, ss, steps=110):
     Cambiar un plano sólo invalida ese plano y el siguiente (por su transición de entrada)."""
     code = _code_hash(); out = []; prev = None
     narr = [plan.get("voice"), plan.get("speed"), plan.get("subtitles", True)] if any(x.get("narration") for x in plan["shots"]) else []
+    from studio import brand  # la marca de agua aparta los rótulos: su caja forma parte de la huella
+    narr += [brand.reserved_rect(plan["size"][0] * 2, plan["size"][1] * 2, brand.config(plan.get("brand")))]
     for s in plan["shots"]:
         h = hashlib.sha256(json.dumps([s, plan["scenes"][s["scene"]], prev, prev and plan["scenes"][prev["scene"]],
                                        look, plan["size"], plan["fps"], ss, code] + ([steps] if steps != 110 else []) + narr,
@@ -466,7 +484,8 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     D = Director(plan, look=look, ss=ss, size=size, fps=fps, steps=steps)
     track = None; narr = None
     if has_narration(D.plan):  # voz + subtítulos ANTES de las huellas: la duración de los planos puede cambiar
-        D.plan, track, D.cues, narr = prepare_voice(D.plan, log)
+        bc = D.brand_cfg(); res = bc["end_card"]["duration"] if bc["end_card"]["enabled"] and not t_range else 0.0
+        D.plan, track, D.cues, narr = prepare_voice(D.plan, log, reserve_end=res)
     look = D.plan["look"]; fps = D.plan["fps"]; tl, T = D.timeline()
     hs = shot_hashes(D.plan, look, ss, steps); h = plan_hash(D.plan, look, D.plan["size"], fps, ss, steps)
     out = Path(out_dir); base = out / f"frames_{look}"
@@ -503,19 +522,27 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     mp4 = out / f"{plan.get('title', 'plan').replace(' ', '_')[:40]}_{look}.mp4"
     W, H = D.plan["size"][0] * 2, D.plan["size"][1] * 2
     vf = f"scale={W * upscale // 2}:{H * upscale // 2}:flags=neighbor" if upscale != 2 else "null"
+    meta.setdefault("brand", None)
     aud = []
     if track is not None:
         from studio.audio import write_wav
         from studio.config import SAMPLE_RATE as SR
         wav = out / f"voz_{look}.wav"; a0 = int(round(f0 / fps * SR)); a1 = int(round(f1 / fps * SR))
-        write_wav(wav, track[a0:a1]); aud = ["-i", str(wav), "-c:a", "aac", "-b:a", "192k"]
+        write_wav(wav, track[a0:a1]); aud = ["-i", str(wav)]
         srt = mp4.with_suffix(".srt")
         srt.write_text(to_srt([{**c, "start": c["start"] - f0 / fps, "end": c["end"] - f0 / fps} for c in D.cues
                                if c["end"] > f0 / fps and c["start"] < f1 / fps]), encoding="utf-8")
         meta["srt"] = str(srt)
+    # identidad corporativa: capa independiente, compuesta a la resolución FINAL (no en la rejilla del píxel)
+    from studio import brand
+    Wf, Hf = D.plan["size"][0] * upscale, D.plan["size"][1] * upscale
+    b_in, b_f, b_out, meta["brand"] = brand.compose_args(Wf, Hf, fps, (f1 - f0) / fps, out / f".marca_{look}", D.brand_cfg(),
+                                                         end_card=f1 == n, src="[base]", first_input=1 + len(aud) // 2)
+    filt = f"[0:v]{vf}[base]" + (";" + b_f if b_f else "")
     cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-start_number", str(f0), "-i", str(fr / "%05d.png"),
-           *aud[:2], "-frames:v", str(f1 - f0), "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
-           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", *aud[2:], "-movflags", "+faststart", str(mp4)]
+           *aud, *b_in, "-filter_complex", filt, "-map", b_out, *(["-map", "1:a", "-c:a", "aac", "-b:a", "192k"] if aud else []),
+           "-frames:v", str(f1 - f0), "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)]
     subprocess.run(cmd, check=True)
     meta["mp4"] = str(mp4); meta["mp4_bytes"] = mp4.stat().st_size
     for q in seq.glob("*.png"): q.unlink()

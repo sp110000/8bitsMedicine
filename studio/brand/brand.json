@@ -1,0 +1,30 @@
+{
+ "brand": "8bitsMedicine Studios",
+ "version": "1.0",
+ "name": "8bitsMedicine",
+ "studios": "STUDIOS",
+ "presenter": "AN ORIGINAL PRODUCTION BY",
+ "tagline": "Medicine, one pixel at a time.",
+ "credit": "Created by Santiago Polo, MD",
+ "domain": ["historiasclinicas", ".net"],
+ "colors": {"background": "#071321", "text": "#FFFFFF", "net": "#FF6A13", "muted": "#B9C2D0", "shadow": "#02060C"},
+ "fonts": {"display": "CormorantGaramond-SemiBold.ttf", "erp": "InstrumentSans-SemiBold.ttf"},
+ "logo": "logo_historiasclinicas_net.png",
+ "watermark": {
+  "enabled": true,
+  "position": "top_left",
+  "width": 0.30,
+  "max_height": 0.06,
+  "opacity": 0.90,
+  "margin_x": 0.06,
+  "margin_y": 0.115,
+  "shadow": true,
+  "logo_plate": true
+ },
+ "end_card": {
+  "enabled": true,
+  "duration": 1.8,
+  "credit_scale": 0.25,
+  "logo_plate": true
+ }
+}

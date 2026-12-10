@@ -1,0 +1,95 @@
+"""Identidad corporativa 8bitsMedicine Studios: capa de composición independiente de los motores."""
+import hashlib, json, subprocess, sys
+from pathlib import Path
+import numpy as np
+import pytest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
+from studio import brand, ops
+
+W, H = 1080, 1920
+
+
+@pytest.fixture(autouse=True)
+def _no_session(monkeypatch, tmp_path):
+    monkeypatch.setattr(brand, "_session_file", lambda: tmp_path / "brand.json")
+
+
+def test_official_assets_are_the_originals_with_licenses():
+    a = brand.ASSETS
+    assert hashlib.sha256((a / "logo_historiasclinicas_net.png").read_bytes()).hexdigest() == \
+        "5188ee8a4772c2f84cbaf4350d855ac72d6fa1b8510651613de900d339248e16"  # assets/marca/logo.png del ERP
+    assert "SIL Open Font License" in (a / "OFL-CormorantGaramond.txt").read_text(encoding="utf-8")
+    assert "SIL Open Font License" in (a / "OFL-InstrumentSans.txt").read_text(encoding="utf-8")
+    assert brand._font("display", 40).getname() == ("Cormorant Garamond", "SemiBold")
+    assert brand._font("erp", 40).getname() == ("Instrument Sans", "SemiBold")
+
+
+def test_watermark_size_opacity_transparency_and_position():
+    cfg = brand.config(); L = brand.watermark_layout(W, H, cfg)
+    assert abs(L["width"] - 0.30 * W) < 1 and L["height"] <= 0.06 * H
+    a = np.asarray(brand.watermark(W, H, cfg))[..., 3]
+    assert a.max() <= round(0.90 * 255) + 1  # opacidad 90 %
+    x, y, w, h = L["box"]; outside = a.copy(); outside[y:y + h, x:x + w] = 0
+    assert outside.max() == 0  # fondo transparente fuera de la marca
+    assert x < W * 0.1 and 0.08 * H < y < 0.15 * H  # arriba a la izquierda, bajo la barra superior de las plataformas
+    cfg2 = brand.config({"watermark": {"position": "top_right"}})
+    assert brand.watermark_layout(W, H, cfg2)["box"][0] > W / 2
+    assert brand.reserved_rect(W, H, brand.config({"watermark": {"enabled": False}})) is None
+
+
+def test_watermark_is_native_resolution_not_pixel_grid():
+    a = np.asarray(brand.watermark(2160, 3840))[..., 3]
+    assert len(np.unique(a)) > 20  # tipografía con antialias a la resolución final (no bloques de píxel)
+
+
+def test_end_card_credit_is_quarter_of_brand_size_and_duration_limits():
+    _, tx, info = brand.end_card_layers(W, H)
+    assert 0.22 <= info["credit_ratio"] <= 0.28
+    frames = list(brand.end_card_frames(W, H, 30))
+    assert 45 <= len(frames) <= 60  # 1,5–2 s
+    last = np.asarray(frames[-1]); assert last[..., 3].min() == 255  # termina opaco
+    assert tuple(last[5, 5, :3]) == pytest.approx(brand._rgb("#071321"), abs=12)
+    for bad in ({"end_card": {"duration": 3}}, {"watermark": {"opacity": 2}}, {"name": "otro"}, {"watermark": {"position": "centro"}}):
+        with pytest.raises(brand.BrandError):
+            brand.config(bad)
+
+
+def test_session_settings_and_mcp_ops():
+    assert ops.set_brand(watermark={"position": "bottom_left", "opacity": 0.8})["config"]["watermark"]["position"] == "bottom_left"
+    assert brand.config()["watermark"]["opacity"] == 0.8
+    assert ops.set_brand(reset=True)["config"]["watermark"]["position"] == "top_left"
+    g = ops.get_brand(); assert "watermark.position" in g["editable"] and "name" not in g["editable"]
+    with pytest.raises(ops.OpError):
+        ops.preview_brand(background="/etc/passwd")
+
+
+def test_apply_keeps_duration_and_audio_and_ends_on_card(tmp_path):
+    src = tmp_path / "v.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=270x480:rate=12:duration=4",
+                    "-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-shortest", "-pix_fmt", "yuv420p", str(src)], check=True)
+    ref = tmp_path / "ref.png"; subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(src), "-frames:v", "1", str(ref)], check=True)
+    rep = brand.apply(src, log=lambda *a: None)
+    assert rep["end_card"] and abs(rep["end_card_start"] - 2.2) < 0.1
+    W_, H_, fps, T = brand._probe(src); assert (W_, H_) == (270, 480) and abs(T - 4) < 0.15
+    st = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(src)],
+                        capture_output=True, text=True).stdout.split()
+    assert "audio" in st
+    out = tmp_path / "f.png"; subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(src), "-frames:v", "1", str(out)], check=True)
+    x, y, w, h = brand.watermark_layout(270, 480)["box"]
+    a, b = np.asarray(Image.open(ref), np.int16), np.asarray(Image.open(out), np.int16)
+    assert np.abs(a[y:y + h, x:x + w] - b[y:y + h, x:x + w]).mean() > 8  # la marca está
+    assert np.abs(a[-60:, -60:] - b[-60:, -60:]).mean() < 4             # el resto del cuadro no cambia
+    end = tmp_path / "e.png"; subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.1", "-i", str(src), "-frames:v", "1", str(end)], check=True)
+    e = np.asarray(Image.open(end), np.int16); assert np.abs(e[5, 5] - np.array(brand._rgb("#071321"))).max() < 16
+
+
+def test_plan_brand_override_is_validated():
+    from studio.cine3d import director
+    p = json.loads((ROOT / "samples/v81_multiescala/plan.json").read_text(encoding="utf-8"))
+    p["brand"] = {"watermark": {"opacity": 9}}
+    with pytest.raises(director.PlanError, match="brand"):
+        director.validate(p)
+    p["brand"] = {"watermark": {"position": "top_right"}}
+    assert director.validate(p)[0]["brand"]["watermark"]["position"] == "top_right"

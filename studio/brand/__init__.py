@@ -1,0 +1,351 @@
+"""Identidad corporativa de 8bitsMedicine Studios: capa de composición independiente de los motores.
+
+Se aplica sobre el vídeo ya montado, a la resolución FINAL (1080×1920, 2160×3840…), nunca a la rejilla interna
+del píxel: la tipografía queda nítida y el motor (cine3d o 2.5D) no cambia. Dos elementos:
+
+- **Marca de agua** permanente (por defecto arriba a la izquierda, dentro de la zona segura de Shorts/TikTok/Reels).
+- **Cierre** de 1,5–2 s al final del episodio, dentro de su duración total. Sin introducción corporativa.
+
+Recursos centralizados en `studio/brand/assets/` (tipografías OFL y logotipo original de historiasclinicas.net) y
+parámetros en `brand.json`. Un plan/proyecto puede sobrescribirlos con `"brand": {...}`; MCP: get_brand / set_brand /
+preview_brand. Las sobrescrituras de sesión se guardan en output/brand.json (nunca en el repositorio).
+"""
+from __future__ import annotations
+import copy
+import functools
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = Path(__file__).resolve().parent
+ASSETS = HERE / "assets"
+DEFAULTS = json.loads((HERE / "brand.json").read_text(encoding="utf-8"))
+POSITIONS = ("top_left", "top_right", "bottom_left", "bottom_right")
+EDITABLE = {  # lo que MCP/planes pueden cambiar, con sus límites (los textos de marca no se editan por MCP)
+    "watermark.enabled": bool, "watermark.position": POSITIONS, "watermark.width": (0.15, 0.45),
+    "watermark.max_height": (0.03, 0.10), "watermark.opacity": (0.3, 1.0), "watermark.margin_x": (0.02, 0.2),
+    "watermark.margin_y": (0.02, 0.3), "watermark.shadow": bool, "watermark.logo_plate": bool,
+    "end_card.enabled": bool, "end_card.duration": (1.5, 2.0), "end_card.logo_plate": bool,
+}
+
+
+class BrandError(ValueError):
+    pass
+
+
+def _session_file():
+    from studio.config import OUTPUT
+    return OUTPUT / "brand.json"
+
+
+def _merge(base, over):
+    out = copy.deepcopy(base)
+    for path, v in _flatten(over).items():
+        if path not in EDITABLE:
+            raise BrandError(f"parámetro de marca no editable: {path} (editables: {sorted(EDITABLE)})")
+        rule = EDITABLE[path]
+        if rule is bool:
+            if not isinstance(v, bool):
+                raise BrandError(f"{path}: true | false")
+        elif isinstance(rule, tuple) and isinstance(rule[0], str):
+            if v not in rule:
+                raise BrandError(f"{path}: {' | '.join(rule)}")
+        else:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not rule[0] <= v <= rule[1]:
+                raise BrandError(f"{path}: número en [{rule[0]}, {rule[1]}]")
+            v = float(v)
+        sec, key = path.split(".")
+        out[sec][key] = v
+    return out
+
+
+def _flatten(d, pre=""):
+    out = {}
+    for k, v in (d or {}).items():
+        if isinstance(v, dict):
+            out.update(_flatten(v, f"{pre}{k}."))
+        else:
+            out[f"{pre}{k}"] = v
+    return out
+
+
+def config(override=None):
+    """Configuración efectiva: brand.json ← sobrescrituras de sesión (set_brand) ← las del plan/proyecto."""
+    cfg = copy.deepcopy(DEFAULTS)
+    f = _session_file()
+    if f.exists():
+        cfg = _merge(cfg, json.loads(f.read_text(encoding="utf-8")))
+    return _merge(cfg, override) if override else cfg
+
+
+def set_session(changes):
+    """Guarda sobrescrituras validadas para las próximas producciones de la sesión."""
+    f = _session_file(); cur = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    flat = {**_flatten(cur), **_flatten(changes)}
+    _merge(DEFAULTS, _unflatten(flat))  # valida
+    f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(_unflatten(flat), indent=1), encoding="utf-8")
+    return config()
+
+
+def reset_session():
+    f = _session_file()
+    if f.exists():
+        f.unlink()
+    return config()
+
+
+def _unflatten(flat):
+    out = {}
+    for k, v in flat.items():
+        a, b = k.split("."); out.setdefault(a, {})[b] = v
+    return out
+
+
+# ------------------------------------------------------------------ tipografía
+@functools.lru_cache(maxsize=64)
+def _font(kind, size):
+    return ImageFont.truetype(str(ASSETS / DEFAULTS["fonts"][kind]), max(6, int(round(size))))
+
+
+def _rgb(h):
+    h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _tracked(d, xy, text, font, fill, tracking):
+    """Texto con espaciado entre letras (tracking en px)."""
+    x, y = xy
+    for ch in text:
+        d.text((x, y), ch, font=font, fill=fill); x += font.getlength(ch) + tracking
+    return x
+
+
+def _tracked_width(text, font, tracking):
+    return sum(font.getlength(c) for c in text) + tracking * (len(text) - 1)
+
+
+def _fit_tracking(text, font, width):
+    return max(0.0, (width - sum(font.getlength(c) for c in text)) / max(1, len(text) - 1))
+
+
+def _ink_box(font, text):
+    """Caja de tinta real (sin el interlineado): alinea por la tinta, no por la línea tipográfica."""
+    return font.getbbox(text)
+
+
+@functools.lru_cache(maxsize=16)
+def _logo(px, plate=False):
+    """Logotipo original (sin redibujar). Con `plate`, sobre una placa blanca redondeada: el logo está diseñado para
+    fondo claro y sus trazos azul marino desaparecen sobre fondos oscuros."""
+    im = Image.open(ASSETS / DEFAULTS["logo"]).convert("RGBA")
+    bb = im.getbbox(); im = im.crop(bb)
+    inner = px * 0.80 if plate else px
+    s = inner / max(im.size)
+    im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+    if not plate:
+        return im
+    k = 4; P = int(round(px))  # placa con antialias (4×)
+    big = Image.new("L", (P * k, P * k), 0)
+    ImageDraw.Draw(big).rounded_rectangle([0, 0, P * k - 1, P * k - 1], radius=int(P * k * 0.22), fill=255)
+    tile = Image.new("RGBA", (P, P), (255, 255, 255, 0)); tile.putalpha(big.resize((P, P), Image.LANCZOS))
+    tile.alpha_composite(im, ((P - im.width) // 2, (P - im.height) // 2))
+    return tile
+
+
+def _domain_line(img, x, y, size, cfg, logo=True, plate=True):
+    """[logo original] historiasclinicas.net — tipografía del ERP; blanco + naranja original sólo en «.net»."""
+    d = ImageDraw.Draw(img); f = _font("erp", size)
+    a, b = cfg["domain"]; bb = f.getbbox(a + b)
+    lx = x
+    if logo:
+        L = _logo(int(round(size * 1.55)), plate)
+        cy = y + (bb[1] + bb[3]) / 2
+        img.alpha_composite(L, (int(round(lx)), int(round(cy - L.height / 2))))
+        lx += L.width + size * 0.35
+    d.text((lx, y), a, font=f, fill=_rgb(cfg["colors"]["text"]) + (255,))
+    d.text((lx + f.getlength(a), y), b, font=f, fill=_rgb(cfg["colors"]["net"]) + (255,))
+    return lx + f.getlength(a + b) - x
+
+
+def _domain_width(size, cfg, logo=True, plate=True):
+    f = _font("erp", size); a, b = cfg["domain"]
+    return (_logo(int(round(size * 1.55)), plate).width + size * 0.35 if logo else 0) + f.getlength(a + b)
+
+
+# ------------------------------------------------------------------ marca de agua
+def watermark_layout(W, H, cfg=None):
+    """Tamaños y caja (x, y, w, h) de la marca de agua a resolución final."""
+    cfg = cfg or config(); wm = cfg["watermark"]
+    bw = W * wm["width"]; hmax = H * wm["max_height"]
+    for _ in range(40):
+        f1 = _font("display", 10); s1 = 10 * bw / f1.getlength(cfg["name"])  # «8bitsMedicine» ocupa el ancho
+        b1 = _font("display", s1).getbbox(cfg["name"]); h1 = b1[3] - b1[1]
+        s2 = s1 * 0.36; b2 = _font("display", s2).getbbox("STUDIOS"); h2 = b2[3] - b2[1]
+        s3 = s1 * 0.30
+        h3 = max(_font("erp", s3).getbbox("hl")[3] - _font("erp", s3).getbbox("hl")[1], s3 * 1.55)
+        gap1, gap2 = s1 * 0.10, s1 * 0.16
+        total = h1 + gap1 + h2 + gap2 + h3
+        if total <= hmax:
+            break
+        bw *= 0.97  # se reduce el ancho hasta respetar la altura máxima
+    pad = 6
+    w, h = int(round(bw)) + 2 * pad, int(round(total)) + 2 * pad
+    mx, my = W * wm["margin_x"], H * wm["margin_y"]
+    pos = wm["position"]
+    x = mx - pad if pos.endswith("left") else W - mx - w + pad
+    y = my - pad if pos.startswith("top") else H - my - h + pad
+    return {"box": [int(round(x)), int(round(y)), w, h], "sizes": [s1, s2, s3], "width": bw, "pad": pad,
+            "gaps": [gap1, gap2], "heights": [h1, h2, h3], "height": total}
+
+
+def watermark(W, H, cfg=None):
+    """Capa RGBA (W×H) con la marca de agua (fondo transparente, opacidad de brand.json)."""
+    cfg = cfg or config(); L = watermark_layout(W, H, cfg); wm = cfg["watermark"]
+    x0, y0, w, h = L["box"]; pad = L["pad"]; s1, s2, s3 = L["sizes"]
+    tile = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(tile)
+    white = _rgb(cfg["colors"]["text"]) + (255,)
+    f1 = _font("display", s1); b1 = f1.getbbox(cfg["name"])
+    y = pad - b1[1]; d.text((pad - b1[0], y), cfg["name"], font=f1, fill=white)
+    y = pad + L["heights"][0] + L["gaps"][0]
+    f2 = _font("display", s2); text2 = cfg["studios"]; b2 = f2.getbbox(text2)
+    _tracked(d, (pad, y - b2[1]), text2, f2, white, _fit_tracking(text2, f2, L["width"]))
+    y += L["heights"][1] + L["gaps"][1]
+    fe = _font("erp", s3); be = fe.getbbox("hl")
+    _domain_line(tile, pad, y - be[1] + (L["heights"][2] - (be[3] - be[1])) / 2, s3, cfg, plate=wm.get("logo_plate", True))
+    if wm.get("shadow", True):  # sombra suave: legible sobre anatomía clara sin añadir un fondo opaco
+        a = np.asarray(tile)[..., 3]
+        sh = Image.fromarray(a).filter(ImageFilter.GaussianBlur(max(1.5, s1 * 0.06)))
+        sh = Image.fromarray((np.asarray(sh, np.float32) * 0.55).astype(np.uint8))
+        shadow = Image.new("RGBA", tile.size, _rgb(cfg["colors"]["shadow"]) + (0,)); shadow.putalpha(sh)
+        tile = Image.alpha_composite(shadow, tile)
+    arr = np.asarray(tile).copy(); arr[..., 3] = (arr[..., 3].astype(np.float32) * wm["opacity"]).astype(np.uint8)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.alpha_composite(Image.fromarray(arr), (x0, y0))
+    return out
+
+
+def reserved_rect(W, H, cfg=None):
+    """Zona que los rótulos y textos del motor deben evitar (marca de agua + margen), o None si está desactivada."""
+    cfg = cfg or config()
+    if not cfg["watermark"]["enabled"]:
+        return None
+    x, y, w, h = watermark_layout(W, H, cfg)["box"]; m = int(W * 0.015)
+    return [x - m, y - m, x + w + m, y + h + m]
+
+
+# ------------------------------------------------------------------ cierre
+def end_card_layers(W, H, cfg=None):
+    """(fondo RGBA, texto RGBA) del cierre a resolución final. Composición editorial centrada."""
+    cfg = cfg or config(); col = cfg["colors"]
+    bg = Image.new("RGBA", (W, H), _rgb(col["background"]) + (255,))
+    # viñeta muy suave: profundidad sin degradados llamativos
+    yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx - W / 2) / W, (yy - H * 0.47) / H * 0.9)
+    v = np.clip(1.0 - np.maximum(0, r - 0.25) * 0.55, 0.78, 1.0)[..., None]
+    bg = Image.fromarray(np.concatenate([(np.asarray(bg)[..., :3] * v).astype(np.uint8),
+                                         np.full((H, W, 1), 255, np.uint8)], 2))
+    tx = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(tx)
+    white = _rgb(col["text"]) + (255,); muted = _rgb(col["muted"]) + (255,)
+    bw = W * 0.62
+    f1 = _font("display", 10); s1 = 10 * bw / f1.getlength(cfg["name"]); f1 = _font("display", s1)
+    b1 = f1.getbbox(cfg["name"]); h1 = b1[3] - b1[1]
+    fp = _font("display", s1 * 0.22); tp = cfg["presenter"]; trp = s1 * 0.05
+    fS = _font("display", s1 * 0.30); bS = fS.getbbox(cfg["studios"]); hS = bS[3] - bS[1]
+    ft = _font("display", s1 * 0.34)
+    fc = _font("display", s1 * cfg["end_card"].get("credit_scale", 0.25))
+    s3 = s1 * 0.27
+    hp = fp.getbbox(tp)[3] - fp.getbbox(tp)[1]; ht = ft.getbbox(cfg["tagline"])[3] - ft.getbbox(cfg["tagline"])[1]
+    hc = fc.getbbox(cfg["credit"])[3] - fc.getbbox(cfg["credit"])[1]; hd = s3 * 1.55
+    g = s1 * 0.32
+    total = hp + g * 1.3 + h1 + s1 * 0.14 + hS + g * 1.4 + ht + g * 1.6 + hc + g * 1.1 + hd
+    y = H * 0.47 - total / 2
+    wp = _tracked_width(tp, fp, trp); _tracked(d, ((W - wp) / 2, y - fp.getbbox(tp)[1]), tp, fp, muted, trp); y += hp + g * 1.3
+    d.text(((W - (b1[2] - b1[0])) / 2 - b1[0], y - b1[1]), cfg["name"], font=f1, fill=white); y += h1 + s1 * 0.14
+    _tracked(d, ((W - bw) / 2, y - bS[1]), cfg["studios"], fS, white, _fit_tracking(cfg["studios"], fS, bw)); y += hS + g * 1.4
+    # filete fino: separación editorial
+    ly = y - g * 0.7; d.line([(W / 2 - bw * 0.08, ly), (W / 2 + bw * 0.08, ly)], fill=_rgb(col["net"]) + (230,), width=max(1, W // 540))
+    bt = ft.getbbox(cfg["tagline"]); d.text(((W - (bt[2] - bt[0])) / 2 - bt[0], y - bt[1]), cfg["tagline"], font=ft, fill=muted)
+    y += ht + g * 1.6
+    bc = fc.getbbox(cfg["credit"]); d.text(((W - (bc[2] - bc[0])) / 2 - bc[0], y - bc[1]), cfg["credit"], font=fc, fill=muted)
+    y += hc + g * 1.1
+    pl = cfg["end_card"].get("logo_plate", True)
+    wd = _domain_width(s3, cfg, plate=pl); fe = _font("erp", s3); be = fe.getbbox("hl")
+    _domain_line(tx, (W - wd) / 2, y + (hd - (be[3] - be[1])) / 2 - be[1], s3, cfg, plate=pl)
+    return bg, tx, {"name_size": s1, "credit_size": fc.size, "credit_ratio": round(fc.size / s1, 3)}
+
+
+def end_card_frames(W, H, fps, cfg=None):
+    """Secuencia RGBA del cierre: el fondo entra en 0,35 s sobre el último plano, los textos en cascada."""
+    cfg = cfg or config(); D = float(cfg["end_card"]["duration"]); n = max(1, int(round(D * fps)))
+    bg, tx, _ = end_card_layers(W, H, cfg)
+    B = np.asarray(bg).astype(np.float32); T = np.asarray(tx).astype(np.float32)
+    def ease(u): u = min(1.0, max(0.0, u)); return u * u * (3 - 2 * u)
+    for i in range(n):
+        t = i / fps
+        ab, at = ease(t / 0.35), ease((t - 0.2) / 0.45)
+        a_t = T[..., 3:] / 255 * at; a_b = ab
+        alpha = np.clip(a_b + a_t[..., 0] * (1 - a_b), 0, 1)
+        rgb = np.where(alpha[..., None] > 0, (B[..., :3] * a_b * (1 - a_t) + T[..., :3] * a_t) / np.maximum(alpha[..., None], 1e-6), 0)
+        yield Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), alpha[..., None] * 255], 2).astype(np.uint8), "RGBA")
+
+
+# ------------------------------------------------------------------ composición con ffmpeg
+def compose_args(W, H, fps, T, workdir, cfg=None, end_card=True, src="[0:v]", first_input=1):
+    """Entradas y filtro ffmpeg que añaden la marca a un vídeo W×H de T s. Devuelve (inputs, filtro, etiqueta)."""
+    cfg = cfg or config(); work = Path(workdir); work.mkdir(parents=True, exist_ok=True)
+    inputs, chain, cur, k = [], [], src, first_input
+    D = float(cfg["end_card"]["duration"])
+    card = end_card and cfg["end_card"]["enabled"] and T > D + 0.5
+    ts = T - D if card else T + 1
+    if cfg["watermark"]["enabled"]:
+        p = work / "marca_de_agua.png"; watermark(W, H, cfg).save(p)
+        inputs += ["-loop", "1", "-framerate", str(fps), "-i", str(p)]
+        chain.append(f"{cur}[{k}:v]overlay=0:0:shortest=1:enable='lt(t,{ts:.4f})'[bw]"); cur = "[bw]"; k += 1
+    if card:
+        cd = work / "cierre"; cd.mkdir(exist_ok=True)
+        for q in cd.glob("*.png"): q.unlink()
+        for i, im in enumerate(end_card_frames(W, H, fps, cfg)):
+            im.save(cd / f"{i:04d}.png", compress_level=1)
+        inputs += ["-framerate", str(fps), "-i", str(cd / "%04d.png")]
+        chain.append(f"[{k}:v]format=rgba,setpts=PTS-STARTPTS+{ts:.4f}/TB[card]")
+        chain.append(f"{cur}[card]overlay=0:0:eof_action=pass[bc]"); cur = "[bc]"; k += 1
+    return inputs, ";".join(chain), cur, {"watermark": cfg["watermark"]["enabled"], "end_card": bool(card),
+                                           "end_card_start": round(ts, 3) if card else None}
+
+
+def _probe(mp4):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height,r_frame_rate:format=duration", "-of", "json", str(mp4)],
+                         capture_output=True, text=True, check=True).stdout
+    j = json.loads(out); s = j["streams"][0]; a, b = s["r_frame_rate"].split("/")
+    return s["width"], s["height"], float(a) / float(b), float(j["format"]["duration"])
+
+
+def apply(mp4, cfg=None, crf=16, log=print):
+    """Post-composición de un MP4 ya montado (motor 2.5D/remaster): marca de agua + cierre, audio intacto.
+    Sustituye el archivo en el mismo sitio y devuelve el informe."""
+    cfg = cfg or config(); mp4 = Path(mp4)
+    if not (cfg["watermark"]["enabled"] or cfg["end_card"]["enabled"]):
+        return {"watermark": False, "end_card": False}
+    W, H, fps, T = _probe(mp4)
+    work = mp4.parent / ".marca"; inputs, filt, out, rep = compose_args(W, H, round(fps), T, work, cfg)
+    tmp = mp4.with_suffix(".marca.mp4")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(mp4), *inputs, "-filter_complex", filt, "-map", out, "-map", "0:a?",
+           "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-profile:v", "high", "-pix_fmt", "yuv420p",
+           "-c:a", "copy", "-movflags", "+faststart", str(tmp)]
+    subprocess.run(cmd, check=True); tmp.replace(mp4)
+    import shutil; shutil.rmtree(work, ignore_errors=True)
+    log(f"[marca] marca de agua {'sí' if rep['watermark'] else 'no'} · cierre {'desde ' + str(rep['end_card_start']) + ' s' if rep['end_card'] else 'no'}")
+    return rep
+
+
+def preview(W=1080, H=1920, background=None, cfg=None, t_card=None):
+    """PNG de verificación: fotograma con la marca de agua (sobre `background` o el fondo corporativo) y,
+    si t_card se indica, el cierre en ese instante."""
+    cfg = cfg or config()
+    base = Image.open(background).convert("RGBA").resize((W, H), Image.NEAREST) if background else \
+        Image.new("RGBA", (W, H), _rgb(cfg["colors"]["background"]) + (255,))
+    if t_card is not None:
+        fps = 30; frames = list(end_card_frames(W, H, fps, cfg)); i = min(len(frames) - 1, int(t_card * fps))
+        return Image.alpha_composite(base, frames[i]).convert("RGB")
+    return Image.alpha_composite(base, watermark(W, H, cfg)).convert("RGB") if cfg["watermark"]["enabled"] else base.convert("RGB")

@@ -1,8 +1,9 @@
-# 8bitsMedicine Studio V8.1.2 — listo para producción
+# 8bitsMedicine Studios — Studio V8.1.3, listo para producción
 
 **Estado: listo para producir episodios.** Look por defecto *Cinematic Atlas*. El mismo motor funciona en Colab
 gratuito, CPU, GPU dedicada o servidor (`profile: "auto"`). Los planes 3D admiten narración Kokoro con subtítulos,
 y las piezas completas se guardan solas en Google Drive (mismo mecanismo verificado de V7.3/V8.1.1).
+Identidad corporativa (marca de agua + cierre) automática: [`docs/MARCA.md`](docs/MARCA.md).
 Capacidades para ChatGPT, Claude y cualquier cliente MCP: [`docs/MCP_CAPACIDADES.md`](docs/MCP_CAPACIDADES.md).
 Notebook: [abrir en Colab](https://colab.research.google.com/github/sp110000/8bitsMedicine/blob/ccr-1b54ca19-wp4dvd/8bitsMedicine_Studio_Colab.ipynb).
 

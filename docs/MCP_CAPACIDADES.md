@@ -1,4 +1,4 @@
-# Capacidades de Studio para ChatGPT, Claude y otros clientes MCP (V8.1.2)
+# Capacidades de Studio para ChatGPT, Claude y otros clientes MCP (V8.1.3)
 
 Studio no depende de ningún proveedor de IA. Cualquier cliente que hable **MCP** (Model Context Protocol, transporte
 «Streamable HTTP») puede investigar, dirigir, producir y revisar. ChatGPT y Claude usan **las mismas** herramientas,
@@ -28,13 +28,27 @@ las producciones en Google Drive (`Mi unidad/8bitsMedicine/…`, versiones `vNNN
 4. `validate_plan`: lee `missing_capabilities` y comunícalas al médico responsable. Lo que falta **no** se sustituye
    por geometría genérica: se modela (ampliando la biblioteca) o se replantea el plano.
 5. `preview_plan` (≤ 8 PNG): revisa encuadre, rótulos y escala. Ajusta y repite.
-6. `get_render_profiles` → `render_plan` (`profile: "auto"`) → `get_render_status` hasta `done` →
+6. `preview_brand` con un PNG de `preview_plan` como fondo: comprueba que la marca no tapa estructuras ni rótulos.
+7. `get_render_profiles` → `render_plan` (`profile: "auto"`) → `get_render_status` hasta `done` →
    `get_render_result`. La pieza completa se guarda sola en Google Drive.
-7. Presenta un enlace como **permanente** sólo si `persistent.storage_state == "drive_api_verified"`. Si sale
+8. Presenta un enlace como **permanente** sólo si `persistent.storage_state == "drive_api_verified"`. Si sale
    `drive_mount_unverified`, usa `verify_persistence`.
-8. El médico responsable revisa y aprueba. La validación técnica automática no es aprobación científica.
+9. El médico responsable revisa y aprueba. La validación técnica automática no es aprobación científica.
 
 Los episodios 2.5D (BioScene 2.0/2.1, `engine: "cine"`) siguen disponibles con `validate_project` → `render_video`.
+
+## Identidad corporativa 8bitsMedicine Studios
+
+Se añade sola a cada producción nueva, en los dos motores (cine3d y 2.5D), compuesta a la resolución final:
+
+- **Marca de agua** permanente arriba a la izquierda: «8bitsMedicine / S T U D I O S / [logo] historiasclinicas.net».
+  Ocupa el 30 % del ancho, como máximo el 6 % de la altura, con opacidad del 90 %. En cine3d, los rótulos se apartan de ella.
+- **Cierre** de 1,8 s, incluido en la duración del episodio (en cine3d la voz termina antes; si no cabe, se alarga
+  el último plano). Sin introducción corporativa: el episodio empieza con la medicina.
+- `get_brand` (qué se puede cambiar), `set_brand` (posición, tamaño, opacidad, activar/desactivar, duración del
+  cierre; para la sesión), `preview_brand` (PNG 1080×1920 para revisar, también sobre un fotograma de `preview_plan`).
+  Un plan puede llevar `"brand": {"watermark": {...}}`. Los textos de marca no se cambian por MCP.
+  Especificación completa: [`MARCA.md`](MARCA.md).
 
 ## Perfiles de render y hardware
 
@@ -89,6 +103,9 @@ También puedes fijarlo con la variable `BITS_RENDER_PROFILE`.
 | `preview_plan` | lectura | `plan`*, `times`, `look` | Fotogramas PNG con rótulos de un plan 3D en los tiempos indicados (≤ 8, síncrono). |
 | `render_plan` | escritura | `plan`*, `look`, `profile`, `t0`, `t1`, `persist`, `public_links` | Renderiza un plan 3D (PNG máster reanudable + MP4 H.264) — asíncrono → job_id. profile: auto (por defecto, según hardware) / preview / cinematic / master4k / gpu_cinematic / gpu_master4k; t0/t1 para un tramo. Reanudable: los fotogramas ya hechos de cada plano se reutilizan. Con 'narration' por plano añade voz Kokoro + subtítulos. Las piezas completas se guardan en Google Drive (persist). |
 | `export_mesh` | escritura | `plan`*, `scene`*, `resolution` | Exporta una escena del plan como malla OBJ (Blender/visores web). |
+| `get_brand` | lectura | — | Identidad corporativa 8bitsMedicine Studios: textos, colores, tipografías, marca de agua y cierre; qué parámetros se pueden cambiar y con qué límites. |
+| `set_brand` | escritura | `watermark`, `end_card`, `reset` | Cambia la marca de agua (enabled, position top_left/top_right/bottom_left/bottom_right, width, max_height, opacity, márgenes, shadow, logo_plate) o el cierre (enabled, duration 1,5–2 s) para las próximas producciones de la sesión; reset=true restaura brand.json. |
+| `preview_brand` | lectura | `background`, `t_card`, `watermark`, `end_card` | PNG 1080×1920 para verificar la marca de agua (sobre un PNG de output/, p. ej. de preview_plan) o el cierre en el instante t_card; admite ajustes de prueba sin guardarlos. |
 | `get_render_profiles` | lectura | — | Hardware detectado (GPU real o CPU) y perfiles de render disponibles; indica el perfil que se usará con profile='auto'. |
 | `drive_acceptance` | escritura | `phase` | Prueba de aceptación real de Google Drive: fase 'escribir' y, tras reiniciar Colab, 'recuperar'. |
 
