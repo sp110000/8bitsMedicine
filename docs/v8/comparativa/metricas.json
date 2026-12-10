@@ -1,0 +1,500 @@
+{
+ "V7": {
+  "file": "samples/ep01_v7/video.mp4",
+  "resolution": [
+   1080,
+   1920
+  ],
+  "fps": "30/1",
+  "duration": 60.0,
+  "bytes": 30826546,
+  "bitrate_kbps": 4110,
+  "region": [
+   0,
+   163,
+   1080,
+   1497
+  ],
+  "samples": 14,
+  "spatial": {
+   "si": 91.9427,
+   "laplacian_var": 1256.7825,
+   "edge_density": 0.1098,
+   "unique_colors": 29689.2143,
+   "blockiness": 0.9799
+  },
+  "pixel_grid": {
+   "2x2": 0.923,
+   "3x3": 0.868,
+   "4x4": 0.814
+  },
+  "temporal": {
+   "ti": 31.1179,
+   "repeated_frames": 0.0,
+   "shimmer": 0.0023,
+   "moving_pixels": 0.0536
+  },
+  "static_max_seconds": 0.0,
+  "black_frames": 0,
+  "per_sample": [
+   {
+    "t": 2.14,
+    "si": 72.43255615234375,
+    "laplacian_var": 438.7684020996094,
+    "edge_density": 0.04366289077683381,
+    "unique_colors": 19241,
+    "blockiness": 1.0758346319198608,
+    "mean_luma": 48.71572494506836
+   },
+   {
+    "t": 6.43,
+    "si": 136.8726043701172,
+    "laplacian_var": 3832.8115234375,
+    "edge_density": 0.3321061691376534,
+    "unique_colors": 63746,
+    "blockiness": 0.9857088923454285,
+    "mean_luma": 37.84871292114258
+   },
+   {
+    "t": 10.71,
+    "si": 79.98445892333984,
+    "laplacian_var": 505.37091064453125,
+    "edge_density": 0.03644427786106946,
+    "unique_colors": 13790,
+    "blockiness": 0.9085927605628967,
+    "mean_luma": 54.56380081176758
+   },
+   {
+    "t": 15.0,
+    "si": 51.72735595703125,
+    "laplacian_var": 203.2420196533203,
+    "edge_density": 0.03181187184185685,
+    "unique_colors": 10338,
+    "blockiness": 0.948868453502655,
+    "mean_luma": 50.62242889404297
+   },
+   {
+    "t": 19.29,
+    "si": 134.75625610351562,
+    "laplacian_var": 3904.111572265625,
+    "edge_density": 0.2907657282469876,
+    "unique_colors": 46171,
+    "blockiness": 0.9478667974472046,
+    "mean_luma": 35.975013732910156
+   },
+   {
+    "t": 23.57,
+    "si": 73.51811981201172,
+    "laplacian_var": 444.9977722167969,
+    "edge_density": 0.03658448553501027,
+    "unique_colors": 22291,
+    "blockiness": 0.8910180926322937,
+    "mean_luma": 30.94414520263672
+   },
+   {
+    "t": 27.86,
+    "si": 109.76287841796875,
+    "laplacian_var": 1148.0126953125,
+    "edge_density": 0.08791992892442668,
+    "unique_colors": 45402,
+    "blockiness": 0.9829452037811279,
+    "mean_luma": 54.100303649902344
+   },
+   {
+    "t": 32.14,
+    "si": 95.7669677734375,
+    "laplacian_var": 817.366455078125,
+    "edge_density": 0.06250694097395747,
+    "unique_colors": 29399,
+    "blockiness": 1.0307645797729492,
+    "mean_luma": 71.26896667480469
+   },
+   {
+    "t": 36.43,
+    "si": 102.98820495605469,
+    "laplacian_var": 934.7888793945312,
+    "edge_density": 0.054993336665000836,
+    "unique_colors": 26822,
+    "blockiness": 0.9233773946762085,
+    "mean_luma": 68.77877807617188
+   },
+   {
+    "t": 40.71,
+    "si": 93.93157196044922,
+    "laplacian_var": 768.4929809570312,
+    "edge_density": 0.06258815036925981,
+    "unique_colors": 28337,
+    "blockiness": 0.9241515398025513,
+    "mean_luma": 78.80513000488281
+   },
+   {
+    "t": 45.0,
+    "si": 121.57503509521484,
+    "laplacian_var": 3113.763671875,
+    "edge_density": 0.350205452829141,
+    "unique_colors": 60971,
+    "blockiness": 1.086282730102539,
+    "mean_luma": 35.40431594848633
+   },
+   {
+    "t": 49.29,
+    "si": 74.15270233154297,
+    "laplacian_var": 556.6160278320312,
+    "edge_density": 0.04501082791937365,
+    "unique_colors": 21979,
+    "blockiness": 1.0052990913391113,
+    "mean_luma": 25.310100555419922
+   },
+   {
+    "t": 53.57,
+    "si": 57.587913513183594,
+    "laplacian_var": 304.1237487792969,
+    "edge_density": 0.04427161419290355,
+    "unique_colors": 12520,
+    "blockiness": 1.0528720617294312,
+    "mean_luma": 37.147369384765625
+   },
+   {
+    "t": 57.86,
+    "si": 82.14142608642578,
+    "laplacian_var": 622.48779296875,
+    "edge_density": 0.0586234660447554,
+    "unique_colors": 14642,
+    "blockiness": 0.9555755257606506,
+    "mean_luma": 58.912811279296875
+   }
+  ]
+ },
+ "V7.3": {
+  "file": "samples/ep01_remaster/video.mp4",
+  "resolution": [
+   1080,
+   1920
+  ],
+  "fps": "30/1",
+  "duration": 60.0,
+  "bytes": 34533512,
+  "bitrate_kbps": 4604,
+  "region": [
+   0,
+   163,
+   1080,
+   1497
+  ],
+  "samples": 14,
+  "spatial": {
+   "si": 89.3116,
+   "laplacian_var": 1271.9729,
+   "edge_density": 0.1123,
+   "unique_colors": 39253.0,
+   "blockiness": 1.0012
+  },
+  "pixel_grid": {
+   "2x2": 0.914,
+   "3x3": 0.844,
+   "4x4": 0.778
+  },
+  "temporal": {
+   "ti": 30.9755,
+   "repeated_frames": 0.0,
+   "shimmer": 0.0025,
+   "moving_pixels": 0.0583
+  },
+  "static_max_seconds": 0.5,
+  "black_frames": 0,
+  "per_sample": [
+   {
+    "t": 2.14,
+    "si": 72.21136474609375,
+    "laplacian_var": 434.6196594238281,
+    "edge_density": 0.043555999777888835,
+    "unique_colors": 27328,
+    "blockiness": 1.0899173021316528,
+    "mean_luma": 48.72282791137695
+   },
+   {
+    "t": 6.43,
+    "si": 136.0817108154297,
+    "laplacian_var": 3760.935791015625,
+    "edge_density": 0.33182228330279306,
+    "unique_colors": 76618,
+    "blockiness": 0.9925497174263,
+    "mean_luma": 38.00396728515625
+   },
+   {
+    "t": 10.71,
+    "si": 79.95316314697266,
+    "laplacian_var": 509.73175048828125,
+    "edge_density": 0.03639846743295019,
+    "unique_colors": 16179,
+    "blockiness": 0.9207738041877747,
+    "mean_luma": 54.56508255004883
+   },
+   {
+    "t": 15.0,
+    "si": 51.06587219238281,
+    "laplacian_var": 193.675048828125,
+    "edge_density": 0.032185296240768504,
+    "unique_colors": 14566,
+    "blockiness": 1.0069329738616943,
+    "mean_luma": 50.64244079589844
+   },
+   {
+    "t": 19.29,
+    "si": 134.42958068847656,
+    "laplacian_var": 3855.905029296875,
+    "edge_density": 0.2899071297684491,
+    "unique_colors": 60253,
+    "blockiness": 0.9636424779891968,
+    "mean_luma": 36.05934143066406
+   },
+   {
+    "t": 23.57,
+    "si": 72.65742492675781,
+    "laplacian_var": 431.94757080078125,
+    "edge_density": 0.03524279526903215,
+    "unique_colors": 26198,
+    "blockiness": 1.0560438632965088,
+    "mean_luma": 30.847766876220703
+   },
+   {
+    "t": 27.86,
+    "si": 107.86470031738281,
+    "laplacian_var": 1090.108154296875,
+    "edge_density": 0.08605211283247265,
+    "unique_colors": 59388,
+    "blockiness": 0.9279283881187439,
+    "mean_luma": 52.906368255615234
+   },
+   {
+    "t": 32.14,
+    "si": 93.77079772949219,
+    "laplacian_var": 786.5885620117188,
+    "edge_density": 0.06321353212282747,
+    "unique_colors": 40322,
+    "blockiness": 0.9978519082069397,
+    "mean_luma": 69.53578186035156
+   },
+   {
+    "t": 36.43,
+    "si": 102.91421508789062,
+    "laplacian_var": 930.2098999023438,
+    "edge_density": 0.0554160419790105,
+    "unique_colors": 38427,
+    "blockiness": 0.9585773944854736,
+    "mean_luma": 68.91645812988281
+   },
+   {
+    "t": 40.71,
+    "si": 68.4878158569336,
+    "laplacian_var": 428.5390625,
+    "edge_density": 0.058315980898439666,
+    "unique_colors": 36041,
+    "blockiness": 1.0816447734832764,
+    "mean_luma": 78.95120239257812
+   },
+   {
+    "t": 45.0,
+    "si": 130.9163818359375,
+    "laplacian_var": 4042.351806640625,
+    "edge_density": 0.3927765284024654,
+    "unique_colors": 86141,
+    "blockiness": 1.1162103414535522,
+    "mean_luma": 39.5047492980957
+   },
+   {
+    "t": 49.29,
+    "si": 60.31040573120117,
+    "laplacian_var": 416.8978576660156,
+    "edge_density": 0.04351990671331001,
+    "unique_colors": 31281,
+    "blockiness": 1.017651915550232,
+    "mean_luma": 26.35557746887207
+   },
+   {
+    "t": 53.57,
+    "si": 57.77714920043945,
+    "laplacian_var": 304.8616638183594,
+    "edge_density": 0.046071408740074406,
+    "unique_colors": 15642,
+    "blockiness": 0.9977980256080627,
+    "mean_luma": 41.23792266845703
+   },
+   {
+    "t": 57.86,
+    "si": 81.92227172851562,
+    "laplacian_var": 621.248291015625,
+    "edge_density": 0.05837359098228664,
+    "unique_colors": 21158,
+    "blockiness": 0.8897378444671631,
+    "mean_luma": 59.038246154785156
+   }
+  ]
+ },
+ "V8": {
+  "file": "samples/ep01_v8/video.mp4",
+  "resolution": [
+   1080,
+   1920
+  ],
+  "fps": "30/1",
+  "duration": 60.0,
+  "bytes": 55306879,
+  "bitrate_kbps": 7374,
+  "region": [
+   0,
+   163,
+   1080,
+   1497
+  ],
+  "samples": 14,
+  "spatial": {
+   "si": 91.6741,
+   "laplacian_var": 908.1596,
+   "edge_density": 0.1151,
+   "unique_colors": 25222.2857,
+   "blockiness": 0.9663
+  },
+  "pixel_grid": {
+   "2x2": 0.921,
+   "3x3": 0.86,
+   "4x4": 0.814
+  },
+  "temporal": {
+   "ti": 26.8134,
+   "repeated_frames": 0.0,
+   "shimmer": 0.0181,
+   "moving_pixels": 0.1322
+  },
+  "static_max_seconds": 0.5,
+  "black_frames": 0,
+  "per_sample": [
+   {
+    "t": 2.14,
+    "si": 70.83501434326172,
+    "laplacian_var": 597.9397583007812,
+    "edge_density": 0.12561497029263147,
+    "unique_colors": 28374,
+    "blockiness": 1.0071382522583008,
+    "mean_luma": 35.944087982177734
+   },
+   {
+    "t": 6.43,
+    "si": 78.4009780883789,
+    "laplacian_var": 671.6776123046875,
+    "edge_density": 0.09024307290799045,
+    "unique_colors": 26197,
+    "blockiness": 0.9886054992675781,
+    "mean_luma": 41.849815368652344
+   },
+   {
+    "t": 10.71,
+    "si": 98.26448822021484,
+    "laplacian_var": 977.039306640625,
+    "edge_density": 0.09814814814814815,
+    "unique_colors": 10804,
+    "blockiness": 0.966788113117218,
+    "mean_luma": 43.23078155517578
+   },
+   {
+    "t": 15.0,
+    "si": 77.22879791259766,
+    "laplacian_var": 666.8215942382812,
+    "edge_density": 0.09762688100394247,
+    "unique_colors": 32510,
+    "blockiness": 0.9847012162208557,
+    "mean_luma": 42.3380126953125
+   },
+   {
+    "t": 19.29,
+    "si": 86.38561248779297,
+    "laplacian_var": 774.1036987304688,
+    "edge_density": 0.08329168748958854,
+    "unique_colors": 14122,
+    "blockiness": 0.9965453743934631,
+    "mean_luma": 37.35642623901367
+   },
+   {
+    "t": 23.57,
+    "si": 101.7965316772461,
+    "laplacian_var": 1107.9583740234375,
+    "edge_density": 0.14358931645288467,
+    "unique_colors": 37250,
+    "blockiness": 0.9848435521125793,
+    "mean_luma": 47.39680862426758
+   },
+   {
+    "t": 27.86,
+    "si": 109.53026580810547,
+    "laplacian_var": 1290.8980712890625,
+    "edge_density": 0.16638278083180633,
+    "unique_colors": 22382,
+    "blockiness": 0.9580378532409668,
+    "mean_luma": 64.72886657714844
+   },
+   {
+    "t": 32.14,
+    "si": 103.27216339111328,
+    "laplacian_var": 1018.7901611328125,
+    "edge_density": 0.10532858570714643,
+    "unique_colors": 22264,
+    "blockiness": 0.921816349029541,
+    "mean_luma": 53.79986572265625
+   },
+   {
+    "t": 36.43,
+    "si": 108.03397369384766,
+    "laplacian_var": 1135.1781005859375,
+    "edge_density": 0.11698109278693987,
+    "unique_colors": 24990,
+    "blockiness": 0.8603454232215881,
+    "mean_luma": 63.05190658569336
+   },
+   {
+    "t": 40.71,
+    "si": 82.04011535644531,
+    "laplacian_var": 686.4043579101562,
+    "edge_density": 0.10266811038924982,
+    "unique_colors": 27770,
+    "blockiness": 0.8241633772850037,
+    "mean_luma": 46.43073272705078
+   },
+   {
+    "t": 45.0,
+    "si": 59.79598617553711,
+    "laplacian_var": 416.8499755859375,
+    "edge_density": 0.08084499416958188,
+    "unique_colors": 17546,
+    "blockiness": 1.0301790237426758,
+    "mean_luma": 40.966121673583984
+   },
+   {
+    "t": 49.29,
+    "si": 111.72635650634766,
+    "laplacian_var": 1401.708251953125,
+    "edge_density": 0.18187642289966127,
+    "unique_colors": 19913,
+    "blockiness": 0.9723479151725769,
+    "mean_luma": 54.24777603149414
+   },
+   {
+    "t": 53.57,
+    "si": 94.77352905273438,
+    "laplacian_var": 910.6751708984375,
+    "edge_density": 0.1052626464545505,
+    "unique_colors": 35933,
+    "blockiness": 1.0435088872909546,
+    "mean_luma": 41.28445816040039
+   },
+   {
+    "t": 57.86,
+    "si": 101.3539047241211,
+    "laplacian_var": 1058.189697265625,
+    "edge_density": 0.11315245155200178,
+    "unique_colors": 33057,
+    "blockiness": 0.9884864687919617,
+    "mean_luma": 40.83251190185547
+   }
+  ]
+ }
+}

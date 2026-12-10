@@ -1,4 +1,21 @@
-# 8bitsMedicine Studio V7
+# 8bitsMedicine Studio V8 — Biomedical Cinematic Engine
+
+**V8** añade el motor cinematográfico de píxel (`engine: "cine"`, BioScene 2.1): geometría anatómica procedural,
+sombreado diferido con luz, oclusión y materiales en paleta, simulación de agentes con fidelidad declarada,
+cámara con Bézier/dolly/seguimiento, 540×960 ×2 con texto en la misma rejilla, persistencia en Google Drive
+verificada por API y 12 operaciones MCP nuevas. Informe con mediciones: [`docs/V8.md`](docs/V8.md) ·
+demo: `samples/ep01_v8/` · limitaciones: [`docs/v8/LIMITACIONES.md`](docs/v8/LIMITACIONES.md).
+
+```bash
+python -m studio projects/v8/embriologia_ep01_cgp.cine.json        # EP01 V8: voz Kokoro + render + QA
+python -m studio validate projects/v8/embriologia_ep01_cgp.cine.json
+PYTHONPATH=. python3 tools/compare_versions.py A.mp4:A_tl.json:A B.mp4:B_tl.json:B --out comparativa
+```
+
+Los proyectos V6/V7 (BioScene 0.1/2.0, MKR, remaster) siguen funcionando con el motor anterior.
+
+---
+
 
 **Motor de simulación biológica, dirección cinematográfica y animación médica procedural en pixel art.**
 Un archivo **BioScene** (JSON) describe mundos anatómicos, células, comportamientos, cámara y narración; el motor genera voz neuronal, alinea palabras, simula y renderiza el video 1080×1920 · 30 fps · 60 s, y ejecuta control de calidad.

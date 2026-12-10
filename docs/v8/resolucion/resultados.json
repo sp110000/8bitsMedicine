@@ -1,0 +1,98 @@
+[
+ {
+  "t": 17.0,
+  "internal": "360×640",
+  "to_1080": "×3 vecino",
+  "ms_world": 436,
+  "peak_mb": 48.4,
+  "si": 70.0,
+  "edge_density": 0.1248,
+  "unique_colors": 78,
+  "grid2": 0.913,
+  "grid3": 1.0
+ },
+ {
+  "t": 17.0,
+  "internal": "540×960",
+  "to_1080": "×2 vecino",
+  "ms_world": 868,
+  "peak_mb": 84.6,
+  "si": 71.2,
+  "edge_density": 0.1275,
+  "unique_colors": 86,
+  "grid2": 1.0,
+  "grid3": 0.823
+ },
+ {
+  "t": 17.0,
+  "internal": "720×1280",
+  "to_1080": "×1,5 vecino (irregular)",
+  "ms_world": 1288,
+  "peak_mb": 150.4,
+  "si": 68.1,
+  "edge_density": 0.1219,
+  "unique_colors": 87,
+  "grid2": 0.903,
+  "grid3": 0.86
+ },
+ {
+  "t": 17.0,
+  "internal": "1080×1920",
+  "to_1080": "×1 vecino",
+  "ms_world": 2363,
+  "peak_mb": 338.2,
+  "si": 64.4,
+  "edge_density": 0.1142,
+  "unique_colors": 87,
+  "grid2": 0.898,
+  "grid3": 0.822
+ },
+ {
+  "t": 31.0,
+  "internal": "360×640",
+  "to_1080": "×3 vecino",
+  "ms_world": 550,
+  "peak_mb": 43.4,
+  "si": 60.2,
+  "edge_density": 0.0945,
+  "unique_colors": 93,
+  "grid2": 0.936,
+  "grid3": 1.0
+ },
+ {
+  "t": 31.0,
+  "internal": "540×960",
+  "to_1080": "×2 vecino",
+  "ms_world": 789,
+  "peak_mb": 97.5,
+  "si": 58.6,
+  "edge_density": 0.0959,
+  "unique_colors": 93,
+  "grid2": 1.0,
+  "grid3": 0.872
+ },
+ {
+  "t": 31.0,
+  "internal": "720×1280",
+  "to_1080": "×1,5 vecino (irregular)",
+  "ms_world": 1402,
+  "peak_mb": 173.2,
+  "si": 55.8,
+  "edge_density": 0.0921,
+  "unique_colors": 93,
+  "grid2": 0.93,
+  "grid3": 0.898
+ },
+ {
+  "t": 31.0,
+  "internal": "1080×1920",
+  "to_1080": "×1 vecino",
+  "ms_world": 3583,
+  "peak_mb": 389.6,
+  "si": 52.5,
+  "edge_density": 0.0852,
+  "unique_colors": 97,
+  "grid2": 0.927,
+  "grid3": 0.874
+ }
+]

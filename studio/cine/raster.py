@@ -18,6 +18,9 @@ KEY = np.array([-0.55, -0.62, 0.56], np.float32); KEY /= np.linalg.norm(KEY)   #
 RIM = np.array([0.75, 0.55, 0.35], np.float32); RIM /= np.linalg.norm(RIM)     # contraluz: abajo-derecha
 
 
+DITHER = 0.0  # amplitud del tramado ordenado (0 = bandas de paleta limpias; 0,9 = tramado completo)
+
+
 class Canvas:
     def __init__(self, w, h, dither_offset=(0, 0)):
         self.w, self.h = w, h
@@ -29,6 +32,7 @@ class Canvas:
         ox, oy = dither_offset
         yy, xx = np.mgrid[0:h, 0:w]
         self.bayer = BAYER4[(yy + oy) % 4, (xx + ox) % 4]
+        self.dither = DITHER
         self.ids = {}                                  # id de entidad → bbox (para QA / registro)
 
     # ------------------------------------------------------------------ utilidades
@@ -106,7 +110,9 @@ class Canvas:
     def resolve(self, fog=None):
         """Cuantiza a rampas de paleta con tramado; contornos selectivos. fog: (máscara, cantidad) opcional."""
         n = LEVELS[self.mat].astype(np.float32)
-        q = np.floor(self.lev * n + (self.bayer - 0.5) * 0.9).astype(np.int16)
+        # V8: el tramado ordenado está DESACTIVADO por defecto (dither = 0). Medido: con cámara en movimiento o zoom
+        # continuo, el patrón Bayer produce parpadeo A→B→A en el 13–24 % de los píxeles; sin él, 0,9–1,9 %.
+        q = np.floor(self.lev * n + (self.bayer - 0.5) * self.dither).astype(np.int16)
         q = np.clip(q, 0, (n - 1).astype(np.int16))
         q[self.edge == 1] = np.maximum(0, q[self.edge == 1] - 3).astype(np.int16) * 0
         q[self.edge == 2] = np.minimum((n - 1)[self.edge == 2], q[self.edge == 2] + 2).astype(np.int16)
@@ -119,6 +125,6 @@ class Canvas:
             return img
         e = (self.emit * (self.lev > 0.55)).astype(np.float32)
         g = cv2.GaussianBlur(e, (0, 0), 6) * strength
-        g = np.floor(g * 6 + self.bayer * 0.99) / 6
+        g = np.floor(g * 6 + (0.5 + (self.bayer - 0.5) * self.dither)) / 6
         out = img.astype(np.int16) + (g[..., None] * np.array([120, 110, 70])).astype(np.int16)
         return np.clip(out, 0, 255).astype(np.uint8)

@@ -150,6 +150,9 @@ def _limits(doc):
 
 def validate(doc: dict) -> list[str]:
     """Devuelve la lista de problemas (vacía si el documento es válido)."""
+    if isinstance(doc, dict) and doc.get("engine") == "cine":  # V8: BioScene 2.1 del motor cinematográfico
+        from ..cine.schema import validate as cine_validate
+        return cine_validate(doc)
     problems = _limits(doc)
     if problems:
         return problems
@@ -197,7 +200,8 @@ def validate(doc: dict) -> list[str]:
 
 
 def load(path) -> dict:
-    doc = migrate(json.loads(Path(path).read_text(encoding="utf-8")))
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    doc = raw if isinstance(raw, dict) and raw.get("engine") == "cine" else migrate(raw)
     probs = validate(doc)
     if probs:
         raise BioSceneError("BioScene inválido:\n  - " + "\n  - ".join(probs))

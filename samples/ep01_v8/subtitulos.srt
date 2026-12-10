@@ -1,0 +1,51 @@
+1
+00:00:00,600 --> 00:00:04,836
+Óvulos y espermatozoides descienden de un linaje que se separa muy pronto:
+
+2
+00:00:05,116 --> 00:00:07,153
+las células germinales primordiales.
+
+3
+00:00:07,433 --> 00:00:09,921
+En humanos su origen exacto aún se estudia;
+
+4
+00:00:10,201 --> 00:00:13,433
+en primates apunta al amnios o al epiblasto posterior.
+
+5
+00:00:14,219 --> 00:00:19,696
+A comienzos de la cuarta semana se reconocen en la pared del saco vitelino, cerca de la alantoides.
+
+6
+00:00:20,482 --> 00:00:27,688
+Con el plegamiento, esa región forma parte del intestino posterior, y las células migran por su pared con movimientos ameboides.
+
+7
+00:00:28,475 --> 00:00:30,462
+Ascienden por el mesenterio dorsal.
+
+8
+00:00:30,742 --> 00:00:36,672
+En modelos animales, la señal SCF y su receptor KIT favorecen su supervivencia y movimiento.
+
+9
+00:00:37,458 --> 00:00:41,808
+Hacia la sexta semana colonizan las crestas gonadales y siguen proliferando.
+
+10
+00:00:42,088 --> 00:00:44,599
+Las extraviadas suelen morir por apoptosis.
+
+11
+00:00:45,385 --> 00:00:49,591
+El entorno de la gónada determinará si serán ovogonias o espermatogonias.
+
+12
+00:00:50,378 --> 00:00:55,103
+Algunos tumores germinales surgen en la línea media, como el teratoma sacrococcígeo;
+
+13
+00:00:55,383 --> 00:00:57,422
+su origen exacto sigue en estudio.

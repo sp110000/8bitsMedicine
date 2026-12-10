@@ -298,7 +298,9 @@ def make_episode(doc, timeline, fps=30):
 
 def _encode_args(quality):
     if quality == "final":
-        return ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p"]
+        # V8: perfil cinematográfico CRF 16 (rango pedido 14–17); el píxel duro sufre con CRF altos
+        return ["-c:v", "libx264", "-preset", "medium", "-crf", "16", "-tune", "animation", "-profile:v", "high",
+                "-pix_fmt", "yuv420p"]
     return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p"]
 
 

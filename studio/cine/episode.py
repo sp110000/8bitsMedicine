@@ -73,6 +73,7 @@ class CineEpisode(Episode):
         x, y, z = self.cams[k].at(t)
         view = View(self.aw, self.ah, x, y, z * self.aw / 540.0)  # el encuadre no depende de la resolución interna
         cv = Canvas(self.aw, self.ah, view.dither_offset)
+        cv.dither = float(self.doc.get("output", {}).get("dither", 0.0))
         W.draw(cv, view, t)
         # viñeta cinematográfica (en niveles de luz → sigue cuantizada a la paleta)
         if not hasattr(self, "_vig"):
@@ -132,4 +133,11 @@ class CineEpisode(Episode):
             rep["visible"] = sorted(cv.ids)[:60]
             rep["agents"] = {i: [round(b[0] + b[2]) / 2, round(b[1] + b[3]) / 2] for i, b in cv.ids.items() if i.startswith(("pgc", "germ", "ectopic"))}
             rep["camera"] = {"x": round(view.cx, 1), "y": round(view.cy, 1), "zoom": round(view.z, 3)}
+        # posiciones en coordenadas de MUNDO (independientes de la cámara): continuidad real de las células
+        A = self.worlds[k].anchors(t)
+        rep["agents_world"] = {a: [round(float(v[0]), 2), round(float(v[1]), 2)] for a, v in A.items() if a.startswith("pgc:")}
+        # paso máximo entre fotogramas consecutivos (un «teletransporte» sería > 1,5 radios celulares)
+        B = self.worlds[k].anchors(max(0.0, t - 1.0 / self.fps))
+        steps = [float(np.hypot(*(np.asarray(A[a]) - np.asarray(B[a])))) for a in rep["agents_world"] if a in B]
+        rep["max_step_world"] = round(max(steps), 2) if steps else 0.0
         return rep

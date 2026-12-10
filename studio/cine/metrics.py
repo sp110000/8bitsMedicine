@@ -56,9 +56,11 @@ def spatial(img, region=None):
     lap = cv2.Laplacian(g, cv2.CV_32F)
     q = (a[..., 0].astype(np.int32) << 16) | (a[..., 1].astype(np.int32) << 8) | a[..., 2]
     # bloqueo 8×8 (artefactos de compresión): salto medio en fronteras de bloque / salto medio interior
+    # se compara con columnas de la MISMA paridad (1, 3, 5 mod 8): con píxel-arte ×2 las fronteras pares son
+    # siempre bordes de píxel y sesgarían la medida (≈2 sin ningún artefacto)
     dh = np.abs(np.diff(g, axis=1))
     edge_cols = dh[:, 7::8].mean() if dh.shape[1] > 8 else 0.0
-    inner = np.delete(dh, np.s_[7::8], axis=1).mean() + 1e-6
+    inner = np.mean([dh[:, j::8].mean() for j in (1, 3, 5)]) + 1e-6
     return {"si": float(mag.std()), "laplacian_var": float(lap.var()), "edge_density": float((mag > 60).mean()),
             "unique_colors": int(len(np.unique(q))), "blockiness": float(edge_cols / inner),
             "mean_luma": float(g.mean())}

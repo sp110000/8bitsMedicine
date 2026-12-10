@@ -15,7 +15,8 @@ ChatGPT (MCP) / REST / CLI ── ops.py ──► validación BioScene 2.1 (cin
   Raster diferido de píxel (cine/raster.py) a 540×960:
      máscaras sin antialiasing → altura por transformada de distancia (bisel) → normales → luz clave envolvente
      (translucidez), luz de borde, oclusión de contacto + sombra proyectada, emisión → rampas de paleta por material
-     con tramado Bayer 4×4 anclado al mundo → contornos selectivos de 1 px → brillo cuantizado → viñeta en niveles
+     (bandas limpias; tramado Bayer opcional, desactivado por defecto) → contornos selectivos de 1 px → brillo
+     cuantizado → viñeta en niveles
         ▼
   Compositor (engine/render.Episode): ×2 vecino-más-cercano a 1080×1920; HUD, rótulos, subtítulos y pie
   dibujados a la rejilla de texto sin antialiasing; identidad de asignatura (azul marino + acento)
@@ -60,12 +61,27 @@ normales y luz, planos con parallax y orden en z. Da volumen y profundidad sin p
 introducir el aspecto de 3D genérico. Un 3D real (mallas) haría falta para rotaciones de órganos completos:
 queda como capacidad no implementada (`get_capabilities().missing`).
 
-## Antiparpadeo («shimmer»)
+## Antiparpadeo («shimmer») — causa medida y corrección
 
-- El desplazamiento de cámara se encaja a píxeles enteros; el ruido y el tramado se anclan a coordenadas de
+- El desplazamiento de cámara se encaja a píxeles enteros; el ruido y las texturas se anclan a coordenadas de
   mundo (no de pantalla): al moverse la cámara, la textura viaja con el tejido.
-- Zoom continuo: el tramado Bayer usa el desfase entero de la cámara; las texturas se muestrean en mundo.
-- Medido en el MP4 con `metrics.temporal` (píxeles A→B→A).
+- **Experimento** (fotogramas internos 540×960, 24 fotogramas a 30 fps, fracción de píxeles A→B→A):
+
+| condición | t=16 s (travelling) | t=30,5 s (dolly-in) | t=41 s (seguimiento) |
+|---|---|---|---|
+| primera versión (tramado Bayer 0,9) | 0,149 | 0,126 | 0,236 |
+| cámara fija, mundo animado | 0,0002 | 0,0005 | 0,0008 |
+| mundo congelado, cámara en movimiento | 0,149 | 0,126 | 0,236 |
+| sin cámara en mano | 0,140 | 0,070 | 0,194 |
+| sin fondo / sin haces de luz | 0,160 / 0,146 | 0,126 / 0,126 | 0,235 / 0,236 |
+| sin texturas de detalle | 0,181 | 0,129 | 0,251 |
+| tramado 0,45 | 0,080 | 0,087 | 0,177 |
+| **sin tramado (decisión V8)** | **0,019** | **0,017** | **0,009** |
+
+  Conclusión: el parpadeo lo producía el **tramado ordenado** combinado con el movimiento y el zoom continuo de
+  la cámara (el umbral Bayer no acompaña a los cambios de sombreado al re-rasterizar). Se desactiva por defecto
+  (`output.dither`, 0–0,9, para quien lo quiera en planos fijos). Visualmente las bandas de paleta limpias son
+  además más fieles al píxel-arte (`docs/v8/auditoria/tramado_antes_despues.png`).
 
 ## Seguridad
 

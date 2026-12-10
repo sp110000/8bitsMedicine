@@ -106,13 +106,17 @@ def run(mp4, wav, timeline, layout, out_dir, expect=(1080, 1920, 30, 60.0), enti
            f"media {np.mean(occ):.2f}, {len(low)} muestras < 8 %", "≤ 5 % de muestras < 8 %")
         # continuidad: los agentes no saltan entre muestras consecutivas de la misma escena
         jumps = 0
-        for a, b in zip(entities, entities[1:]):
-            if a["scene"] != b["scene"]:
-                continue
-            for k, (x, y) in a.get("agents", {}).items():
-                if k in b.get("agents", {}):
-                    bx, by = b["agents"][k]
-                    jumps += ((bx - x) ** 2 + (by - y) ** 2) ** 0.5 > 60
+        if any("max_step_world" in e for e in entities):
+            # V8: paso por fotograma en coordenadas de mundo (la cámara y la morfogénesis no cuentan como salto)
+            jumps = sum(e.get("max_step_world", 0) > 8.0 for e in entities)
+        else:
+            for a, b in zip(entities, entities[1:]):
+                if a["scene"] != b["scene"]:
+                    continue
+                for k, (x, y) in a.get("agents", {}).items():
+                    if k in b.get("agents", {}):
+                        bx, by = b["agents"][k]
+                        jumps += ((bx - x) ** 2 + (by - y) ** 2) ** 0.5 > 60
         ok("continuidad de entidades (sin saltos)", jumps == 0, jumps, 0)
     if doc:
         # sincronía semántica: etiquetas ancladas a palabras → ¿la palabra existe en la voz y está alineada de verdad?

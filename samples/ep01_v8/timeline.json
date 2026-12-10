@@ -1,0 +1,981 @@
+{
+  "duration": 60.0,
+  "outro_start": null,
+  "speed": 1.065,
+  "voice": "kokoro:em_alex",
+  "scenes": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "speech_end": 13.712541666666667,
+      "sentences": [
+        {
+          "text": "Óvulos y espermatozoides descienden de un linaje que se separa muy pronto:",
+          "start": 0.6,
+          "end": 4.836,
+          "words": [
+            {
+              "w": "Óvulos",
+              "start": 0.6,
+              "end": 0.86,
+              "aligned": false
+            },
+            {
+              "w": "y",
+              "start": 0.86,
+              "end": 1.04,
+              "aligned": true
+            },
+            {
+              "w": "espermatozoides",
+              "start": 1.04,
+              "end": 1.86,
+              "aligned": false
+            },
+            {
+              "w": "descienden",
+              "start": 1.86,
+              "end": 2.64,
+              "aligned": true
+            },
+            {
+              "w": "de",
+              "start": 2.64,
+              "end": 2.84,
+              "aligned": true
+            },
+            {
+              "w": "un",
+              "start": 2.84,
+              "end": 2.94,
+              "aligned": true
+            },
+            {
+              "w": "linaje",
+              "start": 2.94,
+              "end": 3.36,
+              "aligned": true
+            },
+            {
+              "w": "que",
+              "start": 3.36,
+              "end": 3.54,
+              "aligned": true
+            },
+            {
+              "w": "se",
+              "start": 3.54,
+              "end": 3.7,
+              "aligned": true
+            },
+            {
+              "w": "separa",
+              "start": 3.7,
+              "end": 4.12,
+              "aligned": true
+            },
+            {
+              "w": "muy",
+              "start": 4.12,
+              "end": 4.3,
+              "aligned": true
+            },
+            {
+              "w": "pronto:",
+              "start": 4.3,
+              "end": 4.72,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "text": "las células germinales primordiales.",
+          "start": 5.116,
+          "end": 7.153,
+          "words": [
+            {
+              "w": "las",
+              "start": 5.14,
+              "end": 5.3,
+              "aligned": true
+            },
+            {
+              "w": "células",
+              "start": 5.3,
+              "end": 5.52,
+              "aligned": true
+            },
+            {
+              "w": "germinales",
+              "start": 5.52,
+              "end": 6.34,
+              "aligned": true
+            },
+            {
+              "w": "primordiales.",
+              "start": 6.34,
+              "end": 7.153,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "text": "En humanos su origen exacto aún se estudia;",
+          "start": 7.433,
+          "end": 9.921,
+          "words": [
+            {
+              "w": "En",
+              "start": 7.433,
+              "end": 7.52,
+              "aligned": true
+            },
+            {
+              "w": "humanos",
+              "start": 7.52,
+              "end": 7.8,
+              "aligned": true
+            },
+            {
+              "w": "su",
+              "start": 7.8,
+              "end": 8.12,
+              "aligned": true
+            },
+            {
+              "w": "origen",
+              "start": 8.12,
+              "end": 8.44,
+              "aligned": true
+            },
+            {
+              "w": "exacto",
+              "start": 8.44,
+              "end": 8.98,
+              "aligned": true
+            },
+            {
+              "w": "aún",
+              "start": 8.98,
+              "end": 9.18,
+              "aligned": true
+            },
+            {
+              "w": "se",
+              "start": 9.18,
+              "end": 9.36,
+              "aligned": true
+            },
+            {
+              "w": "estudia;",
+              "start": 9.36,
+              "end": 9.84,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "text": "en primates apunta al amnios o al epiblasto posterior.",
+          "start": 10.201,
+          "end": 13.433,
+          "words": [
+            {
+              "w": "en",
+              "start": 10.201,
+              "end": 10.34,
+              "aligned": true
+            },
+            {
+              "w": "primates",
+              "start": 10.34,
+              "end": 10.7,
+              "aligned": true
+            },
+            {
+              "w": "apunta",
+              "start": 10.7,
+              "end": 11.18,
+              "aligned": true
+            },
+            {
+              "w": "al",
+              "start": 11.18,
+              "end": 11.42,
+              "aligned": true
+            },
+            {
+              "w": "amnios",
+              "start": 11.42,
+              "end": 11.8,
+              "aligned": true
+            },
+            {
+              "w": "o",
+              "start": 11.8,
+              "end": 12.1,
+              "aligned": true
+            },
+            {
+              "w": "al",
+              "start": 12.1,
+              "end": 12.22,
+              "aligned": true
+            },
+            {
+              "w": "epiblasto",
+              "start": 12.22,
+              "end": 12.66,
+              "aligned": true
+            },
+            {
+              "w": "posterior.",
+              "start": 12.66,
+              "end": 13.2,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 14.218934523809523
+    },
+    {
+      "index": 1,
+      "start": 14.218934523809523,
+      "speech_end": 19.97597619047619,
+      "sentences": [
+        {
+          "text": "A comienzos de la cuarta semana se reconocen en la pared del saco vitelino, cerca de la alantoides.",
+          "start": 14.219,
+          "end": 19.696,
+          "words": [
+            {
+              "w": "A",
+              "start": 14.219,
+              "end": 14.34,
+              "aligned": true
+            },
+            {
+              "w": "comienzos",
+              "start": 14.34,
+              "end": 14.76,
+              "aligned": true
+            },
+            {
+              "w": "de",
+              "start": 14.76,
+              "end": 14.92,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 14.92,
+              "end": 15.02,
+              "aligned": true
+            },
+            {
+              "w": "cuarta",
+              "start": 15.02,
+              "end": 15.26,
+              "aligned": true
+            },
+            {
+              "w": "semana",
+              "start": 15.26,
+              "end": 15.64,
+              "aligned": true
+            },
+            {
+              "w": "se",
+              "start": 15.64,
+              "end": 16.04,
+              "aligned": true
+            },
+            {
+              "w": "reconocen",
+              "start": 16.04,
+              "end": 16.66,
+              "aligned": true
+            },
+            {
+              "w": "en",
+              "start": 16.66,
+              "end": 16.74,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 16.74,
+              "end": 16.84,
+              "aligned": true
+            },
+            {
+              "w": "pared",
+              "start": 16.84,
+              "end": 17.06,
+              "aligned": true
+            },
+            {
+              "w": "del",
+              "start": 17.06,
+              "end": 17.24,
+              "aligned": true
+            },
+            {
+              "w": "saco",
+              "start": 17.24,
+              "end": 17.6,
+              "aligned": true
+            },
+            {
+              "w": "vitelino,",
+              "start": 17.6,
+              "end": 18.16,
+              "aligned": true
+            },
+            {
+              "w": "cerca",
+              "start": 18.44,
+              "end": 18.72,
+              "aligned": true
+            },
+            {
+              "w": "de",
+              "start": 18.72,
+              "end": 18.94,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 18.94,
+              "end": 19.04,
+              "aligned": true
+            },
+            {
+              "w": "alantoides.",
+              "start": 19.04,
+              "end": 19.54,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 20.482369047619045
+    },
+    {
+      "index": 2,
+      "start": 20.482369047619045,
+      "speech_end": 27.968285714285713,
+      "sentences": [
+        {
+          "text": "Con el plegamiento, esa región forma parte del intestino posterior, y las células migran por su pared con movimientos ameboides.",
+          "start": 20.482,
+          "end": 27.688,
+          "words": [
+            {
+              "w": "Con",
+              "start": 20.482,
+              "end": 20.6,
+              "aligned": true
+            },
+            {
+              "w": "el",
+              "start": 20.6,
+              "end": 20.7,
+              "aligned": true
+            },
+            {
+              "w": "plegamiento,",
+              "start": 20.7,
+              "end": 21.26,
+              "aligned": true
+            },
+            {
+              "w": "esa",
+              "start": 21.58,
+              "end": 21.78,
+              "aligned": true
+            },
+            {
+              "w": "región",
+              "start": 21.78,
+              "end": 22.12,
+              "aligned": true
+            },
+            {
+              "w": "forma",
+              "start": 22.12,
+              "end": 22.52,
+              "aligned": true
+            },
+            {
+              "w": "parte",
+              "start": 22.52,
+              "end": 22.84,
+              "aligned": true
+            },
+            {
+              "w": "del",
+              "start": 22.84,
+              "end": 23.06,
+              "aligned": true
+            },
+            {
+              "w": "intestino",
+              "start": 23.06,
+              "end": 23.54,
+              "aligned": true
+            },
+            {
+              "w": "posterior,",
+              "start": 23.54,
+              "end": 24.06,
+              "aligned": true
+            },
+            {
+              "w": "y",
+              "start": 24.38,
+              "end": 24.64,
+              "aligned": true
+            },
+            {
+              "w": "las",
+              "start": 24.64,
+              "end": 24.78,
+              "aligned": true
+            },
+            {
+              "w": "células",
+              "start": 24.78,
+              "end": 25.1,
+              "aligned": true
+            },
+            {
+              "w": "migran",
+              "start": 25.1,
+              "end": 25.6,
+              "aligned": true
+            },
+            {
+              "w": "por",
+              "start": 25.6,
+              "end": 25.8,
+              "aligned": true
+            },
+            {
+              "w": "su",
+              "start": 25.8,
+              "end": 25.98,
+              "aligned": true
+            },
+            {
+              "w": "pared",
+              "start": 25.98,
+              "end": 26.28,
+              "aligned": true
+            },
+            {
+              "w": "con",
+              "start": 26.28,
+              "end": 26.54,
+              "aligned": true
+            },
+            {
+              "w": "movimientos",
+              "start": 26.54,
+              "end": 27.0,
+              "aligned": true
+            },
+            {
+              "w": "ameboides.",
+              "start": 27.0,
+              "end": 27.54,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 28.47467857142857
+    },
+    {
+      "index": 3,
+      "start": 28.47467857142857,
+      "speech_end": 36.951886904761906,
+      "sentences": [
+        {
+          "text": "Ascienden por el mesenterio dorsal.",
+          "start": 28.475,
+          "end": 30.462,
+          "words": [
+            {
+              "w": "Ascienden",
+              "start": 28.5,
+              "end": 28.88,
+              "aligned": true
+            },
+            {
+              "w": "por",
+              "start": 28.88,
+              "end": 29.18,
+              "aligned": true
+            },
+            {
+              "w": "el",
+              "start": 29.18,
+              "end": 29.3,
+              "aligned": true
+            },
+            {
+              "w": "mesenterio",
+              "start": 29.3,
+              "end": 29.82,
+              "aligned": false
+            },
+            {
+              "w": "dorsal.",
+              "start": 29.82,
+              "end": 30.4,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "text": "En modelos animales, la señal SCF y su receptor KIT favorecen su supervivencia y movimiento.",
+          "start": 30.742,
+          "end": 36.672,
+          "words": [
+            {
+              "w": "En",
+              "start": 30.742,
+              "end": 30.86,
+              "aligned": true
+            },
+            {
+              "w": "modelos",
+              "start": 30.86,
+              "end": 31.22,
+              "aligned": true
+            },
+            {
+              "w": "animales,",
+              "start": 31.22,
+              "end": 31.64,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 31.64,
+              "end": 32.04,
+              "aligned": false
+            },
+            {
+              "w": "señal",
+              "start": 32.04,
+              "end": 32.74,
+              "aligned": false
+            },
+            {
+              "w": "SCF",
+              "start": 32.74,
+              "end": 33.24,
+              "aligned": false
+            },
+            {
+              "w": "y",
+              "start": 33.24,
+              "end": 33.42,
+              "aligned": true
+            },
+            {
+              "w": "su",
+              "start": 33.42,
+              "end": 33.52,
+              "aligned": true
+            },
+            {
+              "w": "receptor",
+              "start": 33.52,
+              "end": 33.92,
+              "aligned": true
+            },
+            {
+              "w": "KIT",
+              "start": 33.92,
+              "end": 34.32,
+              "aligned": true
+            },
+            {
+              "w": "favorecen",
+              "start": 34.32,
+              "end": 34.96,
+              "aligned": true
+            },
+            {
+              "w": "su",
+              "start": 34.96,
+              "end": 35.16,
+              "aligned": true
+            },
+            {
+              "w": "supervivencia",
+              "start": 35.16,
+              "end": 35.94,
+              "aligned": true
+            },
+            {
+              "w": "y",
+              "start": 35.94,
+              "end": 36.06,
+              "aligned": true
+            },
+            {
+              "w": "movimiento.",
+              "start": 36.06,
+              "end": 36.48,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 37.45827976190476
+    },
+    {
+      "index": 4,
+      "start": 37.45827976190476,
+      "speech_end": 44.878863095238096,
+      "sentences": [
+        {
+          "text": "Hacia la sexta semana colonizan las crestas gonadales y siguen proliferando.",
+          "start": 37.458,
+          "end": 41.808,
+          "words": [
+            {
+              "w": "Hacia",
+              "start": 37.458,
+              "end": 37.62,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 37.62,
+              "end": 37.74,
+              "aligned": true
+            },
+            {
+              "w": "sexta",
+              "start": 37.74,
+              "end": 38.12,
+              "aligned": true
+            },
+            {
+              "w": "semana",
+              "start": 38.12,
+              "end": 38.38,
+              "aligned": true
+            },
+            {
+              "w": "colonizan",
+              "start": 38.38,
+              "end": 39.3,
+              "aligned": true
+            },
+            {
+              "w": "las",
+              "start": 39.3,
+              "end": 39.48,
+              "aligned": true
+            },
+            {
+              "w": "crestas",
+              "start": 39.48,
+              "end": 39.88,
+              "aligned": true
+            },
+            {
+              "w": "gonadales",
+              "start": 39.88,
+              "end": 40.42,
+              "aligned": true
+            },
+            {
+              "w": "y",
+              "start": 40.42,
+              "end": 40.7,
+              "aligned": true
+            },
+            {
+              "w": "siguen",
+              "start": 40.7,
+              "end": 41.02,
+              "aligned": true
+            },
+            {
+              "w": "proliferando.",
+              "start": 41.02,
+              "end": 41.7,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "text": "Las extraviadas suelen morir por apoptosis.",
+          "start": 42.088,
+          "end": 44.599,
+          "words": [
+            {
+              "w": "Las",
+              "start": 42.088,
+              "end": 42.22,
+              "aligned": true
+            },
+            {
+              "w": "extraviadas",
+              "start": 42.22,
+              "end": 42.8,
+              "aligned": true
+            },
+            {
+              "w": "suelen",
+              "start": 42.8,
+              "end": 43.28,
+              "aligned": true
+            },
+            {
+              "w": "morir",
+              "start": 43.28,
+              "end": 43.66,
+              "aligned": true
+            },
+            {
+              "w": "por",
+              "start": 43.66,
+              "end": 43.86,
+              "aligned": true
+            },
+            {
+              "w": "apoptosis.",
+              "start": 43.86,
+              "end": 44.44,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 45.38525595238095
+    },
+    {
+      "index": 5,
+      "start": 45.38525595238095,
+      "speech_end": 49.87171428571428,
+      "sentences": [
+        {
+          "text": "El entorno de la gónada determinará si serán ovogonias o espermatogonias.",
+          "start": 45.385,
+          "end": 49.591,
+          "words": [
+            {
+              "w": "El",
+              "start": 45.385,
+              "end": 45.48,
+              "aligned": true
+            },
+            {
+              "w": "entorno",
+              "start": 45.48,
+              "end": 45.84,
+              "aligned": true
+            },
+            {
+              "w": "de",
+              "start": 45.84,
+              "end": 46.04,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 46.04,
+              "end": 46.14,
+              "aligned": true
+            },
+            {
+              "w": "gónada",
+              "start": 46.14,
+              "end": 46.42,
+              "aligned": true
+            },
+            {
+              "w": "determinará",
+              "start": 46.42,
+              "end": 47.16,
+              "aligned": true
+            },
+            {
+              "w": "si",
+              "start": 47.16,
+              "end": 47.52,
+              "aligned": true
+            },
+            {
+              "w": "serán",
+              "start": 47.52,
+              "end": 47.86,
+              "aligned": true
+            },
+            {
+              "w": "ovogonias",
+              "start": 47.86,
+              "end": 48.44,
+              "aligned": true
+            },
+            {
+              "w": "o",
+              "start": 48.44,
+              "end": 48.68,
+              "aligned": true
+            },
+            {
+              "w": "espermatogonias.",
+              "start": 48.68,
+              "end": 49.5,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 50.37810714285714
+    },
+    {
+      "index": 6,
+      "start": 50.37810714285714,
+      "speech_end": 57.70177380952381,
+      "sentences": [
+        {
+          "text": "Algunos tumores germinales surgen en la línea media, como el teratoma sacrococcígeo;",
+          "start": 50.378,
+          "end": 55.103,
+          "words": [
+            {
+              "w": "Algunos",
+              "start": 50.378,
+              "end": 50.78,
+              "aligned": true
+            },
+            {
+              "w": "tumores",
+              "start": 50.78,
+              "end": 51.1,
+              "aligned": true
+            },
+            {
+              "w": "germinales",
+              "start": 51.1,
+              "end": 51.9,
+              "aligned": true
+            },
+            {
+              "w": "surgen",
+              "start": 51.9,
+              "end": 52.34,
+              "aligned": true
+            },
+            {
+              "w": "en",
+              "start": 52.34,
+              "end": 52.5,
+              "aligned": true
+            },
+            {
+              "w": "la",
+              "start": 52.5,
+              "end": 52.56,
+              "aligned": true
+            },
+            {
+              "w": "línea",
+              "start": 52.56,
+              "end": 52.82,
+              "aligned": true
+            },
+            {
+              "w": "media,",
+              "start": 52.82,
+              "end": 53.18,
+              "aligned": true
+            },
+            {
+              "w": "como",
+              "start": 53.18,
+              "end": 53.58,
+              "aligned": true
+            },
+            {
+              "w": "el",
+              "start": 53.58,
+              "end": 53.74,
+              "aligned": true
+            },
+            {
+              "w": "teratoma",
+              "start": 53.74,
+              "end": 54.18,
+              "aligned": true
+            },
+            {
+              "w": "sacrococcígeo;",
+              "start": 54.18,
+              "end": 55.103,
+              "aligned": false
+            }
+          ]
+        },
+        {
+          "text": "su origen exacto sigue en estudio.",
+          "start": 55.383,
+          "end": 57.422,
+          "words": [
+            {
+              "w": "su",
+              "start": 55.44,
+              "end": 55.52,
+              "aligned": true
+            },
+            {
+              "w": "origen",
+              "start": 55.52,
+              "end": 55.92,
+              "aligned": true
+            },
+            {
+              "w": "exacto",
+              "start": 55.92,
+              "end": 56.52,
+              "aligned": true
+            },
+            {
+              "w": "sigue",
+              "start": 56.52,
+              "end": 56.74,
+              "aligned": true
+            },
+            {
+              "w": "en",
+              "start": 56.74,
+              "end": 56.86,
+              "aligned": true
+            },
+            {
+              "w": "estudio.",
+              "start": 56.86,
+              "end": 57.18,
+              "aligned": true
+            }
+          ]
+        }
+      ],
+      "end": 60.0
+    }
+  ],
+  "alignment": {
+    "method": "whisper-small",
+    "coverage": 0.949
+  }
+}
