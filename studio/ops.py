@@ -241,15 +241,50 @@ def get_render_status(job_id):
     return {k: j.get(k) for k in ("id", "kind", "status", "error", "created", "started", "finished")} | {"progress": j["progress"][-8:]}
 
 
-def get_render_result(job_id, include_mp4_base64=False):
+def _public(result):
+    """Quita rutas internas del servidor (Colab) del resultado."""
+    return {k: v for k, v in (result or {}).items() if k not in ("paths",) and not (isinstance(v, str) and v.startswith("/out/"))}
+
+
+def get_render_result(job_id, expires_hours=24, include_mp4_base64=False):
+    """Enlaces HTTPS firmados y temporales al MP4, MP3, SRT, hoja de contacto y fotogramas de revisión."""
+    from . import delivery
     j = _load(job_id)
     if j["status"] != "done":
-        return {"status": j["status"], "error": j.get("error"), "result": None}
-    res = {"status": "done", "result": j["result"]}
-    mp4 = (j["result"].get("paths") or {}).get("mp4")
-    if include_mp4_base64 and mp4 and Path(mp4).stat().st_size < 40_000_000:
-        res["mp4_base64"] = base64.b64encode(Path(mp4).read_bytes()).decode()
+        return {"status": j["status"], "error": j.get("error"), "downloads": None}
+    files = delivery.package(j["outdir"], ttl=float(expires_hours) * 3600)
+    res = {"status": "done", "job_id": job_id, "downloads": files, "summary": _public(j["result"]),
+           "how_to_deliver": "Entrega al usuario downloads.mp4.url como enlace (abre/descarga el MP4 directamente). "
+                             "Si el enlace no es absoluto, falta BITS_PUBLIC_URL en el servidor. "
+                             "Respaldo: get_file_chunk(file_id) devuelve el archivo por trozos."}
+    mp4 = files.get("mp4")
+    if include_mp4_base64 and mp4 and mp4["bytes"] < 4_000_000:  # sólo vídeos muy pequeños; nunca vía principal
+        res["mp4_base64"] = delivery.chunk(mp4["file_id"], 0)["data_base64"]
     return res
+
+
+def list_renders(limit=20):
+    """Producciones ya terminadas (sin repetir el render) con sus job_id, para recuperar enlaces."""
+    out = []
+    if JOBS_DIR.exists():
+        for p in sorted(JOBS_DIR.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
+            j = json.loads(p.read_text(encoding="utf-8"))
+            if j.get("status") == "done" and j.get("kind") == "render" and Path(j.get("outdir", "")).exists():
+                out.append({"job_id": j["id"], "name": Path(j["outdir"]).name, "quality": j.get("quality"),
+                            "finished": time.strftime("%Y-%m-%d %H:%M", time.localtime(j.get("finished", 0))),
+                            "duration": (j.get("result") or {}).get("duration")})
+            if len(out) >= int(limit):
+                break
+    return {"renders": out}
+
+
+def get_file_chunk(file_id, index=0):
+    """Transferencia del archivo por el propio MCP, en trozos base64 de ≤ 4 MB (respaldo del enlace)."""
+    from . import delivery
+    try:
+        return delivery.chunk(file_id, index)
+    except FileNotFoundError as e:
+        raise OpError(str(e))
 
 
 OPS = {
@@ -265,8 +300,12 @@ OPS = {
     "render_video": (render_video, "Produce el MP4 1080×1920 con voz, subtítulos y QA (asíncrono → job_id).",
                      {"project": "object|string*", "quality": "string"}),
     "get_render_status": (get_render_status, "Estado y progreso de un trabajo.", {"job_id": "string*"}),
-    "get_render_result": (get_render_result, "Resultado de un trabajo terminado (rutas/URLs del MP4, MP3, SRT, QA).",
-                          {"job_id": "string*", "include_mp4_base64": "boolean"}),
+    "get_render_result": (get_render_result, "Enlaces HTTPS de descarga firmados y temporales (MP4, MP3, SRT, hoja de contacto, "
+                          "fotogramas). Entrega downloads.mp4.url al usuario.", {"job_id": "string*", "expires_hours": "number",
+                                                                                   "include_mp4_base64": "boolean"}),
+    "list_renders": (list_renders, "Vídeos ya producidos y sus job_id (recuperar enlaces sin volver a renderizar).", {"limit": "number"}),
+    "get_file_chunk": (get_file_chunk, "Descarga por MCP un archivo entregable (file_id de get_render_result) en trozos de ≤ 4 MB.",
+                       {"file_id": "string*", "index": "number"}),
 }
 
 

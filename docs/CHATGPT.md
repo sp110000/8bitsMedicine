@@ -52,3 +52,20 @@ Ningún formato admite código, comandos ni rutas fuera de `projects/`, `samples
 > (2) llama a `validate_project` y corrige hasta `valid: true`; (3) `render_preview` y revisa los fotogramas;
 > (4) `render_video` (quality "final"); (5) consulta `get_render_status` hasta `done`; (6) entrega los enlaces de
 > `get_render_result` y recuerda que el Dr. Santiago Polo debe aprobarlo antes de publicar.
+
+## V7.2 — Entrega directa del vídeo a ChatGPT
+- `get_render_result(job_id)` devuelve `downloads` con **URLs HTTPS absolutas, firmadas y temporales**
+  (`https://<túnel>/dl/<expira>/<firma>/<archivo>`) para MP4, MP3, SRT, hoja de contacto, informe y 6 fotogramas
+  de revisión. Caducan en 24 h (`expires_hours`, máx. 7 días). El token del estudio **no** aparece en ellas:
+  la firma usa un secreto de descargas aparte (`output/.download_secret`), válido sólo para ese archivo.
+  Ya no se devuelven rutas internas de Colab.
+- La primera línea del resultado MCP es el enlace del MP4 en texto; además se añaden `resource_link` por archivo.
+- Archivos grandes: streaming por bloques de 1 MB y soporte `Range` (206): el vídeo se reproduce y se
+  puede reanudar en Android y en el navegador.
+- Respaldo por el propio MCP: `get_file_chunk(file_id, index)` (trozos ≤ 4 MB) y `resources/read` para
+  archivos ≤ 8 MB (SRT, MP3, PNG). Base64 nunca es la vía principal.
+- Vídeos ya producidos: `list_renders` → `get_render_result(job_id)` regenera enlaces sin volver a renderizar
+  (los trabajos viven en `output/jobs/` mientras exista el disco de Colab; «Reiniciar sesión» lo conserva).
+- La celda 3 fija `BITS_PUBLIC_URL` con la URL del túnel; si falta, se usa la cabecera Host que llega por el túnel.
+- Recuerda: el enlace deja de funcionar si se apaga Colab o el túnel (la URL `trycloudflare` cambia cada vez).
+  Descarga el MP4 en cuanto lo recibas.

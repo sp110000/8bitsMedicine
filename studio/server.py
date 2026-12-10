@@ -94,8 +94,51 @@ class H(BaseHTTPRequestHandler):
                or (q.get("token") or [""])[0] or (path[5:].strip("/") if path.startswith("/mcp/") else ""))
         return hmac.compare_digest(tok.encode(), TOKEN.encode())
 
+    def _download(self, path, head=False):
+        from . import delivery
+        parts = path.split("/", 4)  # ['', 'dl', exp, sig, rel]
+        p = delivery.verify(parts[2], parts[3], unquote(parts[4])) if len(parts) == 5 else None
+        if p is None:
+            return self._send(403, {"error": "enlace inválido o caducado: pide uno nuevo con get_render_result"})
+        size = p.stat().st_size; start, end = 0, size - 1
+        rng = self.headers.get("Range", "")
+        if rng.startswith("bytes="):
+            a, _, b = rng[6:].split(",")[0].partition("-")
+            try:
+                if a: start = int(a); end = int(b) if b else size - 1
+                else: start = max(0, size - int(b))
+            except ValueError: start, end = 0, size - 1
+            if start >= size: 
+                self.send_response(416); self.send_header("Content-Range", f"bytes */{size}"); self.end_headers(); return
+            end = min(end, size - 1)
+        n = end - start + 1
+        self.send_response(206 if rng else 200)
+        self.send_header("Content-Type", delivery.MIME.get(p.suffix, "application/octet-stream"))
+        self.send_header("Content-Length", str(n)); self.send_header("Accept-Ranges", "bytes")
+        if rng: self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        dispo = "inline" if p.suffix in (".mp4", ".png", ".mp3") else "attachment"
+        self.send_header("Content-Disposition", f'{dispo}; filename="{p.name}"')
+        self.send_header("Cache-Control", "private, max-age=3600"); self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer"); self.end_headers()
+        if head: return
+        with open(p, "rb") as fh:
+            fh.seek(start); left = n
+            while left:
+                b = fh.read(min(1 << 20, left))
+                if not b: break
+                try: self.wfile.write(b)
+                except (BrokenPipeError, ConnectionResetError): return
+                left -= len(b)
+
+    def do_HEAD(self):
+        path = unquote(self.path.split("?")[0])
+        if path.startswith("/dl/"): return self._download(path, head=True)
+        self._send(405, b"")
+
     def do_GET(self):
         path = unquote(self.path.split("?")[0])
+        if path.startswith("/dl/"):
+            return self._download(self.path.split("?")[0])
         if (path.startswith("/api") or path.startswith("/out")) and not self._authorized():
             return self._send(401, {"error": "token requerido"})
         if path == "/api/bioscenes":
@@ -116,6 +159,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.json")) if f.stem != "lexicon"})
         if path.startswith("/api/v1/"):
             from . import ops
+            from .delivery import REQUEST_BASE, request_base_from_headers
+            REQUEST_BASE.set(request_base_from_headers(self.headers))
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items() if k != "token"}
             try: return self._send(200, ops.call(path[8:], q))
             except ops.OpError as e: return self._send(400, {"error": str(e)})
@@ -128,6 +173,8 @@ class H(BaseHTTPRequestHandler):
         if not self._authorized():
             return self._send(401, {"error": "token requerido"})
         path = urlparse(self.path).path
+        from .delivery import REQUEST_BASE, request_base_from_headers
+        REQUEST_BASE.set(request_base_from_headers(self.headers))
         if path == "/api/v1/upload":
             return self._upload()
         try:

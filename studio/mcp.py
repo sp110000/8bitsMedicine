@@ -11,7 +11,8 @@ import json
 PROTOCOL = "2025-06-18"
 SERVER = {"name": "8bitsmedicine-studio", "version": "7.0.0"}
 INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kokoro. Flujo: validate_project → "
-                "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result. "
+                "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result y entrega al usuario el enlace downloads.mp4.url "
+                "(HTTPS, firmado, caduca). Para vídeos ya hechos usa list_renders → get_render_result, sin volver a renderizar. "
                 "Formato de proyecto: ver docs/CHATGPT.md (MKR 1.0, BioScene 2.0 o remaster de un vídeo original). "
                 "No inventes referencias; el médico responsable aprueba cada episodio.")
 
@@ -51,10 +52,28 @@ def handle(msg):
         return None
     if method == "initialize":
         return _result(rid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", PROTOCOL),
-                             "capabilities": {"tools": {"listChanged": False}}, "serverInfo": SERVER,
+                             "capabilities": {"tools": {"listChanged": False}, "resources": {}}, "serverInfo": SERVER,
                              "instructions": INSTRUCTIONS})
     if method == "ping":
         return _result(rid, {})
+    if method == "resources/list":
+        return _result(rid, {"resources": []})
+    if method == "resources/read":  # archivos pequeños (MP3, SRT, PNG) por el propio MCP
+        from . import delivery
+        import base64
+        uri = msg.get("params", {}).get("uri", "")
+        try:
+            fid = uri.split("/dl/", 1)[1].split("/", 2)[2] if "/dl/" in uri else uri.replace("8bm://", "")
+            from urllib.parse import unquote
+            p = delivery.resolve_file_id(unquote(fid))
+            if p.stat().st_size > 8_000_000:
+                return _err(rid, -32602, "archivo grande: usa el enlace https o get_file_chunk")
+            b = p.read_bytes(); mime = delivery.MIME.get(p.suffix)
+            item = {"uri": uri, "mimeType": mime}
+            item.update({"text": b.decode("utf-8")} if p.suffix in (".srt", ".json") else {"blob": base64.b64encode(b).decode()})
+            return _result(rid, {"contents": [item]})
+        except Exception as e:
+            return _err(rid, -32602, f"recurso no disponible: {e}")
     if method == "tools/list":
         return _result(rid, {"tools": tools()})
     if method == "tools/call":
@@ -62,8 +81,17 @@ def handle(msg):
         p = msg.get("params", {})
         try:
             data = ops.call(p.get("name"), p.get("arguments") or {})
-            return _result(rid, {"content": [{"type": "text", "text": json.dumps(data, ensure_ascii=False)[:200_000]}],
-                                 "structuredContent": data, "isError": False})
+            content = [{"type": "text", "text": json.dumps(data, ensure_ascii=False)[:200_000]}]
+            dl = data.get("downloads") if isinstance(data, dict) else None
+            if dl:  # enlaces como resource_link (MCP 2025-06-18): el cliente los muestra/descarga
+                for k, f in dl.items():
+                    for x in (f if isinstance(f, list) else [f]):
+                        if x.get("absolute"):
+                            content.append({"type": "resource_link", "uri": x["url"], "name": x["name"],
+                                            "mimeType": x["mime"], "description": f"{k} · {x['bytes']} bytes · caduca {x['expires_at']}"})
+                if dl.get("mp4", {}).get("absolute"):
+                    content.insert(0, {"type": "text", "text": f"Vídeo listo. Enlace de descarga directa (caduca {dl['mp4']['expires_at']}): {dl['mp4']['url']}"})
+            return _result(rid, {"content": content, "structuredContent": data, "isError": False})
         except Exception as e:  # el error vuelve al director como texto legible
             return _result(rid, {"content": [{"type": "text", "text": f"Error: {e}"}], "isError": True})
     return _err(rid, -32601, f"método no soportado: {method}")

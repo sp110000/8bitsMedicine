@@ -12,8 +12,8 @@ RM = json.loads((ROOT / "projects/remaster/embriologia_ep01_remaster.json").read
 
 def test_mcp_tools_list_has_all_operations():
     names = {t["name"] for t in mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]}
-    assert names == {"list_voices", "preview_voice", "validate_project", "generate_narration", "render_preview",
-                     "render_video", "get_render_status", "get_render_result"}
+    assert {"list_voices", "preview_voice", "validate_project", "generate_narration", "render_preview",
+            "render_video", "get_render_status", "get_render_result"} <= names
 
 
 def test_no_espeak_and_male_default():
@@ -57,3 +57,24 @@ def test_http_auth_and_mcp_over_http():
                    {"Content-Type": "application/json", "Authorization": f"Bearer {server.TOKEN}"})).read())
     assert r["result"]["serverInfo"]["name"] == "8bitsmedicine-studio"
     srv.shutdown()
+
+
+def test_signed_links_expire_and_resist_tampering(tmp_path, monkeypatch):
+    import time as _t
+    from studio import delivery
+    from studio.config import OUTPUT
+    d = OUTPUT / "api" / "_test_dl"; d.mkdir(parents=True, exist_ok=True); f = d / "video.mp4"; f.write_bytes(b"x" * 5000)
+    monkeypatch.setenv("BITS_PUBLIC_URL", "https://ejemplo.trycloudflare.com")
+    s = delivery.sign(f, ttl=120)
+    assert s["url"].startswith("https://ejemplo.trycloudflare.com/dl/") and s["absolute"] and server.TOKEN not in s["url"]
+    exp, sig, rel = s["url"].split("/dl/")[1].split("/", 2)
+    assert delivery.verify(exp, sig, rel) == f.resolve()
+    assert delivery.verify(str(int(exp) + 1), sig, rel) is None
+    assert delivery.verify(exp, sig, "../../etc/passwd") is None
+    assert delivery.verify(str(int(_t.time()) - 5), delivery._sig(int(_t.time()) - 5, rel), rel) is None  # caducado
+    c = delivery.chunk(s["file_id"], 0, 64 * 1024); assert c["bytes_total"] == 5000 and c["chunks"] == 1
+
+
+def test_mcp_lists_delivery_tools():
+    names = {t["name"] for t in mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]}
+    assert {"list_renders", "get_file_chunk", "get_render_result"} <= names
