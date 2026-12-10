@@ -1,0 +1,17 @@
+{
+  "prueba": "aceptación de Google Drive REAL mediante el conector de Google Drive de la sesión de Claude (autorizada por el usuario)",
+  "fecha": "2026-12-10T20:25:48Z",
+  "archivo": "Mi unidad/8bitsMedicine/aceptacion/aceptacion_conector_v81.txt",
+  "drive_id": "1M9if-HxryJF-qKpXDhe5e_CE4et3Pzm5",
+  "id_autentico": true,
+  "bytes_local": 111, "bytes_drive": 111,
+  "sha256_local": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
+  "sha256_descargado_de_drive": "709c8c4c8040018e8a85d24a3bfb58a6354d224182b898e427d23d5efb1fc3f8",
+  "integridad": "idéntico bit a bit (cmp)",
+  "visibilidad": "PRIVATE (sin enlace público)",
+  "en_papelera": false,
+  "enlace_permanente": "https://drive.google.com/file/d/1M9if-HxryJF-qKpXDhe5e_CE4et3Pzm5/view (sólo accesible para el propietario)",
+  "criterios": {"subida_efectiva": true, "id_autentico": true, "sha256_integro": true, "enlace_permanente": true,
+                "montaje_real_colab": "no probado por esta vía", "recuperacion_tras_reinicio_colab": "no probado por esta vía"},
+  "alcance": "Demuestra que la cuenta del usuario acepta escrituras reales, que el ID es auténtico y que el contenido persiste íntegro y privado. NO prueba el montaje DriveFS de Colab ni la recuperación tras reiniciar Colab: eso lo certifica storage.acceptance('escribir' → reiniciar → 'recuperar') en la celda 1."
+}
