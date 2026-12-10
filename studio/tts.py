@@ -17,7 +17,7 @@ VOICES = {
     "kokoro:em_santa": {"engine": "kokoro", "voice": "em_santa", "label": "Santa · Kokoro · latino grave", "license": "Apache-2.0"},
     "piper:es_MX-ald-medium": {"engine": "piper", "voice": "es_MX-ald-medium", "label": "Ald · Piper · mexicano (rápida)", "license": "Unlicense"},
     # Narrador documental castellano: grave, pausado, con «presencia» de locución de radio.
-    "narrador_es": {"engine": "kokoro", "voice": "em_santa", "lang": "es", "speed": 0.88, "fx": "narrador", "pause": 0.55,
+    "narrador_es": {"engine": "kokoro", "voice": "em_alex+em_santa", "lang": "es", "speed": 0.93, "fx": "natural", "pause": 0.45,
                     "label": "Narrador documental · España (grave)", "license": "Apache-2.0"},
     "narrador_es_piper": {"engine": "piper", "voice": "es_ES-davefx-medium", "speed": 0.95, "fx": "narrador",
                     "label": "Narrador · España · Piper (alternativa)", "license": "CC0"},
@@ -47,7 +47,10 @@ def _piper(name):
     return PiperVoice.load(str(MODELS / f"{name}.onnx"))
 
 def _synth_kokoro(text, voice, speed, spec=None):
-    a, sr = _kokoro().create(text, voice=voice, speed=speed, lang=(spec or {}).get("lang", "es-419"))
+    k = _kokoro()
+    if "+" in voice:  # mezcla de estilos de Kokoro: voz intermedia natural, sin efectos de tono
+        names = voice.split("+"); voice = sum(k.get_voice_style(n) for n in names) / len(names)
+    a, sr = k.create(text, voice=voice, speed=speed, lang=(spec or {}).get("lang", "es-419"))
     return _resample(a, sr)
 
 def _synth_piper(text, voice, speed, spec=None):
@@ -74,7 +77,10 @@ def _synth_edge(text, voice, speed, spec=None):
 # Cadenas FFmpeg de postproducción (no alteran la duración → las marcas siguen válidas).
 FX = {
     # −2 semitonos manteniendo tempo, cuerpo en graves, presencia en 3 kHz, compresión de locutor
-    # Documental: −3 semitonos, efecto proximidad (graves cálidos), menos «caja» en 400 Hz,
+    # Natural: sin cambio de tono (era la causa del timbre robótico); sólo calidez y compresión suave.
+    "natural": "highpass=f=60,equalizer=f=110:t=q:w=1:g=2.5,equalizer=f=3000:t=q:w=1.2:g=1.5,"
+               "acompressor=threshold=-22dB:ratio=2.5:attack=10:release=200:makeup=2",
+    # Documental (experimental, puede sonar procesado): −3 semitonos, efecto proximidad (graves cálidos), menos «caja» en 400 Hz,
     # presencia y aire, de-esser suave, compresión de locución y una sala grande muy discreta.
     "narrador": "rubberband=pitch=0.84:formant=preserved,highpass=f=50,"
                 "equalizer=f=95:t=q:w=0.9:g=5,equalizer=f=220:t=q:w=1:g=2,equalizer=f=420:t=q:w=1.4:g=-3,"
