@@ -36,7 +36,7 @@
     "resultado": "superada"
   },
   "clips_demo": {
-    "estado": "no subidos: superan el límite de ≈7 MB por archivo del conector",
+    "estado": "subidos en partes ≤5,5 MB a Mi unidad/8bitsMedicine/demos_v81/partes (7 partes + manifiesto); reensamblado con la celda 1b de Colab (tools/reassemble_drive.py)",
     "archivos": {
       "atlas": {
         "bytes": 10594004,
@@ -50,6 +50,7 @@
         "bytes": 12046382,
         "sha256": "210e2b010205d18826f23d59940e0f130f5a2585e7e9adc4026339cd5d248739"
       }
-    }
+    },
+    "verificacion_partes": "tamaños de las 7 partes confirmados por Drive; atlas.part00 descargado de Drive: SHA-256 idéntico; reensamblado local de las 7 partes: SHA-256 final idéntico en los 3 clips"
   }
 }
