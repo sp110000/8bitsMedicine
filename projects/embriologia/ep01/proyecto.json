@@ -416,10 +416,14 @@
    "intent": "Localización transitoria en la pared del saco vitelino cerca de la alantoides.",
    "camera": {
     "move": "orbita",
-    "target": "ys.yolk_sac",
+    "target": [
+     -10,
+     -14,
+     0
+    ],
     "dist": [
-     150,
-     105
+     175,
+     135
     ],
     "yaw": [
      -20,
@@ -476,8 +480,8 @@
     "move": "orbita",
     "target": "emb.hindgut",
     "dist": [
-     110,
-     80
+     150,
+     115
     ],
     "yaw": [
      30,
@@ -853,16 +857,16 @@
      ]
     },
     "dist": [
-     30,
-     22
+     38,
+     30
     ],
     "yaw": [
      -20,
      20
     ],
     "pitch": [
-     25,
-     15
+     -8,
+     -4
     ],
     "fov": 42,
     "ease": "suave",
@@ -961,8 +965,8 @@
      120
     ],
     "yaw": [
-     200,
-     240
+     -10,
+     30
     ],
     "pitch": [
      8,
@@ -976,10 +980,18 @@
    },
    "labels": [
     {
-     "text": "Línea media",
-     "anchor": "emb.dorsum",
+     "text": "Región sacrococcígea",
+     "anchor": "emb.tail",
      "t": [
       0.3,
+      1.0
+     ]
+    },
+    {
+     "text": "Mediastino (región torácica)",
+     "anchor": "emb.heart",
+     "t": [
+      0.5,
       1.0
      ]
     }
