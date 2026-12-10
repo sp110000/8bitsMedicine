@@ -95,7 +95,8 @@ def preview_png(doc, t, out_png, tl=None):
     from .engine.render import Episode
     if tl is None:
         tl = estimate_timeline(doc)
-    ep = Episode(doc, tl)
+    from .engine.render import make_episode
+    ep = make_episode(doc, tl)
     img, _ = ep.frame(float(t))
     img.save(out_png)
     return out_png

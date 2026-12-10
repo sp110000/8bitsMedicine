@@ -288,6 +288,14 @@ class Episode:
         return base, world
 
 
+def make_episode(doc, timeline, fps=30):
+    """Fábrica: BioScene con engine = "cine" usa el motor cinematográfico V8; el resto, el motor V6/V7."""
+    if doc.get("engine") == "cine":
+        from ..cine.episode import CineEpisode
+        return CineEpisode(doc, timeline, fps=fps)
+    return Episode(doc, timeline, fps=fps)
+
+
 def _encode_args(quality):
     if quality == "final":
         return ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p"]
@@ -299,7 +307,7 @@ def render_chunk(doc, timeline, quality, f0, f1, path, frames_dir=None, frame_ev
     reconstruye el episodio y avanza la simulación (sin dibujar) hasta f0 → determinista."""
     import resource, time as _t
     fps = 30 if quality == "final" else 15
-    ep = Episode(doc, timeline, fps=fps)
+    ep = make_episode(doc, timeline, fps=fps)
     W, H = (1080, 1920) if quality == "final" else (540, 960)
     tmp = str(path) + ".part.mp4"
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
@@ -338,7 +346,8 @@ def render_video(doc, timeline, audio_path, out_path, quality="final", log=print
     from concurrent.futures import ProcessPoolExecutor
     fps = 30 if quality == "final" else 15
     T = timeline["duration"]; n = int(round(T * fps))
-    src = "".join(sorted(p_.read_text() for p_ in Path(__file__).parent.glob("*.py")))  # cambios del motor invalidan la caché
+    src = "".join(sorted(p_.read_text() for d_ in (Path(__file__).parent, Path(__file__).parent.parent / "cine")
+                         for p_ in d_.glob("*.py")))  # cambios del motor invalidan la caché
     key = hashlib.sha1(_j.dumps([doc, timeline, quality, hashlib.sha1(src.encode()).hexdigest()], sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()[:10]
     cdir = Path(str(out_path) + ".chunks") / key; cdir.mkdir(parents=True, exist_ok=True)
     step = int(chunk_seconds * fps)
