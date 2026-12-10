@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>8bitsMedicine Studio</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#0b1026">
+<style>
+:root{--bg:#0b1026;--panel:#141a3a;--line:#2a3366;--txt:#f4f6ff;--mut:#9aa3c7;--acc:#34e8c4;--acc2:#ff5d8f;--warn:#ffc857}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 20px;background:#0b1026ee;border-bottom:2px solid var(--line);backdrop-filter:blur(6px)}
+.logo{font:700 20px ui-monospace,monospace;letter-spacing:.5px}.logo b{color:var(--acc2)}
+nav{margin-left:auto;display:flex;gap:6px}nav button{background:none;border:2px solid var(--line);color:var(--mut)}nav button.on{border-color:var(--acc);color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+h2{font:700 15px ui-monospace,monospace;text-transform:uppercase;color:var(--acc);margin:0 0 12px;letter-spacing:1px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0b1026;color:var(--txt);border:2px solid var(--line);border-radius:4px;padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical}input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc)}
+button{font:700 16px ui-monospace,monospace;border-radius:4px;padding:12px 18px;cursor:pointer;min-height:48px;border:0}
+.pri{background:var(--acc);color:#0b1026}.sec{background:#222a55;color:var(--txt)}.dan{background:none;color:var(--acc2);border:2px solid #4a2340}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.scene{border-left:6px solid var(--acc)}.scene .hd{display:flex;align-items:center;gap:8px}.scene .hd span{font:700 14px ui-monospace,monospace;color:var(--acc)}
+.scene .hd button{min-height:40px;padding:6px 12px;flex:0}
+.meter{height:16px;background:#0b1026;border:2px solid var(--line);display:flex}.meter i{display:block;background:var(--acc);transition:width .3s}
+.meter.over i{background:var(--warn)}.small{font-size:13px;color:var(--mut)}
+pre{background:#060918;padding:10px;border-radius:4px;max-height:220px;overflow:auto;font-size:12px;white-space:pre-wrap}
+video{width:100%;max-height:70vh;background:#000;border-radius:4px}audio{width:100%}
+.links a{color:var(--acc);margin-right:12px}.hide{display:none}
+</style></head><body>
+<header><div class="logo"><b>✚</b> 8bitsMedicine <span style="color:var(--mut)">Studio</span></div>
+<nav><button data-tab="proj" class="on">Proyecto</button><button data-tab="voz">Voz rápida</button></nav></header>
+<main>
+<section id="voz" class="hide"><div class="card"><h2>Síntesis de voz</h2>
+ <label>Texto</label><textarea id="sayText">Las células germinales primordiales son las precursoras de los gametos.</textarea>
+ <div class="row"><div><label>Voz</label><select class="voiceSel" id="sayVoice"></select></div>
+ <div><label>Velocidad <span id="sayV">1.00</span></label><input id="saySpeed" type="range" min="0.8" max="1.3" step="0.05" value="1"></div></div>
+ <p><button class="pri" id="sayBtn">▶ Generar audio</button></p>
+ <div id="sayOut"></div></div></section>
+
+<section id="proj"><div class="grid"><div>
+ <div class="card"><h2>Guion</h2>
+  <div class="row"><div><label>Ejemplo</label><select id="examples"></select></div><div><label>&nbsp;</label><button class="sec" id="loadEx">Cargar</button></div></div>
+  <label>Título</label><input id="title">
+  <div class="row"><div><label>Voz</label><select class="voiceSel" id="voice"></select></div>
+  <div><label>Duración (s)</label><input id="duration" type="number" value="60" min="10" max="180"></div></div>
+ </div>
+ <div id="scenes"></div>
+ <button class="sec" id="addScene" style="width:100%">＋ Añadir escena</button>
+</div><div>
+ <div class="card" style="position:sticky;top:84px"><h2>Producción</h2>
+  <div class="meter" id="meter"><i style="width:0"></i></div>
+  <p class="small" id="est"></p>
+  <div class="row"><button class="sec" id="audioOnly">♪ Sólo audio</button><button class="pri" id="produce">● Video MP4</button></div>
+  <p class="small">1080×1920 · 30 fps · H.264/AAC · subtítulos sincronizados</p>
+  <pre id="log" class="hide"></pre><div id="result"></div>
+  <p class="row"><button class="sec" id="export">⇩ JSON</button><button class="sec" id="importBtn">⇧ JSON</button></p>
+  <input type="file" id="importFile" accept=".json" class="hide">
+ </div></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), api=(p,b)=>fetch(p,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const WPS=2.55; // palabras/segundo medidas con Kokoro em_alex
+let P={title:"",voice:"",duration:60,scenes:[]}, EX={};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ ["proj","voz"].forEach(id=>$("#"+id).classList.toggle("hide",id!==b.dataset.tab))});
+function save(){localStorage.setItem("bits.project",JSON.stringify(P));estimate()}
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function render(){
+ $("#title").value=P.title||"";$("#duration").value=P.duration||60;if(P.voice)$("#voice").value=P.voice;
+ $("#scenes").innerHTML=P.scenes.map((s,i)=>`<div class="card scene"><div class="hd"><span>ESCENA ${String(i+1).padStart(2,"0")}</span>
+  <button class="sec" data-up="${i}">↑</button><button class="sec" data-dn="${i}">↓</button><button class="dan" data-rm="${i}">✕</button></div>
+  <label>Titular</label><input data-i="${i}" data-k="heading" value="${esc(s.heading)}">
+  <label>Narración</label><textarea data-i="${i}" data-k="text">${esc(s.text)}</textarea>
+  <label>Viñetas (una por línea · aparecen con cada frase)</label><textarea style="min-height:70px" data-i="${i}" data-k="bullets">${esc((s.bullets||[]).join("\n"))}</textarea></div>`).join("");
+ estimate()}
+$("#scenes").addEventListener("input",e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(k==null)return;
+ P.scenes[i][k]=k==="bullets"?t.value.split("\n").map(x=>x.trim()).filter(Boolean):t.value;save()});
+$("#scenes").addEventListener("click",e=>{const d=e.target.dataset;let i;
+ if(d.rm!=null){if(!confirm("¿Eliminar escena?"))return;P.scenes.splice(+d.rm,1)}
+ else if(d.up!=null&&(i=+d.up)>0)[P.scenes[i-1],P.scenes[i]]=[P.scenes[i],P.scenes[i-1]];
+ else if(d.dn!=null&&(i=+d.dn)<P.scenes.length-1)[P.scenes[i+1],P.scenes[i]]=[P.scenes[i],P.scenes[i+1]];else return;save();render()});
+$("#addScene").onclick=()=>{P.scenes.push({heading:"",text:"",bullets:[]});save();render()};
+["title","duration","voice"].forEach(k=>$("#"+k).oninput=e=>{P[k]=k==="duration"?+e.target.value:e.target.value;save()});
+function estimate(){const w=P.scenes.reduce((a,s)=>a+(s.text||"").split(/\s+/).filter(Boolean).length,0);
+ const sec=w/WPS+P.scenes.length*0.8+1.7, D=P.duration||60, r=sec/D; $("#meter i").style.width=Math.min(100,r*100)+"%";$("#meter").classList.toggle("over",r>1);
+ $("#est").textContent=`${w} palabras · ≈${sec.toFixed(0)} s de ${D} s`+(r>1.3?" · demasiado largo: acorta el guion":r>1?" · se acelerará la voz para encajar":"")}
+function links(r){return `<p class="links">${Object.entries(r).map(([k,v])=>`<a href="${v}" download>${k.toUpperCase()}</a>`).join("")}</p>`}
+async function produce(video){const log=$("#log");log.classList.remove("hide");log.textContent="Enviando…";$("#result").innerHTML="";
+ const {job}=await api("/api/produce",{project:P,video});
+ const poll=async()=>{const j=await api("/api/jobs/"+job);log.textContent=j.log.join("\n")||j.status;log.scrollTop=1e9;
+  if(j.status==="done"){const r=j.result,t="?t="+Date.now();$("#result").innerHTML=(r.mp4?`<video controls playsinline src="${r.mp4+t}"></video>`:`<audio controls src="${r.mp3+t}"></audio>`)+links(r)}
+  else if(j.status!=="error")setTimeout(poll,1500)};poll()}
+$("#produce").onclick=()=>produce(true);$("#audioOnly").onclick=()=>produce(false);
+$("#loadEx").onclick=()=>{const k=$("#examples").value;if(k&&EX[k]){P=structuredClone(EX[k]);save();render()}};
+$("#export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,2)],{type:"application/json"}));a.download=(P.title||"proyecto")+".json";a.click()};
+$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{P=JSON.parse(await e.target.files[0].text());save();render()};
+$("#saySpeed").oninput=e=>$("#sayV").textContent=(+e.target.value).toFixed(2);
+$("#sayBtn").onclick=async()=>{const b=$("#sayBtn");b.disabled=true;b.textContent="Generando…";
+ try{const r=await api("/api/say",{text:$("#sayText").value,voice:$("#sayVoice").value,speed:+$("#saySpeed").value});
+ $("#sayOut").innerHTML=r.error?`<pre>${esc(r.error)}</pre>`:`<audio controls autoplay src="${r.mp3}"></audio>${links({wav:r.wav,mp3:r.mp3})}`}
+ finally{b.disabled=false;b.textContent="▶ Generar audio"}};
+(async()=>{const v=await api("/api/voices");document.querySelectorAll(".voiceSel").forEach(s=>{s.innerHTML=Object.entries(v.voices).map(([k,x])=>`<option value="${k}">${x.label}</option>`).join("");s.value=v.default});
+ EX=await api("/api/projects");$("#examples").innerHTML=Object.keys(EX).map(k=>`<option>${k}</option>`).join("");
+ const saved=localStorage.getItem("bits.project");P=saved?JSON.parse(saved):structuredClone(EX[Object.keys(EX)[0]]||P);if(!P.voice)P.voice=v.default;render()})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
+</script></body></html>

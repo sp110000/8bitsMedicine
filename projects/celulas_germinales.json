@@ -1,0 +1,35 @@
+{
+  "title": "Embriología · Células germinales primordiales",
+  "voice": "kokoro:em_alex",
+  "speed": 1.0,
+  "duration": 60,
+  "fit": true,
+  "footer": "8bitsMedicine · Contenido educativo",
+  "scenes": [
+    {
+      "heading": "Células germinales primordiales",
+      "text": "¿De dónde vienen los óvulos y los espermatozoides? Todo empieza con un pequeño grupo de células: las células germinales primordiales.",
+      "bullets": ["Precursoras de todos los gametos"]
+    },
+    {
+      "heading": "Origen en el epiblasto",
+      "text": "Hacia la segunda semana, señales como BMP4 inducen su especificación en el epiblasto. Luego se ubican en la pared del saco vitelino, cerca de la alantoides.",
+      "bullets": ["Inducción por BMP4", "Pared del saco vitelino"]
+    },
+    {
+      "heading": "Una migración guiada",
+      "text": "Entre la cuarta y la sexta semana migran con movimientos ameboides por el mesenterio dorsal del intestino posterior. Las guían señales como SCF y su receptor c-KIT.",
+      "bullets": ["Movimiento ameboide", "Mesenterio dorsal", "Señal SCF y c-KIT"]
+    },
+    {
+      "heading": "Llegada a las crestas gonadales",
+      "text": "En la sexta semana colonizan las crestas gonadales. Si no llegan, la gónada no se desarrolla correctamente.",
+      "bullets": ["Sexta semana", "Inducen la gónada"]
+    },
+    {
+      "heading": "Correlación clínica",
+      "text": "Si algunas quedan en una ubicación anómala, pueden originar teratomas, como el teratoma sacrococcígeo del recién nacido.",
+      "bullets": ["Teratoma sacrococcígeo"]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+1
+00:00:00,500 --> 00:00:03,331
+¿De dónde vienen los óvulos y los espermatozoides?
+
+2
+00:00:03,611 --> 00:00:06,317
+Todo empieza con un pequeño grupo de células:
+
+3
+00:00:06,597 --> 00:00:08,733
+las células germinales primordiales.
+
+4
+00:00:10,463 --> 00:00:16,088
+Hacia la segunda semana, señales como BMP4 inducen su especificación en el epiblasto.
+
+5
+00:00:16,368 --> 00:00:20,346
+Luego se ubican en la pared del saco vitelino, cerca de la alantoides.
+
+6
+00:00:22,076 --> 00:00:28,827
+Entre la cuarta y la sexta semana migran con movimientos ameboides por el mesenterio dorsal del intestino posterior.
+
+7
+00:00:29,107 --> 00:00:32,518
+Las guían señales como SCF y su receptor c-KIT.
+
+8
+00:00:34,248 --> 00:00:37,426
+En la sexta semana colonizan las crestas gonadales.
+
+9
+00:00:37,706 --> 00:00:40,905
+Si no llegan, la gónada no se desarrolla correctamente.
+
+10
+00:00:42,635 --> 00:00:49,520
+Si algunas quedan en una ubicación anómala, pueden originar teratomas, como el teratoma sacrococcígeo del recién nacido.
