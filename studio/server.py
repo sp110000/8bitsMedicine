@@ -214,10 +214,24 @@ def serve(host="0.0.0.0", port=8000):
     except KeyboardInterrupt: pass
     return srv
 
+_BG = {}
+
 def serve_background(port=8000):
-    """Para Colab: arranca el servidor en un hilo y devuelve inmediatamente."""
+    """Para Colab: arranca el servidor en un hilo y devuelve inmediatamente.
+    Idempotente: si la celda se vuelve a ejecutar, reutiliza el servidor ya activo (mismo token)."""
+    if port in _BG:
+        return _BG[port]
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    srv = ThreadingHTTPServer(("0.0.0.0", port), H)
+    from .ops import recover_jobs; recover_jobs()
+    ThreadingHTTPServer.allow_reuse_address = True
+    try:
+        srv = ThreadingHTTPServer(("0.0.0.0", port), H)
+    except OSError as e:
+        if e.errno != 98:
+            raise
+        raise OSError(98, f"El puerto {port} lo ocupa otro proceso (¿una sesión anterior?). "
+                          "Usa Entorno de ejecución → Reiniciar sesión, o serve_background(8001).") from None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     srv.token = TOKEN
+    _BG[port] = srv
     return srv
