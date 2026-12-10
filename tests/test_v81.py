@@ -164,3 +164,56 @@ def test_mcp_ops_registered():
         assert k in ops.OPS
     r = ops.call("validate_plan", {"plan": plan()})
     assert r["valid"] and r["missing_capabilities"]
+
+
+# ------------------------------------------------------------------ regresión: montaje real de Drive (V8.1.1)
+def _fake_colab(tmp_path, monkeypatch, fstype):
+    """Simula el disco de Colab: /content/drive/MyDrive en tmp y una línea de /proc/self/mounts."""
+    drive = tmp_path / "content" / "drive"; mydrive = drive / "MyDrive"; mydrive.mkdir(parents=True)
+    mounts = tmp_path / "mounts"
+    lines = ["overlay / overlay rw 0 0"]
+    if fstype:
+        lines.append(f"drive {drive} {fstype} rw,nosuid,nodev,relatime,user_id=0,group_id=0,allow_other 0 0")
+    mounts.write_text("\n".join(lines) + "\n")
+    monkeypatch.delenv("BITS_STORAGE_DIR", raising=False)
+    monkeypatch.setattr(storage, "DRIVE_MOUNT", mydrive)
+    monkeypatch.setattr(storage, "MOUNTS_FILE", str(mounts))
+    monkeypatch.setattr(storage._Drive, "svc", classmethod(lambda cls: None))
+    monkeypatch.setenv("BITS_DRIVE_SYNC_TIMEOUT", "0")
+    return mydrive
+
+
+def test_regression_acceptance_recognizes_real_fuse_mount_like_diagnose(tmp_path, monkeypatch):
+    """Defecto V8.1: diagnose() decía drive_api_verified y acceptance() «no hay Google Drive montado» porque
+    comparaba backend_name() con "drive" en vez de "google_drive". Ahora ambas usan mount_status()."""
+    _fake_colab(tmp_path, monkeypatch, "fuse.drive")
+    assert storage.mount_status()["real"] is True and storage.backend_name() == storage.BACKEND_DRIVE
+    d = storage.diagnose(timeout=0)
+    a = storage.acceptance("escribir", timeout=0)
+    assert d["mount"] is True and a["criteria"]["montaje_real"] is True
+    assert d["mount"] == a["criteria"]["montaje_real"]
+    assert "no hay Google Drive montado" not in " ".join(a["detail"])
+    # sin API ni ID auténtico no se acepta nada más: la seguridad no se debilita
+    assert a["criteria"]["id_autentico"] is False and a["accepted"] is False
+
+
+def test_mydrive_path_without_fuse_mount_is_not_drive(tmp_path, monkeypatch):
+    """Una carpeta local con la misma ruta /content/drive/MyDrive NO es Drive (sin falso positivo)."""
+    _fake_colab(tmp_path, monkeypatch, None)
+    assert storage.mount_status()["real"] is False and storage.backend_name() == "folder"
+    d = storage.diagnose(timeout=0); a = storage.acceptance("escribir", timeout=0)
+    assert d["level"] == "simulated" and d["mount"] is False
+    assert a["criteria"]["montaje_real"] is False and a["accepted"] is False
+
+
+def test_non_fuse_mount_type_is_not_drive(tmp_path, monkeypatch):
+    _fake_colab(tmp_path, monkeypatch, "ext4")
+    assert storage.mount_status()["real"] is False
+
+
+def test_storage_dir_inside_mydrive_counts_outside_does_not(tmp_path, monkeypatch):
+    mydrive = _fake_colab(tmp_path, monkeypatch, "fuse.drive")
+    monkeypatch.setenv("BITS_STORAGE_DIR", str(mydrive / "Otra" / "carpeta"))
+    assert storage.mount_status()["real"] is True
+    monkeypatch.setenv("BITS_STORAGE_DIR", str(tmp_path / "local"))
+    assert storage.mount_status()["real"] is False and storage.backend_name() == "folder"

@@ -99,3 +99,13 @@ ejecución**, `acceptance('recuperar')` comprueba que la sesión es otra (`boot_
 mismo ID y SHA-256 y que la API lo confirma. Criterios: `montaje_real`, `autenticacion_api`, `subida_efectiva`,
 `id_autentico`, `sha256_integro`, `enlace_permanente`, `recuperacion_tras_reinicio`. Sólo `accepted: true` en la
 fase 2 certifica persistencia real; una carpeta local nunca pasa `montaje_real`.
+
+### V8.1.1 — Corrección: criterio único de «montaje real»
+
+Defecto: `acceptance()` comparaba `backend_name()` con `"drive"`, pero el backend se llama `"google_drive"`, así que
+en Colab real devolvía `montaje_real: False` aunque `diagnose()` llegara a `drive_api_verified`. Ahora
+`storage.mount_status()` es el único criterio (lo usan `backend_name()`, `diagnose()`, `acceptance()`, el estado
+de cada archivo y, por tanto, el servidor MCP, que corre en el mismo proceso de Colab): la carpeta de
+almacenamiento debe estar dentro de `/content/drive/MyDrive` **y** ese camino debe estar en un montaje FUSE según
+`/proc/self/mounts` (DriveFS: `fuse.drive`). Una carpeta local con la misma ruta ya no cuenta (antes `diagnose()` sí
+la aceptaba como montaje, aunque luego exigía un ID auténtico). Pruebas de regresión en `tests/test_v81.py`.

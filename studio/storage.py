@@ -72,11 +72,61 @@ def root():
     return p
 
 
+BACKEND_DRIVE = "google_drive"   # único nombre del backend de Drive real (antes acceptance() comparaba con "drive")
+MOUNTS_FILE = "/proc/self/mounts"
+
+
+def _unescape_mount(s):
+    return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), s)
+
+
+def _fuse_mount_for(path):
+    """Punto de montaje más largo que contiene `path`, con su tipo, leído de /proc/self/mounts.
+    Colab monta Google Drive (DriveFS) como FUSE en /content/drive (tipo «fuse.drive»)."""
+    best = None
+    try:
+        lines = open(MOUNTS_FILE, encoding="utf-8").read().splitlines()
+    except OSError:
+        return None
+    sp = str(path)
+    for ln in lines:
+        parts = ln.split()
+        if len(parts) < 3:
+            continue
+        mp, fstype = _unescape_mount(parts[1]), parts[2]
+        if (sp == mp or sp.startswith(mp.rstrip("/") + "/")) and (best is None or len(mp) > len(best[0])):
+            best = (mp, fstype, parts[0])
+    return best
+
+
+def mount_status():
+    """Criterio ÚNICO de «Google Drive real montado», usado por backend_name(), diagnose() y acceptance():
+    (1) la carpeta de almacenamiento está dentro de /content/drive/MyDrive (también si viene de BITS_STORAGE_DIR),
+    (2) ese camino está en un montaje FUSE (DriveFS), según /proc/self/mounts, y (3) existe.
+    Una carpeta local que imite la ruta no tiene montaje FUSE → no cuenta (sin falsos positivos)."""
+    r = root()
+    st = {"storage_dir": str(r) if r else None, "drive_path": str(DRIVE_MOUNT), "inside_drive_path": False,
+          "mountpoint": None, "fstype": None, "fuse": False, "exists": DRIVE_MOUNT.is_dir(), "real": False}
+    if r is None:
+        return st
+    try:
+        rr, dm = Path(os.path.realpath(r)), Path(os.path.realpath(DRIVE_MOUNT))
+    except OSError:
+        return st
+    st["inside_drive_path"] = rr == dm or dm in rr.parents
+    m = _fuse_mount_for(dm)
+    if m:
+        st["mountpoint"], st["fstype"] = m[0], m[1]
+        st["fuse"] = m[1] == "fuse" or m[1].startswith("fuse.")
+    st["real"] = bool(st["inside_drive_path"] and st["fuse"] and st["exists"])
+    return st
+
+
 def backend_name():
     r = root()
     if r is None:
         return "none"
-    return "google_drive" if str(r).startswith(str(DRIVE_MOUNT)) else "folder"
+    return BACKEND_DRIVE if mount_status()["real"] else "folder"
 
 
 # ------------------------------------------------------------------ Drive API (opcional)
@@ -367,7 +417,8 @@ def diagnose(timeout=120):
     """Prueba REAL de extremo a extremo (para la celda 1 de Colab): ¿hay montaje?, ¿API autorizada?, escribe un
     archivo de sonda, espera su ID auténtico, lo verifica (tamaño + SHA-256) con la API y lo borra.
     Devuelve el nivel alcanzado; nunca declara «Drive» si sólo hay una carpeta local."""
-    rep = {"mount": DRIVE_MOUNT.is_dir(), "backend": backend_name(), "api_authorized": _Drive.svc() is not None,
+    ms = mount_status()
+    rep = {"mount": ms["real"], "mount_detail": ms, "backend": backend_name(), "api_authorized": _Drive.svc() is not None,
            "level": None, "detail": []}
     if rep["backend"] == "none":
         rep["level"] = "local"; rep["detail"].append("sin Drive montado ni BITS_STORAGE_DIR"); return rep
@@ -414,12 +465,16 @@ def acceptance(phase="escribir", timeout=180):
     que la máquina/sesión es otra (boot_id), que el archivo sigue allí con el mismo ID y SHA-256 y que la API lo
     confirma. Sólo si TODOS los criterios pasan, la persistencia real queda aceptada.
     Un directorio local o BITS_STORAGE_DIR nunca pasa «montaje_real»."""
-    res = {c: None for c in CRITERIA}; rep = {"phase": phase, "criteria": res, "backend": backend_name(), "detail": []}
+    ms = mount_status()
+    res = {c: None for c in CRITERIA}
+    rep = {"phase": phase, "criteria": res, "backend": backend_name(), "mount_detail": ms, "detail": []}
     r = root()
-    res["montaje_real"] = rep["backend"] == "drive" and DRIVE_MOUNT.is_dir()
+    res["montaje_real"] = rep["backend"] == BACKEND_DRIVE  # mismo criterio que diagnose() (mount_status)
     res["autenticacion_api"] = _Drive.svc() is not None
     if not res["montaje_real"]:
-        rep["detail"].append("no hay Google Drive montado (una carpeta local no cuenta)")
+        rep["detail"].append("no hay Google Drive montado (una carpeta local no cuenta): "
+                             f"dentro_de_MyDrive={ms['inside_drive_path']} fuse={ms['fuse']} tipo={ms['fstype']} "
+                             f"punto={ms['mountpoint']} carpeta={ms['storage_dir']}")
         rep["accepted"] = False; return rep
     reg_dir = r / ACCEPTANCE_DIR; reg_dir.mkdir(parents=True, exist_ok=True); reg = reg_dir / "registro.json"
     if phase == "escribir":
