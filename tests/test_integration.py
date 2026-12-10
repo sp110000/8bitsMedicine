@@ -41,7 +41,8 @@ def test_remaster_rejects_commands_and_outside_video():
 def test_retime_keeps_or_extends_never_cuts():
     plan = [{"id": s["id"], "speech": (s["end"] - s["start"]) * f, "speed": 1, "marks": []}
             for s, f in zip(RM["scenes"], [0.5, 1.2, 2.0, 0.9, 0.5, 0.5, 0.5])]
-    rows = remaster.retime(RM, plan)
+    rm = dict(RM); rm.pop("duration", None)  # sin objetivo fijo: nunca recorta, sólo alarga
+    rows = remaster.retime(rm, plan)
     for r, s in zip(rows, RM["scenes"]):
         assert r["new_len"] >= s["end"] - s["start"] - 1e-6 and r["slow"] <= remaster.MAX_SLOW + 1e-9
 

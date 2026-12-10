@@ -215,13 +215,25 @@ def render_preview(project, t=None, times=None):
     return {"frames": files, "timeline": "medido" if tl_p.exists() else "estimado"}
 
 
-def render_video(project, quality="final", outdir=None):
+def render_video(project, quality="final", outdir=None, persist=True, public_links=None):
     kind, doc, _ = resolve(project)
     quality = "final" if quality == "final" else "preview"
     out = Path(outdir) if outdir else OUTPUT / "api" / _slug(kind, doc)
 
     def fn(log):
+        res = _render(log)
+        if persist:  # V7.3: guardado automático en Drive (no bloquea la entrega si falla)
+            try:
+                from . import storage
+                res["persistent"] = _persist_summary(storage.persist(out, doc=doc, job={"id": None, "quality": quality, "result": res},
+                                                                     public_links=public_links, log=log))
+            except Exception as e:
+                res["persistent"] = {"persistence": "error", "detail": str(e)}; log(f"[drive] error: {e}")
+        return res
+
+    def _render(log):
         out.mkdir(parents=True, exist_ok=True)
+        (out / "proyecto.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
         if kind == "remaster":
             from . import remaster
             return remaster.render(doc, out, log, quality=quality)
@@ -246,20 +258,91 @@ def _public(result):
     return {k: v for k, v in (result or {}).items() if k not in ("paths",) and not (isinstance(v, str) and v.startswith("/out/"))}
 
 
-def get_render_result(job_id, expires_hours=24, include_mp4_base64=False):
-    """Enlaces HTTPS firmados y temporales al MP4, MP3, SRT, hoja de contacto y fotogramas de revisión."""
-    from . import delivery
+def _persist_summary(man):
+    """Campos que necesita el director (ChatGPT) de un manifest persistente."""
+    if man.get("persistence") in ("no_configurada", "error"):
+        return man
+    vid = next((k for k in ("video.mp4", "video_preview.mp4") if k in man["files"]), None)
+    f = man["files"].get(vid, {})
+    return {"persistence": man["persistence"], "backend": man.get("backend"), "production_id": man["production_id"],
+            "version": man["version"], "path": man.get("path"), "drive_file_id": f.get("drive_id"),
+            "view_url": f.get("view_url"), "download_url": f.get("download_url"), "bytes": f.get("bytes"),
+            "duration_seconds": man.get("duration_seconds"), "sha256": f.get("sha256"), "public": bool(f.get("public")),
+            "visibility": "pública (cualquiera con el enlace)" if f.get("public") else "privada (requiere tu cuenta de Google)",
+            "other_files": {k: {x: v.get(x) for x in ("drive_id", "view_url", "download_url", "bytes", "sha256")}
+                            for k, v in man["files"].items() if k != vid},
+            "technical_validation": man.get("technical_validation"),
+            "academic_review": man.get("academic_review")}
+
+
+def get_render_result(job_id, expires_hours=24, include_mp4_base64=False, public_links=None):
+    """Resultado de un trabajo: enlaces permanentes de Google Drive (si está montado) + enlaces temporales
+    del túnel + fragmentos MCP como alternativa. Si la producción aún no está en Drive, la guarda ahora (sin re-render)."""
+    from . import delivery, storage
     j = _load(job_id)
     if j["status"] != "done":
         return {"status": j["status"], "error": j.get("error"), "downloads": None}
+    pers = (j.get("result") or {}).get("persistent")
+    if not pers or pers.get("persistence") not in ("guardado",) or not pers.get("drive_file_id"):
+        try:
+            pers = _persist_summary(storage.persist(j["outdir"], job=j, public_links=public_links, log=lambda *_: None))
+            j.setdefault("result", {})["persistent"] = pers; _save(j)
+        except Exception as e:
+            pers = {"persistence": "error", "detail": str(e)}
     files = delivery.package(j["outdir"], ttl=float(expires_hours) * 3600)
-    res = {"status": "done", "job_id": job_id, "downloads": files, "summary": _public(j["result"]),
-           "how_to_deliver": "Entrega al usuario downloads.mp4.url como enlace (abre/descarga el MP4 directamente). "
-                             "Si el enlace no es absoluto, falta BITS_PUBLIC_URL en el servidor. "
-                             "Respaldo: get_file_chunk(file_id) devuelve el archivo por trozos."}
+    res = {"status": "done", "job_id": job_id, "persistent": pers, "downloads": files, "summary": _public(j["result"]),
+           "technical_validation": ((j.get("result") or {}).get("qa") or {}).get("passed"),
+           "academic_review": pers.get("academic_review") or {"status": (j.get("result") or {}).get("review", "pendiente")},
+           "how_to_deliver": "Entrega persistent.view_url (permanente, Google Drive). downloads.mp4.url es temporal "
+                             "(depende del túnel). Respaldo: get_file_chunk(file_id). La validación técnica NO es "
+                             "aprobación científica."}
     mp4 = files.get("mp4")
-    if include_mp4_base64 and mp4 and mp4["bytes"] < 4_000_000:  # sólo vídeos muy pequeños; nunca vía principal
+    if include_mp4_base64 and mp4 and mp4["bytes"] < 4_000_000:
         res["mp4_base64"] = delivery.chunk(mp4["file_id"], 0)["data_base64"]
+    return res
+
+
+def persist_render(job_id, public_links=None):
+    """Guarda (o confirma) en Drive un trabajo ya renderizado, sin volver a producirlo."""
+    from . import storage
+    j = _load(job_id)
+    if j["status"] != "done":
+        raise OpError("el trabajo no ha terminado")
+    pers = _persist_summary(storage.persist(j["outdir"], job=j, public_links=public_links, log=lambda *_: None))
+    j.setdefault("result", {})["persistent"] = pers; _save(j)
+    return pers
+
+
+def list_productions(subject=None):
+    """Producciones persistentes en Google Drive (sobreviven a Colab)."""
+    from . import storage
+    if storage.root() is None:
+        return {"persistence": "no_configurada", "productions": []}
+    return {"backend": storage.backend_name(), "productions": [
+        {"production_id": d["production_id"], "version": d["version"], "episode": d["episode"], "path": d["path"],
+         "duration_seconds": d.get("duration_seconds"), "academic_review": d.get("academic_review", {}).get("status"),
+         "integrity": d.get("integrity")} for d in storage.find(subject=subject)]}
+
+
+def find_production(query=None, subject=None, number=None):
+    from . import storage
+    return {"matches": [{"production_id": d["production_id"], "version": d["version"], "path": d["path"],
+                         "title": d["episode"]["title"]} for d in storage.find(query, subject, number)]}
+
+
+def get_production(production_id, version="latest", verify_integrity=False, temporary_link=False):
+    """Enlaces permanentes de una producción guardada (sin re-render). Con temporary_link, también la sirve
+    por el túnel actual y habilita get_file_chunk."""
+    from . import storage, delivery
+    try:
+        man = storage.get(production_id, version, verify=bool(verify_integrity))
+    except FileNotFoundError as e:
+        raise OpError(str(e))
+    res = _persist_summary(man)
+    if "integrity_check" in man:
+        res["integrity_check"] = man["integrity_check"]
+    if temporary_link:
+        res["downloads"] = delivery.package(storage.import_to_output(man))
     return res
 
 
@@ -298,11 +381,20 @@ OPS = {
     "render_preview": (render_preview, "Devuelve fotogramas PNG de previsualización (síncrono).",
                        {"project": "object|string*", "t": "number", "times": "array"}),
     "render_video": (render_video, "Produce el MP4 1080×1920 con voz, subtítulos y QA (asíncrono → job_id).",
-                     {"project": "object|string*", "quality": "string"}),
+                     {"project": "object|string*", "quality": "string", "persist": "boolean", "public_links": "boolean"}),
     "get_render_status": (get_render_status, "Estado y progreso de un trabajo.", {"job_id": "string*"}),
     "get_render_result": (get_render_result, "Enlaces HTTPS de descarga firmados y temporales (MP4, MP3, SRT, hoja de contacto, "
                           "fotogramas). Entrega downloads.mp4.url al usuario.", {"job_id": "string*", "expires_hours": "number",
-                                                                                   "include_mp4_base64": "boolean"}),
+                                                                                   "include_mp4_base64": "boolean", "public_links": "boolean"}),
+    "persist_render": (persist_render, "Guarda en Google Drive un trabajo ya renderizado (sin re-render); public_links opcional.",
+                       {"job_id": "string*", "public_links": "boolean"}),
+    "list_productions": (list_productions, "Producciones guardadas en Google Drive (persisten aunque Colab se apague).",
+                         {"subject": "string"}),
+    "find_production": (find_production, "Busca producciones guardadas por texto, asignatura o número de episodio.",
+                        {"query": "string", "subject": "string", "number": "number"}),
+    "get_production": (get_production, "Enlaces permanentes (Drive), tamaño, duración, SHA-256 y revisión de una producción "
+                       "guardada; verify_integrity recalcula SHA-256; temporary_link la sirve también por el túnel.",
+                       {"production_id": "string*", "version": "string", "verify_integrity": "boolean", "temporary_link": "boolean"}),
     "list_renders": (list_renders, "Vídeos ya producidos y sus job_id (recuperar enlaces sin volver a renderizar).", {"limit": "number"}),
     "get_file_chunk": (get_file_chunk, "Descarga por MCP un archivo entregable (file_id de get_render_result) en trozos de ≤ 4 MB.",
                        {"file_id": "string*", "index": "number"}),

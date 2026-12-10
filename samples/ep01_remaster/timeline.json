@@ -1,7 +1,7 @@
 {
   "voice": "kokoro:em_alex",
   "speed": 1.0,
-  "duration": 61.396,
+  "duration": 60.0,
   "scenes": [
     {
       "index": 0,
@@ -113,7 +113,7 @@
             {
               "w": "primordiales.",
               "start": 6.32,
-              "end": 7.14,
+              "end": 7.16,
               "aligned": true
             }
           ]
@@ -156,12 +156,12 @@
             {
               "w": "aún",
               "start": 9.04,
-              "end": 9.22,
+              "end": 9.24,
               "aligned": true
             },
             {
               "w": "se",
-              "start": 9.22,
+              "start": 9.24,
               "end": 9.42,
               "aligned": true
             },
@@ -205,12 +205,12 @@
             {
               "w": "amnios",
               "start": 11.56,
-              "end": 11.96,
+              "end": 11.94,
               "aligned": true
             },
             {
               "w": "o",
-              "start": 11.96,
+              "start": 11.94,
               "end": 12.26,
               "aligned": true
             },
@@ -238,120 +238,120 @@
     },
     {
       "index": 1,
-      "start": 14.698,
-      "speech_end": 20.604,
+      "start": 14.515,
+      "speech_end": 20.421,
       "sentences": [
         {
           "text": "A comienzos de la cuarta semana se reconocen en la pared del saco vitelino, cerca de la alantoides.",
-          "start": 14.698,
-          "end": 20.324,
+          "start": 14.515,
+          "end": 20.141,
           "words": [
             {
               "w": "A",
-              "start": 14.698,
-              "end": 14.82,
-              "aligned": true
+              "start": 14.515,
+              "end": 14.62,
+              "aligned": false
             },
             {
               "w": "comienzos",
-              "start": 14.82,
-              "end": 15.24,
+              "start": 14.62,
+              "end": 15.06,
               "aligned": true
             },
             {
               "w": "de",
-              "start": 15.24,
-              "end": 15.4,
+              "start": 15.06,
+              "end": 15.22,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 15.4,
-              "end": 15.5,
+              "start": 15.22,
+              "end": 15.32,
               "aligned": true
             },
             {
               "w": "cuarta",
-              "start": 15.5,
-              "end": 15.76,
+              "start": 15.32,
+              "end": 15.58,
               "aligned": true
             },
             {
               "w": "semana",
-              "start": 15.76,
-              "end": 16.16,
+              "start": 15.58,
+              "end": 15.98,
               "aligned": true
             },
             {
               "w": "se",
-              "start": 16.16,
-              "end": 16.58,
+              "start": 15.98,
+              "end": 16.4,
               "aligned": true
             },
             {
               "w": "reconocen",
-              "start": 16.58,
-              "end": 17.18,
+              "start": 16.4,
+              "end": 17.0,
               "aligned": true
             },
             {
               "w": "en",
-              "start": 17.18,
-              "end": 17.28,
+              "start": 17.0,
+              "end": 17.1,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 17.28,
-              "end": 17.36,
+              "start": 17.1,
+              "end": 17.18,
               "aligned": true
             },
             {
               "w": "pared",
-              "start": 17.36,
-              "end": 17.66,
+              "start": 17.18,
+              "end": 17.48,
               "aligned": true
             },
             {
               "w": "del",
-              "start": 17.66,
-              "end": 17.82,
+              "start": 17.48,
+              "end": 17.64,
               "aligned": true
             },
             {
               "w": "saco",
-              "start": 17.82,
-              "end": 18.18,
+              "start": 17.64,
+              "end": 18.0,
               "aligned": true
             },
             {
               "w": "vitelino,",
-              "start": 18.18,
-              "end": 18.78,
+              "start": 18.0,
+              "end": 18.58,
               "aligned": true
             },
             {
               "w": "cerca",
-              "start": 19.02,
-              "end": 19.32,
+              "start": 18.86,
+              "end": 19.14,
               "aligned": true
             },
             {
               "w": "de",
-              "start": 19.32,
-              "end": 19.54,
+              "start": 19.14,
+              "end": 19.36,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 19.54,
-              "end": 19.64,
+              "start": 19.36,
+              "end": 19.46,
               "aligned": true
             },
             {
               "w": "alantoides.",
-              "start": 19.64,
-              "end": 20.16,
+              "start": 19.46,
+              "end": 19.98,
               "aligned": true
             }
           ]
@@ -360,132 +360,132 @@
     },
     {
       "index": 2,
-      "start": 21.404,
-      "speech_end": 29.087,
+      "start": 21.038,
+      "speech_end": 28.721,
       "sentences": [
         {
           "text": "Con el plegamiento, esa región forma parte del intestino posterior, y las células migran por su pared con movimientos ameboides.",
-          "start": 21.404,
-          "end": 28.807,
+          "start": 21.038,
+          "end": 28.441,
           "words": [
             {
               "w": "Con",
-              "start": 21.404,
-              "end": 21.54,
-              "aligned": false
+              "start": 21.038,
+              "end": 21.18,
+              "aligned": true
             },
             {
               "w": "el",
-              "start": 21.54,
-              "end": 21.66,
+              "start": 21.18,
+              "end": 21.3,
               "aligned": true
             },
             {
               "w": "plegamiento,",
-              "start": 21.66,
-              "end": 22.18,
+              "start": 21.3,
+              "end": 21.84,
               "aligned": true
             },
             {
               "w": "esa",
-              "start": 22.58,
-              "end": 22.72,
+              "start": 22.2,
+              "end": 22.36,
               "aligned": true
             },
             {
               "w": "región",
-              "start": 22.72,
-              "end": 23.1,
+              "start": 22.36,
+              "end": 22.74,
               "aligned": true
             },
             {
               "w": "forma",
-              "start": 23.1,
-              "end": 23.46,
+              "start": 22.74,
+              "end": 23.12,
               "aligned": true
             },
             {
               "w": "parte",
-              "start": 23.46,
-              "end": 23.84,
+              "start": 23.12,
+              "end": 23.48,
               "aligned": true
             },
             {
               "w": "del",
-              "start": 23.84,
-              "end": 24.06,
+              "start": 23.48,
+              "end": 23.7,
               "aligned": true
             },
             {
               "w": "intestino",
-              "start": 24.06,
-              "end": 24.56,
+              "start": 23.7,
+              "end": 24.2,
               "aligned": true
             },
             {
               "w": "posterior,",
-              "start": 24.56,
-              "end": 25.08,
+              "start": 24.2,
+              "end": 24.76,
               "aligned": true
             },
             {
               "w": "y",
-              "start": 25.38,
-              "end": 25.7,
+              "start": 25.02,
+              "end": 25.34,
               "aligned": true
             },
             {
               "w": "las",
-              "start": 25.7,
-              "end": 25.86,
+              "start": 25.34,
+              "end": 25.5,
               "aligned": true
             },
             {
               "w": "células",
-              "start": 25.86,
-              "end": 26.16,
+              "start": 25.5,
+              "end": 25.8,
               "aligned": true
             },
             {
               "w": "migran",
-              "start": 26.16,
-              "end": 26.68,
+              "start": 25.8,
+              "end": 26.32,
               "aligned": true
             },
             {
               "w": "por",
-              "start": 26.68,
-              "end": 26.88,
+              "start": 26.32,
+              "end": 26.5,
               "aligned": true
             },
             {
               "w": "su",
-              "start": 26.88,
-              "end": 27.06,
+              "start": 26.5,
+              "end": 26.7,
               "aligned": true
             },
             {
               "w": "pared",
-              "start": 27.06,
-              "end": 27.36,
+              "start": 26.7,
+              "end": 26.98,
               "aligned": true
             },
             {
               "w": "con",
-              "start": 27.36,
-              "end": 27.6,
+              "start": 26.98,
+              "end": 27.26,
               "aligned": true
             },
             {
               "w": "movimientos",
-              "start": 27.6,
-              "end": 28.08,
+              "start": 27.26,
+              "end": 27.7,
               "aligned": true
             },
             {
               "w": "ameboides.",
-              "start": 28.08,
-              "end": 28.62,
+              "start": 27.7,
+              "end": 28.28,
               "aligned": true
             }
           ]
@@ -494,139 +494,139 @@
     },
     {
       "index": 3,
-      "start": 29.887,
-      "speech_end": 38.633,
+      "start": 29.338,
+      "speech_end": 38.084,
       "sentences": [
         {
           "text": "Ascienden por el mesenterio dorsal.",
-          "start": 29.887,
-          "end": 31.918,
+          "start": 29.338,
+          "end": 31.369,
           "words": [
             {
               "w": "Ascienden",
-              "start": 29.887,
-              "end": 30.3,
-              "aligned": false
+              "start": 29.338,
+              "end": 29.76,
+              "aligned": true
             },
             {
               "w": "por",
-              "start": 30.3,
-              "end": 30.6,
+              "start": 29.76,
+              "end": 30.04,
               "aligned": true
             },
             {
               "w": "el",
-              "start": 30.6,
-              "end": 30.72,
+              "start": 30.04,
+              "end": 30.16,
               "aligned": true
             },
             {
               "w": "mesenterio",
-              "start": 30.72,
-              "end": 31.24,
+              "start": 30.16,
+              "end": 30.7,
               "aligned": false
             },
             {
               "w": "dorsal.",
-              "start": 31.24,
-              "end": 31.88,
+              "start": 30.7,
+              "end": 31.32,
               "aligned": true
             }
           ]
         },
         {
           "text": "En modelos animales, la señal SCF y su receptor KIT favorecen su supervivencia y movimiento.",
-          "start": 32.198,
-          "end": 38.353,
+          "start": 31.649,
+          "end": 37.804,
           "words": [
             {
               "w": "En",
-              "start": 32.198,
-              "end": 32.3,
+              "start": 31.649,
+              "end": 31.76,
               "aligned": true
             },
             {
               "w": "modelos",
-              "start": 32.3,
-              "end": 32.72,
+              "start": 31.76,
+              "end": 32.18,
               "aligned": true
             },
             {
               "w": "animales,",
-              "start": 32.72,
-              "end": 33.14,
+              "start": 32.18,
+              "end": 32.62,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 33.14,
-              "end": 33.56,
+              "start": 32.62,
+              "end": 33.03,
               "aligned": false
             },
             {
               "w": "señal",
-              "start": 33.56,
-              "end": 34.295,
+              "start": 33.03,
+              "end": 33.748,
               "aligned": false
             },
             {
               "w": "SCF",
-              "start": 34.295,
-              "end": 34.82,
+              "start": 33.748,
+              "end": 34.26,
               "aligned": false
             },
             {
               "w": "y",
-              "start": 34.82,
-              "end": 35.0,
+              "start": 34.26,
+              "end": 34.46,
               "aligned": true
             },
             {
               "w": "su",
-              "start": 35.0,
-              "end": 35.1,
+              "start": 34.46,
+              "end": 34.56,
               "aligned": true
             },
             {
               "w": "receptor",
-              "start": 35.1,
-              "end": 35.56,
+              "start": 34.56,
+              "end": 35.0,
               "aligned": true
             },
             {
               "w": "KIT",
-              "start": 35.56,
-              "end": 35.94,
+              "start": 35.0,
+              "end": 35.4,
               "aligned": true
             },
             {
               "w": "favorecen",
-              "start": 35.94,
-              "end": 36.62,
+              "start": 35.4,
+              "end": 36.08,
               "aligned": true
             },
             {
               "w": "su",
-              "start": 36.62,
-              "end": 36.82,
+              "start": 36.08,
+              "end": 36.28,
               "aligned": true
             },
             {
               "w": "supervivencia",
-              "start": 36.82,
-              "end": 37.58,
+              "start": 36.28,
+              "end": 37.04,
               "aligned": true
             },
             {
               "w": "y",
-              "start": 37.58,
-              "end": 37.72,
+              "start": 37.04,
+              "end": 37.18,
               "aligned": true
             },
             {
               "w": "movimiento.",
-              "start": 37.72,
-              "end": 38.14,
+              "start": 37.18,
+              "end": 37.6,
               "aligned": true
             }
           ]
@@ -635,121 +635,121 @@
     },
     {
       "index": 4,
-      "start": 39.433,
-      "speech_end": 47.077,
+      "start": 38.701,
+      "speech_end": 46.345,
       "sentences": [
         {
           "text": "Hacia la sexta semana colonizan las crestas gonadales y siguen proliferando.",
-          "start": 39.433,
-          "end": 43.908,
+          "start": 38.701,
+          "end": 43.176,
           "words": [
             {
               "w": "Hacia",
-              "start": 39.433,
-              "end": 39.6,
+              "start": 38.701,
+              "end": 38.86,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 39.6,
-              "end": 39.72,
+              "start": 38.86,
+              "end": 39.0,
               "aligned": true
             },
             {
               "w": "sexta",
-              "start": 39.72,
-              "end": 40.12,
+              "start": 39.0,
+              "end": 39.38,
               "aligned": true
             },
             {
               "w": "semana",
-              "start": 40.12,
-              "end": 40.4,
+              "start": 39.38,
+              "end": 39.68,
               "aligned": true
             },
             {
               "w": "colonizan",
-              "start": 40.4,
-              "end": 41.34,
+              "start": 39.68,
+              "end": 40.6,
               "aligned": true
             },
             {
               "w": "las",
-              "start": 41.34,
-              "end": 41.52,
+              "start": 40.6,
+              "end": 40.78,
               "aligned": true
             },
             {
               "w": "crestas",
-              "start": 41.52,
-              "end": 41.9,
+              "start": 40.78,
+              "end": 41.16,
               "aligned": true
             },
             {
               "w": "gonadales",
-              "start": 41.9,
-              "end": 42.48,
+              "start": 41.16,
+              "end": 41.74,
               "aligned": true
             },
             {
               "w": "y",
-              "start": 42.48,
-              "end": 42.76,
+              "start": 41.74,
+              "end": 42.04,
               "aligned": true
             },
             {
               "w": "siguen",
-              "start": 42.76,
-              "end": 43.08,
+              "start": 42.04,
+              "end": 42.36,
               "aligned": true
             },
             {
               "w": "proliferando.",
-              "start": 43.08,
-              "end": 43.82,
+              "start": 42.36,
+              "end": 43.1,
               "aligned": true
             }
           ]
         },
         {
           "text": "Las extraviadas suelen morir por apoptosis.",
-          "start": 44.188,
-          "end": 46.797,
+          "start": 43.456,
+          "end": 46.065,
           "words": [
             {
               "w": "Las",
-              "start": 44.2,
-              "end": 44.32,
+              "start": 43.46,
+              "end": 43.6,
               "aligned": true
             },
             {
               "w": "extraviadas",
-              "start": 44.32,
-              "end": 44.94,
+              "start": 43.6,
+              "end": 44.2,
               "aligned": true
             },
             {
               "w": "suelen",
-              "start": 44.94,
-              "end": 45.44,
+              "start": 44.2,
+              "end": 44.72,
               "aligned": true
             },
             {
               "w": "morir",
-              "start": 45.44,
-              "end": 45.84,
+              "start": 44.72,
+              "end": 45.12,
               "aligned": true
             },
             {
               "w": "por",
-              "start": 45.84,
-              "end": 46.02,
+              "start": 45.12,
+              "end": 45.3,
               "aligned": true
             },
             {
               "w": "apoptosis.",
-              "start": 46.02,
-              "end": 46.64,
+              "start": 45.3,
+              "end": 45.9,
               "aligned": true
             }
           ]
@@ -758,78 +758,78 @@
     },
     {
       "index": 5,
-      "start": 47.877,
-      "speech_end": 52.486000000000004,
+      "start": 46.962,
+      "speech_end": 51.571000000000005,
       "sentences": [
         {
           "text": "El entorno de la gónada determinará si serán ovogonias o espermatogonias.",
-          "start": 47.877,
-          "end": 52.206,
+          "start": 46.962,
+          "end": 51.291,
           "words": [
             {
               "w": "El",
-              "start": 47.877,
-              "end": 48.0,
+              "start": 46.962,
+              "end": 47.08,
               "aligned": true
             },
             {
               "w": "entorno",
-              "start": 48.0,
-              "end": 48.36,
+              "start": 47.08,
+              "end": 47.44,
               "aligned": true
             },
             {
               "w": "de",
-              "start": 48.36,
-              "end": 48.56,
+              "start": 47.44,
+              "end": 47.64,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 48.56,
-              "end": 48.66,
+              "start": 47.64,
+              "end": 47.74,
               "aligned": true
             },
             {
               "w": "gónada",
-              "start": 48.66,
-              "end": 48.98,
+              "start": 47.74,
+              "end": 48.06,
               "aligned": true
             },
             {
               "w": "determinará",
-              "start": 48.98,
-              "end": 49.74,
+              "start": 48.06,
+              "end": 48.82,
               "aligned": true
             },
             {
               "w": "si",
-              "start": 49.74,
-              "end": 50.12,
+              "start": 48.82,
+              "end": 49.2,
               "aligned": true
             },
             {
               "w": "serán",
-              "start": 50.12,
-              "end": 50.46,
+              "start": 49.2,
+              "end": 49.52,
               "aligned": true
             },
             {
               "w": "ovogonias",
-              "start": 50.46,
-              "end": 51.04,
+              "start": 49.52,
+              "end": 50.12,
               "aligned": true
             },
             {
               "w": "o",
-              "start": 51.04,
-              "end": 51.28,
+              "start": 50.12,
+              "end": 50.36,
               "aligned": true
             },
             {
               "w": "espermatogonias.",
-              "start": 51.28,
-              "end": 52.1,
+              "start": 50.36,
+              "end": 51.2,
               "aligned": true
             }
           ]
@@ -838,127 +838,127 @@
     },
     {
       "index": 6,
-      "start": 53.286,
-      "speech_end": 60.761,
+      "start": 52.188,
+      "speech_end": 59.663000000000004,
       "sentences": [
         {
           "text": "Algunos tumores germinales surgen en la línea media, como el teratoma sacrococcígeo;",
-          "start": 53.286,
-          "end": 58.117,
+          "start": 52.188,
+          "end": 57.019,
           "words": [
             {
               "w": "Algunos",
-              "start": 53.286,
-              "end": 53.7,
-              "aligned": false
+              "start": 52.188,
+              "end": 52.62,
+              "aligned": true
             },
             {
               "w": "tumores",
-              "start": 53.7,
-              "end": 54.04,
+              "start": 52.62,
+              "end": 52.94,
               "aligned": true
             },
             {
               "w": "germinales",
-              "start": 54.04,
-              "end": 54.82,
+              "start": 52.94,
+              "end": 53.72,
               "aligned": true
             },
             {
               "w": "surgen",
-              "start": 54.82,
-              "end": 55.3,
+              "start": 53.72,
+              "end": 54.24,
               "aligned": true
             },
             {
               "w": "en",
-              "start": 55.3,
-              "end": 55.46,
+              "start": 54.24,
+              "end": 54.34,
               "aligned": true
             },
             {
               "w": "la",
-              "start": 55.46,
-              "end": 55.52,
+              "start": 54.34,
+              "end": 54.44,
               "aligned": true
             },
             {
               "w": "línea",
-              "start": 55.52,
-              "end": 55.8,
+              "start": 54.44,
+              "end": 54.68,
               "aligned": true
             },
             {
               "w": "media,",
-              "start": 55.8,
-              "end": 56.16,
+              "start": 54.68,
+              "end": 55.06,
               "aligned": true
             },
             {
               "w": "como",
-              "start": 56.54,
-              "end": 56.56,
+              "start": 55.42,
+              "end": 55.48,
               "aligned": true
             },
             {
               "w": "el",
-              "start": 56.56,
-              "end": 56.74,
+              "start": 55.48,
+              "end": 55.64,
               "aligned": true
             },
             {
               "w": "teratoma",
-              "start": 56.74,
-              "end": 57.18,
+              "start": 55.64,
+              "end": 56.08,
               "aligned": true
             },
             {
               "w": "sacrococcígeo;",
-              "start": 57.18,
-              "end": 58.117,
+              "start": 56.08,
+              "end": 57.019,
               "aligned": false
             }
           ]
         },
         {
           "text": "su origen exacto sigue en estudio.",
-          "start": 58.397,
-          "end": 60.481,
+          "start": 57.299,
+          "end": 59.383,
           "words": [
             {
               "w": "su",
-              "start": 58.42,
-              "end": 58.52,
+              "start": 57.299,
+              "end": 57.42,
               "aligned": true
             },
             {
               "w": "origen",
-              "start": 58.52,
-              "end": 58.94,
+              "start": 57.42,
+              "end": 57.86,
               "aligned": true
             },
             {
               "w": "exacto",
-              "start": 58.94,
-              "end": 59.58,
+              "start": 57.86,
+              "end": 58.48,
               "aligned": true
             },
             {
               "w": "sigue",
-              "start": 59.58,
-              "end": 59.74,
+              "start": 58.48,
+              "end": 58.64,
               "aligned": true
             },
             {
               "w": "en",
-              "start": 59.74,
-              "end": 59.88,
+              "start": 58.64,
+              "end": 58.78,
               "aligned": true
             },
             {
               "w": "estudio.",
-              "start": 59.88,
-              "end": 60.2,
+              "start": 58.78,
+              "end": 59.1,
               "aligned": true
             }
           ]
@@ -968,6 +968,6 @@
   ],
   "alignment": {
     "method": "whisper-small",
-    "coverage": 0.927
+    "coverage": 0.942
   }
 }

@@ -9,9 +9,9 @@
  "subtitles": {
   "burn": true,
   "cover_box": [
-   0.02,
+   0.0,
    0.805,
-   0.96,
+   1.0,
    0.15
   ]
  },
@@ -62,5 +62,11 @@
  "review": {
   "status": "pendiente"
  },
- "note": "Fuente provisional: el MP4 V6 del repositorio. Sustituir source_video por el original aprobado (subir a output/uploads/ o projects/originales/)."
+ "note": "Fuente provisional: el MP4 V6 del repositorio. Sustituir source_video por el original aprobado (subir a output/uploads/ o projects/originales/).",
+ "subject": "embriologia",
+ "unit": "U1 · GAMETOGÉNESIS",
+ "episode": 1,
+ "duration": 60,
+ "legacy_labels": [],
+ "topic": "Células germinales primordiales"
 }
