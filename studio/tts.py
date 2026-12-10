@@ -32,6 +32,8 @@ VOICES = {
     "m_serena":   {"engine": "kokoro", "voice": "em_alex+bm_lewis", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina serena (112 Hz)", "license": "Apache-2.0"},
     "m_amable":   {"engine": "kokoro", "voice": "em_alex+am_puck", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina amable (117 Hz)", "license": "Apache-2.0"},
     "m_clara":    {"engine": "kokoro", "voice": "em_santa+bm_george", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina clara (134 Hz)", "license": "Apache-2.0"},
+    # Arquetipo: latino grave, lento y contenido, con un matiz de acento portugués (no es clon de nadie).
+    "m_pausada":  {"engine": "kokoro", "voice": "em_santa+pm_santa+im_nicola", "lang": "es-419", "speed": 0.86, "fx": "natural", "pause": 0.65, "label": "Masculina latina grave y pausada", "license": "Apache-2.0"},
     "edge:es-CO-GonzaloNeural": {"engine": "edge", "voice": "es-CO-GonzaloNeural", "label": "Gonzalo · Edge · colombiano (online, no comercial)", "license": "propietaria"},
 }
 DEFAULT_VOICE = "kokoro:em_alex"
