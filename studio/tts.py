@@ -34,6 +34,8 @@ VOICES = {
     "m_clara":    {"engine": "kokoro", "voice": "em_santa+bm_george", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina clara (134 Hz)", "license": "Apache-2.0"},
     # Arquetipo: latino grave, lento y contenido, con un matiz de acento portugués (no es clon de nadie).
     "m_pausada":  {"engine": "kokoro", "voice": "em_santa+pm_santa+im_nicola", "lang": "es-419", "speed": 0.86, "fx": "natural", "pause": 0.65, "label": "Masculina latina grave y pausada", "license": "Apache-2.0"},
+    # Arquetipo «patriarca»: anciano, muy grave, lento, voz baja y algo ronca (no es clon de nadie).
+    "m_patriarca": {"engine": "kokoro", "voice": "im_nicola+im_nicola+em_santa", "lang": "es", "speed": 0.80, "fx": "patriarca", "pause": 0.8, "label": "Masculina patriarca: anciana, grave y ronca", "license": "Apache-2.0"},
     "edge:es-CO-GonzaloNeural": {"engine": "edge", "voice": "es-CO-GonzaloNeural", "label": "Gonzalo · Edge · colombiano (online, no comercial)", "license": "propietaria"},
 }
 DEFAULT_VOICE = "kokoro:em_alex"
@@ -88,6 +90,9 @@ FX = {
     # Natural: sin cambio de tono (era la causa del timbre robótico); sólo calidez y compresión suave.
     "natural": "highpass=f=60,equalizer=f=110:t=q:w=1:g=2.5,equalizer=f=3000:t=q:w=1.2:g=1.5,"
                "acompressor=threshold=-22dB:ratio=2.5:attack=10:release=200:makeup=2",
+    # Patriarca: voz oscura y cercana; saturación suave para un leve carraspeo, sin cambiar el tono.
+    "patriarca": "highpass=f=55,lowpass=f=6500,equalizer=f=150:t=q:w=1:g=3,equalizer=f=2500:t=q:w=1:g=-2,"
+                 "volume=2.2,asoftclip=type=atan,volume=0.5,acompressor=threshold=-26dB:ratio=3:attack=15:release=250:makeup=2",
     # Documental (experimental, puede sonar procesado): −3 semitonos, efecto proximidad (graves cálidos), menos «caja» en 400 Hz,
     # presencia y aire, de-esser suave, compresión de locución y una sala grande muy discreta.
     "narrador": "rubberband=pitch=0.84:formant=preserved,highpass=f=50,"
