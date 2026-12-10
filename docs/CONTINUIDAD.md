@@ -19,6 +19,9 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO_V8.2.md`](PROMPT_MAESTRO_V8.2.md) 
 - SCF–KIT rotulado como evidencia principalmente murina. Tumores extragonadales: «se propone».
 - DOI de Tang 2015 (Cell) pendiente de verificar.
 
+## Reglas de la serie
+- Duración: la que exija el contenido, máximo 3 min (Shorts). Entrega: MP4 original sin recomprimir por la conversación + Drive privado (conector autorizado por el usuario).
+
 ## Pendiente
 1. Auditar el MP4 de EP01; persistir en Drive (conector de Google Drive o Colab).
 2. Aprobación médica de Santiago Polo, MD. Luego EP02 — Teoría de los cromosomas y la herencia.
