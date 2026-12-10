@@ -1,5 +1,5 @@
-models/
-output/
+models
+output
 __pycache__/
 *.pyc
 *.part
