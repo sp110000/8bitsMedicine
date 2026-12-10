@@ -19,7 +19,7 @@ BASE_LEXICON = {
     "VIH": "ve i hache", "UCI": "u ce i", "OMS": "o eme ese", "SNC": "sistema nervioso central",
     "ECG": "electrocardiograma", "EEG": "electroencefalograma", "IRM": "resonancia magnética",
     "TC": "tomografía computarizada", "i.v.": "intravenoso", "IV": "intravenoso",
-    "aprox.": "aproximadamente", "Fig.": "figura", "p. ej.": "por ejemplo", "vs.": "versus",
+    "8bitsMedicine": "ocho bits medicine", "aprox.": "aproximadamente", "Fig.": "figura", "p. ej.": "por ejemplo", "vs.": "versus",
     "Dr.": "doctor", "Dra.": "doctora", "sem.": "semana",
 }
 UNITS = {

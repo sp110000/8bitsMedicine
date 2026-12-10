@@ -26,6 +26,12 @@ VOICES = {
                     "label": "IA femenina · España (serena, sintética)", "license": "Apache-2.0"},
     "ia_femenina_piper": {"engine": "piper", "voice": "es_ES-sharvard-medium", "speaker": 1, "fx": "ia",
                     "label": "IA femenina · Piper (alternativa)", "license": "CC-BY-3.0 (citar sharvard)"},
+    # Tonos masculinos naturales: mezclas de estilos Kokoro con fonética española (sin pitch-shift).
+    "m_grave":    {"engine": "kokoro", "voice": "im_nicola", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina grave (89 Hz)", "license": "Apache-2.0"},
+    "m_calida":   {"engine": "kokoro", "voice": "em_alex+im_nicola", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina cálida media-grave (107 Hz)", "license": "Apache-2.0"},
+    "m_serena":   {"engine": "kokoro", "voice": "em_alex+bm_lewis", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina serena (112 Hz)", "license": "Apache-2.0"},
+    "m_amable":   {"engine": "kokoro", "voice": "em_alex+am_puck", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina amable (117 Hz)", "license": "Apache-2.0"},
+    "m_clara":    {"engine": "kokoro", "voice": "em_santa+bm_george", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina clara (134 Hz)", "license": "Apache-2.0"},
     "edge:es-CO-GonzaloNeural": {"engine": "edge", "voice": "es-CO-GonzaloNeural", "label": "Gonzalo · Edge · colombiano (online, no comercial)", "license": "propietaria"},
 }
 DEFAULT_VOICE = "kokoro:em_alex"
