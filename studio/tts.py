@@ -16,6 +16,16 @@ VOICES = {
     "kokoro:em_alex":  {"engine": "kokoro", "voice": "em_alex",  "label": "Alex · Kokoro · latino (recomendada)", "license": "Apache-2.0"},
     "kokoro:em_santa": {"engine": "kokoro", "voice": "em_santa", "label": "Santa · Kokoro · latino grave", "license": "Apache-2.0"},
     "piper:es_MX-ald-medium": {"engine": "piper", "voice": "es_MX-ald-medium", "label": "Ald · Piper · mexicano (rápida)", "license": "Unlicense"},
+    # Narrador documental castellano: grave, pausado, con «presencia» de locución de radio.
+    "narrador_es": {"engine": "kokoro", "voice": "em_santa", "lang": "es", "speed": 0.94, "fx": "narrador",
+                    "label": "Narrador documental · España (grave)", "license": "Apache-2.0"},
+    "narrador_es_piper": {"engine": "piper", "voice": "es_ES-davefx-medium", "speed": 0.95, "fx": "narrador",
+                    "label": "Narrador · España · Piper (alternativa)", "license": "CC0"},
+    # IA femenina: dicción limpia y serena con brillo sintético sutil (estilo asistente de nave).
+    "ia_femenina": {"engine": "kokoro", "voice": "ef_dora", "lang": "es", "speed": 0.97, "fx": "ia",
+                    "label": "IA femenina · España (serena, sintética)", "license": "Apache-2.0"},
+    "ia_femenina_piper": {"engine": "piper", "voice": "es_ES-sharvard-medium", "speaker": 1, "fx": "ia",
+                    "label": "IA femenina · Piper (alternativa)", "license": "CC-BY-3.0 (citar sharvard)"},
     "edge:es-CO-GonzaloNeural": {"engine": "edge", "voice": "es-CO-GonzaloNeural", "label": "Gonzalo · Edge · colombiano (online, no comercial)", "license": "propietaria"},
 }
 DEFAULT_VOICE = "kokoro:em_alex"
@@ -36,17 +46,18 @@ def _piper(name):
     from piper import PiperVoice
     return PiperVoice.load(str(MODELS / f"{name}.onnx"))
 
-def _synth_kokoro(text, voice, speed):
-    a, sr = _kokoro().create(text, voice=voice, speed=speed, lang="es-419")
+def _synth_kokoro(text, voice, speed, spec=None):
+    a, sr = _kokoro().create(text, voice=voice, speed=speed, lang=(spec or {}).get("lang", "es-419"))
     return _resample(a, sr)
 
-def _synth_piper(text, voice, speed):
+def _synth_piper(text, voice, speed, spec=None):
     from piper import SynthesisConfig
     v = _piper(voice)
-    chunks = [c.audio_float_array for c in v.synthesize(text, syn_config=SynthesisConfig(length_scale=1.0 / speed))]
+    cfg = SynthesisConfig(length_scale=1.0 / speed, speaker_id=(spec or {}).get("speaker"), noise_scale=0.5, noise_w_scale=0.6)
+    chunks = [c.audio_float_array for c in v.synthesize(text, syn_config=cfg)]
     return _resample(np.concatenate(chunks), v.config.sample_rate)
 
-def _synth_edge(text, voice, speed):
+def _synth_edge(text, voice, speed, spec=None):
     import asyncio, subprocess, edge_tts
     rate = f"{int(round((speed - 1) * 100)):+d}%"
     async def run():
@@ -59,6 +70,25 @@ def _synth_edge(text, voice, speed):
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-ac", "1", "-ar", str(SAMPLE_RATE), "-f", "f32le", "pipe:1"],
                          input=mp3, capture_output=True, check=True).stdout
     return np.frombuffer(pcm, np.float32).copy()
+
+# Cadenas FFmpeg de postproducción (no alteran la duración → las marcas siguen válidas).
+FX = {
+    # −2 semitonos manteniendo tempo, cuerpo en graves, presencia en 3 kHz, compresión de locutor
+    "narrador": "rubberband=pitch=0.89:formant=preserved,equalizer=f=120:t=q:w=1:g=4,equalizer=f=3000:t=q:w=1.2:g=2.5,"
+                "highpass=f=60,acompressor=threshold=-20dB:ratio=3.5:attack=5:release=120:makeup=3",
+    # leve doblado (chorus), brillo en 6 kHz, recorte de graves y una sala corta y limpia
+    "ia": "highpass=f=140,equalizer=f=6000:t=q:w=1:g=3,chorus=0.7:0.8:22:0.25:0.3:1.6,"
+          "aecho=0.8:0.6:28:0.18,acompressor=threshold=-18dB:ratio=3:makeup=2",
+}
+
+def apply_fx(audio, name):
+    import subprocess
+    if not name: return audio
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0",
+                        "-af", FX[name], "-f", "f32le", "-ar", str(SAMPLE_RATE), "-ac", "1", "pipe:1"],
+                       input=audio.astype(np.float32).tobytes(), capture_output=True, check=True)
+    out = np.frombuffer(r.stdout, np.float32).copy()
+    return np.pad(out, (0, max(0, len(audio) - len(out))))[:len(audio)]
 
 _CACHE: dict = {}
 _ENGINES = {"kokoro": _synth_kokoro, "piper": _synth_piper, "edge": _synth_edge}
@@ -75,12 +105,13 @@ def synthesize(text: str, voice: str = DEFAULT_VOICE, speed: float = 1.0, senten
     Se sintetiza frase a frase: da marcas temporales exactas para subtítulos."""
     spec = VOICES.get(voice) or {"engine": voice.split(":")[0], "voice": voice.split(":", 1)[1]}
     fn = _ENGINES[spec["engine"]]
+    speed = speed * spec.get("speed", 1.0)
     out, marks, t = [], [], 0.0
     def cached(s):
         key = (s, voice, round(speed, 3))
         if key not in _CACHE:
             if len(_CACHE) > 512: _CACHE.clear()
-            _CACHE[key] = _trim_silence(fn(normalize(s), spec["voice"], speed))
+            _CACHE[key] = _trim_silence(fn(normalize(s), spec["voice"], speed, spec))
         return _CACHE[key]
     gap = np.zeros(int(sentence_pause * SAMPLE_RATE), np.float32)
     for s in split_sentences(text):
@@ -89,4 +120,4 @@ def synthesize(text: str, voice: str = DEFAULT_VOICE, speed: float = 1.0, senten
         marks.append({"text": s, "start": round(t, 3), "end": round(t + d, 3)})
         out += [a, gap]; t += d + len(gap) / SAMPLE_RATE
     audio = np.concatenate(out) if out else np.zeros(1, np.float32)
-    return audio, marks
+    return apply_fx(audio, spec.get("fx")), marks

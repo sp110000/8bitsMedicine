@@ -56,3 +56,13 @@ Video de 60 s completo: **≈33 s** en CPU de 4 núcleos (audio 11 s + render 22
 2. Diagramas generados por código (SVG/Pillow) para anatomía y vías de señalización.
 3. Generación de guiones desde apuntes/fuentes con revisión médica obligatoria.
 4. Cola de lotes y publicación programada.
+
+## Voces de personaje
+| Clave | Estilo | Base | Postproducción |
+|---|---|---|---|
+| `narrador_es` | Narrador documental castellano, grave y pausado | Kokoro em_santa, fonética `es` (España), 0.94× | −2 semitonos con formantes preservados, graves +4 dB, presencia 3 kHz, compresión de locutor |
+| `ia_femenina` | IA femenina serena con brillo sintético | Kokoro ef_dora, `es`, 0.97× | chorus leve, brillo 6 kHz, sala corta, compresión |
+| `narrador_es_piper` / `ia_femenina_piper` | Alternativas | Piper davefx (CC0) / sharvard F (CC-BY-3.0: citar «Sharvard corpus») | iguales |
+
+Son **arquetipos de estilo**, no clones: no se imita la voz de actores de doblaje reales (requeriría su consentimiento). Los efectos no cambian la duración, así que la sincronización se mantiene. Ajusta los filtros en `studio/tts.py → FX`.
+Muestras: `samples/voces/`.

@@ -7,7 +7,7 @@ from studio import tts, narration
 from studio.textnorm import normalize, split_sentences
 from studio.config import SAMPLE_RATE, MODELS
 
-def fake(text, voice, speed):  # 0.06 s por carácter: rápido y determinista
+def fake(text, voice, speed, spec=None):  # 0.06 s por carácter: rápido y determinista
     return (0.3 * np.sin(np.arange(int(len(text) * 0.06 / speed * SAMPLE_RATE)) / 9)).astype(np.float32)
 
 def test_normalize():
