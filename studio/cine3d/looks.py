@@ -50,10 +50,12 @@ BASE = {
 
 LOOKS = {
     "atlas": {
-        "title": "Atlas cálido",
-        "desc": "Luz clave cálida desde arriba-izquierda, relleno frío, sombras suaves; legible y docente.",
+        "title": "Cinematic Atlas",
+        "desc": "Luz clave cálida desde arriba-izquierda, relleno frío, sombras suaves, perspectiva aérea azul marino "
+                "y viñeta escalonada; legible, docente y con profundidad cinematográfica. Dirección de arte por defecto.",
         "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.28, "rim_i": 0.55,
         "ambient": 0.16, "fog": 0.0018, "shadow_k": 10.0, "contrast": 1.0, "emissive_boost": 1.0,
+        "depth_cue": 0.45, "vignette": 0.22,  # Cinematic Atlas: separación de planos + encuadre (cuantizados)
         "ramps": {},
     },
     "biolum": {

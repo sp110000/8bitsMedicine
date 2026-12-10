@@ -5,6 +5,7 @@ biblioteca, mecanismos registrados, cámaras, cortes, rótulos y transiciones de
 acotados. El director lo valida, informa lo que falta y lo renderiza por segmentos reanudables.
 
     {"engine": "cine3d", "title": "...", "look": "atlas|biolum|dramatico", "fps": 24, "size": [540, 960],
+     "voice": "kokoro:em_alex", "speed": 1.0, "subtitles": true,
      "scenes": {"embrion": {"entities": [...], "detail": 0.5}},
      "shots": [{
         "id": "s1", "scene": "embrion", "dur": 4.0,
@@ -19,6 +20,7 @@ acotados. El director lo valida, informa lo que falta y lo renderiza por segment
         "mechanism": {"type": "tejido|union_scf_kit|ninguno", "params": {...}},
         "labels": [{"text": "Cresta gonadal", "anchor": "emb.gonadal_ridge", "t": [0.2, 0.95]}],
         "caption": "texto breve", "scale_bar": "100 µm", "time_note": "tiempo comprimido",
+        "narration": "locución del plano (voz Kokoro + subtítulos; si no cabe, el plano se alarga)",
         "transition_in": {"type": "corte|disolucion|fundido|zoom_a_traves", "dur": 0.6}}],
      "science": {"claims": [...], "requires": [{"entity": "embryo_cs13"}, {"anchor": "emb.gonadal_ridge"},
                                                {"mechanism": "union_scf_kit"}, {"structure": "texto"}]}}
@@ -26,6 +28,7 @@ acotados. El director lo valida, informa lo que falta y lo renderiza por segment
 Las coordenadas de pantalla de los rótulos se calculan con la MISMA cámara que el trazador de rayos.
 """
 from __future__ import annotations
+from .voice import has_narration, prepare as prepare_voice, to_srt
 import copy
 import hashlib
 import json
@@ -46,7 +49,7 @@ MOVES = {"orbita", "dolly", "travelling", "grua", "seguimiento", "fijo", "ruta"}
 EASES = {"lineal", "suave", "entrada", "salida"}
 TRANSITIONS = {"corte", "disolucion", "fundido", "zoom_a_traves"}
 LIMITS = {"shots": 40, "dur": 30.0, "total": 180.0, "labels": 8, "text": 64, "scenes": 12, "fps": (6, 60),
-          "size": (96, 1080), "caption": 140}
+          "size": (96, 1080), "caption": 140, "narration": 600}
 
 
 class PlanError(ValueError):
@@ -151,6 +154,8 @@ def validate(plan):
             an = lb.get("anchor")
             if isinstance(an, str) and an not in A:
                 missing.append({"plano": s.get("id", i), "falta": f"rótulo '{lb.get('text')}': ancla '{an}' no existe"})
+        if "narration" in s:
+            _txt(s["narration"], LIMITS["narration"], f"{w}.narration")
         for k in ("caption", "scale_bar", "time_note", "intent"):
             if k in s:
                 _txt(s[k], 400 if k == "intent" else LIMITS["caption"], f"{w}.{k}")
@@ -163,6 +168,14 @@ def validate(plan):
         _num(tr.get("dur", 0.5), 0, 3, f"{w}.transition_in.dur")
     if total > LIMITS["total"]:
         raise PlanError(f"duración total {total:.1f} s > {LIMITS['total']} s")
+    if "voice" in P:
+        from studio.tts import VOICES
+        if P["voice"] not in VOICES:
+            raise PlanError(f"voz desconocida (disponibles: {sorted(VOICES)})")
+    if "speed" in P:
+        P["speed"] = _num(P["speed"], 0.7, 1.3, "speed")
+    if not isinstance(P.get("subtitles", True), bool):
+        raise PlanError("subtitles: true | false")
     sci = P.get("science") or {}
     for r in sci.get("requires", []):
         if "entity" in r and r["entity"] not in ENTITIES:
@@ -177,6 +190,7 @@ def validate(plan):
         if not c.get("refs"):
             missing.append({"ciencia": c.get("id"), "falta": "afirmación sin referencia"})
     report = {"duration": round(total, 2), "shots": len(shots), "scenes": sorted(scenes),
+              "narrated_shots": sum(1 for x in shots if x.get("narration")),
               "missing_capabilities": missing, "complete": not missing,
               "library": {k: v for k, v in catalog().items() if k in ("by_scale", "missing_by_scale")}}
     return P, report
@@ -280,13 +294,22 @@ def zoom_nn(img, z, center=None):
     return img[ys][:, xs]
 
 
-def overlay(img, shot, u, labels_px, k=2, alpha=1.0):
-    """Rótulos, barra de escala y nota temporal a resolución final (×k), con tipografía nítida."""
+def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None):
+    """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
     H, W = img.shape[0] * k, img.shape[1] * k
     im = Image.fromarray(img).resize((W, H), Image.NEAREST)
-    if alpha <= 0.02: return np.asarray(im)
     d = ImageDraw.Draw(im); d.fontmode = "1"
+    if subtitle:  # independiente del fundido de rótulos: la voz no se interrumpe en las transiciones
+        from studio.engine.render import wrap
+        fsub = font("bold", max(16, int(W * 0.03)))
+        lines = wrap(subtitle, fsub, W - W // 8)[:3]; lh = int(fsub.size * 1.3)
+        y = int(H * 0.80) - len(lines) * lh // 2
+        for i, ln in enumerate(lines):
+            tw = fsub.getlength(ln)
+            d.text(((W - tw) / 2, y + i * lh), ln, font=fsub, fill=(250, 244, 230), stroke_width=max(2, W // 360),
+                   stroke_fill=(8, 6, 18))
+    if alpha <= 0.02: return np.asarray(im)
     fl, fs = font("bold", 26), font("reg", 22)
     ink, shade, accent = (244, 236, 222), (8, 6, 18), (255, 214, 120)
     boxes = []
@@ -330,7 +353,7 @@ class Director:
         if size: self.plan["size"] = list(size)
         if fps: self.plan["fps"] = int(fps)
         self.ss, self.steps = ss, steps
-        self._scenes = {}; self._rend = {}
+        self._scenes = {}; self._rend = {}; self.cues = []
 
     def scene(self, name):
         if name not in self._scenes:
@@ -404,7 +427,11 @@ class Director:
                 a = zoom_nn(pimg, 1 + 5 * k * k); b = zoom_nn(img, 1 + 3 * (1 - k) ** 2) if k < 1 else img
                 img = dissolve(a, b, min(1.0, k * 1.25))
             fade_lab = k
-        return overlay(img, s, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab), (i, s["id"])
+        sub = None
+        if self.cues and self.plan.get("subtitles", True):
+            from .voice import cue_at
+            sub = cue_at(self.cues, t)
+        return overlay(img, s, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub), (i, s["id"])
 
 
 def _code_hash():
@@ -414,29 +441,34 @@ def _code_hash():
     return h.hexdigest()
 
 
-def shot_hashes(plan, look, ss):
+def shot_hashes(plan, look, ss, steps=110):
     """Huella por PLANO: su contenido, su escena, el plano anterior (transición), ajustes globales y código.
     Cambiar un plano sólo invalida ese plano y el siguiente (por su transición de entrada)."""
     code = _code_hash(); out = []; prev = None
+    narr = [plan.get("voice"), plan.get("speed"), plan.get("subtitles", True)] if any(x.get("narration") for x in plan["shots"]) else []
     for s in plan["shots"]:
         h = hashlib.sha256(json.dumps([s, plan["scenes"][s["scene"]], prev, prev and plan["scenes"][prev["scene"]],
-                                       look, plan["size"], plan["fps"], ss, code], sort_keys=True, default=str).encode())
+                                       look, plan["size"], plan["fps"], ss, code] + ([steps] if steps != 110 else []) + narr,
+                                      sort_keys=True, default=str).encode())
         out.append(h.hexdigest()[:12]); prev = s
     return out
 
 
-def plan_hash(plan, look, size, fps, ss):
-    return hashlib.sha256(("|".join(shot_hashes(plan, look, ss)) + f"{size}{fps}").encode()).hexdigest()[:16]
+def plan_hash(plan, look, size, fps, ss, steps=110):
+    return hashlib.sha256(("|".join(shot_hashes(plan, look, ss, steps)) + f"{size}{fps}").encode()).hexdigest()[:16]
 
 
 def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=True, upscale=2, crf=16,
-                t_range=None, log=print):
+                t_range=None, log=print, steps=110):
     """Render por fotogramas con caché POR PLANO: cada fotograma final se guarda como PNG (máster sin pérdida).
     Reanudable (se saltan los PNG existentes) y re-renderizado selectivo (sólo los planos cuyo contenido cambió).
     Luego H.264 High CRF 16 con escalado por vecino más próximo (×upscale: 2 → 1080×1920, 4 → 2160×3840)."""
-    D = Director(plan, look=look, ss=ss, size=size, fps=fps)
+    D = Director(plan, look=look, ss=ss, size=size, fps=fps, steps=steps)
+    track = None; narr = None
+    if has_narration(D.plan):  # voz + subtítulos ANTES de las huellas: la duración de los planos puede cambiar
+        D.plan, track, D.cues, narr = prepare_voice(D.plan, log)
     look = D.plan["look"]; fps = D.plan["fps"]; tl, T = D.timeline()
-    hs = shot_hashes(D.plan, look, ss); h = plan_hash(D.plan, look, D.plan["size"], fps, ss)
+    hs = shot_hashes(D.plan, look, ss, steps); h = plan_hash(D.plan, look, D.plan["size"], fps, ss, steps)
     out = Path(out_dir); base = out / f"frames_{look}"
     n = int(round(T * fps)); f0, f1 = 0, n
     if t_range:
@@ -467,13 +499,23 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     el = time.time() - t_start
     meta = {"plan_hash": h, "shot_hashes": dict(zip([s["id"] for s in D.plan["shots"]], hs)), "look": look, "fps": fps, "frames": [f0, f1], "rendered": done, "cached": skipped,
             "seconds": round(el, 1), "s_per_frame": round(el / max(1, done), 2), "report": D.report,
-            "size_internal": D.plan["size"], "ss": ss}
+            "size_internal": D.plan["size"], "ss": ss, "steps": steps, "narration": narr}
     mp4 = out / f"{plan.get('title', 'plan').replace(' ', '_')[:40]}_{look}.mp4"
     W, H = D.plan["size"][0] * 2, D.plan["size"][1] * 2
     vf = f"scale={W * upscale // 2}:{H * upscale // 2}:flags=neighbor" if upscale != 2 else "null"
+    aud = []
+    if track is not None:
+        from studio.audio import write_wav
+        from studio.config import SAMPLE_RATE as SR
+        wav = out / f"voz_{look}.wav"; a0 = int(round(f0 / fps * SR)); a1 = int(round(f1 / fps * SR))
+        write_wav(wav, track[a0:a1]); aud = ["-i", str(wav), "-c:a", "aac", "-b:a", "192k"]
+        srt = mp4.with_suffix(".srt")
+        srt.write_text(to_srt([{**c, "start": c["start"] - f0 / fps, "end": c["end"] - f0 / fps} for c in D.cues
+                               if c["end"] > f0 / fps and c["start"] < f1 / fps]), encoding="utf-8")
+        meta["srt"] = str(srt)
     cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-start_number", str(f0), "-i", str(fr / "%05d.png"),
-           "-frames:v", str(f1 - f0), "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-tune", "animation",
-           "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)]
+           *aud[:2], "-frames:v", str(f1 - f0), "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", *aud[2:], "-movflags", "+faststart", str(mp4)]
     subprocess.run(cmd, check=True)
     meta["mp4"] = str(mp4); meta["mp4_bytes"] = mp4.stat().st_size
     for q in seq.glob("*.png"): q.unlink()

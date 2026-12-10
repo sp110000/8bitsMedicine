@@ -669,6 +669,7 @@ def get_capabilities_3d():
             "looks": sorted(looks.LOOKS), "materials": looks.NAMES,
             "shot_types": sorted(director.SHOT_TYPES), "camera_moves": sorted(director.MOVES), "eases": sorted(director.EASES),
             "transitions": sorted(director.TRANSITIONS), "limits": director.LIMITS, "gl": renderer.gl_thread(renderer.gl_info),
+            "default_look": "atlas", "looks_detail": {k: {"title": v["title"], "desc": v["desc"]} for k, v in looks.LOOKS.items()},
             "rules": ["El plan no contiene código: sólo entidades, mecanismos y parámetros de las listas.",
                       "Lo que no existe se informa en missing_capabilities; no se sustituye por geometría genérica.",
                       "Declara 'time_note: tiempo comprimido' cuando el plano comprima la escala temporal biológica."]}
@@ -708,27 +709,66 @@ def _preview_plan(plan, times=None, look=None):
     return {"frames": files, "report": D.report}
 
 
-def render_plan(plan, look=None, profile="cinematic", t0=None, t1=None):
+def _deliver_plan(d, m, preview=False):
+    """Carpeta de entrega con los nombres estándar de storage.persist (video.mp4, narracion.mp3, subtitulos.srt,
+    proyecto.json): el plan 3D se guarda en Drive con el MISMO mecanismo ya verificado que los episodios V7/V8."""
+    import shutil
+    from .audio import to_mp3
+    e = Path(m["mp4"]).parent / f"entrega_{m['look']}"
+    if e.exists():
+        shutil.rmtree(e)
+    e.mkdir(parents=True)
+    shutil.copyfile(m["mp4"], e / ("preview.mp4" if preview else "video.mp4"))
+    if m.get("srt"):
+        shutil.copyfile(m["srt"], e / "subtitulos.srt")
+    wav = Path(m["mp4"]).parent / f"voz_{m['look']}.wav"
+    if m.get("narration") and wav.exists():
+        to_mp3(wav, e / "narracion.mp3")
+    (e / "proyecto.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    return e
+
+
+def render_plan(plan, look=None, profile="auto", t0=None, t1=None, persist=True, public_links=None):
     """Render del plan por fotogramas PNG reanudables (máster sin pérdida) + MP4 H.264 High (asíncrono → job_id).
-    Perfiles: preview (12 fps, sin supermuestreo) · cinematic (24 fps, cobertura 2×) · master4k (cinematic + MP4 2160×3840)."""
+    Perfiles (studio/hardware.py): auto (GPU real → gpu_cinematic; si no → cinematic) · preview · cinematic ·
+    master4k · gpu_cinematic · gpu_master4k. Un perfil GPU sin GPU real se degrada a su equivalente CPU."""
     from .cine3d.director import render_plan as _rp, PlanError, validate
+    from . import hardware
     d = _plan(plan)
     try:
         validate(d)
     except PlanError as e:
         raise OpError(str(e))
-    prof = {"preview": dict(ss=1, fps=12, upscale=2, crf=22), "cinematic": dict(ss=2, fps=None, upscale=2, crf=16),
-            "master4k": dict(ss=2, fps=None, upscale=4, crf=16)}.get(profile)
-    if prof is None:
-        raise OpError("perfil desconocido (preview|cinematic|master4k)")
+    try:
+        name, prof, why = hardware.resolve(profile)
+    except ValueError as e:
+        raise OpError(str(e))
     out = OUTPUT / "api" / "cine3d" / _plan_slug(d)
     rng = (float(t0), float(t1)) if t0 is not None and t1 is not None else None
 
     def fn(log):
         from .cine3d.renderer import gl_thread
-        m = gl_thread(_rp, d, out, look=look, ss=prof["ss"], fps=prof["fps"], upscale=prof["upscale"], crf=prof["crf"], t_range=rng, log=log)
-        m["mp4_url"] = _rel(m["mp4"]); return m
-    return _start("render3d", fn, {"outdir": str(out), "quality": profile})
+        log(f"perfil {name} ({why}): ss={prof['ss']} pasos={prof['steps']} ×{prof['upscale']}")
+        m = gl_thread(_rp, d, out, look=look, ss=prof["ss"], fps=prof["fps"], upscale=prof["upscale"], crf=prof["crf"],
+                      t_range=rng, log=log, steps=prof["steps"])
+        m["mp4_url"] = _rel(m["mp4"]); m["profile"] = name; m["profile_reason"] = why
+        if persist and rng is None:  # sólo piezas completas; un tramo t0/t1 es una prueba
+            from . import storage
+            try:
+                e = _deliver_plan(d, m, preview=name == "preview")
+                m["persistent"] = _persist_summary(storage.persist(e, doc=d, job={"id": None, "quality": name, "result": m},
+                                                                   public_links=public_links, log=log))
+            except Exception as ex:  # no bloquea la entrega local
+                m["persistent"] = {"persistence": "error", "detail": str(ex)}; log(f"[drive] error: {ex}")
+        return m
+    return _start("render3d", fn, {"outdir": str(out), "quality": name})
+
+
+def get_render_profiles():
+    """Hardware detectado (OpenGL real o Mesa/CPU, NVIDIA, CPUs, RAM) y perfiles de render; «auto_profile» es el que
+    usará render_plan con profile='auto'."""
+    from . import hardware
+    return hardware.summary()
 
 
 def export_mesh(plan, scene, resolution=128):
@@ -818,10 +858,15 @@ OPS = {
     "preview_plan": (preview_plan, "Fotogramas PNG con rótulos de un plan 3D en los tiempos indicados (≤ 8, síncrono).",
                      {"plan": "object|string*", "times": "array", "look": "string"}),
     "render_plan": (render_plan, "Renderiza un plan 3D (PNG máster reanudable + MP4 H.264) — asíncrono → job_id. "
-                    "profile: preview | cinematic | master4k; t0/t1 para un tramo.",
-                    {"plan": "object|string*", "look": "string", "profile": "string", "t0": "number", "t1": "number"}),
+                    "profile: auto (por defecto, según hardware) | preview | cinematic | master4k | gpu_cinematic | gpu_master4k; "
+                    "t0/t1 para un tramo. Reanudable: los fotogramas ya hechos de cada plano se reutilizan. Con 'narration' "
+                    "por plano añade voz Kokoro + subtítulos. Las piezas completas se guardan en Google Drive (persist).",
+                    {"plan": "object|string*", "look": "string", "profile": "string", "t0": "number", "t1": "number",
+                     "persist": "boolean", "public_links": "boolean"}),
     "export_mesh": (export_mesh, "Exporta una escena del plan como malla OBJ (Blender/visores web).",
                     {"plan": "object|string*", "scene": "string*", "resolution": "number"}),
+    "get_render_profiles": (get_render_profiles, "Hardware detectado (GPU real o CPU) y perfiles de render disponibles; "
+                            "indica el perfil que se usará con profile='auto'.", {}),
     "drive_acceptance": (drive_acceptance, "Prueba de aceptación real de Google Drive: fase 'escribir' y, tras reiniciar Colab, 'recuperar'.",
                          {"phase": "string"}),
 }

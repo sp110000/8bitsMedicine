@@ -12,7 +12,9 @@ Ejemplo completo: `samples/v81_multiescala/plan.json` (18,5 s, cuatro escalas).
 | Campo | Contenido |
 |---|---|
 | `engine` | `"cine3d"` (obligatorio) |
-| `look` | dirección de arte: `atlas` · `biolum` · `dramatico` (paleta, luz clave/relleno, contorno, niebla) |
+| `look` | dirección de arte: `atlas` (**Cinematic Atlas**, por defecto: + perspectiva aérea azul marino y viñeta escalonada) · `biolum` · `dramatico` (paleta, luz clave/relleno, contorno, niebla) |
+| `title`, `subject`, `unit`, `episode`, `topic` | identifican la pieza; con ellos se guarda en Drive como `Asignatura/Unidad/EPnn - Tema/vNNN` |
+| `voice`, `speed`, `subtitles` | voz de la narración (`kokoro:em_alex` por defecto; lista en `list_voices`), velocidad 0,7–1,3, subtítulos grabados (`true`) |
 | `fps`, `size` | 24 y `[540, 960]` (interno; salida ×2 = 1080×1920, o ×4 = 2160×3840 con `master4k`) |
 | `scenes` | escenarios **compuestos** con la biblioteca (`entities` + `relation`), `detail` (frecuencia del grano de superficie), `fog` |
 | `shots` | planos, en orden (≤ 40, ≤ 30 s cada uno, ≤ 180 s en total) |
@@ -36,6 +38,7 @@ Ejemplo completo: `samples/v81_multiescala/plan.json` (18,5 s, cuatro escalas).
 | `mechanism` | evento biológico animado: `tejido` · `union_scf_kit` · `ninguno` (+ `params`, p. ej. `t_union`, `t_dim`, `t_fos`) |
 | `labels` | ≤ 8 rótulos con ancla 3D (proyectada con la misma cámara que el trazador) y ventana de tiempo `t: [0.2, 1.0]` |
 | `caption`, `scale_bar`, `time_note` | texto breve; barra de escala; aviso «tiempo comprimido» cuando corresponde |
+| `narration` | locución del plano (≤ 600 caracteres): voz Kokoro + subtítulos + `subtitulos.srt`. Si no cabe, el plano **se alarga** (nunca se corta) y se informa en `narration.adjusted` |
 | `transition_in` | `corte` · `disolucion` (tramado ordenado, conserva la paleta) · `fundido` · `zoom_a_traves` (zoom multiescala) |
 
 Continuidad: durante una transición el plano anterior **sigue su movimiento** (se renderiza más allá de su final),

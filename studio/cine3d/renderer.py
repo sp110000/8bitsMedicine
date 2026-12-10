@@ -34,14 +34,21 @@ def gl_thread(fn, *a, **k):
 
 
 def context():
+    """Contexto OpenGL del hilo actual. Un contexto sólo es «actual» en el hilo que lo creó: si el notebook usa el
+    motor desde el hilo principal y el servidor MCP desde el hilo GL, cada uno necesita el suyo (antes se compartía
+    uno solo y el segundo hilo fallaba con «cannot create program»)."""
+    import threading
     global _CTX
     if _CTX is None:
+        _CTX = {}
+    tid = threading.get_ident()
+    if tid not in _CTX:
         import moderngl
         try:
-            _CTX = moderngl.create_standalone_context(backend="egl")
+            _CTX[tid] = moderngl.create_standalone_context(backend="egl")
         except Exception:
-            _CTX = moderngl.create_standalone_context()
-    return _CTX
+            _CTX[tid] = moderngl.create_standalone_context()
+    return _CTX[tid]
 
 
 def gl_info():
@@ -173,6 +180,7 @@ class Renderer3D:
         self._set("uUp", tuple(map(float, up)))
         self._set("uTime", float(t)); self._set("uEye", tuple(map(float, eye))); self._set("uTarget", tuple(map(float, target)))
         self._set("uFov", float(fov)); self._set("uRoll", float(roll)); self._set("uFar", float(far))
+        self._focus = float(np.linalg.norm(np.subtract(eye, target, dtype=np.float64)))
         self._set("uFog", float(self.fog_base if fog is None else fog)); self._set("uDetail", float(detail))
         if cut is not None:
             self._set("uCut", tuple(map(float, cut))); self._set("uCutOn", 1.0)
@@ -222,8 +230,34 @@ class Renderer3D:
             g = cv2.GaussianBlur(em.astype(np.float32), (0, 0), 5) * 0.9
             g = np.floor(g * 5 + 0.5) / 5
             img = np.clip(img.astype(np.int16) + (g[..., None] * np.array([90, 100, 70])).astype(np.int16), 0, 255).astype(np.uint8)
+        img = self._grade(img, best, blocks(dep).min(-1))
         self.last = {"mat": best, "lev": lv, "edge": ed}
         return img
+
+    def _grade(self, img, best, dep):
+        """Gradación del look (Cinematic Atlas): perspectiva aérea hacia el azul marino de la identidad
+        (separa planos: el sujeto enfocado queda intacto, lo lejano se hunde en el fondo) y viñeta suave.
+        Ambas cuantizadas en escalones fijos → conservan el píxel nítido y no parpadean entre fotogramas."""
+        L = LOOKS[self.look]; dc, vg = L.get("depth_cue", 0.0), L.get("vignette", 0.0)
+        if not dc and not vg:
+            return img
+        out = img.astype(np.float32)
+        if dc and getattr(self, "_focus", 0) > 0:
+            f0 = self._focus
+            f = np.clip((dep - f0 * 1.15) / (f0 * 1.6), 0, 1)
+            f = np.floor(f * 4 + 0.5) / 4 * dc
+            f[best == INDEX["bg"]] = 0
+            haze = self.lut[INDEX["bg"], 3].astype(np.float32)
+            out = out * (1 - f[..., None]) + haze * f[..., None]
+        if vg:
+            h, w = best.shape
+            if getattr(self, "_vig", None) is None or self._vig.shape != (h, w):
+                y, x = np.mgrid[0:h, 0:w]
+                r = np.hypot((x + 0.5) / w - 0.5, ((y + 0.5) / h - 0.5) * (h / w) * 0.62) * 2
+                v = np.clip((r - 0.62) / 0.55, 0, 1)
+                self._vig = 1 - np.floor(v * 3 + 0.5) / 3 * vg
+            out *= self._vig[..., None]
+        return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
 def look_at_orbit(target, dist, yaw, pitch):

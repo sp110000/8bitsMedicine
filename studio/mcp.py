@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 PROTOCOL = "2025-06-18"
-SERVER = {"name": "8bitsmedicine-studio", "version": "8.1.0"}
+SERVER = {"name": "8bitsmedicine-studio", "version": "8.1.2"}
 INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kokoro. Flujo: validate_project → "
                 "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result y entrega al usuario el enlace downloads.mp4.url "
                 "(HTTPS, firmado, caduca). Para vídeos ya hechos usa list_renders → get_render_result, sin volver a renderizar. "
@@ -19,7 +19,8 @@ INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kok
                 "anclas y mecanismos existentes y comunica las capacidades que falten. Presenta un enlace de Drive como "
                 "permanente sólo si persistent.storage_state == 'drive_api_verified'. "
                 "V8.1 (motor 3D): get_capabilities_3d → escribe un plan de rodaje (engine cine3d, docs/v81/DIRECCION_3D.md) → "
-                "validate_plan (lee missing_capabilities y comunícalas) → preview_plan (inspecciona los PNG) → ajusta → render_plan. "
+                "validate_plan (lee missing_capabilities y comunícalas) → preview_plan (inspecciona los PNG) → ajusta → render_plan "
+                "(profile 'auto' elige según el hardware; get_render_profiles lo muestra; look por defecto: atlas = Cinematic Atlas). "
                 "drive_acceptance certifica la persistencia real en dos fases.")
 
 _T = {"string": {"type": "string"}, "number": {"type": "number"}, "boolean": {"type": "boolean"},
@@ -46,7 +47,8 @@ def tools():
                                                              "list_entities", "list_mechanisms", "list_materials",
                                                              "list_cameras", "list_simulations", "inspect_scene",
                                                              "get_quality_metrics", "request_changes", "create_project",
-                                                             "get_capabilities_3d", "validate_plan", "preview_plan")}})
+                                                             "get_capabilities_3d", "validate_plan", "preview_plan",
+                                                             "get_render_profiles")}})
     return out
 
 
