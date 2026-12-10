@@ -601,3 +601,5 @@ def catalog():
     """Catálogo legible de la biblioteca (para documentación y la PWA)."""
     out = {k: c.meta for k, c in REGISTRY.items()}
     return {"structures": out, "entities": ENTITY_TYPES}
+
+from . import components_genetics  # noqa: E402,F401  (registra los componentes de genética)

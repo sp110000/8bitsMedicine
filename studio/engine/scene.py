@@ -27,6 +27,7 @@ class SceneRuntime:
         self.doc, self.idx, self.tl = doc, idx, scene_tl
         sc = self.sc = doc["scenes"][idx]
         self.W, self.H = size
+        self.k = size[0] / 360.0  # el mundo se define en unidades de 360×640; la resolución interna sólo cambia la densidad de píxel
         self.dt = 1.0 / fps
         world = doc["worlds"][sc["world"]]
         self.world = world
@@ -37,6 +38,14 @@ class SceneRuntime:
             s.setdefault("layer", REGISTRY[s["type"]].meta["layer"])
             self.structs.append(s)
         self.byid = {s["id"]: s for s in self.structs}
+        if prev is not None and prev.sc["world"] == sc["world"] and sc.get("inherit", True):
+            t_end = scene_tl["start"]
+            for s in self.structs:  # persistencia anatómica: continúa donde terminó la escena anterior
+                if s["id"] in prev.byid:
+                    pe = prev.params(s["id"], t_end)
+                    for kk, vv in pe.items():
+                        if isinstance(vv, (int, float)) and kk not in over.get(s["id"], {}) and kk not in ("x", "y", "layer"):
+                            s[kk] = vv
         rt = lambda spec, d=0.0: resolve_time(spec, scene_tl, d)
         self.rt = rt
         self.anims = []
@@ -54,7 +63,7 @@ class SceneRuntime:
             if "target" in k:
                 x, y = self.anchor(k["target"], tk)
             else:
-                x, y = k.get("x", self.W / 2), k.get("y", self.H / 2)
+                x, y = k.get("x", 180.0), k.get("y", 320.0)
             self.cam.add(t=tk, x=x, y=y, zoom=k.get("zoom", 1.0), ease=k.get("ease", "inout"),
                          follow=k.get("follow"), focus=k.get("focus", 1.0))
         # entidades
@@ -79,13 +88,15 @@ class SceneRuntime:
                             a.behavior = Rest(jitter=0.3); a.behavior.start(a, self.t, self.sim)
             else:
                 appear = rt(e.get("appear", "start")) if "appear" in e else -1e9
-                at = self.anchor(e.get("at", [self.W / 2, self.H / 2]), self.t)
+                at = self.anchor(e.get("at", [180.0, 320.0]), self.t)
                 self.sim.add_group(e["id"], e["type"], e.get("count", 1), at, self.t, e.get("spread", 4.0), e.get("r", 3.0),
                                    e.get("seed", idx + 1), appear, e.get("state"))
                 for a in self.sim.group(e["id"]):
                     a.behavior = Rest(jitter=0.3); a.behavior.start(a, self.t, self.sim)
         for ev in sc.get("events", []):
-            kw = {k: v for k, v in ev.items() if k not in EVENT_KEYS}
+            kw = {k: v for k, v in ev.items() if k not in EVENT_KEYS and k != "until"}
+            if "until" in ev:  # fin semántico (p. ej., hasta el final de la frase): duración = fin − inicio
+                kw["duration"] = max(0.4, rt(ev["until"]) - rt(ev["at"]))
             self.sim.at(rt(ev["at"]), ev["group"], ev["do"], ev.get("subset"), **kw)
         for fdef in sc.get("fields", []):
             self.sim.fields.append(SignalField(fdef["source"], fdef.get("rate", 8), fdef.get("life", 3.0),
@@ -123,7 +134,7 @@ class SceneRuntime:
             raise ValueError(f"anclaje no válido: {ref}")
         if ref.startswith("@"):
             p = self.sim.tracker(ref[1:])
-            return p if p else (self.W / 2, self.H / 2)
+            return p if p else (180.0, 320.0)
         sid, _, name = ref.partition(".")
         key = (sid, round(t, 4))
         if key not in self._cache:
@@ -164,7 +175,11 @@ class SceneRuntime:
         self.advance(t)
         img = Image.fromarray(self._bg.copy())
         cx, cy, z, focus = self.cam.at(t, self.sim.tracker)
-        v = View(img, cx, cy, z, focus)
+        drift = self.sc.get("camera_drift", 0.0)
+        if drift:  # deriva lenta continua: evita planos estáticos sin movimiento gratuito
+            u = (t - self.tl["start"]) / max(1e-6, self.tl["end"] - self.tl["start"])
+            z *= 1 + drift * max(0.0, min(1.0, u))
+        v = View(img, cx, cy, z * self.k, focus)
         # capa 1: partículas ambientales con parallax (líquido extracelular / amniótico)
         nv = get("navy")
         for i in range(int(self.bgdef.get("particles", 70))):
@@ -181,11 +196,11 @@ class SceneRuntime:
                 continue
             comp = REGISTRY[s["type"]]
             if p.get("reveal", 1.0) < 0.999:  # revelación progresiva tramada
-                tmp = Image.new("RGBA", img.size, (0, 0, 0, 0)); tv = View(tmp, cx, cy, z)
+                tmp = Image.new("RGBA", img.size, (0, 0, 0, 0)); tv = View(tmp, cx, cy, z * self.k)
                 comp.draw(tv, p, t)
                 a = np.array(tmp)
                 m = (a[..., 3] > 0) & (self._bayer < p["reveal"])
-                arr = np.array(img); arr[m] = a[..., :3][m]; img = Image.fromarray(arr); v = View(img, cx, cy, z, focus)
+                arr = np.array(img); arr[m] = a[..., :3][m]; img = Image.fromarray(arr); v = View(img, cx, cy, z * self.k, focus)
             else:
                 comp.draw(v, p, t)
         # capa 5: entidades activas
@@ -207,7 +222,7 @@ class SceneRuntime:
                 m = (dd > 1) & (self._bayer < np.clip((dd - 1) * 1.5, 0, 1) * sp.get("strength", 0.65) * k)
                 arr[m] = (arr[m] * 0.35 + np.array(nv[0]) * 0.65).astype(np.uint8)
         if arr is not None:
-            img = Image.fromarray(arr); v = View(img, cx, cy, z, focus)
+            img = Image.fromarray(arr); v = View(img, cx, cy, z * self.k, focus)
         # capa 9: etiquetas (líneas guía en píxel; el texto lo pone el compositor)
         labels = []
         for lb in self.labels:
@@ -216,7 +231,12 @@ class SceneRuntime:
                     ax, ay = v.s(*self.anchor(lb["anchor"], t))
                 except Exception:
                     continue
-                labels.append({"text": lb["text"], "style": lb.get("style", "name"), "side": lb.get("side", "right"),
+                text = lb["text"]
+                if lb.get("text_from"):  # lectura dinámica de un componente (p. ej., 2n = 4 · ADN 4c)
+                    sid, _, key = lb["text_from"].partition(".")
+                    comp = REGISTRY[self.byid[sid]["type"]]
+                    text = (getattr(comp, "info", lambda p: {})(self.params(sid, t)) or {}).get(key, text)
+                labels.append({"text": text, "style": lb.get("style", "name"), "side": lb.get("side", "right"),
                                "anchor": (ax, ay), "age": t - lb["_t0"], "left": lb["_t1"] - t})
         return img, v, labels
 

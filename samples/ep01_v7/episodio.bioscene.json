@@ -1,0 +1,1431 @@
+{
+  "bioscene": "2.0",
+  "meta": {
+    "series": "embriologia",
+    "unit": "U1 · GAMETOGÉNESIS",
+    "episode": 1,
+    "topic": "Células germinales primordiales",
+    "title": "Embriología · U1 Gametogénesis · EP 01 — Células germinales primordiales",
+    "lang": "es",
+    "migrated_from": "0.1"
+  },
+  "cta": "Sigue a @8bitsMedicine · EP 02",
+  "science": {
+    "objective": "Describir el origen, la localización transitoria extraembrionaria, la ruta migratoria y el destino de las células germinales primordiales (CGP), y su correlación clínica con los tumores de células germinales extragonadales.",
+    "audience": "Estudiantes de medicina de primeros cursos (embriología general).",
+    "mechanism": "Especificación temprana del linaje germinal → localización en la pared del saco vitelino cerca de la alantoides → incorporación al intestino posterior por el plegamiento → migración activa por el mesenterio dorsal → colonización de las crestas gonadales → diferenciación según el entorno gonadal.",
+    "claims": [
+      {
+        "text": "Las CGP son las precursoras de los gametos.",
+        "evidence": "consenso",
+        "refs": [
+          "langman",
+          "moore"
+        ]
+      },
+      {
+        "text": "En humanos el lugar y el mecanismo exactos de especificación no están establecidos; en el macaco cynomolgus se especifican en el amnios naciente, y en humanos se discute amnios temprano frente a epiblasto posterior.",
+        "evidence": "primate",
+        "refs": [
+          "sasaki2016",
+          "tang2016"
+        ]
+      },
+      {
+        "text": "A comienzos de la cuarta semana se reconocen entre las células endodérmicas de la pared del saco vitelino, cerca del origen de la alantoides.",
+        "evidence": "consenso",
+        "refs": [
+          "langman",
+          "moore"
+        ]
+      },
+      {
+        "text": "Con el plegamiento, esa región se incorpora al intestino posterior; las CGP migran por su pared y por el mesenterio dorsal hacia las crestas gonadales, a las que llegan hacia la sexta semana.",
+        "evidence": "humano",
+        "refs": [
+          "moore",
+          "mamsen2012"
+        ]
+      },
+      {
+        "text": "SCF y su receptor KIT promueven la supervivencia y la motilidad de las CGP.",
+        "evidence": "animal",
+        "refs": [
+          "richardson2010"
+        ]
+      },
+      {
+        "text": "Las CGP que quedan fuera de su ruta normalmente mueren por apoptosis.",
+        "evidence": "animal",
+        "refs": [
+          "richardson2010",
+          "mamsen2012"
+        ]
+      },
+      {
+        "text": "Su diferenciación en ovogonias o espermatogonias depende en gran medida del entorno somático de la gónada.",
+        "evidence": "consenso",
+        "refs": [
+          "langman",
+          "tang2016"
+        ]
+      },
+      {
+        "text": "Se ha propuesto que algunos tumores de células germinales extragonadales de línea media, como el teratoma sacrococcígeo, deriven de células germinales ectópicas; el origen exacto no está establecido.",
+        "evidence": "hipótesis",
+        "refs": [
+          "oosterhuis2019",
+          "moore"
+        ]
+      }
+    ],
+    "simplifications": [
+      "Colores pedagógicos: las CGP en menta, las ovogonias en rosa y las espermatogonias en azul no corresponden a tinciones reales (se inspiran en el uso de la fosfatasa alcalina como marcador).",
+      "Número de células muy reducido (decenas en pantalla frente a miles reales al llegar a la gónada).",
+      "Velocidades, trayectorias y tiempos están comprimidos y son representativos; no son mediciones.",
+      "El paso del epiblasto/amnios a la pared del saco vitelino se muestra como un desplazamiento directo; su vía real en humanos no está establecida.",
+      "El corte transversal combina estructuras de las semanas 5–6 en un único plano a nivel del intestino posterior.",
+      "La gónada indiferenciada se bifurca en ovario y testículo en la misma imagen solo para comparar destinos.",
+      "El recién nacido se muestra de frente con marcadores esquemáticos de localizaciones de línea media."
+    ],
+    "references": [
+      {
+        "id": "langman",
+        "cite": "Sadler TW. Langman's Medical Embryology. 14.ª ed. Wolters Kluwer; 2019. Caps. 2 y 16.",
+        "verify": true
+      },
+      {
+        "id": "moore",
+        "cite": "Moore KL, Persaud TVN, Torchia MG. The Developing Human: Clinically Oriented Embryology. 11.ª ed. Elsevier; 2020. Cap. 12.",
+        "verify": true
+      },
+      {
+        "id": "sasaki2016",
+        "cite": "Sasaki K, et al. The germ cell fate of cynomolgus monkeys is specified in the nascent amnion. Dev Cell. 2016;39(2):169-185.",
+        "verify": true
+      },
+      {
+        "id": "tang2016",
+        "cite": "Tang WWC, Kobayashi T, Irie N, Dietmann S, Surani MA. Specification and epigenetic programming of the human germ line. Nat Rev Genet. 2016;17(10):585-600.",
+        "verify": true
+      },
+      {
+        "id": "mamsen2012",
+        "cite": "Mamsen LS, Brøchner CB, Byskov AG, Møllgård K. The migration and loss of human primordial germ stem cells from the hind gut epithelium towards the gonadal ridge. Int J Dev Biol. 2012;56(10-12):771-778.",
+        "verify": true
+      },
+      {
+        "id": "richardson2010",
+        "cite": "Richardson BE, Lehmann R. Mechanisms guiding primordial germ cell migration: strategies from different organisms. Nat Rev Mol Cell Biol. 2010;11(1):37-49.",
+        "verify": true
+      },
+      {
+        "id": "oosterhuis2019",
+        "cite": "Oosterhuis JW, Looijenga LHJ. Human germ cell tumours from a developmental perspective. Nat Rev Cancer. 2019;19(9):522-537.",
+        "verify": true
+      }
+    ],
+    "structures": [
+      "epiblasto",
+      "amnios",
+      "hipoblasto",
+      "saco vitelino",
+      "alantoides",
+      "pedículo de fijación",
+      "intestino posterior",
+      "mesenterio dorsal",
+      "aorta dorsal",
+      "mesonefros",
+      "crestas gonadales",
+      "tubo neural",
+      "notocorda",
+      "somitas",
+      "celoma intraembrionario"
+    ],
+    "sequence": [
+      "sem 2–3: especificación (lugar exacto en estudio en humanos)",
+      "inicio sem 4: pared del saco vitelino junto a la alantoides",
+      "sem 4: plegamiento e incorporación al intestino posterior",
+      "sem 5: migración por el mesenterio dorsal",
+      "sem 6: colonización de las crestas gonadales",
+      "después: ovogonias o espermatogonias según el entorno gonadal"
+    ],
+    "clinical": "Tumores de células germinales extragonadales de línea media (sacrococcígeos —los más frecuentes en el neonato—, mediastínicos, retroperitoneales e intracraneales). Su derivación de CGP ectópicas es una hipótesis aceptada como plausible, no un mecanismo demostrado."
+  },
+  "review": {
+    "status": "pendiente",
+    "approved_by": null,
+    "date": null,
+    "notes": [
+      "Referencias citadas de memoria por el asistente: verificar volumen, páginas y edición antes de publicar."
+    ]
+  },
+  "output": {
+    "duration": 60,
+    "fps": 30,
+    "pixel_scale": 3,
+    "internal": [
+      360,
+      640
+    ]
+  },
+  "narration": {
+    "voice": "kokoro:em_alex",
+    "speed": 1.0,
+    "max_speed": 1.12,
+    "align": "auto"
+  },
+  "worlds": {
+    "sagital": {
+      "background": {
+        "particles": 80
+      },
+      "structures": [
+        {
+          "id": "cor",
+          "type": "chorion",
+          "x": 186,
+          "y": 300,
+          "r": 190,
+          "villi": 52,
+          "layer": 2
+        },
+        {
+          "id": "emb",
+          "type": "embryo_sagittal",
+          "x": 180,
+          "y": 288,
+          "scale": 1.0,
+          "fold": 0.0,
+          "allantois": 0.0
+        }
+      ]
+    },
+    "corte": {
+      "background": {
+        "particles": 60
+      },
+      "structures": [
+        {
+          "id": "body",
+          "type": "body_section",
+          "x": 180,
+          "y": 290,
+          "scale": 1.2
+        },
+        {
+          "id": "nt",
+          "type": "neural_tube",
+          "x": 180,
+          "y": 202,
+          "scale": 1.05
+        },
+        {
+          "id": "ao",
+          "type": "aorta",
+          "x": 180,
+          "y": 252,
+          "r": 10
+        },
+        {
+          "id": "mnL",
+          "type": "mesonephros",
+          "x": 116,
+          "y": 270,
+          "side": -1
+        },
+        {
+          "id": "mnR",
+          "type": "mesonephros",
+          "x": 244,
+          "y": 270,
+          "side": 1
+        },
+        {
+          "id": "grL",
+          "type": "gonadal_ridge",
+          "x": 147,
+          "y": 292,
+          "side": -1,
+          "growth": 0.0,
+          "cords": 0.0
+        },
+        {
+          "id": "grR",
+          "type": "gonadal_ridge",
+          "x": 213,
+          "y": 292,
+          "side": 1,
+          "growth": 0.0,
+          "cords": 0.0
+        },
+        {
+          "id": "mes",
+          "type": "dorsal_mesentery",
+          "x": 180,
+          "y": 296,
+          "top": -30,
+          "bottom": 30
+        },
+        {
+          "id": "gut",
+          "type": "gut_section",
+          "x": 180,
+          "y": 338,
+          "r": 14
+        }
+      ]
+    },
+    "gonada": {
+      "background": {
+        "particles": 60
+      },
+      "structures": [
+        {
+          "id": "gon",
+          "type": "gonad_fate",
+          "x": 180,
+          "y": 290,
+          "scale": 1.0,
+          "split": 0.0,
+          "detail": 0.0
+        }
+      ]
+    },
+    "organismo": {
+      "background": {
+        "particles": 90
+      },
+      "structures": [
+        {
+          "id": "bb",
+          "type": "organism",
+          "x": 180,
+          "y": 300,
+          "scale": 1.18
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "linaje",
+      "world": "sagital",
+      "narration": "Óvulos y espermatozoides descienden de un linaje que se separa muy pronto: las células germinales primordiales. En humanos su origen exacto aún se estudia; en primates apunta al amnios o al epiblasto posterior.",
+      "hud": {
+        "stage": "Semana 2–3",
+        "scale": "Tejido"
+      },
+      "animate": [
+        {
+          "structure": "emb",
+          "param": "allantois",
+          "from": 0.0,
+          "to": 0.2,
+          "start": "start",
+          "end": "end"
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "target": "emb.epiblast_posterior",
+          "zoom": 6.0
+        },
+        {
+          "at": {
+            "sentence": 1
+          },
+          "target": "emb.epiblast_posterior",
+          "zoom": 5.2
+        },
+        {
+          "at": {
+            "sentence": 2
+          },
+          "x": 214,
+          "y": 268,
+          "zoom": 2.4
+        },
+        {
+          "at": "end",
+          "x": 206,
+          "y": 278,
+          "zoom": 2.1
+        }
+      ],
+      "entities": [
+        {
+          "id": "pgc",
+          "type": "pgc",
+          "count": 6,
+          "at": "emb.epiblast_posterior",
+          "spread": 4.5,
+          "r": 2.1,
+          "seed": 7,
+          "state": {
+            "from": "epiblast",
+            "morph": 0.0,
+            "halo": 1
+          }
+        }
+      ],
+      "events": [
+        {
+          "at": 0,
+          "group": "pgc",
+          "do": "attach",
+          "anchor": "emb.epiblast_posterior",
+          "jitter": 0.12
+        },
+        {
+          "at": {
+            "word": "linaje"
+          },
+          "group": "pgc",
+          "do": "differentiate",
+          "from": "epiblast",
+          "to": "pgc",
+          "duration": 1.4,
+          "stagger": 0.25
+        }
+      ],
+      "labels": [
+        {
+          "text": "Epiblasto",
+          "anchor": "emb.disc_center",
+          "at": 0.6,
+          "until": {
+            "sentence": 2
+          },
+          "side": "left"
+        },
+        {
+          "text": "Linaje germinal",
+          "anchor": "@pgc",
+          "at": {
+            "word": "células"
+          },
+          "until": {
+            "sentence": 2
+          },
+          "side": "up",
+          "style": "process"
+        },
+        {
+          "text": "Amnios",
+          "anchor": "emb.amnion",
+          "at": {
+            "word": "amnios"
+          },
+          "until": "end",
+          "side": "up"
+        },
+        {
+          "text": "Origen humano: en estudio",
+          "anchor": "@pgc",
+          "at": {
+            "sentence": 2
+          },
+          "until": "end",
+          "side": "down",
+          "style": "evidence"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "@pgc",
+          "radius": 18,
+          "at": {
+            "word": "células"
+          },
+          "until": {
+            "sentence": 2
+          },
+          "strength": 0.6
+        }
+      ]
+    },
+    {
+      "id": "saco_vitelino",
+      "world": "sagital",
+      "narration": "A comienzos de la cuarta semana se reconocen en la pared del saco vitelino, cerca de la alantoides.",
+      "hud": {
+        "stage": "Semana 4",
+        "scale": "Embrión"
+      },
+      "transition": {
+        "type": "dither",
+        "duration": 0.5
+      },
+      "set": {
+        "emb": {
+          "allantois": 0.2
+        }
+      },
+      "animate": [
+        {
+          "structure": "emb",
+          "param": "allantois",
+          "from": 0.2,
+          "to": 1.0,
+          "start": 0,
+          "end": {
+            "pct": 0.8
+          }
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "x": 206,
+          "y": 278,
+          "zoom": 2.1
+        },
+        {
+          "at": {
+            "pct": 0.35
+          },
+          "x": 196,
+          "y": 318,
+          "zoom": 1.05
+        },
+        {
+          "at": "end",
+          "x": 224,
+          "y": 296,
+          "zoom": 2.3
+        }
+      ],
+      "entities": [
+        {
+          "id": "pgc",
+          "from_previous": true
+        }
+      ],
+      "events": [
+        {
+          "at": 0.1,
+          "group": "pgc",
+          "do": "follow_path",
+          "path": [
+            "emb.epiblast_posterior",
+            "emb.allantois_base",
+            "emb.pgc_zone"
+          ],
+          "duration": 2.6,
+          "stagger": 0.12,
+          "spread": 2.5
+        },
+        {
+          "at": {
+            "pct": 0.62
+          },
+          "group": "pgc",
+          "do": "divide",
+          "duration": 1.2,
+          "stagger": 0.1,
+          "subset": [
+            0,
+            2,
+            4
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Saco vitelino",
+          "anchor": "emb.yolk_sac",
+          "at": {
+            "word": "saco"
+          },
+          "until": "end",
+          "side": "left"
+        },
+        {
+          "text": "Alantoides",
+          "anchor": "emb.allantois",
+          "at": {
+            "word": "alantoides"
+          },
+          "until": "end",
+          "side": "right"
+        },
+        {
+          "text": "Pedículo de fijación",
+          "anchor": "emb.connecting_stalk",
+          "at": {
+            "pct": 0.3
+          },
+          "until": {
+            "pct": 0.75
+          },
+          "side": "up"
+        },
+        {
+          "text": "CGP",
+          "anchor": "@pgc",
+          "at": {
+            "pct": 0.55
+          },
+          "until": "end",
+          "side": "down",
+          "style": "process"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "emb.pgc_zone",
+          "radius": 26,
+          "at": {
+            "pct": 0.6
+          },
+          "until": "end",
+          "strength": 0.5
+        }
+      ]
+    },
+    {
+      "id": "plegamiento",
+      "world": "sagital",
+      "narration": "Con el plegamiento, esa región forma parte del intestino posterior, y las células migran por su pared con movimientos ameboides.",
+      "hud": {
+        "stage": "Semana 4",
+        "scale": "Embrión"
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      },
+      "set": {
+        "emb": {
+          "allantois": 1.0
+        }
+      },
+      "animate": [
+        {
+          "structure": "emb",
+          "param": "fold",
+          "from": 0.0,
+          "to": 1.0,
+          "start": 0,
+          "end": {
+            "word": "migran"
+          }
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "x": 224,
+          "y": 296,
+          "zoom": 2.3
+        },
+        {
+          "at": 1.4,
+          "x": 182,
+          "y": 300,
+          "zoom": 1.25
+        },
+        {
+          "at": {
+            "word": "migran"
+          },
+          "x": 190,
+          "y": 296,
+          "zoom": 1.5
+        },
+        {
+          "at": "end",
+          "follow": "pgc",
+          "x": 0,
+          "y": 0,
+          "zoom": 3.4
+        }
+      ],
+      "entities": [
+        {
+          "id": "pgc",
+          "from_previous": true
+        }
+      ],
+      "events": [
+        {
+          "at": 0,
+          "group": "pgc",
+          "do": "attach",
+          "anchor": "emb.pgc_zone",
+          "jitter": 0.15
+        },
+        {
+          "at": {
+            "word": "migran"
+          },
+          "group": "pgc",
+          "do": "follow_path",
+          "path": "emb.hindgut_route",
+          "duration": 4.6,
+          "stagger": 0.22,
+          "spread": 1.6
+        }
+      ],
+      "labels": [
+        {
+          "text": "Plegamiento",
+          "anchor": "emb.disc_center",
+          "at": 0.3,
+          "until": {
+            "word": "forma"
+          },
+          "side": "up",
+          "style": "process"
+        },
+        {
+          "text": "Corazón",
+          "anchor": "emb.heart",
+          "at": 1.6,
+          "until": {
+            "word": "migran"
+          },
+          "side": "left"
+        },
+        {
+          "text": "Intestino posterior",
+          "anchor": "emb.hindgut",
+          "at": {
+            "word": "intestino"
+          },
+          "until": "end",
+          "side": "right"
+        },
+        {
+          "text": "Migración ameboide",
+          "anchor": "@pgc",
+          "at": {
+            "word": "ameboides"
+          },
+          "until": "end",
+          "side": "up",
+          "style": "process"
+        }
+      ]
+    },
+    {
+      "id": "mesenterio",
+      "world": "corte",
+      "narration": "Ascienden por el mesenterio dorsal. En modelos animales, la señal SCF y su receptor KIT favorecen su supervivencia y movimiento.",
+      "hud": {
+        "stage": "Semana 5",
+        "scale": "Corte transversal"
+      },
+      "transition": {
+        "type": "section",
+        "duration": 0.9
+      },
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 288,
+          "zoom": 1.08
+        },
+        {
+          "at": {
+            "sentence": 1,
+            "offset": -0.4
+          },
+          "x": 180,
+          "y": 300,
+          "zoom": 1.9
+        },
+        {
+          "at": {
+            "word": "SCF",
+            "offset": 0.4
+          },
+          "follow": "pgc",
+          "x": 0,
+          "y": 0,
+          "zoom": 4.2
+        },
+        {
+          "at": "end",
+          "follow": "pgc",
+          "x": 0,
+          "y": 0,
+          "zoom": 3.6
+        }
+      ],
+      "entities": [
+        {
+          "id": "pgc",
+          "from_previous": true,
+          "at": "gut.wall",
+          "respace": 0.5,
+          "r": 2.8
+        },
+        {
+          "id": "stray",
+          "type": "pgc",
+          "count": 1,
+          "at": [
+            186,
+            330
+          ],
+          "r": 2.8,
+          "seed": 99
+        }
+      ],
+      "events": [
+        {
+          "at": 0,
+          "group": "pgc",
+          "do": "follow_path",
+          "path": [
+            "gut.wall",
+            [
+              180,
+              304
+            ],
+            [
+              180,
+              278
+            ]
+          ],
+          "duration": 4.2,
+          "stagger": 0.18,
+          "spread": 2.2
+        },
+        {
+          "at": 0,
+          "group": "stray",
+          "do": "follow_path",
+          "path": [
+            "gut.wall",
+            [
+              204,
+              352
+            ],
+            [
+              222,
+              378
+            ]
+          ],
+          "duration": 6.0,
+          "spread": 0.5
+        },
+        {
+          "at": {
+            "word": "SCF"
+          },
+          "group": "pgc",
+          "do": "bind",
+          "duration": 3.0
+        }
+      ],
+      "fields": [
+        {
+          "source": "grL.surface",
+          "rate": 3,
+          "life": 3.5,
+          "r": 0.6,
+          "start": 0.3,
+          "bind_to": "pgc"
+        },
+        {
+          "source": "grR.surface",
+          "rate": 3,
+          "life": 3.5,
+          "r": 0.6,
+          "start": 0.3,
+          "bind_to": "pgc"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Tubo neural",
+          "anchor": "nt.center",
+          "at": 0.5,
+          "until": {
+            "sentence": 1
+          },
+          "side": "right"
+        },
+        {
+          "text": "Aorta dorsal",
+          "anchor": "ao.lumen",
+          "at": 0.8,
+          "until": {
+            "sentence": 1
+          },
+          "side": "left"
+        },
+        {
+          "text": "Mesonefros",
+          "anchor": "mnR.center",
+          "at": 1.1,
+          "until": {
+            "sentence": 1
+          },
+          "side": "right"
+        },
+        {
+          "text": "Mesenterio dorsal",
+          "anchor": "mes.bottom",
+          "at": {
+            "word": "mesenterio"
+          },
+          "until": {
+            "sentence": 1
+          },
+          "side": "left"
+        },
+        {
+          "text": "Intestino posterior",
+          "anchor": "gut.lumen",
+          "at": 0.6,
+          "until": {
+            "sentence": 1
+          },
+          "side": "down"
+        },
+        {
+          "text": "KIT · receptor",
+          "anchor": "@pgc",
+          "at": {
+            "word": "KIT"
+          },
+          "until": "end",
+          "side": "right",
+          "style": "process"
+        },
+        {
+          "text": "Evidencia: modelos animales",
+          "anchor": "@pgc",
+          "at": {
+            "word": "modelos"
+          },
+          "until": "end",
+          "side": "down",
+          "style": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "crestas",
+      "world": "corte",
+      "narration": "Hacia la sexta semana colonizan las crestas gonadales y siguen proliferando. Las extraviadas suelen morir por apoptosis.",
+      "hud": {
+        "stage": "Semana 6",
+        "scale": "Corte transversal"
+      },
+      "transition": {
+        "type": "dither",
+        "duration": 0.5
+      },
+      "animate": [
+        {
+          "structure": "grL",
+          "param": "growth",
+          "from": 0.0,
+          "to": 1.0,
+          "start": 0,
+          "end": {
+            "sentence": 0,
+            "edge": "end"
+          }
+        },
+        {
+          "structure": "grR",
+          "param": "growth",
+          "from": 0.0,
+          "to": 1.0,
+          "start": 0,
+          "end": {
+            "sentence": 0,
+            "edge": "end"
+          }
+        },
+        {
+          "structure": "grL",
+          "param": "cords",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "proliferando"
+          },
+          "end": "end"
+        },
+        {
+          "structure": "grR",
+          "param": "cords",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "proliferando"
+          },
+          "end": "end"
+        },
+        {
+          "structure": "grL",
+          "param": "glow",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "colonizan"
+          },
+          "end": {
+            "word": "proliferando"
+          }
+        },
+        {
+          "structure": "grR",
+          "param": "glow",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "colonizan"
+          },
+          "end": {
+            "word": "proliferando"
+          }
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 286,
+          "zoom": 2.4
+        },
+        {
+          "at": {
+            "word": "crestas"
+          },
+          "x": 180,
+          "y": 290,
+          "zoom": 2.7
+        },
+        {
+          "at": {
+            "sentence": 1,
+            "offset": -0.2
+          },
+          "x": 200,
+          "y": 320,
+          "zoom": 2.3
+        },
+        {
+          "at": "end",
+          "x": 214,
+          "y": 356,
+          "zoom": 3.6
+        }
+      ],
+      "entities": [
+        {
+          "id": "pgc",
+          "from_previous": true,
+          "at": [
+            180,
+            282
+          ],
+          "respace": 0.8,
+          "r": 2.8
+        },
+        {
+          "id": "stray",
+          "from_previous": true
+        }
+      ],
+      "events": [
+        {
+          "at": 0,
+          "group": "pgc",
+          "do": "chemotaxis",
+          "targets": [
+            "grL.center",
+            "grR.center"
+          ],
+          "assign": "split",
+          "speed": 16,
+          "spread": 7,
+          "arrive": 2.0
+        },
+        {
+          "at": {
+            "word": "proliferando"
+          },
+          "group": "pgc",
+          "do": "divide",
+          "duration": 1.2,
+          "stagger": 0.12
+        },
+        {
+          "at": {
+            "word": "extraviadas"
+          },
+          "group": "stray",
+          "do": "apoptosis",
+          "duration": 2.4
+        }
+      ],
+      "labels": [
+        {
+          "text": "Cresta gonadal",
+          "anchor": "grL.center",
+          "at": {
+            "word": "crestas"
+          },
+          "until": {
+            "sentence": 1
+          },
+          "side": "left"
+        },
+        {
+          "text": "Cresta gonadal",
+          "anchor": "grR.center",
+          "at": {
+            "word": "crestas"
+          },
+          "until": {
+            "sentence": 1
+          },
+          "side": "right"
+        },
+        {
+          "text": "Proliferación",
+          "anchor": "grR.center",
+          "at": {
+            "word": "proliferando"
+          },
+          "until": {
+            "sentence": 1
+          },
+          "side": "down",
+          "style": "process"
+        },
+        {
+          "text": "Apoptosis",
+          "anchor": "@stray",
+          "at": {
+            "word": "apoptosis"
+          },
+          "until": "end",
+          "side": "left",
+          "style": "alert"
+        },
+        {
+          "text": "Evidencia: sobre todo ratón",
+          "anchor": "@stray",
+          "at": {
+            "word": "suelen"
+          },
+          "until": "end",
+          "side": "down",
+          "style": "evidence"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "@stray",
+          "radius": 22,
+          "at": {
+            "sentence": 1
+          },
+          "until": "end",
+          "strength": 0.55
+        }
+      ]
+    },
+    {
+      "id": "destino",
+      "world": "gonada",
+      "narration": "El entorno de la gónada determinará si serán ovogonias o espermatogonias.",
+      "hud": {
+        "stage": "Semana 7 en adelante",
+        "scale": "Órgano"
+      },
+      "transition": {
+        "type": "iris",
+        "duration": 0.7
+      },
+      "animate": [
+        {
+          "structure": "gon",
+          "param": "split",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "entorno"
+          },
+          "end": {
+            "word": "ovogonias"
+          }
+        },
+        {
+          "structure": "gon",
+          "param": "detail",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "ovogonias",
+            "offset": -0.4
+          },
+          "end": "end"
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 290,
+          "zoom": 1.6
+        },
+        {
+          "at": {
+            "word": "ovogonias"
+          },
+          "x": 180,
+          "y": 290,
+          "zoom": 1.05
+        },
+        {
+          "at": "end",
+          "x": 180,
+          "y": 290,
+          "zoom": 1.12
+        }
+      ],
+      "labels": [
+        {
+          "text": "Gónada indiferenciada",
+          "anchor": "gon.center",
+          "at": 0.3,
+          "until": {
+            "word": "determinará"
+          },
+          "side": "down"
+        },
+        {
+          "text": "Ovario · entorno XX",
+          "anchor": "gon.ovary",
+          "at": {
+            "word": "ovogonias"
+          },
+          "until": "end",
+          "side": "up"
+        },
+        {
+          "text": "Testículo · XY (SRY)",
+          "anchor": "gon.testis",
+          "at": {
+            "word": "espermatogonias"
+          },
+          "until": "end",
+          "side": "up"
+        },
+        {
+          "text": "Ovogonias",
+          "anchor": "gon.ovary",
+          "at": {
+            "word": "ovogonias",
+            "offset": 0.4
+          },
+          "until": "end",
+          "side": "down",
+          "style": "process"
+        },
+        {
+          "text": "Espermatogonias",
+          "anchor": "gon.testis",
+          "at": {
+            "word": "espermatogonias",
+            "offset": 0.4
+          },
+          "until": "end",
+          "side": "down",
+          "style": "process"
+        }
+      ]
+    },
+    {
+      "id": "clinica",
+      "world": "organismo",
+      "narration": "Algunos tumores germinales surgen en la línea media, como el teratoma sacrococcígeo; su origen exacto sigue en estudio.",
+      "hud": {
+        "stage": "Correlación clínica",
+        "scale": "Organismo"
+      },
+      "transition": {
+        "type": "dither",
+        "duration": 0.6
+      },
+      "animate": [
+        {
+          "structure": "bb",
+          "param": "m_gonads",
+          "from": 0.0,
+          "to": 1.0,
+          "start": 0.2,
+          "end": 1.2
+        },
+        {
+          "structure": "bb",
+          "param": "m_mediastinum",
+          "from": 0.0,
+          "to": 1.0,
+          "start": 0.6,
+          "end": {
+            "word": "media",
+            "offset": 0.4
+          }
+        },
+        {
+          "structure": "bb",
+          "param": "m_retroperitoneum",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "línea",
+            "offset": 0.2
+          },
+          "end": {
+            "word": "media",
+            "offset": 0.6
+          }
+        },
+        {
+          "structure": "bb",
+          "param": "m_pineal",
+          "from": 0.0,
+          "to": 1.0,
+          "start": {
+            "word": "línea",
+            "offset": 0.4
+          },
+          "end": {
+            "word": "media",
+            "offset": 0.8
+          }
+        },
+        {
+          "structure": "bb",
+          "param": "m_sacrococcygeal",
+          "from": 0.0,
+          "to": 1.5,
+          "start": {
+            "word": "teratoma"
+          },
+          "end": {
+            "word": "sacrococcígeo"
+          }
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "target": "bb.pelvis",
+          "zoom": 2.4
+        },
+        {
+          "at": {
+            "word": "media"
+          },
+          "x": 180,
+          "y": 290,
+          "zoom": 1.0
+        },
+        {
+          "at": {
+            "word": "teratoma"
+          },
+          "x": 180,
+          "y": 296,
+          "zoom": 1.0
+        },
+        {
+          "at": {
+            "word": "sacrococcígeo",
+            "offset": 0.4
+          },
+          "target": "bb.sacrococcygeal",
+          "zoom": 2.2
+        },
+        {
+          "at": "end",
+          "target": "bb.sacrococcygeal",
+          "zoom": 2.0
+        }
+      ],
+      "labels": [
+        {
+          "text": "Gónadas",
+          "anchor": "bb.gonads",
+          "at": 0.3,
+          "until": {
+            "word": "media"
+          },
+          "side": "right"
+        },
+        {
+          "text": "SNC · pineal",
+          "anchor": "bb.pineal",
+          "at": {
+            "word": "media"
+          },
+          "until": {
+            "word": "teratoma"
+          },
+          "side": "right",
+          "style": "alert"
+        },
+        {
+          "text": "Mediastino",
+          "anchor": "bb.mediastinum",
+          "at": {
+            "word": "media"
+          },
+          "until": {
+            "word": "teratoma"
+          },
+          "side": "left",
+          "style": "alert"
+        },
+        {
+          "text": "Retroperitoneo",
+          "anchor": "bb.retroperitoneum",
+          "at": {
+            "word": "media",
+            "offset": 0.3
+          },
+          "until": {
+            "word": "teratoma"
+          },
+          "side": "right",
+          "style": "alert"
+        },
+        {
+          "text": "Teratoma sacrococcígeo",
+          "anchor": "bb.sacrococcygeal",
+          "at": {
+            "word": "teratoma"
+          },
+          "until": "end",
+          "side": "up",
+          "style": "alert"
+        },
+        {
+          "text": "Origen exacto: en estudio",
+          "anchor": "bb.sacrococcygeal",
+          "at": {
+            "word": "origen"
+          },
+          "until": "end",
+          "side": "down",
+          "style": "evidence"
+        }
+      ]
+    }
+  ]
+}

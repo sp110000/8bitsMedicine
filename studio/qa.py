@@ -39,7 +39,7 @@ def contact_sheet(mp4, out_png, times, timeline=None, cols=4, thumb=(270, 480)):
     return out_png
 
 
-def run(mp4, wav, timeline, layout, out_dir, expect=(1080, 1920, 30, 60.0)):
+def run(mp4, wav, timeline, layout, out_dir, expect=(1080, 1920, 30, 60.0), entities=None, doc=None):
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     checks = []
 
@@ -99,6 +99,35 @@ def run(mp4, wav, timeline, layout, out_dir, expect=(1080, 1920, 30, 60.0)):
     ok("identidad: fondo azul marino en márgenes", navy > 0.6, round(navy, 3), "> 0.6")
     cols = len(np.unique(F[::6, 40:280:2, ::2].reshape(-1, 3) // 4, axis=0))
     checks.append({"check": "riqueza cromática (colores distintos/4)", "pass": cols > 80, "value": cols, "expected": "> 80"})
+    if entities:
+        occ = [e["occupancy"] for e in entities]
+        low = [e for e in entities if e["occupancy"] < 0.08]
+        ok("ocupación visual (sin pantallas vacías)", len(low) <= max(1, len(entities) // 20),
+           f"media {np.mean(occ):.2f}, {len(low)} muestras < 8 %", "≤ 5 % de muestras < 8 %")
+        # continuidad: los agentes no saltan entre muestras consecutivas de la misma escena
+        jumps = 0
+        for a, b in zip(entities, entities[1:]):
+            if a["scene"] != b["scene"]:
+                continue
+            for k, (x, y) in a.get("agents", {}).items():
+                if k in b.get("agents", {}):
+                    bx, by = b["agents"][k]
+                    jumps += ((bx - x) ** 2 + (by - y) ** 2) ** 0.5 > 60
+        ok("continuidad de entidades (sin saltos)", jumps == 0, jumps, 0)
+    if doc:
+        # sincronía semántica: etiquetas ancladas a palabras → ¿la palabra existe en la voz y está alineada de verdad?
+        from .knowledge.graph import norm as _n
+        words = [w for sc in timeline["scenes"] for s in sc["sentences"] for w in s.get("words", [])]
+        refs = [lb["at"]["word"] for sc in doc.get("scenes", []) for lb in sc.get("labels", [])
+                if isinstance(lb.get("at"), dict) and "word" in lb["at"]]
+        found = real = 0
+        for r in refs:
+            r = _n(r).strip().replace(" ", ""); hit = [w for w in words if _n(w["w"]).strip().replace(" ", "").startswith(r)]
+            found += bool(hit); real += bool(hit and hit[0].get("aligned"))
+        ok("sincronía semántica: palabras clave localizadas", found == len(refs), f"{found}/{len(refs)}", "todas")
+        checks.append({"check": "sincronía semántica: marcas medidas sobre el audio", "pass": True,
+                       "value": f"{real}/{len(refs)}", "expected": "informativo",
+                       "note": "el resto se interpola entre palabras alineadas (no medidas)"})
     times = [round(x, 1) for x in np.linspace(0.6, D - 0.6, 12)]
     sheet = contact_sheet(mp4, out_dir / "hoja_de_contacto.png", times)
     rep = {"passed": all(c["pass"] for c in checks), "checks": checks, "contact_sheet": str(sheet),

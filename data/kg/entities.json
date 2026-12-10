@@ -1,0 +1,773 @@
+{
+ "version": "1.0",
+ "entities": [
+  {
+   "id": "8bm:embryo",
+   "label": "Embrión",
+   "level": "organismo",
+   "terms": [
+    "embrión"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0000922",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:amnion",
+   "label": "Amnios",
+   "level": "anatómico",
+   "terms": [
+    "amnios",
+    "amniótica"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0000305",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:epiblast",
+   "label": "Epiblasto",
+   "level": "tisular",
+   "terms": [
+    "epiblasto"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0002532",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:embryo"
+  },
+  {
+   "id": "8bm:yolk_sac",
+   "label": "Saco vitelino",
+   "level": "anatómico",
+   "terms": [
+    "saco vitelino",
+    "vitelino"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0001040",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:allantois",
+   "label": "Alantoides",
+   "level": "anatómico",
+   "terms": [
+    "alantoides"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0004340",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:connecting_stalk",
+   "label": "Pedículo de fijación",
+   "level": "anatómico",
+   "terms": [
+    "pedículo"
+   ]
+  },
+  {
+   "id": "8bm:hindgut",
+   "label": "Intestino posterior",
+   "level": "anatómico",
+   "terms": [
+    "intestino posterior"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0001046",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:embryo"
+  },
+  {
+   "id": "8bm:dorsal_mesentery",
+   "label": "Mesenterio dorsal",
+   "level": "tisular",
+   "terms": [
+    "mesenterio"
+   ]
+  },
+  {
+   "id": "8bm:dorsal_aorta",
+   "label": "Aorta dorsal",
+   "level": "anatómico",
+   "terms": [
+    "aorta"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0005805",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:neural_tube",
+   "label": "Tubo neural",
+   "level": "anatómico",
+   "terms": [
+    "tubo neural"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0001049",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:mesonephros",
+   "label": "Mesonefros",
+   "level": "anatómico",
+   "terms": [
+    "mesonefros"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0000080",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:gonadal_ridge",
+   "label": "Cresta gonadal",
+   "level": "anatómico",
+   "terms": [
+    "crestas gonadales",
+    "cresta gonadal"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0005294",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:heart",
+   "label": "Corazón",
+   "level": "anatómico",
+   "terms": [
+    "corazón"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0000948",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:testis",
+   "label": "Testículo",
+   "level": "anatómico",
+   "terms": [
+    "testículo"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0000473",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:ovary",
+   "label": "Ovario",
+   "level": "anatómico",
+   "terms": [
+    "ovario"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0000992",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:seminiferous_tubule",
+   "label": "Túbulo seminífero",
+   "level": "tisular",
+   "terms": [
+    "túbulo seminífero"
+   ],
+   "xrefs": [
+    {
+     "db": "UBERON",
+     "id": "UBERON:0001343",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:testis"
+  },
+  {
+   "id": "8bm:newborn",
+   "label": "Recién nacido",
+   "level": "organismo",
+   "terms": [
+    "recién nacido"
+   ]
+  },
+  {
+   "id": "8bm:pgc",
+   "label": "Célula germinal primordial",
+   "level": "celular",
+   "terms": [
+    "células germinales primordiales",
+    "germinales primordiales"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000670",
+     "verify": true
+    }
+   ],
+   "sprite": "pgc"
+  },
+  {
+   "id": "8bm:sertoli",
+   "label": "Célula de Sertoli",
+   "level": "celular",
+   "terms": [
+    "sertoli"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000216",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:seminiferous_tubule"
+  },
+  {
+   "id": "8bm:leydig",
+   "label": "Célula de Leydig",
+   "level": "celular",
+   "terms": [
+    "leydig"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000178",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:testis"
+  },
+  {
+   "id": "8bm:spermatogonium",
+   "label": "Espermatogonia",
+   "level": "celular",
+   "terms": [
+    "espermatogonias",
+    "espermatogonia"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000020",
+     "verify": true
+    }
+   ],
+   "sprite": "spermatogonium"
+  },
+  {
+   "id": "8bm:spermatocyte",
+   "label": "Espermatocito",
+   "level": "celular",
+   "terms": [
+    "espermatocito"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000017",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:spermatid",
+   "label": "Espermátida",
+   "level": "celular",
+   "terms": [
+    "espermátidas"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000018",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:sperm",
+   "label": "Espermatozoide",
+   "level": "celular",
+   "terms": [
+    "espermatozoide",
+    "paterno"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000019",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:oogonium",
+   "label": "Ovogonia",
+   "level": "celular",
+   "terms": [
+    "ovogonias"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000024",
+     "verify": true
+    }
+   ],
+   "sprite": "oogonium"
+  },
+  {
+   "id": "8bm:oocyte",
+   "label": "Ovocito",
+   "level": "celular",
+   "terms": [
+    "ovocito",
+    "materno"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000023",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:zygote",
+   "label": "Cigoto",
+   "level": "celular",
+   "terms": [
+    "cigoto"
+   ],
+   "xrefs": [
+    {
+     "db": "CL",
+     "id": "CL:0000365",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:gamete",
+   "label": "Gameto",
+   "level": "celular",
+   "terms": [
+    "gameto",
+    "gametos"
+   ]
+  },
+  {
+   "id": "8bm:nucleus",
+   "label": "Núcleo",
+   "level": "orgánulo",
+   "terms": [
+    "núcleo"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005634",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:nucleolus",
+   "label": "Nucléolo",
+   "level": "orgánulo",
+   "terms": [
+    "nucléolo"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005730",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:nucleus"
+  },
+  {
+   "id": "8bm:nuclear_envelope",
+   "label": "Envoltura nuclear",
+   "level": "orgánulo",
+   "terms": [
+    "envoltura"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005635",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:nucleus"
+  },
+  {
+   "id": "8bm:chromatin",
+   "label": "Cromatina",
+   "level": "molecular",
+   "terms": [
+    "cromatina"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0000785",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:nucleus"
+  },
+  {
+   "id": "8bm:chromosome",
+   "label": "Cromosoma",
+   "level": "molecular",
+   "terms": [
+    "cromosomas",
+    "cromosoma"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005694",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:nucleus"
+  },
+  {
+   "id": "8bm:homologous_chromosomes",
+   "label": "Cromosomas homólogos",
+   "level": "molecular",
+   "terms": [
+    "homólogos"
+   ],
+   "is_a": "8bm:chromosome"
+  },
+  {
+   "id": "8bm:sister_chromatids",
+   "label": "Cromátidas hermanas",
+   "level": "molecular",
+   "terms": [
+    "cromátidas hermanas",
+    "hermanas"
+   ],
+   "is_a": "8bm:chromosome"
+  },
+  {
+   "id": "8bm:centromere",
+   "label": "Centrómero",
+   "level": "molecular",
+   "terms": [
+    "centrómero"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0000775",
+     "verify": true
+    }
+   ],
+   "part_of": "8bm:chromosome"
+  },
+  {
+   "id": "8bm:gene",
+   "label": "Gen",
+   "level": "molecular",
+   "terms": [
+    "genes",
+    "gen"
+   ]
+  },
+  {
+   "id": "8bm:locus",
+   "label": "Locus",
+   "level": "molecular",
+   "terms": [
+    "locus"
+   ]
+  },
+  {
+   "id": "8bm:allele",
+   "label": "Alelo",
+   "level": "molecular",
+   "terms": [
+    "alelos",
+    "alelo"
+   ]
+  },
+  {
+   "id": "8bm:dna",
+   "label": "ADN",
+   "level": "molecular",
+   "terms": [
+    "ADN"
+   ]
+  },
+  {
+   "id": "8bm:centrosome",
+   "label": "Centrosoma",
+   "level": "orgánulo",
+   "terms": [
+    "centrosoma"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005813",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:spindle",
+   "label": "Huso meiótico/mitótico",
+   "level": "orgánulo",
+   "terms": [
+    "huso"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005819",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:mitochondrion",
+   "label": "Mitocondria",
+   "level": "orgánulo",
+   "terms": [
+    "mitocondria"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0005739",
+     "verify": true
+    }
+   ],
+   "sprite": "mitochondrion"
+  },
+  {
+   "id": "8bm:pronucleus",
+   "label": "Pronúcleo",
+   "level": "orgánulo",
+   "terms": [
+    "pronúcleos",
+    "pronúcleo"
+   ]
+  },
+  {
+   "id": "8bm:polar_body",
+   "label": "Corpúsculo polar",
+   "level": "celular",
+   "terms": [
+    "corpúsculo polar"
+   ]
+  },
+  {
+   "id": "8bm:scf",
+   "label": "SCF (ligando de KIT)",
+   "level": "molecular",
+   "terms": [
+    "SCF"
+   ],
+   "sprite": "signal"
+  },
+  {
+   "id": "8bm:kit",
+   "label": "Receptor KIT",
+   "level": "molecular",
+   "terms": [
+    "KIT"
+   ]
+  },
+  {
+   "id": "8bm:dna_replication",
+   "label": "Replicación del ADN",
+   "level": "proceso",
+   "terms": [
+    "replica",
+    "replicación"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0006260",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:meiosis",
+   "label": "Meiosis",
+   "level": "proceso",
+   "terms": [
+    "meiosis"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0051321",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:synapsis",
+   "label": "Sinapsis de homólogos",
+   "level": "proceso",
+   "terms": [
+    "aparean",
+    "sinapsis"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0007129",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:homolog_segregation",
+   "label": "Segregación de homólogos",
+   "level": "proceso",
+   "terms": [
+    "separan los homólogos"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0045143",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:sister_segregation",
+   "label": "Segregación de cromátidas hermanas",
+   "level": "proceso",
+   "terms": [
+    "separan las cromátidas"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0045144",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:fertilization",
+   "label": "Fecundación",
+   "level": "proceso",
+   "terms": [
+    "fecundación"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0009566",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:germ_cell_migration",
+   "label": "Migración de células germinales",
+   "level": "proceso",
+   "terms": [
+    "migran",
+    "migración"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0008354",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:apoptosis",
+   "label": "Apoptosis",
+   "level": "proceso",
+   "terms": [
+    "apoptosis"
+   ],
+   "xrefs": [
+    {
+     "db": "GO",
+     "id": "GO:0006915",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "8bm:folding",
+   "label": "Plegamiento embrionario",
+   "level": "proceso",
+   "terms": [
+    "plegamiento"
+   ]
+  }
+ ]
+}

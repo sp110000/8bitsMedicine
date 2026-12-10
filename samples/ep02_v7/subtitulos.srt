@@ -1,0 +1,55 @@
+1
+00:00:00,600 --> 00:00:05,402
+Según la teoría cromosómica de la herencia, los genes se encuentran en los cromosomas.
+
+2
+00:00:05,682 --> 00:00:07,643
+Entremos en un espermatocito.
+
+3
+00:00:09,006 --> 00:00:13,285
+En el núcleo, el ADN forma la cromatina, que se condensa en cromosomas.
+
+4
+00:00:14,647 --> 00:00:16,325
+Cada gen ocupa un locus.
+
+5
+00:00:16,605 --> 00:00:22,186
+Los homólogos, uno materno y otro paterno, portan los mismos genes, a veces con alelos distintos.
+
+6
+00:00:23,549 --> 00:00:25,930
+En la fase S, el ADN se replica:
+
+7
+00:00:26,210 --> 00:00:29,313
+cada cromosoma tiene ahora dos cromátidas hermanas.
+
+8
+00:00:29,593 --> 00:00:31,770
+El número de cromosomas no cambia;
+
+9
+00:00:32,050 --> 00:00:33,442
+el ADN se duplica.
+
+10
+00:00:34,804 --> 00:00:38,254
+En la meiosis uno, los homólogos se aparean y se separan.
+
+11
+00:00:39,617 --> 00:00:42,818
+En la meiosis dos se separan las cromátidas hermanas:
+
+12
+00:00:43,098 --> 00:00:44,663
+cuatro células haploides.
+
+13
+00:00:46,026 --> 00:00:51,333
+La fecundación une un gameto materno y otro paterno, y restablece la dotación diploide:
+
+14
+00:00:51,613 --> 00:00:53,943
+cuarenta y seis cromosomas en humanos.

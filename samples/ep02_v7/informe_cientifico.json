@@ -1,0 +1,170 @@
+{
+ "trace": [
+  {
+   "beat": "teoria",
+   "sentence": "Según la teoría cromosómica de la herencia, los genes se encuentran en los cromosomas.",
+   "claims": [
+    "c1"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "teoria",
+   "sentence": "Entremos en un espermatocito.",
+   "claims": [
+    "c1"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "nucleo",
+   "sentence": "En el núcleo, el ADN forma la cromatina, que se condensa en cromosomas.",
+   "claims": [
+    "c2"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "homologos",
+   "sentence": "Cada gen ocupa un locus.",
+   "claims": [
+    "c3"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "homologos",
+   "sentence": "Los homólogos, uno materno y otro paterno, portan los mismos genes, a veces con alelos distintos.",
+   "claims": [
+    "c3"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "replicacion",
+   "sentence": "En la fase S, el ADN se replica:",
+   "claims": [
+    "c4"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "replicacion",
+   "sentence": "cada cromosoma tiene ahora dos cromátidas hermanas.",
+   "claims": [
+    "c4"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "replicacion",
+   "sentence": "El número de cromosomas no cambia;",
+   "claims": [
+    "c4"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "replicacion",
+   "sentence": "el ADN se duplica.",
+   "claims": [
+    "c4"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "meiosis1",
+   "sentence": "En la meiosis uno, los homólogos se aparean y se separan.",
+   "claims": [
+    "c5"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "meiosis2",
+   "sentence": "En la meiosis dos se separan las cromátidas hermanas:",
+   "claims": [
+    "c6"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "meiosis2",
+   "sentence": "cuatro células haploides.",
+   "claims": [
+    "c6"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "fecundacion",
+   "sentence": "La fecundación une un gameto materno y otro paterno, y restablece la dotación diploide:",
+   "claims": [
+    "c7"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  },
+  {
+   "beat": "fecundacion",
+   "sentence": "cuarenta y seis cromosomas en humanos.",
+   "claims": [
+    "c7"
+   ],
+   "evidence": [
+    "consenso"
+   ]
+  }
+ ],
+ "flags": [
+  {
+   "level": "aviso",
+   "where": "thompson",
+   "msg": "referencia pendiente de verificación humana (posible cita de memoria)"
+  },
+  {
+   "level": "aviso",
+   "where": "alberts",
+   "msg": "referencia pendiente de verificación humana (posible cita de memoria)"
+  },
+  {
+   "level": "aviso",
+   "where": "langman",
+   "msg": "referencia pendiente de verificación humana (posible cita de memoria)"
+  },
+  {
+   "level": "aviso",
+   "where": "moore",
+   "msg": "referencia pendiente de verificación humana (posible cita de memoria)"
+  }
+ ],
+ "errors": 0,
+ "warnings": 4,
+ "medical_approval": false,
+ "note": "Superar estas comprobaciones NO equivale a aprobación científica: la decide el médico responsable."
+}

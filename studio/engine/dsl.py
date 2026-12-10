@@ -18,8 +18,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VERSION = "0.1"
-SUPPORTED = {"0.1"}
+VERSION = "2.0"
+SUPPORTED = {"0.1", "2.0"}
+LIMITS = {"scenes": 40, "structures": 60, "labels": 60, "events": 80, "bytes": 2_000_000, "duration": 600}
 
 _TIME = {"oneOf": [
     {"type": "number"},
@@ -45,7 +46,7 @@ SCHEMA = {
         "science": {"type": "object", "properties": {
             "objective": {"type": "string"}, "audience": {"type": "string"}, "mechanism": {"type": "string"},
             "claims": {"type": "array", "items": {"type": "object", "required": ["text", "evidence"], "properties": {
-                "text": {"type": "string"}, "evidence": {"enum": ["humano", "primate", "animal", "consenso", "hipótesis"]},
+                "text": {"type": "string"}, "evidence": {"enum": ["humano", "primate", "animal", "experimental", "consenso", "hipótesis"]},
                 "refs": {"type": "array", "items": {"type": "string"}}}}},
             "simplifications": {"type": "array", "items": {"type": "string"}},
             "references": {"type": "array", "items": {"type": "object", "required": ["id", "cite"]}},
@@ -58,7 +59,8 @@ SCHEMA = {
             "notes": {"type": "array"}}},
         "output": {"type": "object", "properties": {
             "duration": {"type": "number", "minimum": 5, "maximum": 600}, "fps": {"type": "integer"},
-            "pixel_scale": {"type": "integer", "minimum": 1, "maximum": 8}}},
+            "pixel_scale": {"type": "integer", "minimum": 1, "maximum": 8},
+            "internal": {"enum": [[270, 480], [360, 640], [540, 960]]}}},
         "narration": {"type": "object", "properties": {
             "voice": {"type": "string"}, "speed": {"type": "number", "minimum": 0.7, "maximum": 1.3},
             "max_speed": {"type": "number", "minimum": 0.8, "maximum": 1.3},
@@ -92,7 +94,9 @@ SCHEMA = {
                 "bind_to": {"type": "string"}}}},
             "labels": {"type": "array", "items": {"type": "object", "required": ["text", "anchor"], "properties": {
                 "text": {"type": "string", "maxLength": 40}, "anchor": _REF, "at": _TIME, "until": _TIME,
-                "side": {"enum": ["left", "right", "up", "down"]}, "style": {"enum": ["name", "evidence", "process", "alert"]}}}},
+                "text_from": {"type": "string", "pattern": "^[A-Za-z0-9_]+\\.[a-z_]+$"}, "entity": {"type": "string"},
+                "side": {"enum": ["left", "right", "up", "down"]}, "style": {"enum": ["name", "evidence", "process", "alert", "readout"]}}}},
+            "camera_drift": {"type": "number", "minimum": 0, "maximum": 0.3},
         }}},
     },
 }
@@ -104,9 +108,51 @@ class BioSceneError(ValueError):
     pass
 
 
+def migrate(doc: dict) -> dict:
+    """Compatibilidad: convierte documentos 0.1 a 2.0 (superset; sin pérdida)."""
+    if str(doc.get("bioscene")) == "0.1":
+        doc = json.loads(json.dumps(doc)); doc["bioscene"] = "2.0"
+        doc.setdefault("output", {}).setdefault("internal", [360, 640])
+        doc.setdefault("meta", {})["migrated_from"] = "0.1"
+    return doc
+
+
+def _limits(doc):
+    p = []
+    try:
+        size = len(json.dumps(doc, ensure_ascii=False).encode())
+    except (TypeError, ValueError):
+        return ["el documento no es JSON serializable"]
+    if size > LIMITS["bytes"]:
+        p.append(f"documento demasiado grande ({size} bytes > {LIMITS['bytes']})")
+    sc = doc.get("scenes", []) if isinstance(doc.get("scenes"), list) else []
+    if len(sc) > LIMITS["scenes"]:
+        p.append(f"demasiadas escenas ({len(sc)} > {LIMITS['scenes']})")
+    for s in sc:
+        if isinstance(s, dict):
+            for k in ("labels", "events"):
+                if len(s.get(k, [])) > LIMITS[k]:
+                    p.append(f"escena {s.get('id')}: demasiados {k}")
+    def walk(o, path="", depth=0):  # sin rutas de archivo ni claves ejecutables
+        if depth > 40:
+            p.append("anidamiento excesivo"); return
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("image", "file", "path_file", "exec", "command", "script", "__import__"):
+                    p.append(f"{path}/{k}: clave no permitida en BioScene (no se aceptan archivos ni código)")
+                walk(v, f"{path}/{k}", depth + 1)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}/{i}", depth + 1)
+    walk(doc)
+    return p
+
+
 def validate(doc: dict) -> list[str]:
     """Devuelve la lista de problemas (vacía si el documento es válido)."""
-    problems = []
+    problems = _limits(doc)
+    if problems:
+        return problems
     v = str(doc.get("bioscene", ""))
     if v not in SUPPORTED:
         problems.append(f"versión BioScene '{v}' no soportada (soportadas: {sorted(SUPPORTED)})")
@@ -151,7 +197,7 @@ def validate(doc: dict) -> list[str]:
 
 
 def load(path) -> dict:
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    doc = migrate(json.loads(Path(path).read_text(encoding="utf-8")))
     probs = validate(doc)
     if probs:
         raise BioSceneError("BioScene inválido:\n  - " + "\n  - ".join(probs))

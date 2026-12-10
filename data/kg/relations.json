@@ -1,0 +1,188 @@
+{
+ "version": "1.0",
+ "predicates": [
+  "part_of",
+  "contains",
+  "located_in",
+  "derives_from",
+  "develops_into",
+  "is_a",
+  "interacts_with",
+  "transports",
+  "transforms_into",
+  "precedes",
+  "causes",
+  "regulates",
+  "alters",
+  "homolog_of",
+  "copy_of",
+  "participates_in"
+ ],
+ "relations": [
+  {
+   "s": "8bm:pgc",
+   "p": "develops_into",
+   "o": "8bm:oogonium"
+  },
+  {
+   "s": "8bm:pgc",
+   "p": "develops_into",
+   "o": "8bm:spermatogonium"
+  },
+  {
+   "s": "8bm:spermatogonium",
+   "p": "develops_into",
+   "o": "8bm:spermatocyte"
+  },
+  {
+   "s": "8bm:spermatocyte",
+   "p": "develops_into",
+   "o": "8bm:spermatid"
+  },
+  {
+   "s": "8bm:spermatid",
+   "p": "develops_into",
+   "o": "8bm:sperm"
+  },
+  {
+   "s": "8bm:oogonium",
+   "p": "develops_into",
+   "o": "8bm:oocyte"
+  },
+  {
+   "s": "8bm:sperm",
+   "p": "is_a",
+   "o": "8bm:gamete"
+  },
+  {
+   "s": "8bm:oocyte",
+   "p": "is_a",
+   "o": "8bm:gamete"
+  },
+  {
+   "s": "8bm:fertilization",
+   "p": "causes",
+   "o": "8bm:zygote"
+  },
+  {
+   "s": "8bm:pgc",
+   "p": "located_in",
+   "o": "8bm:yolk_sac"
+  },
+  {
+   "s": "8bm:pgc",
+   "p": "participates_in",
+   "o": "8bm:germ_cell_migration"
+  },
+  {
+   "s": "8bm:germ_cell_migration",
+   "p": "located_in",
+   "o": "8bm:dorsal_mesentery"
+  },
+  {
+   "s": "8bm:hindgut",
+   "p": "derives_from",
+   "o": "8bm:yolk_sac"
+  },
+  {
+   "s": "8bm:gonadal_ridge",
+   "p": "located_in",
+   "o": "8bm:mesonephros"
+  },
+  {
+   "s": "8bm:scf",
+   "p": "interacts_with",
+   "o": "8bm:kit"
+  },
+  {
+   "s": "8bm:kit",
+   "p": "part_of",
+   "o": "8bm:pgc"
+  },
+  {
+   "s": "8bm:gene",
+   "p": "located_in",
+   "o": "8bm:chromosome"
+  },
+  {
+   "s": "8bm:locus",
+   "p": "part_of",
+   "o": "8bm:chromosome"
+  },
+  {
+   "s": "8bm:allele",
+   "p": "is_a",
+   "o": "8bm:gene"
+  },
+  {
+   "s": "8bm:chromosome",
+   "p": "contains",
+   "o": "8bm:dna"
+  },
+  {
+   "s": "8bm:chromosome",
+   "p": "contains",
+   "o": "8bm:centromere"
+  },
+  {
+   "s": "8bm:sister_chromatids",
+   "p": "copy_of",
+   "o": "8bm:chromosome"
+  },
+  {
+   "s": "8bm:homologous_chromosomes",
+   "p": "homolog_of",
+   "o": "8bm:homologous_chromosomes"
+  },
+  {
+   "s": "8bm:dna_replication",
+   "p": "precedes",
+   "o": "8bm:meiosis"
+  },
+  {
+   "s": "8bm:synapsis",
+   "p": "precedes",
+   "o": "8bm:homolog_segregation"
+  },
+  {
+   "s": "8bm:homolog_segregation",
+   "p": "precedes",
+   "o": "8bm:sister_segregation"
+  },
+  {
+   "s": "8bm:sister_segregation",
+   "p": "precedes",
+   "o": "8bm:fertilization"
+  },
+  {
+   "s": "8bm:seminiferous_tubule",
+   "p": "contains",
+   "o": "8bm:sertoli"
+  },
+  {
+   "s": "8bm:seminiferous_tubule",
+   "p": "contains",
+   "o": "8bm:spermatocyte"
+  },
+  {
+   "s": "8bm:spindle",
+   "p": "interacts_with",
+   "o": "8bm:centromere"
+  },
+  {
+   "s": "8bm:centrosome",
+   "p": "part_of",
+   "o": "8bm:spindle"
+  },
+  {
+   "s": "8bm:folding",
+   "p": "transforms_into",
+   "o": "8bm:hindgut"
+  },
+  {
+   "s": "8bm:apoptosis",
+   "p": "regulates",
+   "o": "8bm:pgc"
+  }
+ ]
+}

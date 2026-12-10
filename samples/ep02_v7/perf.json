@@ -1,0 +1,11 @@
+{
+  "frames": 1800,
+  "workers": 4,
+  "wall_seconds": 44.1,
+  "fps_effective": 40.78,
+  "cpu_seconds_render": 146.9,
+  "max_rss_mb_per_worker": 96.5,
+  "file_mb": 31.84,
+  "resumed_chunks": 0,
+  "audio_seconds": 0.0
+}

@@ -1,0 +1,72 @@
+{
+ "version": "1.0",
+ "subject": {
+  "id": "embriologia",
+  "name": "Embriología",
+  "accent": "#ffb48a",
+  "icon": "embryo"
+ },
+ "note": "Sólo episodios existentes. El temario oficial de 60 episodios se importa con POST /api/curriculum/import o `python -m studio curriculum-import`; no se inventan episodios ni se cambia la numeración.",
+ "units": [
+  {
+   "id": "U1",
+   "name": "Gametogénesis",
+   "topics": [
+    {
+     "id": "U1.T1",
+     "name": "Células germinales y herencia",
+     "episodes": [
+      {
+       "number": 1,
+       "title": "Células germinales primordiales",
+       "unit": "U1",
+       "objectives": [
+        "Origen epiblástico de las CGP",
+        "Migración al saco vitelino y crestas gonadales",
+        "Destino: ovogonias/espermatogonias",
+        "Correlación clínica"
+       ],
+       "prerequisites": [],
+       "refs": [
+        "langman",
+        "moore"
+       ],
+       "bioscene": "projects/embriologia_ep01_cgp.bioscene.json",
+       "mkr": null,
+       "review_state": "pendiente",
+       "production_state": "producido",
+       "version": "0.1→2.0"
+      },
+      {
+       "number": 2,
+       "title": "Teoría cromosómica de la herencia",
+       "unit": "U1",
+       "objectives": [
+        "Los cromosomas portan la información hereditaria",
+        "Genes en loci",
+        "Homólogos materno/paterno",
+        "Segregación meiótica",
+        "Fecundación restablece la diploidía",
+        "Homólogos ≠ cromátidas hermanas; nº de cromosomas ≠ cantidad de ADN"
+       ],
+       "prerequisites": [
+        1
+       ],
+       "refs": [
+        "thompson",
+        "alberts",
+        "langman",
+        "moore"
+       ],
+       "bioscene": "projects/embriologia_ep02_teoria_cromosomica.bioscene.json",
+       "mkr": "projects/mkr/embriologia_ep02_teoria_cromosomica.mkr.json",
+       "review_state": "pendiente",
+       "production_state": "producido",
+       "version": "2.0"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1279 @@
+{
+  "bioscene": "2.0",
+  "meta": {
+    "series": "embriologia",
+    "unit": "U1 · GAMETOGÉNESIS",
+    "episode": 2,
+    "topic": "Teoría cromosómica de la herencia",
+    "title": "Embriología · U1 Gametogénesis · EP 02 — Teoría cromosómica de la herencia",
+    "lang": "es",
+    "compiled_from": "MKR 1.0",
+    "version": "1.0.0"
+  },
+  "cta": "Sigue a @8bitsMedicine · EP 03",
+  "science": {
+    "objective": "Reconocer los cromosomas como portadores de los genes; Diferenciar cromosomas homólogos de cromátidas hermanas; Distinguir número de cromosomas (n) de cantidad de ADN (c); Explicar la segregación en meiosis I y II; Explicar cómo la fecundación restablece la diploidía",
+    "audience": "Estudiantes universitarios de Medicina",
+    "mechanism": "contexto tisular → cromatina → cromosomas → homólogos con loci → 2 cromátidas hermanas; ADN 4c → homólogos separados → cuatro espermátidas haploides → cigoto 2n",
+    "claims": [
+      {
+        "text": "La teoría cromosómica de la herencia (Sutton y Boveri, confirmada experimentalmente por Morgan) sitúa los genes en los cromosomas.",
+        "evidence": "consenso",
+        "refs": [
+          "thompson"
+        ]
+      },
+      {
+        "text": "El ADN nuclear se organiza en cromatina, que se condensa en cromosomas visibles durante la división.",
+        "evidence": "consenso",
+        "refs": [
+          "alberts"
+        ]
+      },
+      {
+        "text": "Cada gen ocupa un locus; los homólogos (uno de origen materno y otro paterno) tienen los mismos loci y pueden portar alelos distintos.",
+        "evidence": "consenso",
+        "refs": [
+          "thompson"
+        ]
+      },
+      {
+        "text": "En la fase S cada cromosoma se replica y queda formado por dos cromátidas hermanas unidas por el centrómero: el número de cromosomas no cambia y la cantidad de ADN pasa de 2c a 4c.",
+        "evidence": "consenso",
+        "refs": [
+          "alberts",
+          "langman"
+        ]
+      },
+      {
+        "text": "En la meiosis I los homólogos se aparean y segregan a células distintas, que quedan con n cromosomas (cada uno con dos cromátidas).",
+        "evidence": "consenso",
+        "refs": [
+          "langman",
+          "alberts"
+        ]
+      },
+      {
+        "text": "En la meiosis II se separan las cromátidas hermanas; en el varón un espermatocito primario origina cuatro espermátidas haploides.",
+        "evidence": "consenso",
+        "refs": [
+          "langman",
+          "moore"
+        ]
+      },
+      {
+        "text": "La fecundación une un gameto haploide materno y uno paterno y restablece el número diploide (46 en humanos).",
+        "evidence": "consenso",
+        "refs": [
+          "langman",
+          "moore"
+        ]
+      }
+    ],
+    "simplifications": [
+      "Modelo con 2n = 4 (dos pares de homólogos); en humanos 2n = 46 (se indica en pantalla al final).",
+      "Colores didácticos: rosa = materno, azul = paterno; bandas de color = loci génicos con alelos; bandeo esquemático.",
+      "NO se representa el entrecruzamiento (recombinación) de la profase I ni la sinapsis con complejo sinaptonémico: concepto omitido por tiempo; se propone para el EP03. Requiere visto bueno del responsable médico.",
+      "La meiosis masculina (días a semanas) se comprime en segundos; las fases están simplificadas (sin leptoteno-diacinesis).",
+      "El ovocito aparece detenido en metafase II con el primer corpúsculo polar; la ovogénesis completa no se explica en este episodio.",
+      "Los cromosomas del ovocito y del espermatozoide de la fecundación son ilustrativos: no representan la descendencia del espermatocito mostrado."
+    ],
+    "references": [
+      {
+        "id": "thompson",
+        "cite": "Nussbaum RL, McInnes RR, Willard HF. Thompson & Thompson Genetics in Medicine. 8.ª ed. Elsevier; 2016.",
+        "type": "libro",
+        "year": 2016,
+        "verify": true
+      },
+      {
+        "id": "alberts",
+        "cite": "Alberts B, Johnson A, Lewis J, et al. Molecular Biology of the Cell. 6.ª ed. Garland Science; 2015.",
+        "type": "libro",
+        "year": 2015,
+        "verify": true
+      },
+      {
+        "id": "langman",
+        "cite": "Sadler TW. Langman's Medical Embryology. 14.ª ed. Wolters Kluwer; 2019. Cap. 2 (gametogénesis).",
+        "type": "libro",
+        "year": 2019,
+        "verify": true
+      },
+      {
+        "id": "moore",
+        "cite": "Moore KL, Persaud TVN, Torchia MG. The Developing Human. 11.ª ed. Elsevier; 2020. Caps. 1–2.",
+        "type": "libro",
+        "year": 2020,
+        "verify": true
+      }
+    ],
+    "uncertainties": []
+  },
+  "review": {
+    "status": "pendiente",
+    "approved_by": null,
+    "date": null
+  },
+  "output": {
+    "duration": 60,
+    "fps": 30,
+    "internal": [
+      360,
+      640
+    ]
+  },
+  "narration": {
+    "voice": "kokoro:em_alex",
+    "speed": 1.0,
+    "max_speed": 1.12,
+    "align": "auto"
+  },
+  "worlds": {
+    "tubulo_seminifero": {
+      "background": {
+        "particles": 60
+      },
+      "structures": [
+        {
+          "id": "tub",
+          "type": "seminiferous_tubule",
+          "x": 180,
+          "y": 290,
+          "r": 118
+        }
+      ]
+    },
+    "celula_meiotica": {
+      "background": {
+        "particles": 50
+      },
+      "structures": [
+        {
+          "id": "cell",
+          "type": "meiotic_cell",
+          "x": 180,
+          "y": 288,
+          "stage": 0.0
+        }
+      ]
+    },
+    "par_homologos": {
+      "background": {
+        "particles": 70
+      },
+      "structures": [
+        {
+          "id": "hp",
+          "type": "homolog_pair",
+          "x": 180,
+          "y": 286,
+          "scale": 1.0,
+          "rep": 0.0
+        }
+      ]
+    },
+    "fecundacion": {
+      "background": {
+        "particles": 80
+      },
+      "structures": [
+        {
+          "id": "fz",
+          "type": "fertilization",
+          "x": 180,
+          "y": 290,
+          "stage": 0.0
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "teoria",
+      "world": "tubulo_seminifero",
+      "narration": "Según la teoría cromosómica de la herencia, los genes se encuentran en los cromosomas. Entremos en un espermatocito.",
+      "hud": {
+        "stage": "Testículo adulto",
+        "scale": "Tejido"
+      },
+      "labels": [
+        {
+          "text": "Túbulo seminífero",
+          "anchor": "tub.basement",
+          "at": 0.6,
+          "until": {
+            "sentence": 1
+          },
+          "side": "right"
+        },
+        {
+          "text": "Espermatogonias",
+          "anchor": "tub.spermatogonia",
+          "at": 1.6,
+          "until": {
+            "sentence": 1
+          },
+          "side": "left"
+        },
+        {
+          "text": "Espermatocito",
+          "anchor": "tub.spermatocyte",
+          "at": {
+            "word": "espermatocito"
+          },
+          "until": "end",
+          "side": "right",
+          "style": "process"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "tub.spermatocyte",
+          "radius": 20,
+          "at": {
+            "word": "espermatocito"
+          },
+          "until": "end"
+        }
+      ],
+      "camera_drift": 0.07,
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 290,
+          "zoom": 1.0
+        },
+        {
+          "at": {
+            "sentence": 0,
+            "offset": 0.6
+          },
+          "target": "tub.spermatocyte",
+          "zoom": 1.8399999999999999
+        },
+        {
+          "at": {
+            "word": "espermatocito"
+          },
+          "target": "tub.spermatocyte",
+          "zoom": 2.3
+        },
+        {
+          "at": {
+            "pct": 0.86
+          },
+          "target": "tub.spermatocyte",
+          "zoom": 3.312
+        },
+        {
+          "at": "end",
+          "target": "tub.spermatocyte",
+          "zoom": 5.52
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "id": "nucleo",
+      "world": "celula_meiotica",
+      "narration": "En el núcleo, el ADN forma la cromatina, que se condensa en cromosomas.",
+      "hud": {
+        "stage": "Espermatocito · interfase",
+        "scale": "Célula"
+      },
+      "animate": [
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 0,
+          "to": 1,
+          "start": {
+            "word": "condensa"
+          },
+          "end": "end",
+          "ease": "inout"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Núcleo",
+          "anchor": "cell.nucleus",
+          "at": {
+            "word": "nucleo"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "right",
+          "style": "name",
+          "entity": "8bm:nucleus"
+        },
+        {
+          "text": "ADN",
+          "anchor": "cell.B_m",
+          "at": {
+            "word": "adn"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "left",
+          "style": "name",
+          "entity": "8bm:dna"
+        },
+        {
+          "text": "Cromatina",
+          "anchor": "cell.nucleus",
+          "at": {
+            "word": "cromatina"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "right",
+          "style": "name",
+          "entity": "8bm:chromatin"
+        },
+        {
+          "text": " ",
+          "text_from": "cell.counter",
+          "anchor": "cell.center",
+          "at": {
+            "word": "cromosomas"
+          },
+          "until": "end",
+          "side": "down",
+          "style": "readout"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "cell.nucleus",
+          "radius": 30,
+          "at": {
+            "word": "nucleo"
+          },
+          "until": {
+            "word": "nucleo",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        },
+        {
+          "target": "cell.B_m",
+          "radius": 30,
+          "at": {
+            "word": "adn"
+          },
+          "until": {
+            "word": "adn",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        },
+        {
+          "target": "cell.nucleus",
+          "radius": 30,
+          "at": {
+            "word": "cromatina"
+          },
+          "until": {
+            "word": "cromatina",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        }
+      ],
+      "camera_drift": 0.07,
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 288,
+          "zoom": 1.6
+        },
+        {
+          "at": {
+            "sentence": 0,
+            "offset": 0.6
+          },
+          "target": "cell.nucleus",
+          "zoom": 1.8399999999999999
+        },
+        {
+          "at": {
+            "word": "condensa"
+          },
+          "target": "cell.center",
+          "zoom": 3.2
+        },
+        {
+          "at": {
+            "pct": 0.86
+          },
+          "target": "cell.A_m",
+          "zoom": 4.608
+        },
+        {
+          "at": "end",
+          "target": "cell.A_m",
+          "zoom": 7.68
+        }
+      ],
+      "transition": {
+        "type": "dither",
+        "duration": 0.5
+      }
+    },
+    {
+      "id": "homologos",
+      "world": "par_homologos",
+      "narration": "Cada gen ocupa un locus. Los homólogos, uno materno y otro paterno, portan los mismos genes, a veces con alelos distintos.",
+      "hud": {
+        "stage": "Primer plano",
+        "scale": "Cromosoma"
+      },
+      "labels": [
+        {
+          "text": "Gen",
+          "anchor": "hp.locus2_m",
+          "at": {
+            "word": "gen"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "left",
+          "style": "name",
+          "entity": "8bm:gene"
+        },
+        {
+          "text": "Locus",
+          "anchor": "hp.locus_m",
+          "at": {
+            "word": "locus"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "left",
+          "style": "name",
+          "entity": "8bm:locus"
+        },
+        {
+          "text": "Alelo",
+          "anchor": "hp.locus2_p",
+          "at": {
+            "word": "alelos"
+          },
+          "until": {
+            "sentence": 1,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "right",
+          "style": "name",
+          "entity": "8bm:allele"
+        },
+        {
+          "text": "Materno",
+          "anchor": "hp.maternal",
+          "at": {
+            "word": "materno"
+          },
+          "until": "end",
+          "side": "left"
+        },
+        {
+          "text": "Paterno",
+          "anchor": "hp.paternal",
+          "at": {
+            "word": "paterno"
+          },
+          "until": "end",
+          "side": "right"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "hp.locus2_m",
+          "radius": 14,
+          "at": {
+            "word": "locus"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end"
+          }
+        },
+        {
+          "target": "hp.locus2_p",
+          "radius": 14,
+          "at": {
+            "word": "alelos"
+          },
+          "until": "end"
+        },
+        {
+          "target": "hp.locus2_m",
+          "radius": 30,
+          "at": {
+            "word": "gen"
+          },
+          "until": {
+            "word": "gen",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        },
+        {
+          "target": "hp.locus_m",
+          "radius": 30,
+          "at": {
+            "word": "locus"
+          },
+          "until": {
+            "word": "locus",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        },
+        {
+          "target": "hp.locus2_p",
+          "radius": 30,
+          "at": {
+            "word": "alelos"
+          },
+          "until": {
+            "word": "alelos",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        }
+      ],
+      "camera_drift": 0.07,
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 286,
+          "zoom": 1.0
+        },
+        {
+          "at": {
+            "sentence": 0,
+            "offset": 0.6
+          },
+          "target": "hp.maternal",
+          "zoom": 1.8399999999999999
+        },
+        {
+          "at": {
+            "word": "locus"
+          },
+          "target": "hp.locus2_m",
+          "zoom": 2.3
+        },
+        {
+          "at": {
+            "word": "alelos"
+          },
+          "target": "hp.locus2_p",
+          "zoom": 2.3
+        },
+        {
+          "target": "hp.locus2_p",
+          "zoom": 2.415,
+          "at": "end"
+        }
+      ],
+      "transition": {
+        "type": "dither",
+        "duration": 0.5
+      }
+    },
+    {
+      "id": "replicacion",
+      "world": "par_homologos",
+      "narration": "En la fase S, el ADN se replica: cada cromosoma tiene ahora dos cromátidas hermanas. El número de cromosomas no cambia; el ADN se duplica.",
+      "hud": {
+        "stage": "Fase S",
+        "scale": "Cromosoma"
+      },
+      "animate": [
+        {
+          "structure": "hp",
+          "param": "rep",
+          "from": 0,
+          "to": 1,
+          "start": {
+            "word": "replica"
+          },
+          "end": {
+            "sentence": 1,
+            "edge": "end"
+          },
+          "ease": "inout"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Cromátidas hermanas",
+          "anchor": "hp.sisters_m",
+          "at": {
+            "word": "cromatidas"
+          },
+          "until": {
+            "sentence": 1,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "left",
+          "style": "name",
+          "entity": "8bm:sister_chromatids"
+        },
+        {
+          "text": " ",
+          "text_from": "hp.counter",
+          "anchor": "hp.paternal",
+          "at": {
+            "word": "numero"
+          },
+          "until": "end",
+          "side": "down",
+          "style": "readout"
+        },
+        {
+          "text": "Centrómero",
+          "anchor": "hp.centromere_m",
+          "at": {
+            "word": "hermanas",
+            "offset": 0.5
+          },
+          "until": "end",
+          "side": "left"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "hp.sisters_m",
+          "radius": 30,
+          "at": {
+            "word": "cromatidas"
+          },
+          "until": {
+            "word": "cromatidas",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        }
+      ],
+      "camera_drift": 0.07,
+      "camera": [
+        {
+          "target": "hp.locus2_p",
+          "zoom": 2.3,
+          "at": 0
+        },
+        {
+          "at": {
+            "word": "replica"
+          },
+          "target": "hp.paternal",
+          "zoom": 2.0
+        },
+        {
+          "at": {
+            "sentence": 1,
+            "edge": "end"
+          },
+          "target": "hp.paternal",
+          "zoom": 2.08
+        },
+        {
+          "target": "hp.paternal",
+          "zoom": 2.184,
+          "at": "end"
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "id": "meiosis1",
+      "world": "celula_meiotica",
+      "narration": "En la meiosis uno, los homólogos se aparean y se separan.",
+      "hud": {
+        "stage": "Meiosis I",
+        "scale": "Célula"
+      },
+      "animate": [
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 1,
+          "to": 2,
+          "start": 0,
+          "end": 1.0,
+          "ease": "inout"
+        },
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 2,
+          "to": 3,
+          "start": 1.0,
+          "end": {
+            "word": "aparean",
+            "offset": 0.5
+          },
+          "ease": "inout"
+        },
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 3,
+          "to": 4,
+          "start": {
+            "word": "aparean",
+            "offset": 0.5
+          },
+          "end": {
+            "word": "separan"
+          },
+          "ease": "inout"
+        },
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 4,
+          "to": 6,
+          "start": {
+            "word": "separan"
+          },
+          "end": "end",
+          "ease": "inout"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Cromosomas homólogos",
+          "anchor": "cell.pair_A",
+          "at": {
+            "word": "homologos"
+          },
+          "until": {
+            "sentence": 0,
+            "edge": "end",
+            "offset": 1.4
+          },
+          "side": "right",
+          "style": "name",
+          "entity": "8bm:homologous_chromosomes"
+        },
+        {
+          "text": " ",
+          "text_from": "cell.counter",
+          "anchor": "cell.center",
+          "at": 0.3,
+          "until": "end",
+          "side": "down",
+          "style": "readout"
+        },
+        {
+          "text": " ",
+          "text_from": "cell.phase",
+          "anchor": "cell.center",
+          "at": 0.3,
+          "until": "end",
+          "side": "up",
+          "style": "readout"
+        }
+      ],
+      "spotlights": [
+        {
+          "target": "cell.pair_A",
+          "radius": 30,
+          "at": {
+            "word": "homologos"
+          },
+          "until": {
+            "word": "homologos",
+            "offset": 1.6
+          },
+          "strength": 0.45
+        }
+      ],
+      "camera_drift": 0.07,
+      "set": {
+        "cell": {
+          "stage": 1.0
+        }
+      },
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 288,
+          "zoom": 2.4
+        },
+        {
+          "at": {
+            "sentence": 0,
+            "offset": 0.6
+          },
+          "target": "cell.center",
+          "zoom": 1.8399999999999999
+        },
+        {
+          "at": 0,
+          "target": "cell.center",
+          "zoom": 2.8
+        },
+        {
+          "at": 1.0,
+          "target": "cell.center",
+          "zoom": 2.912
+        },
+        {
+          "at": 1.0,
+          "target": "cell.center",
+          "zoom": 2.9
+        },
+        {
+          "at": {
+            "word": "aparean",
+            "offset": 0.5
+          },
+          "target": "cell.center",
+          "zoom": 2.7
+        },
+        {
+          "at": {
+            "word": "separan"
+          },
+          "target": "cell.center",
+          "zoom": 2.8080000000000003
+        },
+        {
+          "at": {
+            "word": "separan"
+          },
+          "target": "cell.center",
+          "zoom": 2.05
+        },
+        {
+          "at": "end",
+          "target": "cell.center",
+          "zoom": 2.1319999999999997
+        },
+        {
+          "target": "cell.center",
+          "zoom": 2.2386,
+          "at": "end"
+        }
+      ],
+      "transition": {
+        "type": "iris",
+        "duration": 0.7
+      }
+    },
+    {
+      "id": "meiosis2",
+      "world": "celula_meiotica",
+      "narration": "En la meiosis dos se separan las cromátidas hermanas: cuatro células haploides.",
+      "hud": {
+        "stage": "Meiosis II",
+        "scale": "Célula"
+      },
+      "animate": [
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 6,
+          "to": 7,
+          "start": 0,
+          "end": {
+            "word": "separan"
+          },
+          "ease": "inout"
+        },
+        {
+          "structure": "cell",
+          "param": "stage",
+          "from": 7,
+          "to": 9,
+          "start": {
+            "word": "separan"
+          },
+          "end": "end",
+          "ease": "inout"
+        }
+      ],
+      "labels": [
+        {
+          "text": " ",
+          "text_from": "cell.counter",
+          "anchor": "cell.center",
+          "at": 0.3,
+          "until": "end",
+          "side": "down",
+          "style": "readout"
+        },
+        {
+          "text": " ",
+          "text_from": "cell.phase",
+          "anchor": "cell.center",
+          "at": 0.3,
+          "until": "end",
+          "side": "up",
+          "style": "readout"
+        }
+      ],
+      "camera_drift": 0.07,
+      "camera": [
+        {
+          "target": "cell.center",
+          "zoom": 2.1319999999999997,
+          "at": 0
+        },
+        {
+          "at": 0,
+          "target": "cell.center",
+          "zoom": 2.0
+        },
+        {
+          "at": {
+            "word": "separan"
+          },
+          "target": "cell.center",
+          "zoom": 2.08
+        },
+        {
+          "at": {
+            "word": "separan"
+          },
+          "target": "cell.center",
+          "zoom": 1.95
+        },
+        {
+          "at": "end",
+          "target": "cell.center",
+          "zoom": 2.028
+        },
+        {
+          "target": "cell.center",
+          "zoom": 2.1294,
+          "at": "end"
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "id": "fecundacion",
+      "world": "fecundacion",
+      "narration": "La fecundación une un gameto materno y otro paterno, y restablece la dotación diploide: cuarenta y seis cromosomas en humanos.",
+      "hud": {
+        "stage": "Fecundación",
+        "scale": "Célula"
+      },
+      "animate": [
+        {
+          "structure": "fz",
+          "param": "stage",
+          "from": 0,
+          "to": 1,
+          "start": 0,
+          "end": {
+            "word": "une"
+          },
+          "ease": "inout"
+        },
+        {
+          "structure": "fz",
+          "param": "stage",
+          "from": 1,
+          "to": 2,
+          "start": {
+            "word": "une"
+          },
+          "end": {
+            "word": "paterno"
+          },
+          "ease": "inout"
+        },
+        {
+          "structure": "fz",
+          "param": "stage",
+          "from": 2,
+          "to": 3.3,
+          "start": {
+            "word": "paterno"
+          },
+          "end": {
+            "word": "restablece"
+          },
+          "ease": "inout"
+        },
+        {
+          "structure": "fz",
+          "param": "stage",
+          "from": 3.3,
+          "to": 4,
+          "start": {
+            "word": "restablece"
+          },
+          "end": {
+            "sentence": 1,
+            "offset": -0.3
+          },
+          "ease": "inout"
+        }
+      ],
+      "labels": [
+        {
+          "text": " ",
+          "text_from": "fz.counter",
+          "anchor": "fz.oocyte",
+          "at": 0.3,
+          "until": "end",
+          "side": "down",
+          "style": "readout"
+        },
+        {
+          "text": "Ovocito II",
+          "anchor": "fz.oocyte",
+          "at": 0.4,
+          "until": {
+            "word": "paterno"
+          },
+          "side": "up"
+        },
+        {
+          "text": "Espermatozoide",
+          "anchor": "fz.sperm",
+          "at": 0.8,
+          "until": {
+            "word": "une",
+            "offset": 0.6
+          },
+          "side": "right"
+        },
+        {
+          "text": "Pronúcleo femenino",
+          "anchor": "fz.pronucleus_f",
+          "at": {
+            "word": "paterno",
+            "offset": 0.6
+          },
+          "until": {
+            "word": "restablece"
+          },
+          "side": "left"
+        },
+        {
+          "text": "Pronúcleo masculino",
+          "anchor": "fz.pronucleus_m",
+          "at": {
+            "word": "paterno",
+            "offset": 0.9
+          },
+          "until": {
+            "word": "restablece"
+          },
+          "side": "right"
+        }
+      ],
+      "camera_drift": 0.07,
+      "camera": [
+        {
+          "at": 0,
+          "x": 180,
+          "y": 290,
+          "zoom": 1.1
+        },
+        {
+          "at": {
+            "sentence": 0,
+            "offset": 0.6
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.8399999999999999
+        },
+        {
+          "at": 0,
+          "target": "fz.oocyte",
+          "zoom": 1.0
+        },
+        {
+          "at": {
+            "word": "une"
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.04
+        },
+        {
+          "at": {
+            "word": "une"
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.15
+        },
+        {
+          "at": {
+            "word": "paterno"
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.196
+        },
+        {
+          "at": {
+            "word": "paterno"
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.4
+        },
+        {
+          "at": {
+            "word": "restablece"
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.456
+        },
+        {
+          "at": {
+            "word": "restablece"
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.9
+        },
+        {
+          "at": {
+            "sentence": 1,
+            "offset": -0.3
+          },
+          "target": "fz.oocyte",
+          "zoom": 1.976
+        },
+        {
+          "target": "fz.oocyte",
+          "zoom": 2.0748,
+          "at": "end"
+        }
+      ],
+      "transition": {
+        "type": "dither",
+        "duration": 0.6
+      }
+    }
+  ],
+  "direction_log": [
+    {
+      "beat": "teoria",
+      "decisions": [
+        "plano de situación",
+        "plano medio: highlight",
+        "acercamiento a través del foco (cambio de escala)"
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "beat": "nucleo",
+      "decisions": [
+        "plano de situación",
+        "plano medio: condensation",
+        "acercamiento a través del foco (cambio de escala)"
+      ],
+      "transition": {
+        "type": "dither",
+        "duration": 0.5
+      }
+    },
+    {
+      "beat": "homologos",
+      "decisions": [
+        "plano de situación",
+        "plano medio: highlight",
+        "plano medio: highlight"
+      ],
+      "transition": {
+        "type": "dither",
+        "duration": 0.5
+      }
+    },
+    {
+      "beat": "replicacion",
+      "decisions": [
+        "continuidad con la escena anterior",
+        "cámara estable: replication"
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "beat": "meiosis1",
+      "decisions": [
+        "plano de situación",
+        "cámara estable: replication",
+        "plano medio: synapsis",
+        "cámara estable: transform",
+        "cámara estable: segregation"
+      ],
+      "transition": {
+        "type": "iris",
+        "duration": 0.7
+      }
+    },
+    {
+      "beat": "meiosis2",
+      "decisions": [
+        "continuidad con la escena anterior",
+        "cámara estable: transform",
+        "cámara estable: segregation"
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0
+      }
+    },
+    {
+      "beat": "fecundacion",
+      "decisions": [
+        "plano de situación",
+        "cámara estable: transform",
+        "cámara estable: fusion",
+        "cámara estable: transform",
+        "cámara estable: transform"
+      ],
+      "transition": {
+        "type": "dither",
+        "duration": 0.6
+      }
+    }
+  ]
+}

@@ -1,0 +1,753 @@
+{
+ "mkr": "1.0",
+ "episode": {
+  "series": "embriologia",
+  "unit": "U1 · GAMETOGÉNESIS",
+  "unit_id": "U1",
+  "number": 2,
+  "title": "Embriología · U1 Gametogénesis · EP 02 — Teoría cromosómica de la herencia",
+  "topic": "Teoría cromosómica de la herencia",
+  "audience": "Estudiantes universitarios de Medicina",
+  "duration": 60,
+  "version": "1.0.0",
+  "objectives": [
+   "Reconocer los cromosomas como portadores de los genes",
+   "Diferenciar cromosomas homólogos de cromátidas hermanas",
+   "Distinguir número de cromosomas (n) de cantidad de ADN (c)",
+   "Explicar la segregación en meiosis I y II",
+   "Explicar cómo la fecundación restablece la diploidía"
+  ],
+  "prerequisites": [
+   "embriologia/ep01"
+  ],
+  "cta": "Sigue a @8bitsMedicine · EP 03"
+ },
+ "entities": [
+  {
+   "id": "8bm:seminiferous_tubule"
+  },
+  {
+   "id": "8bm:spermatocyte"
+  },
+  {
+   "id": "8bm:nucleus"
+  },
+  {
+   "id": "8bm:chromatin"
+  },
+  {
+   "id": "8bm:chromosome"
+  },
+  {
+   "id": "8bm:gene"
+  },
+  {
+   "id": "8bm:locus"
+  },
+  {
+   "id": "8bm:allele"
+  },
+  {
+   "id": "8bm:homologous_chromosomes"
+  },
+  {
+   "id": "8bm:sister_chromatids"
+  },
+  {
+   "id": "8bm:centromere"
+  },
+  {
+   "id": "8bm:dna"
+  },
+  {
+   "id": "8bm:dna_replication"
+  },
+  {
+   "id": "8bm:meiosis"
+  },
+  {
+   "id": "8bm:synapsis"
+  },
+  {
+   "id": "8bm:homolog_segregation"
+  },
+  {
+   "id": "8bm:sister_segregation"
+  },
+  {
+   "id": "8bm:spindle"
+  },
+  {
+   "id": "8bm:centrosome"
+  },
+  {
+   "id": "8bm:spermatid"
+  },
+  {
+   "id": "8bm:sperm"
+  },
+  {
+   "id": "8bm:oocyte"
+  },
+  {
+   "id": "8bm:fertilization"
+  },
+  {
+   "id": "8bm:pronucleus"
+  },
+  {
+   "id": "8bm:zygote"
+  },
+  {
+   "id": "8bm:polar_body"
+  }
+ ],
+ "relations": [
+  {
+   "s": "8bm:gene",
+   "p": "located_in",
+   "o": "8bm:chromosome",
+   "claims": [
+    "c1"
+   ]
+  },
+  {
+   "s": "8bm:dna_replication",
+   "p": "precedes",
+   "o": "8bm:meiosis",
+   "claims": [
+    "c4"
+   ]
+  },
+  {
+   "s": "8bm:homolog_segregation",
+   "p": "precedes",
+   "o": "8bm:sister_segregation",
+   "claims": [
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "s": "8bm:fertilization",
+   "p": "causes",
+   "o": "8bm:zygote",
+   "claims": [
+    "c7"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "c1",
+   "text": "La teoría cromosómica de la herencia (Sutton y Boveri, confirmada experimentalmente por Morgan) sitúa los genes en los cromosomas.",
+   "evidence": "consenso",
+   "refs": [
+    "thompson"
+   ]
+  },
+  {
+   "id": "c2",
+   "text": "El ADN nuclear se organiza en cromatina, que se condensa en cromosomas visibles durante la división.",
+   "evidence": "consenso",
+   "refs": [
+    "alberts"
+   ]
+  },
+  {
+   "id": "c3",
+   "text": "Cada gen ocupa un locus; los homólogos (uno de origen materno y otro paterno) tienen los mismos loci y pueden portar alelos distintos.",
+   "evidence": "consenso",
+   "refs": [
+    "thompson"
+   ]
+  },
+  {
+   "id": "c4",
+   "text": "En la fase S cada cromosoma se replica y queda formado por dos cromátidas hermanas unidas por el centrómero: el número de cromosomas no cambia y la cantidad de ADN pasa de 2c a 4c.",
+   "evidence": "consenso",
+   "refs": [
+    "alberts",
+    "langman"
+   ]
+  },
+  {
+   "id": "c5",
+   "text": "En la meiosis I los homólogos se aparean y segregan a células distintas, que quedan con n cromosomas (cada uno con dos cromátidas).",
+   "evidence": "consenso",
+   "refs": [
+    "langman",
+    "alberts"
+   ]
+  },
+  {
+   "id": "c6",
+   "text": "En la meiosis II se separan las cromátidas hermanas; en el varón un espermatocito primario origina cuatro espermátidas haploides.",
+   "evidence": "consenso",
+   "refs": [
+    "langman",
+    "moore"
+   ]
+  },
+  {
+   "id": "c7",
+   "text": "La fecundación une un gameto haploide materno y uno paterno y restablece el número diploide (46 en humanos).",
+   "evidence": "consenso",
+   "refs": [
+    "langman",
+    "moore"
+   ]
+  }
+ ],
+ "references": [
+  {
+   "id": "thompson",
+   "cite": "Nussbaum RL, McInnes RR, Willard HF. Thompson & Thompson Genetics in Medicine. 8.ª ed. Elsevier; 2016.",
+   "type": "libro",
+   "year": 2016,
+   "verify": true
+  },
+  {
+   "id": "alberts",
+   "cite": "Alberts B, Johnson A, Lewis J, et al. Molecular Biology of the Cell. 6.ª ed. Garland Science; 2015.",
+   "type": "libro",
+   "year": 2015,
+   "verify": true
+  },
+  {
+   "id": "langman",
+   "cite": "Sadler TW. Langman's Medical Embryology. 14.ª ed. Wolters Kluwer; 2019. Cap. 2 (gametogénesis).",
+   "type": "libro",
+   "year": 2019,
+   "verify": true
+  },
+  {
+   "id": "moore",
+   "cite": "Moore KL, Persaud TVN, Torchia MG. The Developing Human. 11.ª ed. Elsevier; 2020. Caps. 1–2.",
+   "type": "libro",
+   "year": 2020,
+   "verify": true
+  }
+ ],
+ "simplifications": [
+  {
+   "id": "s1",
+   "text": "Modelo con 2n = 4 (dos pares de homólogos); en humanos 2n = 46 (se indica en pantalla al final)."
+  },
+  {
+   "id": "s2",
+   "text": "Colores didácticos: rosa = materno, azul = paterno; bandas de color = loci génicos con alelos; bandeo esquemático."
+  },
+  {
+   "id": "s3",
+   "text": "NO se representa el entrecruzamiento (recombinación) de la profase I ni la sinapsis con complejo sinaptonémico: concepto omitido por tiempo; se propone para el EP03. Requiere visto bueno del responsable médico."
+  },
+  {
+   "id": "s4",
+   "text": "La meiosis masculina (días a semanas) se comprime en segundos; las fases están simplificadas (sin leptoteno-diacinesis)."
+  },
+  {
+   "id": "s5",
+   "text": "El ovocito aparece detenido en metafase II con el primer corpúsculo polar; la ovogénesis completa no se explica en este episodio."
+  },
+  {
+   "id": "s6",
+   "text": "Los cromosomas del ovocito y del espermatozoide de la fecundación son ilustrativos: no representan la descendencia del espermatocito mostrado."
+  }
+ ],
+ "uncertainties": [],
+ "narration": {
+  "voice": "kokoro:em_alex",
+  "speed": 1.0,
+  "max_speed": 1.12,
+  "align": "auto"
+ },
+ "review": {
+  "status": "pendiente",
+  "approved_by": null,
+  "date": null
+ },
+ "mechanism": [
+  {
+   "id": "teoria",
+   "setting": "tubulo_seminifero",
+   "scale": "tejido",
+   "scale_label": "Tejido",
+   "stage": "Testículo adulto",
+   "narration": "Según la teoría cromosómica de la herencia, los genes se encuentran en los cromosomas. Entremos en un espermatocito.",
+   "claims": [
+    "c1"
+   ],
+   "focus": "tub.spermatocyte",
+   "exit": "tub.spermatocyte",
+   "context_zoom": 1.0,
+   "events": [
+    {
+     "type": "highlight",
+     "anchor": "tub.spermatocyte",
+     "during": {
+      "word": "espermatocito"
+     },
+     "until": "end",
+     "radius": 20
+    }
+   ],
+   "labels": [
+    {
+     "text": "Túbulo seminífero",
+     "anchor": "tub.basement",
+     "at": 0.6,
+     "until": {
+      "sentence": 1
+     },
+     "side": "right"
+    },
+    {
+     "text": "Espermatogonias",
+     "anchor": "tub.spermatogonia",
+     "at": 1.6,
+     "until": {
+      "sentence": 1
+     },
+     "side": "left"
+    },
+    {
+     "text": "Espermatocito",
+     "anchor": "tub.spermatocyte",
+     "at": {
+      "word": "espermatocito"
+     },
+     "until": "end",
+     "side": "right",
+     "style": "process"
+    }
+   ],
+   "outcome": "contexto tisular"
+  },
+  {
+   "id": "nucleo",
+   "setting": "celula_meiotica",
+   "scale": "célula",
+   "scale_label": "Célula",
+   "stage": "Espermatocito · interfase",
+   "narration": "En el núcleo, el ADN forma la cromatina, que se condensa en cromosomas.",
+   "claims": [
+    "c2"
+   ],
+   "focus": "cell.nucleus",
+   "events": [
+    {
+     "type": "condensation",
+     "subject": "cell",
+     "during": {
+      "word": "condensa"
+     },
+     "until": "end",
+     "shot": "medium",
+     "zoom": 3.2
+    }
+   ],
+   "readouts": [
+    {
+     "from": "cell.counter",
+     "anchor": "cell.center",
+     "side": "down",
+     "at": {
+      "word": "cromosomas"
+     }
+    }
+   ],
+   "exit": "cell.A_m",
+   "outcome": "cromatina → cromosomas",
+   "context_zoom": 1.6
+  },
+  {
+   "id": "homologos",
+   "setting": "par_homologos",
+   "scale": "molécula",
+   "scale_label": "Cromosoma",
+   "stage": "Primer plano",
+   "narration": "Cada gen ocupa un locus. Los homólogos, uno materno y otro paterno, portan los mismos genes, a veces con alelos distintos.",
+   "claims": [
+    "c3"
+   ],
+   "focus": "hp.maternal",
+   "context_zoom": 1.0,
+   "events": [
+    {
+     "type": "highlight",
+     "anchor": "hp.locus2_m",
+     "during": {
+      "word": "locus"
+     },
+     "until": {
+      "sentence": 0,
+      "edge": "end"
+     },
+     "radius": 14
+    },
+    {
+     "type": "highlight",
+     "anchor": "hp.locus2_p",
+     "during": {
+      "word": "alelos"
+     },
+     "until": "end",
+     "radius": 14
+    }
+   ],
+   "labels": [
+    {
+     "text": "Materno",
+     "anchor": "hp.maternal",
+     "at": {
+      "word": "materno"
+     },
+     "until": "end",
+     "side": "left"
+    },
+    {
+     "text": "Paterno",
+     "anchor": "hp.paternal",
+     "at": {
+      "word": "paterno"
+     },
+     "until": "end",
+     "side": "right"
+    }
+   ],
+   "label_sides": {
+    "8bm:gene": "left",
+    "8bm:locus": "left",
+    "8bm:allele": "right",
+    "8bm:homologous_chromosomes": "up"
+   },
+   "label_text": {
+    "8bm:homologous_chromosomes": "Par de homólogos"
+   },
+   "no_label": [
+    "8bm:chromosome"
+   ],
+   "outcome": "homólogos con loci"
+  },
+  {
+   "id": "replicacion",
+   "setting": "par_homologos",
+   "scale": "molécula",
+   "scale_label": "Cromosoma",
+   "stage": "Fase S",
+   "narration": "En la fase S, el ADN se replica: cada cromosoma tiene ahora dos cromátidas hermanas. El número de cromosomas no cambia; el ADN se duplica.",
+   "claims": [
+    "c4"
+   ],
+   "focus": "hp.paternal",
+   "events": [
+    {
+     "type": "replication",
+     "subject": "hp",
+     "during": {
+      "word": "replica"
+     },
+     "until": {
+      "sentence": 1,
+      "edge": "end"
+     },
+     "shot": "hold",
+     "zoom": 2.0
+    }
+   ],
+   "readouts": [
+    {
+     "from": "hp.counter",
+     "anchor": "hp.paternal",
+     "side": "down",
+     "at": {
+      "word": "numero"
+     }
+    }
+   ],
+   "label_sides": {
+    "8bm:sister_chromatids": "left"
+   },
+   "no_label": [
+    "8bm:chromosome",
+    "8bm:dna"
+   ],
+   "labels": [
+    {
+     "text": "Centrómero",
+     "anchor": "hp.centromere_m",
+     "at": {
+      "word": "hermanas",
+      "offset": 0.5
+     },
+     "until": "end",
+     "side": "left"
+    }
+   ],
+   "exit": "hp.maternal",
+   "outcome": "2 cromátidas hermanas; ADN 4c",
+   "context_zoom": 2.0
+  },
+  {
+   "id": "meiosis1",
+   "setting": "celula_meiotica",
+   "scale": "célula",
+   "scale_label": "Célula",
+   "stage": "Meiosis I",
+   "narration": "En la meiosis uno, los homólogos se aparean y se separan.",
+   "claims": [
+    "c5"
+   ],
+   "focus": "cell.center",
+   "set": {
+    "cell": {
+     "stage": 1.0
+    }
+   },
+   "events": [
+    {
+     "type": "replication",
+     "subject": "cell",
+     "during": 0,
+     "until": 1.0,
+     "shot": "hold",
+     "zoom": 2.8
+    },
+    {
+     "type": "synapsis",
+     "subject": "cell",
+     "during": 1.0,
+     "until": {
+      "word": "aparean",
+      "offset": 0.5
+     },
+     "shot": "medium",
+     "zoom": 2.9
+    },
+    {
+     "type": "transform",
+     "program": "metaphase_I",
+     "subject": "cell",
+     "during": {
+      "word": "aparean",
+      "offset": 0.5
+     },
+     "until": {
+      "word": "separan"
+     },
+     "zoom": 2.7
+    },
+    {
+     "type": "segregation",
+     "program": "homolog_segregation",
+     "subject": "cell",
+     "during": {
+      "word": "separan"
+     },
+     "until": "end",
+     "shot": "hold",
+     "zoom": 2.05
+    }
+   ],
+   "readouts": [
+    {
+     "from": "cell.counter",
+     "anchor": "cell.center",
+     "side": "down",
+     "at": 0.3
+    },
+    {
+     "from": "cell.phase",
+     "anchor": "cell.center",
+     "side": "up",
+     "at": 0.3
+    }
+   ],
+   "no_label": [
+    "8bm:meiosis"
+   ],
+   "outcome": "homólogos separados",
+   "context_zoom": 2.4
+  },
+  {
+   "id": "meiosis2",
+   "setting": "celula_meiotica",
+   "scale": "célula",
+   "scale_label": "Célula",
+   "stage": "Meiosis II",
+   "narration": "En la meiosis dos se separan las cromátidas hermanas: cuatro células haploides.",
+   "claims": [
+    "c6"
+   ],
+   "focus": "cell.center",
+   "events": [
+    {
+     "type": "transform",
+     "program": "metaphase_II",
+     "subject": "cell",
+     "during": 0,
+     "until": {
+      "word": "separan"
+     },
+     "shot": "hold",
+     "zoom": 2.0
+    },
+    {
+     "type": "segregation",
+     "program": "sister_segregation",
+     "subject": "cell",
+     "during": {
+      "word": "separan"
+     },
+     "until": "end",
+     "shot": "hold",
+     "zoom": 1.95
+    }
+   ],
+   "readouts": [
+    {
+     "from": "cell.counter",
+     "anchor": "cell.center",
+     "side": "down",
+     "at": 0.3
+    },
+    {
+     "from": "cell.phase",
+     "anchor": "cell.center",
+     "side": "up",
+     "at": 0.3
+    }
+   ],
+   "no_label": [
+    "8bm:meiosis",
+    "8bm:sister_chromatids"
+   ],
+   "outcome": "cuatro espermátidas haploides"
+  },
+  {
+   "id": "fecundacion",
+   "setting": "fecundacion",
+   "scale": "célula",
+   "scale_label": "Célula",
+   "stage": "Fecundación",
+   "narration": "La fecundación une un gameto materno y otro paterno, y restablece la dotación diploide: cuarenta y seis cromosomas en humanos.",
+   "claims": [
+    "c7"
+   ],
+   "focus": "fz.oocyte",
+   "context_zoom": 1.1,
+   "events": [
+    {
+     "type": "transform",
+     "program": "approach",
+     "subject": "fz",
+     "during": 0,
+     "until": {
+      "word": "une"
+     },
+     "shot": "hold",
+     "zoom": 1.0
+    },
+    {
+     "type": "fusion",
+     "subject": "fz",
+     "during": {
+      "word": "une"
+     },
+     "until": {
+      "word": "paterno"
+     },
+     "shot": "hold",
+     "zoom": 1.15
+    },
+    {
+     "type": "transform",
+     "program": "pronuclei",
+     "subject": "fz",
+     "during": {
+      "word": "paterno"
+     },
+     "until": {
+      "word": "restablece"
+     },
+     "shot": "hold",
+     "zoom": 1.4
+    },
+    {
+     "type": "transform",
+     "program": "syngamy",
+     "subject": "fz",
+     "during": {
+      "word": "restablece"
+     },
+     "until": {
+      "sentence": 1,
+      "offset": -0.3
+     },
+     "shot": "hold",
+     "zoom": 1.9
+    }
+   ],
+   "readouts": [
+    {
+     "from": "fz.counter",
+     "anchor": "fz.oocyte",
+     "side": "down",
+     "at": 0.3
+    }
+   ],
+   "labels": [
+    {
+     "text": "Ovocito II",
+     "anchor": "fz.oocyte",
+     "at": 0.4,
+     "until": {
+      "word": "paterno"
+     },
+     "side": "up"
+    },
+    {
+     "text": "Espermatozoide",
+     "anchor": "fz.sperm",
+     "at": 0.8,
+     "until": {
+      "word": "une",
+      "offset": 0.6
+     },
+     "side": "right"
+    },
+    {
+     "text": "Pronúcleo femenino",
+     "anchor": "fz.pronucleus_f",
+     "at": {
+      "word": "paterno",
+      "offset": 0.6
+     },
+     "until": {
+      "word": "restablece"
+     },
+     "side": "left"
+    },
+    {
+     "text": "Pronúcleo masculino",
+     "anchor": "fz.pronucleus_m",
+     "at": {
+      "word": "paterno",
+      "offset": 0.9
+     },
+     "until": {
+      "word": "restablece"
+     },
+     "side": "right"
+    }
+   ],
+   "no_label": [
+    "8bm:oocyte",
+    "8bm:sperm",
+    "8bm:gamete"
+   ],
+   "outcome": "cigoto 2n"
+  }
+ ]
+}

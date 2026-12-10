@@ -1,4 +1,4 @@
-# 8bitsMedicine Studio V6
+# 8bitsMedicine Studio V7
 
 **Motor de simulación biológica, dirección cinematográfica y animación médica procedural en pixel art.**
 Un archivo **BioScene** (JSON) describe mundos anatómicos, células, comportamientos, cámara y narración; el motor genera voz neuronal, alinea palabras, simula y renderiza el video 1080×1920 · 30 fps · 60 s, y ejecuta control de calidad.

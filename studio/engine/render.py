@@ -57,6 +57,11 @@ class Episode:
         self.series = SERIES.get(meta["series"], {"name": meta["series"].upper(), "accent": "#ffb48a"})
         self.accent = hex2rgb(self.series["accent"])
         self.rts: dict[int, SceneRuntime] = {}
+        res = doc.get("output", {}).get("internal", [ART_W, ART_H])
+        self.aw, self.ah = int(res[0]), int(res[1])
+        if 1080 % self.aw or self.ah * 1080 // self.aw != 1920:
+            raise ValueError(f"resolución interna {self.aw}×{self.ah} no escala por entero a 1080×1920")
+        self.scale = 1080 // self.aw
         self.layout_log = []  # cajas de texto dibujadas (para QA de recortes)
         self.words = [w for sc in timeline["scenes"] for s in sc["sentences"] for w in s.get("words", [])]
         self.subs = [s for sc in timeline["scenes"] for s in sc["sentences"]]
@@ -81,7 +86,7 @@ class Episode:
                 prev = self.runtime(k - 1)
             if prev is not None:
                 prev.advance(t0)
-            self.rts[k] = SceneRuntime(self.doc, k, self.tl["scenes"][k], prev=prev, t0=t0, size=(ART_W, ART_H), fps=self.fps)
+            self.rts[k] = SceneRuntime(self.doc, k, self.tl["scenes"][k], prev=prev, t0=t0, size=(self.aw, self.ah), fps=self.fps)
             for j in [j for j in self.rts if j < k - 1]:
                 del self.rts[j]  # libera memoria
         return self.rts[k]
@@ -115,16 +120,16 @@ class Episode:
         if typ == "cut":
             m = np.zeros(A.shape[:2], bool) if u < 0.5 else np.ones(A.shape[:2], bool)
         elif typ == "section":  # plano de corte que barre el campo: dorsal → ventral
-            y = int(u * (ART_H + 8)) - 4
+            y = int(u * (self.ah + 8)) - 4
             m = np.zeros(A.shape[:2], bool); m[:max(0, y)] = True
             out = np.where(m[..., None], B, A)
             out[max(0, y - 1):max(0, y + 2)] = np.array(self.accent, np.uint8)
             return Image.fromarray(out), (lb if u > 0.5 else la), (nxt if u > 0.5 else k)
         elif typ == "iris":
-            yy, xx = np.mgrid[0:ART_H, 0:ART_W]
-            m = np.hypot(xx - ART_W / 2, yy - ART_H / 2) < u * 400
+            yy, xx = np.mgrid[0:self.ah, 0:self.aw]
+            m = np.hypot(xx - self.aw / 2, yy - self.ah / 2) < u * self.aw * 1.12
         else:
-            m = bayer(ART_W, ART_H) < u
+            m = bayer(self.aw, self.ah) < u
         out = np.where(m[..., None], B, A)
         return Image.fromarray(out), (lb if u > 0.5 else la), (nxt if u > 0.5 else k)
 
@@ -166,10 +171,20 @@ class Episode:
     def _labels(self, d, labels, world_draw):
         f = font("bold", 15)
         placed = []
+        ro_slots = {"down": SAFE["y_sub"] - 40, "up": SAFE["y_hud"] + 10}
+        for lb in [x for x in labels if x["style"] == "readout"]:  # paneles de lectura fijos (no tapan la anatomía)
+            fr = font("bold", 16); txt = lb["text"]; fw = fr.getlength(txt) + 20
+            x = (TXT_W - fw) / 2; y = ro_slots.get(lb["side"], ro_slots["down"])
+            d.rectangle([x, y, x + fw, y + 28], fill=get("navy")[0] + (255,), outline=self.accent + (255,))
+            d.rectangle([x, y, x + 5, y + 28], fill=self.accent + (255,))
+            d.text((x + 12, y + 5), txt, font=fr, fill=self.accent if lb["side"] == "down" else TEXT)
+            self._log("label", d, (x, y), txt, fr); self.layout_log[-1]["bbox"] = (x, y, x + fw, y + 28)
+            placed.append((x, y, x + fw, y + 28))
+        labels = [x for x in labels if x["style"] != "readout"]
         for lb in labels:
             ax, ay = lb["anchor"]
-            tx_, ty_ = ax * TXT_W / ART_W, ay * TXT_H / ART_H
-            n = int(min(len(lb["text"]), max(0, lb["age"]) * 40))
+            tx_, ty_ = ax * TXT_W / self.aw, ay * TXT_H / self.ah
+            n = len(lb["text"]) if lb["style"] == "readout" else int(min(len(lb["text"]), max(0, lb["age"]) * 40))
             if n <= 0 or lb["left"] < 0:
                 continue
             text = lb["text"][:n]
@@ -183,9 +198,10 @@ class Episode:
                 if x < px1 and x + fw > px0 and y < py1 and y + 24 > py0:
                     y = py1 + 4
             placed.append((x, y, x + fw, y + 24))
-            col = {"name": TEXT, "evidence": (255, 216, 80), "process": (140, 240, 200), "alert": (255, 140, 60)}[lb["style"]]
+            col = {"name": TEXT, "evidence": (255, 216, 80), "process": (140, 240, 200), "alert": (255, 140, 60),
+                   "readout": self.accent}[lb["style"]]
             # línea guía en la rejilla del arte (píxel nativo)
-            ex, ey = (x + (fw if side == "left" else 0)) * ART_W / TXT_W, (y + 12) * ART_H / TXT_H
+            ex, ey = (x + (fw if side == "left" else 0)) * self.aw / TXT_W, (y + 12) * self.ah / TXT_H
             world_draw.line([(ax, ay), (ex, ey)], fill=col, width=1)
             world_draw.rectangle([ax - 1, ay - 1, ax + 1, ay + 1], fill=col)
             d.rectangle([x, y, x + fw, y + 24], fill=get("navy")[0] + (255,), outline=col + (255,))
@@ -237,8 +253,23 @@ class Episode:
             d.rectangle([x, yy, x + w, yy + 34], fill=self.accent + (255,))
             d.text((x + 12, yy + 5), msg, font=f, fill=get("navy")[0])
 
+    def entity_report(self, t, low):
+        """Registro de entidades visibles y ocupación visual del fotograma (para QA)."""
+        k = self.scene_at(t); rt = self.rts.get(k)
+        nv = np.array(get("navy")[:4], np.int16)
+        a = np.asarray(low).astype(np.int16)
+        bg = np.zeros(a.shape[:2], bool)
+        for c in nv:
+            bg |= (np.abs(a - c).sum(2) < 6)
+        rep = {"t": round(t, 2), "scene": self.scenes[k]["id"], "occupancy": round(1 - float(bg.mean()), 3)}
+        if rt is not None:
+            rep["agents"] = {a_.id: [round(a_.x, 1), round(a_.y, 1)] for a_ in rt.sim.agents if a_.alive}
+            rep["structures"] = [s["id"] for s in rt.structs if not rt.params(s["id"], t).get("hidden")]
+        return rep
+
     # --------------------------------------------------------------- fotograma
-    def frame(self, t, scale=3):
+    def frame(self, t, scale=None):
+        scale = scale or self.scale
         world, labels, k = self.world(t)
         wd = ImageDraw.Draw(world)
         ov = Image.new("RGBA", (TXT_W, TXT_H), (0, 0, 0, 0))
@@ -251,45 +282,92 @@ class Episode:
         arr = np.asarray(world)
         big = np.repeat(np.repeat(arr, scale, 0), scale, 1)
         base = Image.fromarray(big)
-        out_w, out_h = ART_W * scale, ART_H * scale
+        out_w, out_h = self.aw * scale, self.ah * scale
         ovb = ov.resize((out_w, out_h), Image.NEAREST)
         base.paste(ovb, (0, 0), ovb.getchannel("A").point(lambda a: 255 if a > 127 else 0))
         return base, world
 
 
-def render_video(doc, timeline, audio_path, out_path, quality="final", log=print, frames_dir=None, frame_every=None):
-    """quality: 'final' (1080×1920·30 fps·CRF 18) o 'preview' (540×960·15 fps, rápido)."""
+def _encode_args(quality):
+    if quality == "final":
+        return ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p"]
+    return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p"]
+
+
+def render_chunk(doc, timeline, quality, f0, f1, path, frames_dir=None, frame_every=None):
+    """Renderiza los fotogramas [f0, f1) en un MP4 sin audio. Proceso independiente:
+    reconstruye el episodio y avanza la simulación (sin dibujar) hasta f0 → determinista."""
+    import resource, time as _t
     fps = 30 if quality == "final" else 15
-    scale = 3 if quality == "final" else 1.5
     ep = Episode(doc, timeline, fps=fps)
-    T = timeline["duration"]
     W, H = (1080, 1920) if quality == "final" else (540, 960)
-    n = int(round(T * fps))
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "pipe:0",
-           "-i", str(audio_path), "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
-           "-preset", "medium" if quality == "final" else "veryfast", "-crf", "18" if quality == "final" else "24",
-           "-tune", "animation", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
-           "-af", "loudnorm=I=-14:TP=-1.5", "-t", f"{T:.3f}", "-movflags", "+faststart", str(out_path)]
+    tmp = str(path) + ".part.mp4"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
+           "-i", "pipe:0", *_encode_args(quality), "-an", tmp]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    layout = []
+    layout, entlog, t0 = [], [], _t.time()
     try:
-        for i in range(n):
+        for i in range(f0, f1):
             t = i / fps
-            if quality == "final":
-                img, low = ep.frame(t, 3)
-            else:
-                img, low = ep.frame(t, 3)
+            img, low = ep.frame(t)
+            if quality != "final":
                 img = img.resize((W, H), Image.NEAREST)
-            if frames_dir and frame_every and i % int(frame_every * fps) == 0:
+            if frames_dir and frame_every and i % max(1, int(frame_every * fps)) == 0:
                 Path(frames_dir).mkdir(parents=True, exist_ok=True)
                 img.save(Path(frames_dir) / f"f_{t:06.2f}.png"); low.save(Path(frames_dir) / f"art_{t:06.2f}.png")
             if i % fps == 0:
                 layout.append({"t": t, "boxes": ep.layout_log})
+                entlog.append(ep.entity_report(t, low))
             ff.stdin.write(img.tobytes())
-            if i % (fps * 10) == 0:
-                log(f"[video] {t:4.0f}s / {T:.0f}s")
     finally:
         ff.stdin.close(); rc = ff.wait()
     if rc:
-        raise RuntimeError(f"ffmpeg terminó con código {rc}")
-    return Path(out_path), layout
+        raise RuntimeError(f"ffmpeg terminó con código {rc} (segmento {f0}-{f1})")
+    Path(tmp).rename(path)
+    return {"layout": layout, "entities": entlog, "seconds": _t.time() - t0,
+            "maxrss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, "frames": f1 - f0}
+
+
+def render_video(doc, timeline, audio_path, out_path, quality="final", log=print, frames_dir=None, frame_every=None,
+                 workers=None, chunk_seconds=10.0):
+    """Render paralelo por segmentos con puntos de recuperación.
+    Cada segmento de `chunk_seconds` se guarda en <salida>.chunks/; si el proceso se interrumpe
+    (p. ej., Colab se desconecta) la siguiente ejecución reutiliza los segmentos ya terminados.
+    quality: 'final' (1080×1920·30 fps·CRF 18) o 'preview' (540×960·15 fps)."""
+    import hashlib, json as _j, os, time as _t
+    from concurrent.futures import ProcessPoolExecutor
+    fps = 30 if quality == "final" else 15
+    T = timeline["duration"]; n = int(round(T * fps))
+    src = "".join(sorted(p_.read_text() for p_ in Path(__file__).parent.glob("*.py")))  # cambios del motor invalidan la caché
+    key = hashlib.sha1(_j.dumps([doc, timeline, quality, hashlib.sha1(src.encode()).hexdigest()], sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()[:10]
+    cdir = Path(str(out_path) + ".chunks") / key; cdir.mkdir(parents=True, exist_ok=True)
+    step = int(chunk_seconds * fps)
+    jobs = [(f0, min(n, f0 + step), cdir / f"c_{f0:06d}.mp4") for f0 in range(0, n, step)]
+    workers = workers or max(1, min(len(jobs), (os.cpu_count() or 2)))
+    t0 = _t.time(); results = {}
+    todo = [j for j in jobs if not j[2].exists() or not (cdir / (j[2].name + ".json")).exists()]
+    if len(todo) < len(jobs):
+        log(f"[video] reanudando: {len(jobs) - len(todo)}/{len(jobs)} segmentos ya renderizados")
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(render_chunk, doc, timeline, quality, f0, f1, p, frames_dir, frame_every): (f0, p) for f0, f1, p in todo}
+        for fu in futs:
+            f0, p = futs[fu]; r = fu.result()
+            (cdir / (p.name + ".json")).write_text(_j.dumps(r), encoding="utf-8")
+            log(f"[video] segmento {f0 / fps:5.1f}s listo ({r['frames'] / max(1e-6, r['seconds']):.1f} fps/proceso)")
+    for f0, f1, p in jobs:
+        results[f0] = _j.loads((cdir / (p.name + ".json")).read_text(encoding="utf-8"))
+    lst = cdir / "list.txt"
+    lst.write_text("".join(f"file '{p.resolve()}'\n" for _, _, p in jobs), encoding="utf-8")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(audio_path),
+           "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+           "-af", "loudnorm=I=-14:TP=-1.5", "-t", f"{T:.3f}", "-movflags", "+faststart", str(out_path)]
+    subprocess.run(cmd, check=True)
+    wall = _t.time() - t0
+    layout = [x for f0 in sorted(results) for x in results[f0]["layout"]]
+    ents = [x for f0 in sorted(results) for x in results[f0]["entities"]]
+    perf = {"frames": n, "workers": workers, "wall_seconds": round(wall, 1),
+            "fps_effective": round(n / wall, 2) if todo else None,
+            "cpu_seconds_render": round(sum(r["seconds"] for r in results.values()), 1),
+            "max_rss_mb_per_worker": round(max(r["maxrss_mb"] for r in results.values()), 1),
+            "file_mb": round(Path(out_path).stat().st_size / 1e6, 2), "resumed_chunks": len(jobs) - len(todo)}
+    return Path(out_path), layout, ents, perf

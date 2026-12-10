@@ -54,7 +54,9 @@ def produce(src, outdir=None, quality="final", video=True, qa=True, log=print, f
     if probs:
         raise dsl.BioSceneError("\n".join(probs))
     out = Path(outdir or OUTPUT / _slug(doc)); out.mkdir(parents=True, exist_ok=True)
+    ta = time.time()
     tl, wav = narration_for(doc, out, log, align_method)
+    t_audio = time.time() - ta
     if not (out / "narracion.mp3").exists():
         to_mp3(wav, out / "narracion.mp3")
     save_timeline(tl, out / "timeline.json")
@@ -66,13 +68,17 @@ def produce(src, outdir=None, quality="final", video=True, qa=True, log=print, f
     if video:
         from .engine.render import render_video
         name = "video.mp4" if quality == "final" else "preview.mp4"
-        mp4, layout = render_video(doc, tl, wav, out / name, quality=quality, log=log,
-                                   frames_dir=(out / "frames") if frames_every else None, frame_every=frames_every)
+        mp4, layout, ents, perf = render_video(doc, tl, wav, out / name, quality=quality, log=log,
+                                               frames_dir=(out / "frames") if frames_every else None, frame_every=frames_every)
         res["mp4"] = str(mp4)
+        perf["audio_seconds"] = round(t_audio, 1)
+        res["perf"] = perf; log(f"[rendimiento] {perf}")
         (out / "layout.json").write_text(json.dumps(layout), encoding="utf-8")
+        (out / "entities.json").write_text(json.dumps(ents), encoding="utf-8")
+        (out / "perf.json").write_text(json.dumps(perf, indent=2), encoding="utf-8")
         if qa and quality == "final":
             from . import qa as qa_mod
-            rep = qa_mod.run(mp4, wav, tl, layout, out / "qa", expect=(1080, 1920, 30, tl["duration"]))
+            rep = qa_mod.run(mp4, wav, tl, layout, out / "qa", expect=(1080, 1920, 30, tl["duration"]), entities=ents, doc=doc)
             res["qa"] = {"passed": rep["passed"], "failed": [c["check"] for c in rep["checks"] if not c["pass"]],
                          "sheet": rep["contact_sheet"]}
             log(f"[qa] {'OK' if rep['passed'] else 'FALLOS: ' + ', '.join(res['qa']['failed'])}")

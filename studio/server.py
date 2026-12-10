@@ -11,6 +11,10 @@ GET  /api/bioscenes         episodios BioScene en projects/
 POST /api/bioscene/validate {doc} → {problems}
 POST /api/bioscene/frame    {doc, t} → PNG de previsualización
 POST /api/bioscene/produce  {doc, quality: preview|final} → {job}
+GET  /api/mkrs, /api/curriculum, /api/queue
+POST /api/mkr/validate|compile {doc}   (MKR → BioScene 2.0)
+POST /api/curriculum/import {text}      (temario JSON/CSV; no renumera)
+POST /api/queue {action: add|start|pause|resume|cancel|retry, src, id}
 
 Seguridad: toda ruta /api y /out exige el token (cabecera X-Token o ?token=).
 El token sale de BITS_TOKEN o se genera aleatoriamente al arrancar y se imprime.
@@ -76,6 +80,14 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/bioscenes":
             return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.bioscene.json"))})
         if path in ("/", "/index.html"): return self._file(WEB / "index.html", WEB)
+        if path == "/api/mkrs":
+            return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects" / "mkr").glob("*.mkr.json"))})
+        if path == "/api/curriculum":
+            from . import curriculum
+            return self._send(200, curriculum.load())
+        if path == "/api/queue":
+            from . import queue
+            return self._send(200, queue.status())
         if path == "/api/voices":
             from .tts import VOICES, DEFAULT_VOICE
             return self._send(200, {"default": DEFAULT_VOICE, "voices": VOICES})
@@ -109,6 +121,34 @@ class H(BaseHTTPRequestHandler):
                     q = "final" if data.get("quality") == "final" else "preview"
                     threading.Thread(target=_run_job, args=(jid, doc, True, "bioscene", q), daemon=True).start()
                     return self._send(200, {"job": jid})
+            if self.path.startswith("/api/mkr/"):
+                from .knowledge import mkr as mkr_mod
+                from .knowledge.compiler import compile_mkr, CompileError
+                doc = data["doc"]
+                if len(json.dumps(doc)) > 1_000_000: return self._send(400, {"problems": ["MKR demasiado grande"]})
+                probs = mkr_mod.validate(doc)
+                if self.path == "/api/mkr/validate":
+                    return self._send(200, {"problems": probs, "science": mkr_mod.science_report(doc) if not probs else None})
+                if probs: return self._send(400, {"problems": probs})
+                if self.path == "/api/mkr/compile":
+                    logs = []
+                    try: bs = compile_mkr(doc, log=logs.append)
+                    except CompileError as e: return self._send(400, {"problems": [str(e)]})
+                    from .engine import dsl
+                    return self._send(200, {"bioscene": bs, "problems": dsl.validate(bs), "log": logs})
+            if self.path == "/api/curriculum/import":
+                from . import curriculum
+                return self._send(200, curriculum.import_syllabus(str(data["text"])[:500_000], data.get("subject", "embriologia")))
+            if self.path == "/api/queue":
+                from . import queue
+                act = data.get("action", "add")
+                if act == "add":
+                    jid = queue.add(data["src"], "final" if data.get("quality", "final") == "final" else "preview")
+                    queue.start_background(); return self._send(200, {"job": jid})
+                if act == "start":
+                    return self._send(200, {"started": queue.start_background()})
+                if act in ("pause", "resume", "cancel", "retry"):
+                    return self._send(200, queue.control(act, data.get("id")))
             if self.path == "/api/say":
                 from .tts import synthesize, DEFAULT_VOICE
                 from .audio import write_wav, to_mp3, normalize_peak
@@ -121,6 +161,8 @@ class H(BaseHTTPRequestHandler):
                 threading.Thread(target=_run_job, args=(jid, data["project"], bool(data.get("video", True))), daemon=True).start()
                 return self._send(200, {"job": jid})
             self._send(404, {"error": "ruta desconocida"})
+        except (ValueError, KeyError) as e:
+            self._send(400, {"error": str(e)})
         except Exception as e:
             self._send(500, {"error": str(e)})
 

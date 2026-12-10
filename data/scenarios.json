@@ -1,0 +1,318 @@
+{
+ "version": "1.0",
+ "scenarios": {
+  "embrion_sagital": {
+   "world": {
+    "background": {
+     "particles": 80
+    },
+    "structures": [
+     {
+      "id": "cor",
+      "type": "chorion",
+      "x": 186,
+      "y": 300,
+      "r": 190,
+      "villi": 52,
+      "layer": 2
+     },
+     {
+      "id": "emb",
+      "type": "embryo_sagittal",
+      "x": 180,
+      "y": 288,
+      "scale": 1.0,
+      "fold": 0.0,
+      "allantois": 0.0
+     }
+    ]
+   },
+   "scale": "embrión",
+   "center": [
+    196,
+    300
+   ],
+   "bindings": {
+    "8bm:epiblast": "emb.disc_center",
+    "8bm:amnion": "emb.amnion",
+    "8bm:yolk_sac": "emb.yolk_sac",
+    "8bm:allantois": "emb.allantois",
+    "8bm:connecting_stalk": "emb.connecting_stalk",
+    "8bm:hindgut": "emb.hindgut",
+    "8bm:heart": "emb.heart",
+    "8bm:pgc": "@pgc",
+    "8bm:folding": "emb.disc_center"
+   }
+  },
+  "corte_transversal_sem5": {
+   "world": {
+    "background": {
+     "particles": 60
+    },
+    "structures": [
+     {
+      "id": "body",
+      "type": "body_section",
+      "x": 180,
+      "y": 290,
+      "scale": 1.2
+     },
+     {
+      "id": "nt",
+      "type": "neural_tube",
+      "x": 180,
+      "y": 202,
+      "scale": 1.05
+     },
+     {
+      "id": "ao",
+      "type": "aorta",
+      "x": 180,
+      "y": 252,
+      "r": 10
+     },
+     {
+      "id": "mnL",
+      "type": "mesonephros",
+      "x": 116,
+      "y": 270,
+      "side": -1
+     },
+     {
+      "id": "mnR",
+      "type": "mesonephros",
+      "x": 244,
+      "y": 270,
+      "side": 1
+     },
+     {
+      "id": "grL",
+      "type": "gonadal_ridge",
+      "x": 147,
+      "y": 292,
+      "side": -1,
+      "growth": 0.0,
+      "cords": 0.0
+     },
+     {
+      "id": "grR",
+      "type": "gonadal_ridge",
+      "x": 213,
+      "y": 292,
+      "side": 1,
+      "growth": 0.0,
+      "cords": 0.0
+     },
+     {
+      "id": "mes",
+      "type": "dorsal_mesentery",
+      "x": 180,
+      "y": 296,
+      "top": -30,
+      "bottom": 30
+     },
+     {
+      "id": "gut",
+      "type": "gut_section",
+      "x": 180,
+      "y": 338,
+      "r": 14
+     }
+    ]
+   },
+   "scale": "corte transversal",
+   "center": [
+    180,
+    290
+   ],
+   "bindings": {
+    "8bm:neural_tube": "nt.center",
+    "8bm:dorsal_aorta": "ao.lumen",
+    "8bm:mesonephros": "mnR.center",
+    "8bm:dorsal_mesentery": "mes.bottom",
+    "8bm:hindgut": "gut.lumen",
+    "8bm:gonadal_ridge": "grR.center",
+    "8bm:pgc": "@pgc",
+    "8bm:kit": "@pgc",
+    "8bm:apoptosis": "@stray"
+   }
+  },
+  "gonada_destino": {
+   "world": {
+    "background": {
+     "particles": 60
+    },
+    "structures": [
+     {
+      "id": "gon",
+      "type": "gonad_fate",
+      "x": 180,
+      "y": 290,
+      "scale": 1.0,
+      "split": 0.0,
+      "detail": 0.0
+     }
+    ]
+   },
+   "scale": "órgano",
+   "center": [
+    180,
+    290
+   ],
+   "bindings": {
+    "8bm:oogonium": "gon.ovary",
+    "8bm:spermatogonium": "gon.testis",
+    "8bm:ovary": "gon.ovary",
+    "8bm:testis": "gon.testis"
+   }
+  },
+  "recien_nacido": {
+   "world": {
+    "background": {
+     "particles": 90
+    },
+    "structures": [
+     {
+      "id": "bb",
+      "type": "organism",
+      "x": 180,
+      "y": 300,
+      "scale": 1.18
+     }
+    ]
+   },
+   "scale": "organismo",
+   "center": [
+    180,
+    290
+   ],
+   "bindings": {}
+  },
+  "tubulo_seminifero": {
+   "world": {
+    "background": {
+     "particles": 60
+    },
+    "structures": [
+     {
+      "id": "tub",
+      "type": "seminiferous_tubule",
+      "x": 180,
+      "y": 290,
+      "r": 118
+     }
+    ]
+   },
+   "scale": "tejido",
+   "center": [
+    180,
+    290
+   ],
+   "bindings": {
+    "8bm:seminiferous_tubule": "tub.basement",
+    "8bm:spermatocyte": "tub.spermatocyte",
+    "8bm:spermatogonium": "tub.spermatogonia",
+    "8bm:sertoli": "tub.sertoli",
+    "8bm:leydig": "tub.leydig",
+    "8bm:spermatid": "tub.spermatids",
+    "8bm:testis": "tub.center"
+   }
+  },
+  "celula_meiotica": {
+   "world": {
+    "background": {
+     "particles": 50
+    },
+    "structures": [
+     {
+      "id": "cell",
+      "type": "meiotic_cell",
+      "x": 180,
+      "y": 288,
+      "stage": 0.0
+     }
+    ]
+   },
+   "scale": "célula",
+   "center": [
+    180,
+    288
+   ],
+   "bindings": {
+    "8bm:nucleus": "cell.nucleus",
+    "8bm:chromatin": "cell.nucleus",
+    "8bm:chromosome": "cell.A_m",
+    "8bm:homologous_chromosomes": "cell.pair_A",
+    "8bm:sister_chromatids": "cell.A_p",
+    "8bm:spindle": "cell.pole_L",
+    "8bm:centrosome": "cell.pole_R",
+    "8bm:spermatocyte": "cell.center",
+    "8bm:dna": "cell.B_m",
+    "8bm:spermatid": "cell.cell_R",
+    "8bm:meiosis": "cell.center"
+   }
+  },
+  "par_homologos": {
+   "world": {
+    "background": {
+     "particles": 70
+    },
+    "structures": [
+     {
+      "id": "hp",
+      "type": "homolog_pair",
+      "x": 180,
+      "y": 286,
+      "scale": 1.0,
+      "rep": 0.0
+     }
+    ]
+   },
+   "scale": "molécula",
+   "center": [
+    180,
+    286
+   ],
+   "bindings": {
+    "8bm:gene": "hp.locus2_m",
+    "8bm:locus": "hp.locus_m",
+    "8bm:allele": "hp.locus2_p",
+    "8bm:homologous_chromosomes": "hp.paternal",
+    "8bm:sister_chromatids": "hp.sisters_m",
+    "8bm:centromere": "hp.centromere_m",
+    "8bm:chromosome": "hp.maternal",
+    "8bm:dna": "hp.maternal"
+   }
+  },
+  "fecundacion": {
+   "world": {
+    "background": {
+     "particles": 80
+    },
+    "structures": [
+     {
+      "id": "fz",
+      "type": "fertilization",
+      "x": 180,
+      "y": 290,
+      "stage": 0.0
+     }
+    ]
+   },
+   "scale": "célula",
+   "center": [
+    180,
+    290
+   ],
+   "bindings": {
+    "8bm:oocyte": "fz.oocyte",
+    "8bm:sperm": "fz.sperm",
+    "8bm:polar_body": "fz.polar1",
+    "8bm:pronucleus": "fz.pronucleus_f",
+    "8bm:zygote": "fz.spindle",
+    "8bm:fertilization": "fz.oocyte",
+    "8bm:gamete": "fz.sperm"
+   }
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "resolución",
+      "pass": true,
+      "value": "1080×1920",
+      "expected": "1080×1920"
+    },
+    {
+      "check": "fps",
+      "pass": true,
+      "value": 30.0,
+      "expected": 30
+    },
+    {
+      "check": "códec vídeo",
+      "pass": true,
+      "value": "h264",
+      "expected": "h264"
+    },
+    {
+      "check": "duración",
+      "pass": true,
+      "value": 60.0,
+      "expected": 60.0
+    },
+    {
+      "check": "pista de audio AAC",
+      "pass": true,
+      "value": "aac",
+      "expected": "aac"
+    },
+    {
+      "check": "audio sin recorte",
+      "pass": true,
+      "value": 0.88995361328125,
+      "expected": "< 1.0"
+    },
+    {
+      "check": "voz presente en cada frase",
+      "pass": true,
+      "value": 0.0876,
+      "expected": "> 0.02 RMS"
+    },
+    {
+      "check": "narración dentro de la duración",
+      "pass": true,
+      "value": 58.884,
+      "expected": "≤ 59.5"
+    },
+    {
+      "check": "continuidad temporal de subtítulos",
+      "pass": true,
+      "value": true,
+      "expected": true
+    },
+    {
+      "check": "velocidad de voz moderada",
+      "pass": true,
+      "value": 1.065,
+      "expected": "≤ 1.15"
+    },
+    {
+      "check": "alineación por palabras",
+      "pass": true,
+      "value": {
+        "method": "whisper-small",
+        "coverage": 0.934
+      },
+      "expected": "informativo",
+      "note": "marcas medidas sobre el audio; las no alineadas se interpolan"
+    },
+    {
+      "check": "sin textos cortados",
+      "pass": true,
+      "value": 0,
+      "expected": 0
+    },
+    {
+      "check": "etiquetas sin tapar subtítulos",
+      "pass": true,
+      "value": 0,
+      "expected": 0
+    },
+    {
+      "check": "tamaño mínimo de texto (px en 1080 p)",
+      "pass": true,
+      "value": "etiquetas 30 px, subtítulos 46 px, HUD 24–34 px",
+      "expected": "≥ 24 px"
+    },
+    {
+      "check": "sin fotogramas negros",
+      "pass": true,
+      "value": 0,
+      "expected": 0
+    },
+    {
+      "check": "sin periodos estáticos > 4 s",
+      "pass": true,
+      "value": "0.0 s",
+      "expected": "≤ 4 s"
+    },
+    {
+      "check": "identidad: fondo azul marino en márgenes",
+      "pass": true,
+      "value": 0.774,
+      "expected": "> 0.6"
+    },
+    {
+      "check": "riqueza cromática (colores distintos/4)",
+      "pass": true,
+      "value": 7108,
+      "expected": "> 80"
+    },
+    {
+      "check": "ocupación visual (sin pantallas vacías)",
+      "pass": true,
+      "value": "media 0.42, 0 muestras < 8 %",
+      "expected": "≤ 5 % de muestras < 8 %"
+    },
+    {
+      "check": "continuidad de entidades (sin saltos)",
+      "pass": true,
+      "value": 0,
+      "expected": 0
+    },
+    {
+      "check": "sincronía semántica: palabras clave localizadas",
+      "pass": true,
+      "value": "23/23",
+      "expected": "todas"
+    },
+    {
+      "check": "sincronía semántica: marcas medidas sobre el audio",
+      "pass": true,
+      "value": "22/23",
+      "expected": "informativo",
+      "note": "el resto se interpola entre palabras alineadas (no medidas)"
+    }
+  ],
+  "contact_sheet": "output/ep01_v7/qa/hoja_de_contacto.png",
+  "human_review_required": true,
+  "note": "Las métricas automáticas no certifican calidad visual ni rigor: requiere revisión humana y aprobación médica."
+}
