@@ -1,0 +1,56 @@
+[
+ {
+  "id": "R1",
+  "vancouver": "Sadler TW. Langman's Medical Embryology. 14th ed. Philadelphia: Wolters Kluwer; 2019. ISBN 9781496383907.",
+  "tipo": "libro de texto",
+  "acceso": "referencia bibliográfica identificada; texto completo NO consultado en esta sesión"
+ },
+ {
+  "id": "R2",
+  "vancouver": "Moore KL, Persaud TVN, Torchia MG. The Developing Human: Clinically Oriented Embryology. 11th ed. Philadelphia: Elsevier; 2020.",
+  "tipo": "libro de texto",
+  "acceso": "referencia bibliográfica identificada; texto completo NO consultado"
+ },
+ {
+  "id": "R3",
+  "vancouver": "Irie N, Weinberger L, Tang WWC, Kobayashi T, Viukov S, Manor YS, et al. SOX17 is a critical specifier of human primordial germ cell fate. Cell. 2015;160(1-2):253-68. doi:10.1016/j.cell.2014.12.013. PMID: 25543152.",
+  "tipo": "primario (células madre humanas in vitro + CGP embrionarias humanas)",
+  "acceso": "resumen consultado (PubMed/PMC); DOI y PMID verificados"
+ },
+ {
+  "id": "R4",
+  "vancouver": "Sasaki K, Nakamura T, Okamoto I, Yabuta Y, Iwatani C, Tsuchiya H, et al. The germ cell fate of cynomolgus monkeys is specified in the nascent amnion. Dev Cell. 2016;39(2):169-85. doi:10.1016/j.devcel.2016.09.007. PMID: 27720607.",
+  "tipo": "primario (primate no humano)",
+  "acceso": "resumen consultado; DOI y PMID verificados"
+ },
+ {
+  "id": "R5",
+  "vancouver": "Mamsen LS, Brøchner CB, Byskov AG, Møllgård K. The migration and loss of human primordial germ stem cells from the hind gut epithelium towards the gonadal ridge. Int J Dev Biol. 2012;56(10-12):771-8.",
+  "tipo": "primario (16 embriones/fetos humanos, 5–14 spc)",
+  "acceso": "resumen consultado; DOI no verificado en esta sesión"
+ },
+ {
+  "id": "R6",
+  "vancouver": "Oosterhuis JW, Looijenga LHJ. Human germ cell tumours from a developmental perspective. Nat Rev Cancer. 2019;19(9):522-37. doi:10.1038/s41568-019-0178-9.",
+  "tipo": "revisión",
+  "acceso": "resumen consultado; DOI verificado"
+ },
+ {
+  "id": "R7",
+  "vancouver": "Kobayashi T, Zhang H, Tang WWC, Irie N, Withey S, Klisch D, et al. Principles of early human development and germ cell program from conserved model systems. Nature. 2017;546(7658):416-20. doi:10.1038/nature22812.",
+  "tipo": "primario (porcino + humano in vitro)",
+  "acceso": "referencia identificada; DOI verificado en resultados de búsqueda; texto no consultado"
+ },
+ {
+  "id": "R8",
+  "vancouver": "Tang WWC, Dietmann S, Irie N, Leitch HG, Floros VI, Bradshaw CR, et al. A unique gene regulatory network resets the human germline epigenome for development. Cell. 2015;161(6):1453-67. doi:10.1016/j.cell.2015.04.053.",
+  "tipo": "primario (CGP humanas)",
+  "acceso": "referencia identificada de memoria; DOI PENDIENTE DE VERIFICAR"
+ },
+ {
+  "id": "R9",
+  "vancouver": "Witschi E. Migration of the germ cells of human embryos from the yolk sac to the primitive gonadal folds. Contrib Embryol Carnegie Inst. 1948;32:67-80.",
+  "tipo": "primario clásico (embriones humanos)",
+  "acceso": "referencia identificada; no consultada"
+ }
+]

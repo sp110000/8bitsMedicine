@@ -1,0 +1,134 @@
+{
+ "episodio": "EP01",
+ "afirmaciones": [
+  {
+   "id": "A1",
+   "afirmacion": "Los gametos derivan del linaje de las células germinales primordiales (CGP).",
+   "fuentes": [
+    "R1",
+    "R2"
+   ],
+   "tipo_evidencia": "consenso académico",
+   "especie": "humano",
+   "certeza": "alta",
+   "escena": "s01",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A2",
+   "afirmacion": "En primates las CGP se especifican ~2.ª semana; en macaco cynomolgus aparecen en el amnios dorsal naciente (E11); en otras observaciones, en el epiblasto posterior (posible origen dual).",
+   "fuentes": [
+    "R4",
+    "R7"
+   ],
+   "tipo_evidencia": "primate no humano + modelos",
+   "especie": "macaco/porcino/in vitro humano",
+   "certeza": "moderada; origen humano exacto no establecido",
+   "escena": "s02",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A3",
+   "afirmacion": "BMP induce el programa germinal; SOX17 es especificador crítico en humanos, con BLIMP1 (PRDM1) aguas abajo y TFAP2C.",
+   "fuentes": [
+    "R3",
+    "R7"
+   ],
+   "tipo_evidencia": "experimental in vitro humano",
+   "especie": "humano (PGCLC)",
+   "certeza": "moderada-alta",
+   "escena": "s02",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A4",
+   "afirmacion": "Hacia la 4.ª semana las CGP se observan en la pared del saco vitelino cerca de la alantoides.",
+   "fuentes": [
+    "R1",
+    "R2",
+    "R9"
+   ],
+   "tipo_evidencia": "histológica humana clásica",
+   "especie": "humano",
+   "certeza": "alta (localización transitoria; no implica origen definitivo)",
+   "escena": "s03",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A5",
+   "afirmacion": "El plegamiento incorpora esa región al intestino posterior.",
+   "fuentes": [
+    "R1",
+    "R2"
+   ],
+   "tipo_evidencia": "consenso",
+   "especie": "humano",
+   "certeza": "alta",
+   "escena": "s04",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A6",
+   "afirmacion": "Las CGP salen del epitelio del intestino posterior, atraviesan el mesenterio dorsal y colonizan las crestas gonadales (≈4–6 semanas).",
+   "fuentes": [
+    "R5",
+    "R1"
+   ],
+   "tipo_evidencia": "histológica humana",
+   "especie": "humano",
+   "certeza": "alta",
+   "escena": "s05,s06",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A7",
+   "afirmacion": "Migran activamente (pseudópodos); también se desplazan pasivamente con el crecimiento; desde la 6.ª semana, a lo largo de fibras nerviosas.",
+   "fuentes": [
+    "R5",
+    "R1"
+   ],
+   "tipo_evidencia": "humano + modelos",
+   "especie": "humano/ratón",
+   "certeza": "moderada",
+   "escena": "s06",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A8",
+   "afirmacion": "SCF (KITLG)–KIT favorece la supervivencia y migración de las CGP.",
+   "fuentes": [
+    "R5"
+   ],
+   "tipo_evidencia": "mayoritariamente murina",
+   "especie": "ratón (humano: expresión de KIT documentada)",
+   "certeza": "moderada en humanos",
+   "escena": "s07",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A9",
+   "afirmacion": "Las CGP humanas proliferan y experimentan desmetilación global del ADN (reprogramación epigenética).",
+   "fuentes": [
+    "R8"
+   ],
+   "tipo_evidencia": "primario humano",
+   "especie": "humano",
+   "certeza": "alta (DOI pendiente)",
+   "escena": "s08",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  },
+  {
+   "id": "A10",
+   "afirmacion": "Se propone que CGP ectópicas originen tumores germinales extragonadales de línea media (mediastino, sacrococcígeo); no todos los teratomas tienen este origen.",
+   "fuentes": [
+    "R6",
+    "R5"
+   ],
+   "tipo_evidencia": "revisión / modelo patogénico",
+   "especie": "humano",
+   "certeza": "moderada (hipótesis respaldada)",
+   "escena": "s09",
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+  }
+ ]
+}

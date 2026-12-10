@@ -141,6 +141,18 @@ def yolk_sac(p, A):
     return {"op": "union", "children": [{"op": "smooth", "k": 1.0 * s, "children": [duct, sac]}, stalk] + vessels}, {"yolk_sac": c}
 
 
+def allantois(p, A):
+    """Alantoides (EP01 Embriología): divertículo endodérmico estrecho que sale de la pared caudal del saco vitelino /
+    intestino posterior y se introduce en el pedículo de fijación (cordón umbilical primitivo). Esquemática: tubo de
+    luz mínima desde el intestino posterior hasta el pedículo. Ref.: Sadler, Langman's Medical Embryology (cap. 6);
+    Moore & Persaud, The Developing Human. Requiere un embrion_cs13 previo (anclas hindgut y umbilicus)."""
+    s = float(p.get("size", 1.0))
+    h = np.array(A.get("hindgut", [6.0 * s, -12.0 * s, 0.0]), float); u = np.array(A.get("umbilicus", [-3.0 * s, -8.0 * s, 0.0]), float)
+    pts = [h, h + (u - h) * 0.55 + [0, -2.0 * s, 0], u + [-1.5 * s, -2.5 * s, -0.5 * s], u + [-5.0 * s, -9.0 * s, -2.5 * s], u + [-4.5 * s, -15.0 * s, -5.0 * s]]
+    tube = {"prim": "chain", "pts": [q.tolist() for q in pts], "radii": [0.9 * s, 0.8 * s, 0.75 * s, 0.65 * s, 0.5 * s], "mat": "gut"}
+    return tube, {"allantois": pts[3], "base": pts[1]}
+
+
 # ============================================================================ histológica / celular
 def tissue_block(p, A):
     """Bloque de mesénquima con epitelio celómico encima (escena histológica): matriz + poblaciones."""
@@ -262,6 +274,7 @@ ENTITIES = {
                         params={"size": "escala (1 = ~50 u. de longitud)"},
                         source="propio; proporciones según Langman/Moore (estadio de Carnegie 13–14)"),
     "amnion": dict(fn=amnion, scale="embrionaria", fidelity="esquemática", params={"size": ""}, source="propio"),
+    "allantois": dict(fn=allantois, scale="embrionaria", fidelity="esquemática", params={"size": ""}, source="propio (EP01; Langman/Moore)"),
     "yolk_sac": dict(fn=yolk_sac, scale="embrionaria", fidelity="esquemática", params={"c": "[x,y,z]", "size": ""}, source="propio"),
     "tissue_block": dict(fn=tissue_block, scale="histologica", fidelity="esquemática", params={"extent": "[x,z]"}, source="propio"),
     "cell_population": dict(fn=cell_population, scale="celular", fidelity="aproximada (posiciones por simulación)",
