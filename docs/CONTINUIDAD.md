@@ -51,3 +51,8 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - Fuentes leídas: Mamsen 2012 y Roelen 2022 (completo); Tang, Irie, Kobayashi, De Felici, Zhang (parcial). Libros: no accesibles, fragmentos solicitados.
 - Voces de muestra en output/voces_femeninas (A original ia_femenina, B dora es-419, C Piper es_MX-claude). Pendiente de elección.
 - ESPERANDO APROBACIÓN: sin render, sin EP02, sin cambios de motor.
+
+## 2026-12-11 · Protocolo de preproducción (obligatorio)
+- Ver `docs/PREPRODUCCION.md`: 7 fases con puerta de aprobación entre cada una. Registro de aprobaciones allí.
+- Voz: casting ampliado "8BM Voice V1" (referencia artística: IA científica elegante; sin clonar a nadie). Sin servicios de pago; licencia compatible con monetización.
+- Prohibido: re-render EP01, corregir plano 9, iniciar capítulo 02, modificar motor.

@@ -1,0 +1,20 @@
+# Protocolo obligatorio de preproducción y aprobación — 8bitsMedicine Studios
+Vigente desde 2026-12-11. Obligatorio para todas las asignaturas, cualquier IA o entorno.
+Ninguna producción completa sin aprobación explícita del director. Avanzar de fase solo con aprobación escrita.
+
+| Fase | Entregables | Puerta |
+|---|---|---|
+| 1 Investigación y plan académico | Investigación, bibliografía realmente consultada (texto completo / resumen / identificada / no consultada), matriz de evidencia, controversias, temario, objetivos, prerrequisitos, división en microclases (≤3 min) con justificación, duraciones individual y acumulada | Aprobación académica |
+| 2 Guiones completos | Por microclase: id y título, objetivo, narración palabra por palabra, terminología, rótulos, referencias por afirmación, duración, conexión con anterior/siguiente | Aprobación de guiones |
+| 3 Identidad sonora | Investigación de motores, licencias, muestras; voz aprobada = identidad permanente (8BM Voice V1) | Aprobación sonora |
+| 4 Preproducción cinematográfica | Storyboard plano a plano (duración, narración exacta, escenario, estructuras, escala, movimientos, cámara, luz, materiales, rótulos, transiciones, justificación, recursos reutilizados/nuevos) + renders de prueba de bajo coste | Aprobación visual |
+| 5 Animatic | Baja resolución con narración definitiva: ritmo, sincronía, subtítulos, rótulos, marca, duración real | Aprobación del animatic |
+| 6 Producción definitiva | Render de máxima calidad; sin cambios unilaterales. Cambio sustancial = detener y consultar | — |
+| 7 Control de calidad y entrega | Auditoría científica, anatómica, histológica, molecular, pedagógica, cinematográfica, sonora, técnica y bibliográfica; revisión de truncamientos; conservación de másteres, recursos y cachés; SHA-256; persistencia en Drive | Autorización final de publicación |
+
+## Registro de aprobaciones
+| Fecha | Capítulo/Microclase | Fase | Versión | Estado |
+|---|---|---|---|---|
+| 2026-12-11 | Cap. 01 (CGP) | 1 | PROPUESTA_CAPITULO01.md (2744690) | Entregada, pendiente |
+| 2026-12-11 | Voz | 3 | Muestras A/B/C kokoro-piper | Rechazado el marco; se reabre casting ampliado |
+| — | EP01 v002 | — | Producción previa al protocolo | Pendiente de aprobación médica y audiovisual; reutilizable como MC00 |
