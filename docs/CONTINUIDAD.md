@@ -23,7 +23,7 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - Duración: la que exija el contenido, máximo 3 min (Shorts). Entrega: MP4 original sin recomprimir por la conversación + Drive privado (conector autorizado por el usuario).
 
 ## Identidad corporativa
-- v1.1 (2026-12-11): marca de agua animada 8BM por defecto (`docs/MARCA.md`). Previsualización de 5 s entregada para aprobación.
+- v1.1 (2026-12-11): marca de agua animada 8BM por defecto (`docs/MARCA.md`). Aprobada por Santiago Polo, MD (2026-12-11) como identidad predeterminada de todas las asignaturas y de los 60 episodios de Embriología.
 - EP01: la marca se compone en ffmpeg sobre los PNG máster limpios → se puede rehacer con la marca nueva sin re-renderizar el 3D.
 
 ## Pendiente

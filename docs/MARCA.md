@@ -69,7 +69,7 @@ no se pueden cambiar desde MCP.
 Las producciones ya renderizadas no cambian: la marca sólo se aplica a las nuevas.
 
 
-## v1.1 — Marca de agua animada 8BM (por defecto desde 2026-12-11)
+## v1.1 — Marca de agua animada 8BM (por defecto desde 2026-12-11; aprobada por Santiago Polo, MD)
 
 `brand.json` → `"symbol": "logo_8bm.png"`, `watermark.mode: "animated"` (o `"static"` = marca v1.0 de las producciones anteriores).
 
