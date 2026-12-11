@@ -1,0 +1,120 @@
+{
+ "gl": {
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "gpu": false
+ },
+ "resolucion": "540x960 ss2",
+ "repeticiones": 5,
+ "linea_A": {
+  "A_v11_completo": {
+   "s_fotograma_mediana": 2.462,
+   "min": 2.405,
+   "max": 2.526,
+   "compilacion_s": 5.31,
+   "bytes_textura": 0
+  },
+  "A_v11_superficie": {
+   "s_fotograma_mediana": 2.078,
+   "min": 2.048,
+   "max": 2.143,
+   "compilacion_s": 0.27,
+   "bytes_textura": 0
+  },
+  "C_nih3d_cs16_n128": {
+   "s_fotograma_mediana": 0.33,
+   "min": 0.319,
+   "max": 0.364,
+   "compilacion_s": 0.02,
+   "bytes_textura": 8388608
+  },
+  "C_nih3d_cs16_n192": {
+   "s_fotograma_mediana": 0.338,
+   "min": 0.334,
+   "max": 0.347,
+   "compilacion_s": 0.06,
+   "bytes_textura": 28311552
+  },
+  "C_nih3d_cs16_exacta_n192": {
+   "s_fotograma_mediana": 0.354,
+   "min": 0.349,
+   "max": 0.376,
+   "compilacion_s": 0.05,
+   "bytes_textura": 28311552
+  }
+ },
+ "linea_B_frontal": {
+  "A_v11_una_capa": {
+   "s_fotograma_mediana": 0.54,
+   "min": 0.514,
+   "max": 0.583,
+   "compilacion_s": 0.13,
+   "bytes_textura": 0
+  },
+  "B_multicapa_3": {
+   "s_fotograma_mediana": 0.544,
+   "min": 0.539,
+   "max": 0.547,
+   "compilacion_s": 0.13,
+   "bytes_textura": 0
+  },
+  "C_corte": {
+   "s_fotograma_mediana": 0.503,
+   "min": 0.475,
+   "max": 0.508,
+   "compilacion_s": 0.13,
+   "bytes_textura": 0
+  },
+  "D_revelacion": {
+   "s_fotograma_mediana": 0.595,
+   "min": 0.581,
+   "max": 0.602,
+   "compilacion_s": 0.2,
+   "bytes_textura": 0
+  },
+  "B_multicapa_2": {
+   "s_fotograma_mediana": 0.549,
+   "min": 0.539,
+   "max": 0.567,
+   "compilacion_s": 2.44,
+   "bytes_textura": 0
+  }
+ },
+ "linea_B_primer_plano": {
+  "A_v11_una_capa": {
+   "s_fotograma_mediana": 0.611,
+   "min": 0.583,
+   "max": 0.621,
+   "compilacion_s": 0.13,
+   "bytes_textura": 0
+  },
+  "B_multicapa_3": {
+   "s_fotograma_mediana": 0.735,
+   "min": 0.694,
+   "max": 0.782,
+   "compilacion_s": 0.2,
+   "bytes_textura": 0
+  },
+  "C_corte": {
+   "s_fotograma_mediana": 0.502,
+   "min": 0.48,
+   "max": 0.513,
+   "compilacion_s": 0.21,
+   "bytes_textura": 0
+  },
+  "D_revelacion": {
+   "s_fotograma_mediana": 0.738,
+   "min": 0.725,
+   "max": 0.741,
+   "compilacion_s": 0.24,
+   "bytes_textura": 0
+  },
+  "B_multicapa_2": {
+   "s_fotograma_mediana": 0.653,
+   "min": 0.63,
+   "max": 0.678,
+   "compilacion_s": 0.23,
+   "bytes_textura": 0
+  }
+ }
+}

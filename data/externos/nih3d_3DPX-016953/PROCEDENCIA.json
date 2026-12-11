@@ -1,0 +1,67 @@
+{
+ "recurso": {
+  "titulo": "Carnegie Human Embryo Stage 16",
+  "id": "3DPX-016953",
+  "entryId": 16953,
+  "version": "3.02",
+  "url": "https://3d.nih.gov/entries/3DPX-016953",
+  "creado": "2022-03-18T15:14:53-04:00",
+  "modificado": "2022-04-26T12:45:46-04:00",
+  "publicado_version": "2026-11-13T14:56:09.777Z",
+  "autor_usuario": "kbrowne (NIH 3D; contacto institucional en los metadatos, no se reproduce aquí)",
+  "institucion_fuente": "Carnegie Collection of Embryology, Archives of the Human Developmental Anatomy Center, National Museum of Health and Medicine, Silver Spring, MD",
+  "especimen": "DESCONOCIDO (la ficha no indica el número Carnegie del espécimen)",
+  "estadio": "Carnegie 16 (asignado por la ficha)",
+  "metodo": "segmentación (etiqueta 'Segmentation Software: 3D Slicer'); procesado en 'Zbrush' (cadSoftware); 'Repaired for 3D printing by NIH 3D' (meshRepairModel=true)",
+  "datos_fuente": "DESCONOCIDOS (sección 'Source Data Details' vacía; no consta resolución de imagen ni serie de cortes usada)",
+  "unidades_y_escala": "DESCONOCIDAS (STL sin unidades; no consta la escala original)",
+  "referencia_externa_en_la_ficha": "https://www.ehd.org/virtual-human-embryo/stage.php?stage=16 (la descripción también enlaza por error a stage=23)"
+ },
+ "licencia": {
+  "identificador": "CC-BY-4.0",
+  "como_consta": "campo license='CC-BY' + enlace https://creativecommons.org/licenses/by/4.0/ en la ficha de la entrada",
+  "nota_portal": "FAQ NIH 3D: 'Licensing varies, so please review the terms of the assigned license' (la licencia es por entrada)",
+  "modificacion": "permitida por CC BY 4.0 (indicando los cambios)",
+  "uso_comercial": "permitido por CC BY 4.0",
+  "publicacion_audiovisual": "permitida por CC BY 4.0 con atribución",
+  "atribucion_requerida": "Instrucciones de la ficha: 'Carnegie Collection of Embryology, Archives of the Human Developmental Anatomy Center, National Museum of Health and Medicine, Silver Spring, MD'. FAQ NIH 3D: incluir autor/usuario, versión, año, URL y DOI si existe (DOI: no consta).",
+  "texto_atribucion_propuesto": "Modelo 3D: «Carnegie Human Embryo Stage 16», kbrowne, NIH 3D, versión 3.02 (2022), https://3d.nih.gov/entries/3DPX-016953, CC BY 4.0. Espécimen: Carnegie Collection of Embryology, Archives of the Human Developmental Anatomy Center, National Museum of Health and Medicine, Silver Spring, MD. Modificado por 8bitsMedicine (alineación, escala y conversión a campo de distancia).",
+  "advertencia": "CC BY 4.0 no concede derechos de marca ni implica respaldo del NIH o del NMHM; no usar logotipos institucionales. Verificación hecha con la ficha publicada el 2026-12-11; repetir antes de publicar."
+ },
+ "archivos_disponibles": [
+  "Stage_16.stl (entrada del autor; makeRawDataAvailable=false → NO descargado)",
+  "stage_16-repaired-nih3d.stl",
+  "…glb",
+  "…3mf",
+  "…wrl",
+  "…blend",
+  "miniaturas PNG/JPG"
+ ],
+ "archivo": {
+  "nombre": "stage_16-repaired-nih3d.stl",
+  "fileId": 2470125,
+  "bytes": 4554884,
+  "sha256": "88a3a5b0995cbc0041a5b425319b79c313fc9f559c43999ff565a0f5c7d8a5cf",
+  "md5": "ec245166bcb857dbfaf016e39a5f9a55",
+  "etag_publicado": "ec245166bcb857dbfaf016e39a5f9a55",
+  "descarga": "https://3d.nih.gov/api/submissions/46023/runs/2288f1d6-356e-45d5-b7a0-3fbadf3a738f/output-files/2470125 (el enlace S3 directo devuelve AccessDenied)",
+  "fecha_descarga": "2026-12-11",
+  "metadatos_publicados": {
+   "polyCount": 91096,
+   "vertexCount": 45548,
+   "intersections": 382,
+   "is_watertight": true,
+   "edges_non_manifold": 0
+  }
+ },
+ "copias_de_metadatos_originales": {
+  "entry.html": "860b1cd366775463d064997cc144010e4bae2389e7d242232d02756f6f1e8334",
+  "h2.txt": "06e996fd0f92dd0ed1402f73e3bdb5a3318b9e7769a18098c71e10ddbb4a0257",
+  "headers.txt": "bd94b35e926a67738c9ba05ae98ecb6ae8afb1e070cd9a263035803ccf92b777",
+  "metadatos_extraidos.txt": "203fb9e6fd754a892856dabca1fe684bfe1eb9325b7a428351f092f364c15d40",
+  "p_about.html": "ef9e3839043b3b9149255ba7fa3eb6aac90668500bd1a5c1881ee16bdcfa9a40",
+  "p_faqs.html": "f40e48a671fb0743c9556d46dfbc82af94d76b98134284dadde66c24ef16145b"
+ },
+ "estado": "EXPERIMENTAL — evaluación autorizada en la Fase A.4; NO integrado en producción",
+ "nota_metadatos": "entry.html y p_*.html se conservan íntegros en el respaldo de Drive (no en git); metadatos_extraidos.txt omite el correo del autor; /terms-of-use, /disclaimer y /policies devolvieron 404"
+}

@@ -1,0 +1,614 @@
+{
+ "engine": "cine3d",
+ "title": "Fase A4 conversion NIH",
+ "look": "neutro",
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "subtitles": false,
+ "evidence_required": true,
+ "scenes": {
+  "A": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "surface_only": true
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "C": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "body_volume": "nih3d_cs16_n192"
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "P": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "body_volume": "nih3d_cs16_paridad_n192"
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "E": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "body_volume": "nih3d_cs16_exacta_n192"
+     }
+    }
+   ],
+   "detail": 0.0
+  }
+ },
+ "shots": [
+  {
+   "id": "N_craneal_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": 0,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": 0,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": 0,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_frontal_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": -60,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal_frontal · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_frontal_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": -60,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal_frontal · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_frontal_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": -60,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal_frontal · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_der_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": 180,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal_der · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_der_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": 180,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal_der · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_craneal_der_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -6.54,
+     10.68,
+     -0.46
+    ],
+    "dist": 30,
+    "yaw": 180,
+    "pitch": 5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "craneal_der · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_mano_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     7.82,
+     1.96,
+     4.15
+    ],
+    "dist": 16,
+    "yaw": 20,
+    "pitch": 10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "mano · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_mano_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     7.82,
+     1.96,
+     4.15
+    ],
+    "dist": 16,
+    "yaw": 20,
+    "pitch": 10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "mano · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_mano_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     7.82,
+     1.96,
+     4.15
+    ],
+    "dist": 16,
+    "yaw": 20,
+    "pitch": 10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "mano · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_pie_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0.12,
+     -9.59,
+     3.41
+    ],
+    "dist": 16,
+    "yaw": 20,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "pie · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_pie_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0.12,
+     -9.59,
+     3.41
+    ],
+    "dist": 16,
+    "yaw": 20,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "pie · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_pie_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0.12,
+     -9.59,
+     3.41
+    ],
+    "dist": 16,
+    "yaw": 20,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "pie · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_cardiaca_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -1.06,
+     0.93,
+     3.72
+    ],
+    "dist": 24,
+    "yaw": -20,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "cardiaca · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_cardiaca_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -1.06,
+     0.93,
+     3.72
+    ],
+    "dist": 24,
+    "yaw": -20,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "cardiaca · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_cardiaca_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -1.06,
+     0.93,
+     3.72
+    ],
+    "dist": 24,
+    "yaw": -20,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "cardiaca · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_caudal_C",
+   "scene": "C",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -4.99,
+     -10.21,
+     -0.46
+    ],
+    "dist": 22,
+    "yaw": -30,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "caudal · C",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_caudal_P",
+   "scene": "P",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -4.99,
+     -10.21,
+     -0.46
+    ],
+    "dist": 22,
+    "yaw": -30,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "caudal · C paridad",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_caudal_E",
+   "scene": "E",
+   "dur": 1,
+   "camera": {
+    "target": [
+     -4.99,
+     -10.21,
+     -0.46
+    ],
+    "dist": 22,
+    "yaw": -30,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "intent": "caudal · C paridad + distancia exacta",
+   "scale_bar_mm": 0.5
+  }
+ ]
+}

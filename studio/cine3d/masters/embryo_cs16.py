@@ -34,7 +34,9 @@ SOURCES = ("Hill MA, Embryology (UNSW): Carnegie Stage 16 y 17; Langman 15.ª ed
 PARAMS = {"size": "escala (1.0)", "heartbeat": "latido on/off", "bpm": "lpm (150)", "time_scale": "1 = tiempo real",
           "beat_amp": "contracción lineal máx. de las cavidades (0,12; aproximación pedagógica)",
           "heart_window": "pared de la prominencia cardíaca translúcida (ventana anatómica)",
-          "greatest_length_mm": "longitud máxima (10)"}
+          "greatest_length_mm": "longitud máxima (10)",
+          "surface_only": "Fase A.4: sólo superficie externa, material único (evaluación)",
+          "body_volume": "Fase A.4: superficie externa desde un volumen horneado (evaluación; sin órganos internos)"}
 ANCHORS = ["head", "mesencephalon", "forebrain", "hindbrain", "eye", "nasal_pit", "maxillary", "mandibular", "hyoid_arch",
            "auricular_hillocks", "cervical_sinus", "heart", "heart_center", "liver", "hand_plate", "foot_plate", "umbilicus",
            "cord", "tail", "gonadal_ridge_l", "gonadal_ridge_r", "dorsal_mesentery", "hindgut", "aorta", "cut_trunk"]
@@ -215,6 +217,13 @@ def build(p):
     # el corazón es una superficie propia FUERA de `nest` (en `nest` los hijos internos sólo asignan material):
     # queda oculto bajo la pared corporal y se ve sólo a través de la ventana o en un corte
     node = {"op": "union", "children": [{"op": "nest", "children": [shape] + tissues, "mat": skin_mat}, heart] + eyes}
+    # Fase A.4 · evaluación (opt-in): sólo la superficie externa, con un único material, para comparar con la
+    # reconstrucción NIH 3D en condiciones equivalentes. body_volume sustituye la superficie por un volumen horneado
+    # (malla externa alineada a este marco); NO añade órganos internos ni ojos (procedencia separada).
+    if p.get("body_volume"):
+        node = {"op": "nest", "children": [{"prim": "volume", "name": p["body_volume"]}], "mat": skin_mat}
+    elif p.get("surface_only"):
+        node = {"op": "nest", "children": [shape], "mat": skin_mat}
     if window:  # la pared de la prominencia es translúcida; el corazón queda dentro (no se expone)
         node = {"op": "union", "children": [node]}
     # ------------------------------------------------------------------ escala y anclas

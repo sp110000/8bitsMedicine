@@ -1,0 +1,20 @@
+{
+ "origen": "data/externos/nih3d_3DPX-016953/original/stage_16-repaired-nih3d.stl",
+ "sha256_origen": "88a3a5b0995cbc0041a5b425319b79c313fc9f559c43999ff565a0f5c7d8a5cf",
+ "paso1_rotacion_Y_grados": 180,
+ "diametro_original_unidades_stl": 260.26331477825426,
+ "escala": 0.1520821984194427,
+ "supuesto_longitud_mm": 10.0,
+ "paso3_rotacion_Z_grados": -22.0,
+ "traslacion": [
+  3.276407690627284,
+  -1.4244960015466765,
+  -0.0842257831704884
+ ],
+ "centrado_previo": "restar centroide de vértices",
+ "mm_por_unidad_stl_si_supuesto_correcto": 0.03842,
+ "distancia_media_superficie_NIH_a_v11_mm": 0.308,
+ "p95_mm": 0.802,
+ "max_mm": 1.383,
+ "fraccion_NIH_fuera_de_v11": 0.427
+}

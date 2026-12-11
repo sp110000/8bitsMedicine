@@ -1,0 +1,25 @@
+{
+ "name": "nih3d_cs16_n192",
+ "lo": [
+  -15.640598701494914,
+  -21.860785829022646,
+  -20.617444672950622
+ ],
+ "hi": [
+  25.734326889518577,
+  19.514139761990847,
+  20.75748091806287
+ ],
+ "n": 192,
+ "dtype": "float16",
+ "bytes": 14155776,
+ "sha256": "48419b3abfa02eaf2174b3e108e7e1b126c85ab5957f490e3db344b7294d5d90",
+ "created": "2026-12-11 22:28:44",
+ "license": "CC-BY-4.0",
+ "source": "NIH 3D 3DPX-016953 v3.02 «Carnegie Human Embryo Stage 16» (kbrowne); segmentación del embrión de estadio 16 de la Carnegie Collection of Embryology, Archives of the Human Developmental Anatomy Center, National Museum of Health and Medicine, Silver Spring, MD",
+ "url": "https://3d.nih.gov/entries/3DPX-016953",
+ "sha256_stl_original": "88a3a5b0995cbc0041a5b425319b79c313fc9f559c43999ff565a0f5c7d8a5cf",
+ "transformacion": "alineacion.json (rotación Y 180°, escala, rotación Z, traslación)",
+ "cambios": "alineación rígida + escala uniforme; conversión malla→SDF; sin edición de forma",
+ "stage": "Carnegie 16"
+}

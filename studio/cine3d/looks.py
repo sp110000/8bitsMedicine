@@ -60,6 +60,9 @@ BASE = {
     # CGP C-1 (Fase A.1): membrana y nucléolo propios para el primer plano celular
     "pgc_peach_membrane": (_r("#4a2416", "#7a3e26", "#a85a38", "#d07c4e", "#f0a26c", "#ffcca0"), 0.3, 0.08, 1),
     "nucleolus_peach": (_r("#0c0610", "#180c18", "#261420"), 0, 0, 0),
+    # Fase A.4 · compartimentos interiores de la C-1 (sólo visibles en el modo multicapa opt-in o en cortes)
+    "c1_citoplasma": (_r("#3a1a12", "#5c2c1c", "#80422a", "#a65c3a", "#c8784c", "#e49a66"), 0.4, 0.04, 1),
+    "c1_nucleoplasma": (_r("#1c1030", "#2c1a44", "#3e2858", "#52386e", "#684a84", "#7e5e98"), 0.2, 0, 1),
 }
 
 LOOKS = {

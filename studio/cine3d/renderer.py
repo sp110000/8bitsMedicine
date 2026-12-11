@@ -13,6 +13,9 @@ from .sdf import compile_scene, compile_scene_ex, MAXI
 
 _CTX = None
 # materiales que se ven a través (translucidez real, 2 pasadas); el resto sólo tiene luz envolvente (SSS aprox.)
+# Fase A.4 · multicapa opt-in: translucidez de las capas internas y material del interior de cada compartimento
+MULTI_TRANS = {"pgc_peach": 0.7, "pgc_peach_nucleus": 0.55}
+MULTI_INNER = {"pgc_peach": "c1_citoplasma", "pgc_peach_nucleus": "c1_nucleoplasma"}
 SEE_THROUGH = {"amnion": 0.8, "pgc": 0.5, "endothelium": 0.55, "body_wall": 0.72, "pgc_peach": 0.5}  # body_wall: ventana anatómica (Fase A.1)
 
 
@@ -131,13 +134,19 @@ void main(){
 class Renderer3D:
     """Compila una escena (nodo raíz de datos) y la dibuja con cámaras/estado por fotograma."""
 
-    def __init__(self, scene_root, w=540, h=960, look="atlas", ss=2, steps=110):
+    def __init__(self, scene_root, w=540, h=960, look="atlas", ss=2, steps=110, layers=1, trans_override=None, inner=None,
+                 focus=None, tau=0.3, ghost=0.25, dim=0.6):
+        """layers>1 (Fase A.4, opt-in): transparencia multicapa por pelado (membrana → envoltura nuclear → nucléolo),
+        interiores con identidad propia (`inner`: material → material de su interior), corte por compartimento y
+        revelación selectiva (`focus`: material destacado; el resto se atenúa). layers=1: comportamiento anterior."""
         self.w, self.h, self.ss, self.look = w, h, ss, look
         self.lut, self.levels, self.props = palette(look)
-        trans = sorted(SEE_THROUGH)
-        code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans)
-        src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("BGID", str(INDEX["bg"])) \
-                  .replace("STEPS", str(int(steps)))
+        self.layers = int(layers); multi = self.layers > 1
+        self.see = dict(SEE_THROUGH, **(trans_override or {})) if multi else SEE_THROUGH
+        trans = sorted(self.see)
+        code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans, multicapa=multi)
+        src = (FRAG_MULTI if multi else FRAG).replace("PEELK", str(self.layers)).replace("SCENE", code) \
+            .replace("NMAT", str(len(NAMES))).replace("BGID", str(INDEX["bg"])).replace("STEPS", str(int(steps)))
         ctx = context()
         self.prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
         vbo = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
@@ -151,7 +160,12 @@ class Renderer3D:
         self._set("uKey", tuple(L["key"])); self._set("uFill", tuple(L["fill"]))
         for k, u in (("key_i", "uKeyI"), ("fill_i", "uFillI"), ("rim_i", "uRimI"), ("ambient", "uAmb"), ("shadow_k", "uShK")):
             self._set(u, float(L[k]))
-        self._set("uTrans", [float(SEE_THROUGH.get(n, 0.0)) for n in NAMES])
+        self._set("uTrans", [float(self.see.get(n, 0.0)) for n in NAMES])
+        if multi:
+            inn = dict(MULTI_INNER, **(inner or {}))
+            self._set("uInner", [float(INDEX[inn[n]]) if n in inn else -1.0 for n in NAMES])
+            self._set("uFocus", INDEX[focus] if focus else -1)
+            self._set("uTau", float(tau)); self._set("uGhost", float(ghost)); self._set("uDim", float(dim))
         self._set("uWrap", [float(BASE[n][1]) for n in NAMES])
         self._set("uEmit", [float(BASE[n][2]) * L["emissive_boost"] for n in NAMES])
         self.fog_base = L["fog"]; self.contrast = L["contrast"]
@@ -192,7 +206,8 @@ class Renderer3D:
         self._focus = float(np.linalg.norm(np.subtract(eye, target, dtype=np.float64)))
         self._set("uFog", float(self.fog_base if fog is None else fog)); self._set("uDetail", float(detail))
         if cut is not None:
-            self._set("uCut", tuple(map(float, cut))); self._set("uCutOn", 1.0)
+            self._set("uCut", tuple(map(float, cut[:4]))); self._set("uCutOn", 1.0)
+            self._set("uCutS", tuple(map(float, cut[4:8])) if len(cut) >= 8 else (0.0, 0.0, 0.0, 0.0))  # A.4: corte local
         else:
             self._set("uCutOn", 0.0)
         for k, nm in enumerate(("uI0", "uI1", "uI2", "uI3")):
@@ -279,6 +294,16 @@ def look_at_orbit(target, dist, yaw, pitch):
     """Posición de cámara en órbita alrededor de un objetivo (grados)."""
     y, p = math.radians(yaw), math.radians(pitch)
     return [target[0] + dist * math.cos(p) * math.sin(y), target[1] + dist * math.sin(p), target[2] + dist * math.cos(p) * math.cos(y)]
+
+
+# Fase A.4 · variante multicapa (opt-in). FRAG queda intacto: las escenas existentes compilan exactamente igual.
+FRAG_MULTI = FRAG.replace('    if(tr>0.0){ // translúcido: lo que hay detrás (sólo opacos)\n      vec2 h2=march(uEye, rd, false, h.x);\n      float fres=pow(1.0-max(dot(n,-rd),0.0),2.0);\n      float alpha=clamp((1.0-tr)+tr*fres*1.2,0.0,1.0);\n      float blev=0.18; float bmat=float(BGID);\n      if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=nrm(p2,false,0.0005*h2.x+0.002);\n        blev=shade(p2,n2,rd,m2,h2.x).x; bmat=h2.y; }\n      if(alpha>=0.5){ lev=mix(blev*0.85, lev, alpha); }\n      else { mat=bmat; lev=mix(blev, lev, alpha)+0.05; rim*=0.5; t=h2.y>=0.0?h2.x:uFar; }\n    }', '    bool secc=false;\n    if(uCutOn>0.5 && abs(dot(p,uCut.xyz)-uCut.w)<0.002*h.x+1e-4 && uInner[m]>=0.0){ // corte: material del compartimento\n      int cm=m; for(int k=1;k<PEELK;k++){ gPeel=k; vec2 r=mapS(p,true); if(r.x<0.0) cm=int(r.y+0.5); else break; } gPeel=0;\n      mat=float(uInner[cm]>=0.0 ? int(uInner[cm]+0.5) : cm); secc=true;\n      if(uFocus>=0 && cm!=uFocus) lev*=uDim;\n    }\n    if(tr>0.0 && !secc){ // Fase A.4 · multicapa opt-in: pelado de hasta PEELK capas, delante → detrás\n      float a0=clamp((1.0-tr)+tr*pow(1.0-max(dot(n,-rd),0.0),2.0)*1.2,0.0,1.0);\n      float dlev=lev; int dm=m; float dt=h.x;\n      if(uFocus>=0){ if(m==uFocus) a0=1.0; else { a0*=uGhost; dlev=lev*uDim; } }\n      float T=1.0-a0; float levF=dlev; int pm=m; float plev=lev; float tcur=h.x;\n      for(int k=1;k<PEELK;k++){\n        if(a0>=0.999) break;\n        gPeel=k; vec2 hk=march(uEye, rd, true, tcur+0.002*tcur+0.001);\n        bool inside=false; vec3 pk=uEye+rd*hk.x;\n        if(hk.y>=0.0){ gPeel=k-1; inside = map(uEye+rd*(hk.x-0.004*hk.x-0.002),true).x < 0.0; gPeel=k; }\n        int cm; float clev; float ca; bool term=false;\n        if(hk.y<0.0 || !inside){            // el rayo sale de la capa anterior sin otra estructura: su interior\n          if(uInner[pm]<0.0) break;\n          cm=int(uInner[pm]+0.5); clev=plev*0.88+0.04; ca=1.0; term=true;\n        } else {\n          cm=int(hk.y+0.5); vec3 nk=nrm(pk,true,0.0005*hk.x+0.002); clev=shade(pk,nk,rd,cm,hk.x).x;\n          float trk=uTrans[cm];\n          ca = trk>0.0 ? clamp((1.0-trk)+trk*pow(1.0-max(dot(nk,-rd),0.0),3.5)*1.2,0.0,1.0) : 1.0;\n          if(trk<=0.0) term=true;\n        }\n        if(uFocus>=0){ if(cm==uFocus) ca=1.0; else { if(!term) ca*=uGhost; clev*=uDim; } }\n        if(T>=uTau || cm==uFocus){ dm=cm; dlev=mix(levF, clev, clamp(0.55+0.45*T,0.0,1.0)); if(!(term&&(hk.y<0.0||!inside))) dt=hk.x; }\n        levF=mix(levF, clev, 0.5); T*=1.0-ca; pm=cm; plev=clev; tcur=hk.x;\n        if(term) break;\n      }\n      gPeel=0; mat=float(dm); lev=dlev; t=dt;\n    }').replace("uniform float uTrans[NMAT]; uniform float uWrap[NMAT]; uniform float uEmit[NMAT];\nSCENE", "uniform float uTrans[NMAT]; uniform float uWrap[NMAT]; uniform float uEmit[NMAT];\nuniform float uInner[NMAT]; uniform int uFocus; uniform float uTau; uniform float uGhost; uniform float uDim;\nSCENE")
+assert FRAG_MULTI != FRAG
+_MAP0 = "if(uCutOn>0.5){ float c = dot(p,uCut.xyz)-uCut.w; if(c>r.x) r = vec2(c, r.y); } return r; }"
+assert _MAP0 in FRAG_MULTI
+# corte pedagógico local (sólo multicapa): uCutS = (centro, radio); radio <= 0 → corte global como antes
+FRAG_MULTI = FRAG_MULTI.replace(_MAP0, "if(uCutOn>0.5 && (uCutS.w<=0.0 || length(p-uCutS.xyz)<uCutS.w)){ float c = dot(p,uCut.xyz)-uCut.w; "
+                                "if(c>r.x) r = vec2(c, r.y); } return r; }").replace("uniform vec4 uCut;", "uniform vec4 uCut; uniform vec4 uCutS;")
 
 
 SLICE = """#version 330

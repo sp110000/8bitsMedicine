@@ -123,10 +123,18 @@ vec2 instCell(vec3 p, int i, bool inclT){
     for(int j=0;j<3;j++){ float an=float(j)*2.1+ph; vec3 tip=vec3(r*(1.6+0.25*sin(uTime*0.8+an)), r*0.5*cos(an), r*0.55*sin(an));
       d=min(d, sdCapsule(l, vec3(r*1.0,0.0,0.0), tip*(0.6+0.4*m), r*0.06)+(1.0-m)*1e3); }
     d+=(vnoise(q/r*3.0+ph)-0.5)*r*0.05;   // membrana: rugosidad mínima, sin moteado
+#ifdef MULTICAPA
+    if(inclT&&gPeel<1) res=vec2(d,e.y);   // capa 1: membrana plasmática
+#else
     if(inclT) res=vec2(d,e.y);
+#endif
     // núcleo grande y redondo (eucromático), desplazado hacia atrás en migración; 1-2 nucléolos prominentes
     vec3 nc=vec3(-0.22*m*r,0.0,0.0);
+#ifdef MULTICAPA
+    float dn=sdSphere(l-nc, r*0.56); if(inclT&&gPeel<2) res=U(res, vec2(dn, e.z));   // capa 2: envoltura nuclear
+#else
     float dn=sdSphere(l-nc, r*0.56); res=U(res, vec2(dn, e.z));
+#endif
     float dnu=min(sdSphere(l-nc-vec3(r*0.16,r*0.12,0.05*r), r*0.15), sdSphere(l-nc-vec3(-r*0.18,-r*0.1,-r*0.12), r*0.1));
     res=U(res, vec2(dnu, NUCLEOLUS_C1));
   } else if(kind==1){ // célula mesenquimal estrellada
@@ -166,7 +174,8 @@ vec2 instCell(vec3 p, int i, bool inclT){
 
 
 class Gen:
-    def __init__(self, translucent):
+    def __init__(self, translucent, peel=False):
+        self.peel = peel  # Fase A.4: modo multicapa opt-in (las superficies translúcidas genéricas son la capa 1)
         self.lines = []; self.n = 0; self.nodes = 0; self.trans = translucent; self.groups = {}; self.used_inst = 0
         self.volumes = []  # Fase A.2: [(nombre, lo, hi)] → uniform sampler3D uVolK
 
@@ -183,7 +192,7 @@ class Gen:
         if mat not in INDEX:
             raise SceneError(f"material '{mat}' no existe (disponibles: {sorted(INDEX)})")
         mid = f"{INDEX[mat]}.0"
-        tcond = "true" if mat not in self.trans else "inclT"
+        tcond = "true" if mat not in self.trans else ("(inclT&&gPeel<1)" if self.peel else "inclT")
         if "rot" in node and node.get("prim") not in ("ellipsoid", "torus", "box"):
             pass
         if "prim" in node:
@@ -330,15 +339,30 @@ float sdVol(vec3 p, sampler3D T, vec3 lo, vec3 hi){
 """
 
 
-def compile_scene_ex(root, translucent):
-    """Como compile_scene, más la lista de volúmenes [(nombre, lo, hi)] que el renderer debe enlazar."""
-    g = Gen(set(translucent))
+def _resolve_ifdef(src, defined):
+    """Resuelve en Python los bloques #ifdef MULTICAPA/#else/#endif: sin multicapa el GLSL resultante es idéntico,
+    carácter a carácter, al de versiones anteriores (las escenas existentes no cambian)."""
+    out, keep = [], [True]
+    for line in src.split("\n"):
+        t = line.strip()
+        if t == "#ifdef MULTICAPA": keep.append(defined); continue
+        if t == "#else" and len(keep) > 1: keep[-1] = not keep[-1]; continue
+        if t == "#endif" and len(keep) > 1: keep.pop(); continue
+        if all(keep): out.append(line)
+    return "\n".join(out)
+
+
+def compile_scene_ex(root, translucent, multicapa=False):
+    """Como compile_scene, más la lista de volúmenes [(nombre, lo, hi)] que el renderer debe enlazar.
+    multicapa (Fase A.4, opt-in): define MULTICAPA y la variable de pelado gPeel; sin él el código es idéntico."""
+    g = Gen(set(translucent), peel=multicapa)
     v = g.emit(root)
     body = "\n".join(g.lines)
     vol = ""
     if g.volumes:
         vol = "".join(f"uniform sampler3D uVol{k};\n" for k in range(len(g.volumes))) + VOL_FN
-    code = PRELUDE + "\nuniform float uTime;\n" + vol + INSTANCE_FN.replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
+    mc = "#define MULTICAPA\nint gPeel=0;\n" if multicapa else ""  # (las directivas ya se resolvieron en Python)
+    code = mc + PRELUDE + "\nuniform float uTime;\n" + vol + _resolve_ifdef(INSTANCE_FN, multicapa).replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
     return code, g.groups, g.nodes, g.volumes
 

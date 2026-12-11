@@ -84,10 +84,98 @@ def _surface_samples(v, f, spacing, with_normals=False):
     rng = np.random.default_rng(0); idx = np.repeat(np.arange(len(f)), k)
     r1, r2 = rng.random(len(idx)), rng.random(len(idx)); s = np.sqrt(r1)
     P = (1 - s)[:, None] * a[idx] + (s * (1 - r2))[:, None] * b[idx] + (s * r2)[:, None] * c[idx]
+    if with_normals == "tri":
+        return P, idx
     return (P, fn[idx]) if with_normals else P
 
 
-def mesh_to_sdf(v, f, lo, hi, n=128):
+def _pt_tri_dist(P, A, B, C):
+    """Distancia exacta punto–triángulo (vectorizada; Ericson, Real-Time Collision Detection §5.1.5)."""
+    ab, ac, ap = B - A, C - A, P - A
+    d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1)
+    bp = P - B; d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1)
+    cp = P - C; d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1)
+    va = d3 * d6 - d5 * d4; vb = d5 * d2 - d1 * d6; vc = d1 * d4 - d3 * d2
+    den = np.where(va + vb + vc == 0, 1e-30, va + vb + vc); v = vb / den; w = vc / den
+    Q = A + ab * v[:, None] + ac * w[:, None]  # interior por defecto
+    def put(mask, val):
+        Q[mask] = val[mask]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        e_bc = (va <= 0) & (d4 - d3 >= 0) & (d5 - d6 >= 0)
+        put(e_bc, B + (C - B) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)))[:, None])
+        e_ac = (vb <= 0) & (d2 >= 0) & (d6 <= 0); put(e_ac, A + ac * (d2 / (d2 - d6))[:, None])
+        e_ab = (vc <= 0) & (d1 >= 0) & (d3 <= 0); put(e_ab, A + ab * (d1 / (d1 - d3))[:, None])
+        put((d6 >= 0) & (d5 <= d6), C); put((d3 >= 0) & (d4 <= d3), B); put((d1 <= 0) & (d2 <= 0), A)
+    return np.linalg.norm(P - Q, axis=1)
+
+
+def _exact_near(v, f, Q, d, near, tree, tri_of, k=8, chunk=200000):
+    """Sustituye la distancia a muestras por la distancia EXACTA a los triángulos candidatos cerca de la superficie."""
+    ii = np.nonzero(near)[0]
+    for s0 in range(0, len(ii), chunk):
+        sel = ii[s0:s0 + chunk]; _, nb = tree.query(Q[sel], k=k, workers=-1)
+        T = tri_of[nb]; best = np.full(len(sel), np.inf)
+        for j in range(k):
+            t = T[:, j]; best = np.minimum(best, _pt_tri_dist(Q[sel], v[f[t, 0]], v[f[t, 1]], v[f[t, 2]]))
+        d[sel] = best
+    return d
+
+
+def _parity_inside(v, f, lo, hi, n, axis, winding=False):
+    """Interior por paridad de cruces de un rayo paralelo a `axis` (exacto para malla cerrada salvo autointersecciones).
+    winding=True: número de devanado (suma de cruces con signo según la orientación del triángulo): las cáscaras que se
+    solapan (p. ej. un esbozo de miembro modelado aparte e incrustado en el tronco) cuentan como interior."""
+    a, b = [k for k in range(3) if k != axis]
+    step = (hi - lo) / (n - 1); jit = np.array([1.37e-4, 2.91e-4, 0.0]) * step.min()  # evita rayos por aristas/vértices
+    T = v[f]; ta, tb = T[..., a], T[..., b]
+    i0 = np.clip(np.ceil((ta.min(1) - lo[a]) / step[a]), 0, n - 1).astype(int); i1 = np.clip(np.floor((ta.max(1) - lo[a]) / step[a]), 0, n - 1).astype(int)
+    j0 = np.clip(np.ceil((tb.min(1) - lo[b]) / step[b]), 0, n - 1).astype(int); j1 = np.clip(np.floor((tb.max(1) - lo[b]) / step[b]), 0, n - 1).astype(int)
+    na, nb = np.maximum(i1 - i0 + 1, 0), np.maximum(j1 - j0 + 1, 0); cnt = na * nb
+    tri = np.repeat(np.arange(len(f)), cnt); off = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+    ii = i0[tri] + off % np.maximum(na[tri], 1); jj = j0[tri] + off // np.maximum(na[tri], 1)
+    px = lo[a] + ii * step[a] + jit[0]; py = lo[b] + jj * step[b] + jit[1]
+    A, B, C = T[tri, 0], T[tri, 1], T[tri, 2]
+    d = (B[:, b] - C[:, b]) * (A[:, a] - C[:, a]) + (C[:, a] - B[:, a]) * (A[:, b] - C[:, b])
+    w1 = ((B[:, b] - C[:, b]) * (px - C[:, a]) + (C[:, a] - B[:, a]) * (py - C[:, b])) / np.where(d == 0, 1, d)
+    w2 = ((C[:, b] - A[:, b]) * (px - C[:, a]) + (A[:, a] - C[:, a]) * (py - C[:, b])) / np.where(d == 0, 1, d)
+    w3 = 1 - w1 - w2; ok = (d != 0) & (w1 >= 0) & (w2 >= 0) & (w3 >= 0)
+    z = (w1 * A[:, axis] + w2 * B[:, axis] + w3 * C[:, axis])[ok]; col = (ii * n + jj)[ok]
+    nrm_ax = np.cross(B - A, C - A)[:, axis][ok]; sg = np.where(nrm_ax > 0, 1, -1)
+    span = float(hi[axis] - lo[axis]) * 4 + 10.0
+    key0 = col * span + (z - lo[axis]); order = np.argsort(key0); key = key0[order]
+    csum = np.concatenate([[0], np.cumsum(sg[order])])
+    g = lo[axis] + np.arange(n) * step[axis]
+    Ii, Jj, K = np.meshgrid(np.arange(n), np.arange(n), np.arange(n), indexing="ij")
+    qk = (Ii * n + Jj) * span + (g[K] - lo[axis])
+    i_hi = np.searchsorted(key, qk); i_lo = np.searchsorted(key, (Ii * n + Jj) * span - 1.0)
+    if winding:  # cruces por debajo del punto: salir (normal +eje) = +1; entrar = −1 → interior si la suma < 0
+        ins = (csum[i_hi] - csum[i_lo]) < 0
+    else:
+        ins = ((i_hi - i_lo) % 2 == 1)  # índices [a, b, axis]
+    perm = [0, 0, 0]; perm[a], perm[b], perm[axis] = 0, 1, 2
+    full = np.transpose(ins, np.argsort([a, b, axis]))  # → [x, y, z]
+    return full.transpose(2, 1, 0)  # → [z, y, x] como la rejilla
+
+
+def mesh_to_sdf(v, f, lo, hi, n=128, sign="pseudonormal", exact=False):
+    """sign="paridad" (Fase A.4): signo por paridad de cruces en los 3 ejes con mayoría (2 de 3); robusto frente a
+    errores de signo cerca de la superficie en mallas con autointersecciones. Por defecto, el método de la Fase A.2."""
+    if sign in ("paridad", "devanado"):
+        from scipy.spatial import cKDTree
+        lo, hi = np.asarray(lo, float), np.asarray(hi, float); step = (hi - lo) / (n - 1)
+        P, tri_of = _surface_samples(v, f, float(step.min()) * 0.25, with_normals="tri")
+        g = [np.linspace(lo[i], hi[i], n) for i in range(3)]
+        Z, Y, X = np.meshgrid(g[2], g[1], g[0], indexing="ij")
+        Q = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1); tree = cKDTree(P)
+        d, _ = tree.query(Q, workers=-1)
+        if exact:  # distancia exacta a triángulos en la banda cercana (elimina el «picado» del muestreo discreto)
+            d = _exact_near(v, f, Q, d, d < float(step.max()) * 2.0, tree, tri_of)
+        votes = sum(_parity_inside(v, f, lo, hi, n, ax, winding=(sign == "devanado")).astype(np.int8) for ax in range(3))
+        return (np.where(votes >= 2, -1.0, 1.0) * d.reshape(n, n, n)).astype(np.float32)
+    return _mesh_to_sdf_pn(v, f, lo, hi, n)
+
+
+def _mesh_to_sdf_pn(v, f, lo, hi, n=128):
     """SDF firmada en rejilla n³ desde una malla cerrada: distancia = vecino más próximo a muestras densas de la
     superficie (error ≤ ½ espaciado de muestreo); signo = relleno topológico de la ocupación (interior = 1)."""
     from scipy.spatial import cKDTree

@@ -97,6 +97,16 @@ def validate(plan):
         except LibraryError as e:
             missing.append({"escena": name, "falta": str(e)}); A = {}
         anchors_by_scene[name] = A
+        if "render" in sc:  # Fase A.4 · opciones de render opt-in de la escena (multicapa, revelación selectiva)
+            ro = sc["render"]
+            if not isinstance(ro, dict) or set(ro) - {"layers", "trans", "focus", "inner", "tau", "ghost", "dim"}:
+                raise PlanError(f"escena {name}.render: claves válidas layers, trans, focus, inner, tau, ghost, dim")
+            _num(ro.get("layers", 1), 1, 4, f"escena {name}.render.layers")
+            from .looks import INDEX as _IX
+            for mname in list((ro.get("trans") or {})) + [ro.get("focus")] * bool(ro.get("focus")) + \
+                    [x for kv in (ro.get("inner") or {}).items() for x in kv]:
+                if mname not in _IX:
+                    raise PlanError(f"escena {name}.render: material '{mname}' no existe")
         if "detail" in sc:
             _num(sc["detail"], 0, 4, f"{name}.detail")
     shots = P.get("shots") or []
@@ -443,7 +453,10 @@ class Director:
         if key not in self._rend:
             from .renderer import Renderer3D
             root = self.scene(name)[0]; w, h = self.plan["size"]
-            self._rend[key] = Renderer3D(root, w, h, look, ss=self.ss, steps=self.steps)
+            ro = self.plan["scenes"][name].get("render") or {}  # Fase A.4: multicapa opt-in por escena
+            kw = {"layers": int(ro["layers"]), "trans_override": ro.get("trans"), "inner": ro.get("inner"),
+                  "focus": ro.get("focus"), **{k: float(ro[k]) for k in ("tau", "ghost", "dim") if k in ro}} if ro else {}
+            self._rend[key] = Renderer3D(root, w, h, look, ss=self.ss, steps=self.steps, **kw)
         return self._rend[key]
 
     def timeline(self):
@@ -467,6 +480,9 @@ class Director:
             if "normal" in c:  # corte genérico: se elimina lo que queda del lado de la normal (dot(p,n) > w + offset)
                 nrm = np.asarray(c["normal"], float); nrm /= np.linalg.norm(nrm)
                 cut = [*nrm.tolist(), float(c.get("w", 0.0)) + off]
+                if "sphere" in c:  # Fase A.4: corte local (centro: ancla o [x,y,z]; radio) — sólo en escenas multicapa
+                    sp = c["sphere"]; cc = _resolve(sp["center"], A, inst)
+                    cut += [*np.asarray(cc, float).tolist(), float(sp["r"])]
             else:
                 pl = A.get(c["plane"], {"theta": -35.0})
                 cut = embryo_cut_plane({"R": A.get(c["plane"].split(".")[0] + ".R", 16.0)}, pl.get("theta", -35.0), off)[0]
