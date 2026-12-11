@@ -12,7 +12,8 @@
    "especie": "humano",
    "certeza": "alta",
    "escena": "s01",
-   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)",
+   "nota": "Sustentada sólo por libros de texto RECOMENDADOS no consultados: requiere confirmación médica"
   },
   {
    "id": "A2",
@@ -52,7 +53,8 @@
    "especie": "humano",
    "certeza": "alta (localización transitoria; no implica origen definitivo)",
    "escena": "s03",
-   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)",
+   "nota": "Sustentada sólo por libros de texto RECOMENDADOS no consultados: requiere confirmación médica"
   },
   {
    "id": "A5",
@@ -65,7 +67,8 @@
    "especie": "humano",
    "certeza": "alta",
    "escena": "s04",
-   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)",
+   "nota": "Sustentada sólo por libros de texto RECOMENDADOS no consultados: requiere confirmación médica"
   },
   {
    "id": "A6",
@@ -113,13 +116,13 @@
    ],
    "tipo_evidencia": "primario humano",
    "especie": "humano",
-   "certeza": "alta (DOI pendiente)",
+   "certeza": "alta (R8 verificada)",
    "escena": "s08",
    "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
   },
   {
    "id": "A10",
-   "afirmacion": "Se propone que CGP ectópicas originen tumores germinales extragonadales de línea media (mediastino, sacrococcígeo); no todos los teratomas tienen este origen.",
+   "afirmacion": "Se propone que CGP ectópicas originen tumores germinales extragonadales de línea media (mediastino, región sacrococcígea); no todos los teratomas tienen este origen.",
    "fuentes": [
     "R6",
     "R5"
@@ -128,7 +131,9 @@
    "especie": "humano",
    "certeza": "moderada (hipótesis respaldada)",
    "escena": "s09",
-   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)"
+   "simplificacion_visual": "representación esquemática del motor cine3d; tejido y células no a escala relativa entre planos (barra de escala por plano)",
+   "nota": "Plano 9: rótulos propuestos 'Región torácica (futuro mediastino)' y 'Eminencia caudal (futura región sacrococcígea)'; a CS13 el mediastino no está aún delimitado (pliegues pleuropericárdicos en formación)"
   }
- ]
+ ],
+ "estado": "Revisado por IA — pendiente de aprobación médica (Santiago Polo, MD)"
 }
