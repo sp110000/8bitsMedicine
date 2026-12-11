@@ -82,3 +82,9 @@ Cada capítulo es UNA obra documental continua dividida en episodios verticales 
 
 ## Capítulo 01 · Guion V2 (2026-12-11)
 Maestro `docs/capitulo01/guiones_v2/CAP01_GUION_DOCUMENTAL_MAESTRO_V2.md` (4545 palabras ≈ 38:12), episodios `guiones_v2/episodios/EP00-15_V2.md`, generador `guiones_v2.py` (reutiliza datos de V1). Pendiente: revisión del director; ⚑ de libros de texto (MC00 gónada/extremidades, MC06 topografía, MC12 impronta/enfermedades); pronunciaciones; decisión sobre ambiente sonoro.
+
+## 2026-12-11 · Auditoría bibliográfica del Capítulo 01 y guion V3
+- Langman: OCR de los fragmentos aportados. Larsen: capa de texto.
+- Entregados: auditoría, matriz de contraste, informe de cobertura, guion V3 (maestro y 16 episodios), matriz de continuidad V3, registro de cambios V2→V3 e incertidumbres.
+- V3: 4704 palabras (~39:32).
+- **V3 no aprobada.** No hay render, ni integración de voz, ni cambios de motor, ni capítulo 02.

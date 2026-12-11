@@ -28,3 +28,11 @@ o divisiones similares en pantalla o documentación; se admiten «momentos narra
 `<Capítulo> (NN/TT) — <título académico>`, sin sensacionalismo. Flujo: guion maestro continuo → división en episodios →
 matriz de continuidad entre episodios → doble formato (Shorts + documental completo, planos maestros renderizados una vez).
 Voz única: 8BM Voice V1. Sin saludos, despedidas ni recapitulaciones extensas. Normativa: `docs/BIBLIA_DOCUMENTAL_8BM.md`.
+
+## Enmienda · Contraste obligatorio con libros de texto (2026-12-11)
+Antes de presentar los guiones de cualquier capítulo:
+- se hace una auditoría bibliográfica contra los libros de texto de referencia de la asignatura, la investigación original y las fuentes oficiales;
+- se entregan una matriz de contraste, un informe de cobertura curricular y una lista de incertidumbres;
+- se aplica la regla de correspondencia de certeza en la animación (Biblia documental).
+
+Para el Capítulo 01 los libros de referencia son Langman, 15.ª ed. (2023), y Larsen, 6.ª ed. (2021).

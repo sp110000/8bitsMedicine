@@ -32,3 +32,6 @@ Ninguna producción completa sin aprobación explícita del director. Avanzar de
 - Nueva filosofía: documental continuo en episodios verticales; se elimina el concepto «Mundos»; títulos `Células germinales primordiales (NN/15) — …`. Norma general en `docs/BIBLIA_DOCUMENTAL_8BM.md`.
 - Entregados para revisión: `docs/capitulo01/guiones_v2/` (maestro + 16 episodios), `MATRIZ_CONTINUIDAD_CAP01.md`, `PROPUESTA_IDENTIDAD_CAP01.md`, `PROPUESTA_ENSAMBLAJE_DOCUMENTAL.md`, `BANCO_PREGUNTAS_CAP01.md`, `CAMBIOS_V1_V2.md`. V1 intacta.
 - Estado: BORRADOR, no aprobado. Sin render, sin integración de Qwen3-TTS, sin cambios de motor, sin capítulo 02.
+
+## Fase · Auditoría bibliográfica y curricular del Capítulo 01 (2026-12-11)
+Estado: **entregada, pendiente de aprobación del director médico y científico.** Guion V3 en `docs/capitulo01/guiones_v3/`.

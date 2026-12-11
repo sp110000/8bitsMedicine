@@ -70,3 +70,16 @@ El contenido biológico se renderiza **una sola vez**; todo lo propio de la dist
 8. Registro de cambios.
 
 Cada entregable se versiona en GitHub y en Drive con verificación SHA-256. Las versiones anteriores se conservan intactas.
+
+## Regla permanente · Contraste bibliográfico y curricular (desde 2026-12-11)
+1. Todo capítulo se contrasta, afirmación por afirmación, con los libros de texto de referencia de la asignatura, con investigaciones originales y con fuentes oficiales y de consenso. Se clasifica cada afirmación como confirmada, compatible no desarrollada, ampliada, contradictoria, imprecisa o no verificable.
+2. El libro es la referencia curricular, anatómica y conceptual. Los artículos actualizan. Los consensos fijan la nomenclatura. Ninguna fuente tiene prioridad automática: se ponderan la fecha, el modelo experimental y la calidad.
+3. Se cita con edición, año, ISBN y página impresa (o capítulo y sección si el libro no tiene paginación impresa). Se distingue página impresa de página del PDF. Nunca se cita lo que no se ha leído.
+4. No se reproducen textos ni ilustraciones de los libros: las figuras de Studio son originales.
+5. **Correspondencia de certeza en la animación.**
+   - Hecho: trazo nítido.
+   - Modelo animal o celular: icono de especie o sistema.
+   - Hipótesis: semitransparencia, contorno discontinuo y rótulo «HIPÓTESIS».
+   - Desconocido: zona difusa.
+
+   La imagen nunca transmite más certeza que la narración.
