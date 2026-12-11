@@ -149,7 +149,8 @@ def validate(plan):
         elif "evidence" in s or P.get("evidence_required") or "time_scale" in (s.get("mechanism") or {}).get("params", {}):
             # Fase A: una animación no puede transmitir más certeza que su fuente (studio/evidence.py)
             from studio import evidence
-            decl = MECHANISMS[mech].get("evidence")
+            mp = (s.get("mechanism") or {}).get("params", {})
+            decl = MECHANISMS[mech].get("evidence_by", {}).get(str(mp.get("estado")), MECHANISMS[mech].get("evidence"))
             errs = evidence.check_shot(s, decl, bool(P.get("evidence_required")))
             if errs:
                 raise PlanError(f"{w}: evidencia — " + "; ".join(errs))
@@ -311,6 +312,46 @@ def zoom_nn(img, z, center=None):
     return img[ys][:, xs]
 
 
+def layout_labels(items, W, H, measure, lh, reserved=(), safe=None, gap=10):
+    """Fase A.1 · disposición reutilizable de rótulos sin colisiones.
+    items: [(texto, (x, y))] con el punto EXACTO de la estructura. Para cada rótulo prueba posiciones candidatas
+    (8 direcciones × 4 distancias) y elige la de menor coste (longitud de la línea + cruces) que: no solapa otros
+    rótulos ni zonas reservadas (con separación mínima `gap`), queda dentro de la zona segura y no tapa los puntos
+    de anclaje de los demás. Devuelve [(texto, ancla, caja(x0,y0,x1,y1), extremo_de_línea)] o caja None si no cabe."""
+    sx0, sy0, sx1, sy1 = safe or (int(W * 0.04), int(H * 0.08), int(W * 0.96), int(H * 0.84))
+    boxes = [tuple(b) for b in reserved]; placed = []; anchors = [p for _, p in items]
+    order = sorted(range(len(items)), key=lambda i: anchors[i][1])
+    out = [None] * len(items)
+    def hit(b):
+        return any(not (b[2] + gap <= o[0] or b[0] - gap >= o[2] or b[3] + gap <= o[1] or b[1] - gap >= o[3]) for o in boxes)
+    def covers(b, me):
+        return any(b[0] - 4 <= ax <= b[2] + 4 and b[1] - 4 <= ay <= b[3] + 4 for j, (ax, ay) in enumerate(anchors) if j != me)
+    def cross(a0, a1, lines):
+        def ccw(A, B, C): return (C[1] - A[1]) * (B[0] - A[0]) > (B[1] - A[1]) * (C[0] - A[0])
+        return sum(1 for (b0, b1) in lines if ccw(a0, b0, b1) != ccw(a1, b0, b1) and ccw(a0, a1, b0) != ccw(a0, a1, b1))
+    lines = []
+    for i in order:
+        txt, (x, y) = items[i]; tw = measure(txt) + 24; best = None
+        for dist in (70, 120, 180, 260):
+            for ang in (-30, -150, 30, 150, -60, -120, 60, 120, 0, 180):
+                a = math.radians(ang); ex, ey = x + dist * math.cos(a), y + dist * math.sin(a)
+                bx0 = ex if math.cos(a) >= 0 else ex - tw
+                b = (bx0, ey - lh / 2, bx0 + tw, ey + lh / 2)
+                if b[0] < sx0 or b[2] > sx1 or b[1] < sy0 or b[3] > sy1 or hit(b) or covers(b, i):
+                    continue
+                end = (b[0] if math.cos(a) >= 0 else b[2], ey)
+                cost = dist + 400 * cross((x, y), end, lines)
+                if best is None or cost < best[0]:
+                    best = (cost, b, end)
+            if best and best[0] < 1000:
+                break
+        if best:
+            boxes.append(best[1]); lines.append(((x, y), best[2])); out[i] = (txt, (x, y), best[1], best[2])
+        else:
+            out[i] = (txt, (x, y), None, None)
+    return out
+
+
 def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=None):
     """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
@@ -330,6 +371,17 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
     fl, fs = font("bold", 26), font("reg", 22)
     ink, shade, accent = (244, 236, 222), (8, 6, 18), (255, 214, 120)
     boxes = [tuple(reserved)] if reserved else []  # marca de agua: los rótulos se apartan de ella
+    if shot.get("label_style") == "v2":  # Fase A.1: rótulos legibles en móvil, sin colisiones (opcional por plano)
+        fl2 = font("bold", max(22, int(W * 0.034))); lh = int(fl2.size * 1.5)
+        vis = [(t, (p[0] * k, p[1] * k)) for (t, p, t0, t1) in labels_px if p is not None and t0 <= u <= t1
+               and 0 <= p[0] * k < W and 0 <= p[1] * k < H]
+        for txt, (x, y), b, end in layout_labels(vis, W, H, fl2.getlength, lh, boxes):
+            if b is None: continue
+            d.line([(x, y), end], fill=shade, width=6); d.line([(x, y), end], fill=accent, width=2)
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=accent, outline=shade, width=2)
+            d.rectangle(b, fill=(14, 10, 28), outline=accent, width=2)
+            d.text((b[0] + 12, b[1] + (lh - fl2.size) / 2 - 2), txt, font=fl2, fill=ink)
+        labels_px = []
     for (txt, p, t0, t1) in labels_px:
         if p is None or not (t0 <= u <= t1): continue
         x, y = p[0] * k, p[1] * k
@@ -420,7 +472,7 @@ class Director:
                 cut = embryo_cut_plane({"R": A.get(c["plane"].split(".")[0] + ".R", 16.0)}, pl.get("theta", -35.0), off)[0]
         sc = self.plan["scenes"][name]
         key = None
-        if (s.get("lighting") or {}).get("key") == "camara":  # luz clave ligada a la cámara (arriba-izquierda, ¾ frontal)
+        if (s.get("lighting") or {}).get("key") == "camara" or LOOKS[s.get("look", look)].get("camera_key"):  # luz clave ligada a la cámara (arriba-izquierda, ¾ frontal)
             fw = (tgt - eye) / np.linalg.norm(tgt - eye); rt = np.cross(fw, up / np.linalg.norm(up)); rt /= np.linalg.norm(rt)
             u2 = np.cross(rt, fw); key = (-fw * 0.8 + u2 * 0.75 - rt * 0.55).tolist()
         img = R.render(ts, eye.tolist(), tgt.tolist(), fov=fov, roll=roll, cut=cut, up=up.tolist(),

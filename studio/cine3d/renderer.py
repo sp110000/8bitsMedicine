@@ -13,7 +13,7 @@ from .sdf import compile_scene, MAXI
 
 _CTX = None
 # materiales que se ven a través (translucidez real, 2 pasadas); el resto sólo tiene luz envolvente (SSS aprox.)
-SEE_THROUGH = {"amnion": 0.8, "pgc": 0.5, "endothelium": 0.55}
+SEE_THROUGH = {"amnion": 0.8, "pgc": 0.5, "endothelium": 0.55, "body_wall": 0.72, "pgc_peach": 0.5}  # body_wall: ventana anatómica (Fase A.1)
 
 
 _GL_EXEC = None
@@ -188,7 +188,8 @@ class Renderer3D:
             self._set("uCutOn", 0.0)
         for k, nm in enumerate(("uI0", "uI1", "uI2", "uI3")):
             if nm in self.prog:
-                self.prog[nm].write(self.inst[k].tobytes())
+                n = max(1, getattr(self.prog[nm], "array_length", MAXI) or MAXI)  # el compilador GLSL puede recortar el array
+                self.prog[nm].write(self.inst[k][:n].tobytes())
         self.fbo.use(); self.vao.render(mode=0x0005)  # TRIANGLE_STRIP
         raw = np.frombuffer(self.fbo.read(components=4, dtype="f4"), np.float32).reshape(self.H, self.W, 4)[::-1]
         return self.pixelize(raw)
@@ -220,6 +221,9 @@ class Renderer3D:
             best, lv, ed, rm = M[..., 0], L[..., 0], E[..., 0], R[..., 0]
         lv = np.clip((lv - 0.45) * self.contrast + 0.45, 0, 1)
         n = self.levels[best].astype(np.float32)
+        if LOOKS[self.look].get("dither"):  # Fase A.1: difusión ordenada 2×2 entre niveles (opcional por look)
+            hh, ww = lv.shape; B = (np.array([[0, 2], [3, 1]], np.float32) + 0.5) / 4 - 0.5
+            lv = lv + np.tile(B, (hh // 2 + 1, ww // 2 + 1))[:hh, :ww] / n * 0.9
         q = np.clip(np.floor(lv * n), 0, n - 1).astype(np.int16)
         q[(rm > 0.55) & ~ed] = np.minimum(q[(rm > 0.55) & ~ed] + 1, (n - 1)[(rm > 0.55) & ~ed].astype(np.int16))
         q[ed] = 0

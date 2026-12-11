@@ -18,7 +18,8 @@ import math
 from .looks import INDEX
 
 MAXI = 160         # instancias máximas por escena (4×160 vec4 uniformes: dentro del mínimo de GL 3.3)
-KINDS = {"pgc": 0, "mesen": 1, "epi": 2, "rbc": 3, "receptor": 4, "ligand": 5, "phosphate": 6, "generic": 7}
+KINDS = {"pgc": 0, "mesen": 1, "epi": 2, "rbc": 3, "receptor": 4, "ligand": 5, "phosphate": 6, "generic": 7,
+         "pgc_c1": 8}  # Fase A.1: CGP C-1 (primer plano; reposo ↔ migración), opcional
 PRIMS = {"sphere", "ellipsoid", "capsule", "cone", "torus", "box", "chain", "lattice", "slab"}
 OPS = {"union", "smooth", "subtract", "intersect", "nest", "displace", "shell", "instances", "group", "beat"}
 BEAT_RANGES = {"bpm": (30.0, 240.0), "amp": (0.0, 0.3), "time_scale": (0.05, 1.0), "offset": (0.0, 1.0), "systole": (0.15, 0.6)}
@@ -91,7 +92,7 @@ vec2 instCell(vec3 p, int i, bool inclT){
   if(e.w>0.5) return vec2(1e5,0.0);
   vec3 q=p-a.xyz; float r=a.w; float L=length(q);
   int kind=int(e.x+0.5);
-  float B = kind==4 ? 5.6 : (kind==1 ? 2.8 : (kind==0 ? 2.5 : 1.3));  // radio envolvente por tipo
+  float B = kind==4 ? 5.6 : (kind==1 ? 2.8 : (kind==0 ? 2.5 : (kind==8 ? 3.2 : 1.3)));  // radio envolvente por tipo
   if(L>r*(B+1.0)) return vec2(L-r*B,e.y); vec3 dir=normalize(b.xyz+vec3(1e-4)); float ph=b.w; float mot=c.x;
   vec2 res=vec2(1e5,e.y);
   if(kind==0){ // CGP: citoplasma translúcido con pseudópodo + núcleo opaco excéntrico + nucléolo
@@ -108,6 +109,25 @@ vec2 instCell(vec3 p, int i, bool inclT){
     float dn=sdSphere(q-dir*r*(-0.18+0.95*c.y), r*0.46*(1.0-0.3*c.z));
     if(c.y>0.01) dn=min(dn, sdSphere(q+dir*r*0.95*c.y, r*0.42));
     res=U(res, vec2(dn, e.z));
+  } else if(kind==8){ // CGP C-1 (Fase A.1). c.x = estado: 0 reposo (esférica) → 1 migración (polarizada)
+    float m=clamp(c.x,0.0,1.0);
+    vec3 up=normalize(cross(dir, vec3(0.0,1.0,0.0))+vec3(1e-3)); vec3 sd=cross(dir,up);
+    vec3 l=vec3(dot(q,dir),dot(q,up),dot(q,sd));
+    // cuerpo: esfera → elipsoide alargado en el eje de avance, con frente ancho y cola (urópodo) estrecha
+    float d=sdEllipsoid(l-vec3(0.1*m*r,0.0,0.0), vec3(r*(1.0+0.3*m), r*(1.0-0.14*m), r*(1.0-0.1*m)));
+    d=SU(vec2(d,0.0), vec2(sdCapsule(l, vec3(-0.3*r,0.0,0.0), vec3(-r*(0.9+0.5*m),0.0,0.0), r*(0.12+0.2*m)), 0.0), r*0.35*m).x;
+    // pseudópodo frontal (lamelipodio redondeado) y filopodios finos, sólo en migración
+    float pp=sdEllipsoid(l-vec3(r*(1.05+0.35*m),0.15*r*sin(uTime*1.1+ph),0.0), vec3(r*0.55, r*0.24, r*0.62))*m+(1.0-m)*1e3;
+    d=SU(vec2(d,0.0), vec2(pp,0.0), r*0.3).x;
+    for(int j=0;j<3;j++){ float an=float(j)*2.1+ph; vec3 tip=vec3(r*(1.6+0.25*sin(uTime*0.8+an)), r*0.5*cos(an), r*0.55*sin(an));
+      d=min(d, sdCapsule(l, vec3(r*1.0,0.0,0.0), tip*(0.6+0.4*m), r*0.06)+(1.0-m)*1e3); }
+    d+=(vnoise(q/r*3.0+ph)-0.5)*r*0.05;   // membrana: rugosidad mínima, sin moteado
+    if(inclT) res=vec2(d,e.y);
+    // núcleo grande y redondo (eucromático), desplazado hacia atrás en migración; 1-2 nucléolos prominentes
+    vec3 nc=vec3(-0.22*m*r,0.0,0.0);
+    float dn=sdSphere(l-nc, r*0.56); res=U(res, vec2(dn, e.z));
+    float dnu=min(sdSphere(l-nc-vec3(r*0.16,r*0.12,0.05*r), r*0.15), sdSphere(l-nc-vec3(-r*0.18,-r*0.1,-r*0.12), r*0.1));
+    res=U(res, vec2(dnu, NUCLEOLUS_C1));
   } else if(kind==1){ // célula mesenquimal estrellada
     float d=sdEllipsoid(q, vec3(r, r*0.7, r*0.8));
     for(int j=0;j<4;j++){ float an=ph+float(j)*1.6; vec3 pd=vec3(cos(an),sin(an*1.3)*0.6,sin(an));
@@ -294,6 +314,6 @@ def compile_scene(root, translucent):
     g = Gen(set(translucent))
     v = g.emit(root)
     body = "\n".join(g.lines)
-    code = PRELUDE + "\nuniform float uTime;\n" + INSTANCE_FN.replace("MAXI", str(MAXI)) + \
+    code = PRELUDE + "\nuniform float uTime;\n" + INSTANCE_FN.replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
     return code, g.groups, g.nodes

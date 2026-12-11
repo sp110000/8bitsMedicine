@@ -20,6 +20,7 @@ SCALES = ["molecular", "subcelular", "celular", "histologica", "embrionaria", "o
 SCALE_UNITS = {"molecular": "nm", "subcelular": "100 nm", "celular": "µm", "histologica": "10 µm",
                "embrionaria": "0,1 mm", "organica": "mm", "sistemica": "cm", "organismo": "10 cm"}
 ASSET_LICENSES = {"CC0-1.0", "PD", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "propio"}
+from .masters import embryo_cs16 as _cs16  # noqa: E402  (activo maestro versionado)
 ASSETS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "assets3d"
 
 
@@ -116,7 +117,7 @@ def embryo_cs13(p):
     return node, A
 
 
-def embryo_cs16(p):
+def embryo_cs16_v1_0(p):
     """Embrión humano, estadio de Carnegie 16 (37-42 días posfecundación; 8-11 mm de longitud máxima).
     Diseño propio según docs/capitulo01/direccion_artistica/FICHA_EMBRION_MAESTRO_CS16.md (no es CS13 escalado).
     Exterior: curvatura en C más abierta que en CS13, cabeza grande con prominencia mesencefálica, ojo con pigmento
@@ -290,7 +291,7 @@ def cell_population(p, A):
     """Población celular animada (instancias): tipo pgc | mesen | epi | rbc."""
     kind = p.get("kind", "pgc")
     mats = {"pgc": ("pgc", "pgc_nucleus"), "mesen": ("mesen_cell", "pgc_nucleus"), "epi": ("epithelium", "pgc_nucleus"),
-            "rbc": ("blood", "blood")}
+            "rbc": ("blood", "blood"), "pgc_c1": ("pgc_peach", "pgc_peach_nucleus")}
     m1, m2 = mats.get(kind, ("mesen_cell", "pgc_nucleus"))
     # Fase A: material configurable (lista blanca); por defecto, el de siempre
     m1 = p.get("material", m1); m2 = p.get("material2", m2)
@@ -397,7 +398,9 @@ def asset(p, A):
 
 
 ENTITIES = {
-    "embryo_cs16": dict(fn=lambda p, A: embryo_cs16(p), scale="embrionaria", fidelity="esquemática (CS16; ficha v1.0, pendiente de validación anatómica)",
+    "embryo_cs16": dict(fn=lambda p, A: _cs16.build(p), scale="embrionaria", fidelity=_cs16.FIDELITY,
+                        params=_cs16.PARAMS, anchors=_cs16.ANCHORS, source=_cs16.SOURCES, license="propio", version=_cs16.VERSION),
+    "embryo_cs16_v1_0": dict(fn=lambda p, A: embryo_cs16_v1_0(p), scale="embrionaria", fidelity="esquemática (CS16; ficha v1.0, pendiente de validación anatómica)",
                         params={"size": "escala del modelo (1.0)", "heartbeat": "latido on/off", "bpm": "lpm (150)",
                                 "time_scale": "1 = tiempo real; <1 cámara lenta (exige time_note)", "beat_amp": "0–0,3",
                                 "greatest_length_mm": "longitud máxima en mm (10)"},
@@ -449,7 +452,7 @@ def compose(world):
             base = anchors[rel["at"]] + np.array(rel.get("offset", [0, 0, 0]), float)
             p.setdefault("c", base.tolist())
         own = {k.split(".", 1)[1]: v for k, v in anchors.items() if k.startswith(rel.get("context", "") + ".")} if rel.get("context") else {}
-        if t in ("embryo_cs13", "embryo_cs16"):
+        if t in ("embryo_cs13", "embryo_cs16", "embryo_cs16_v1_0"):
             node, A = ENTITIES[t]["fn"](p, own)
         else:
             ctx = {k.split(".", 1)[1]: v for k, v in anchors.items() if "." in k}

@@ -148,6 +148,19 @@ def latido(p, t, groups):
     return out
 
 
+def celula_c1(p, t, groups):
+    """C-1 en primer plano (Fase A.1): una CGP en reposo (estado 0) o en migración (estado 1), avance lento por el
+    eje `dir`. Representa narrativamente un LINAJE, no el seguimiento documentado de una célula humana."""
+    est = p.get("estado", "reposo"); m = {"reposo": 0.0, "migracion": 1.0}.get(est, est)
+    m = float(min(1.0, max(0.0, float(m))))
+    d = np.array(p.get("dir", [1.0, 0.0, 0.0]), float); d /= np.linalg.norm(d)
+    pos = np.array(p.get("pos", [0, 0, 0]), float) + d * float(p.get("speed", 0.6)) * m * t
+    out = {}
+    if "c1" in groups:
+        out["c1"] = [{"pos": pos.tolist(), "r": float(p.get("r", 6.0)), "dir": d.tolist(), "phase": 1.3, "mot": m}]
+    return out
+
+
 def ninguno(p, t, groups):
     return {}
 
@@ -170,5 +183,13 @@ MECHANISMS = {
                    evidence=_ev("1B", "clinico", "humano", "ecografía transvaginal del primer trimestre",
                                 ["Revisión ecográfica, synapse.koreamed.org/articles/1516091459"],
                                 "frecuencia medida in vivo; la secuencia de contracción y el flujo se reconstruyen")),
+    "celula_c1": dict(fn=celula_c1, groups=["c1"], scale="celular",
+                      description="CGP C-1 en primer plano: reposo (esférica) o migración (polarizada, pseudópodo frontal)",
+                      evidence=_ev("4", "embrionario", "humano", "morfología en tejido fijado; dinámica inferida",
+                                   ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
+                                   "la forma migratoria se interpreta a partir de imágenes fijas; no hay registro dinámico humano"),
+                      evidence_by={"reposo": _ev("1A", "embrionario", "humano", "histología de tejido fijado",
+                                                 ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
+                                                 "célula grande, redonda, núcleo grande y nucléolos prominentes (morfología)")}),
     "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas", evidence=None),
 }

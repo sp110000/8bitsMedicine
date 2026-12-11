@@ -1,0 +1,920 @@
+{
+ "engine": "cine3d",
+ "title": "Fase A1 validacion CS16 v1.1",
+ "look": "neutro",
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "subtitles": false,
+ "evidence_required": true,
+ "scenes": {
+  "emb": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "emb_v10": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16_v1_0",
+     "params": {
+      "heartbeat": false
+     }
+    }
+   ],
+   "detail": 0.6
+  },
+  "emb_ventana": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heart_window": true,
+      "bpm": 150
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "c1": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block"
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1",
+      "max": 1
+     }
+    }
+   ],
+   "detail": 0.3
+  }
+ },
+ "shots": [
+  {
+   "id": "N_lateral_izq",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Lateral izquierda · iluminación anatómica neutra",
+   "look": "neutro",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "A_lateral_izq",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Lateral izquierda · Cinematic Atlas v2",
+   "look": "atlas_v2",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "N_lateral_der",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 180,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Lateral derecha · iluminación anatómica neutra",
+   "look": "neutro",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "A_lateral_der",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 180,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Lateral derecha · Cinematic Atlas v2",
+   "look": "atlas_v2",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "N_ventral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": -90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Frontoventral (cara y prominencias) · iluminación anatómica neutra",
+   "look": "neutro",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "A_ventral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": -90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Frontoventral (cara y prominencias) · Cinematic Atlas v2",
+   "look": "atlas_v2",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "N_dorsal",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Dorsal (sin somitas en superficie) · iluminación anatómica neutra",
+   "look": "neutro",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "A_dorsal",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Dorsal (sin somitas en superficie) · Cinematic Atlas v2",
+   "look": "atlas_v2",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "N_oblicua_ant",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": -45,
+    "pitch": 20,
+    "fov": 40
+   },
+   "intent": "Oblicua anterolateral izquierda, craneal · iluminación anatómica neutra",
+   "look": "neutro",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "A_oblicua_ant",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": -45,
+    "pitch": 20,
+    "fov": 40
+   },
+   "intent": "Oblicua anterolateral izquierda, craneal · Cinematic Atlas v2",
+   "look": "atlas_v2",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "N_oblicua_post",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 135,
+    "pitch": -15,
+    "fov": 40
+   },
+   "intent": "Oblicua posterolateral derecha, caudal · iluminación anatómica neutra",
+   "look": "neutro",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "A_oblicua_post",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 135,
+    "pitch": -15,
+    "fov": 40
+   },
+   "intent": "Oblicua posterolateral derecha, caudal · Cinematic Atlas v2",
+   "look": "atlas_v2",
+   "scale_bar_mm": 1,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "N_cabeza_lateral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Cabeza, lateral: mesencéfalo, prosencéfalo, rombencéfalo, ojo, arcos, montículos",
+   "look": "neutro",
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "label_style": "v2",
+   "labels": [
+    {
+     "text": "Mesencéfalo",
+     "anchor": "e.mesencephalon"
+    },
+    {
+     "text": "Ojo",
+     "anchor": "e.eye"
+    },
+    {
+     "text": "Arco 1 (mandibular)",
+     "anchor": "e.mandibular"
+    },
+    {
+     "text": "Montículos auriculares",
+     "anchor": "e.auricular_hillocks"
+    },
+    {
+     "text": "Seno cervical",
+     "anchor": "e.cervical_sinus"
+    }
+   ]
+  },
+  {
+   "id": "A_cabeza_lateral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "Cabeza, lateral: mesencéfalo, prosencéfalo, rombencéfalo, ojo, arcos, montículos",
+   "look": "atlas_v2",
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "label_style": "v2",
+   "labels": [
+    {
+     "text": "Mesencéfalo",
+     "anchor": "e.mesencephalon"
+    },
+    {
+     "text": "Ojo",
+     "anchor": "e.eye"
+    },
+    {
+     "text": "Arco 1 (mandibular)",
+     "anchor": "e.mandibular"
+    },
+    {
+     "text": "Montículos auriculares",
+     "anchor": "e.auricular_hillocks"
+    },
+    {
+     "text": "Seno cervical",
+     "anchor": "e.cervical_sinus"
+    }
+   ]
+  },
+  {
+   "id": "N_cabeza_frontal",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "intent": "Cabeza ¾ frontal: frontonasal, fositas nasales, maxilar, mandibular",
+   "look": "neutro",
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "label_style": "v2",
+   "labels": []
+  },
+  {
+   "id": "A_cabeza_frontal",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "intent": "Cabeza ¾ frontal: frontonasal, fositas nasales, maxilar, mandibular",
+   "look": "atlas_v2",
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "label_style": "v2",
+   "labels": []
+  },
+  {
+   "id": "N_cabeza_ventral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 40,
+    "yaw": -120,
+    "pitch": -35,
+    "fov": 40
+   },
+   "intent": "Cara desde ventral-caudal: fositas nasales y arco 1",
+   "look": "neutro",
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "label_style": "v2",
+   "labels": []
+  },
+  {
+   "id": "A_cabeza_ventral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 40,
+    "yaw": -120,
+    "pitch": -35,
+    "fov": 40
+   },
+   "intent": "Cara desde ventral-caudal: fositas nasales y arco 1",
+   "look": "atlas_v2",
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "label_style": "v2",
+   "labels": []
+  },
+  {
+   "id": "A_corte",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.cut_center",
+    "dist": 30,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40,
+    "up": "dorsal_de:e.cut_trunk"
+   },
+   "intent": "Corte transversal del tronco (nivel mesonéfrico/gonadal, entre los esbozos de los miembros)",
+   "look": "atlas_v2",
+   "cut": {
+    "plane": "e.cut_trunk",
+    "offset": 0
+   },
+   "label_style": "v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   },
+   "scale_bar_mm": 0.5,
+   "labels": [
+    {
+     "text": "Tubo neural",
+     "anchor": "e.cut_neural_tube"
+    },
+    {
+     "text": "Notocorda",
+     "anchor": "e.cut_notochord"
+    },
+    {
+     "text": "Aorta dorsal",
+     "anchor": "e.cut_aorta"
+    },
+    {
+     "text": "Mesenterio dorsal",
+     "anchor": "e.cut_mesentery"
+    },
+    {
+     "text": "Intestino",
+     "anchor": "e.cut_gut"
+    },
+    {
+     "text": "Mesonefros",
+     "anchor": "e.cut_mesonephros"
+    },
+    {
+     "text": "Cresta gonadal",
+     "anchor": "e.cut_gonadal_ridge"
+    },
+    {
+     "text": "Celoma",
+     "anchor": "e.cut_coelom"
+    }
+   ]
+  },
+  {
+   "id": "N_corte",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.cut_center",
+    "dist": 30,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40,
+    "up": "dorsal_de:e.cut_trunk"
+   },
+   "intent": "Corte transversal · iluminación neutra (sin rótulos)",
+   "look": "neutro",
+   "cut": {
+    "plane": "e.cut_trunk",
+    "offset": 0
+   },
+   "scale_bar_mm": 0.5,
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16",
+     "The Virtual Human Embryo (EHD), Stage 16"
+    ]
+   }
+  },
+  {
+   "id": "L_latido",
+   "scene": "emb_ventana",
+   "dur": 1,
+   "camera": {
+    "target": "e.heart_center",
+    "dist": 36,
+    "yaw": -25,
+    "pitch": 5,
+    "fov": 40
+   },
+   "intent": "Ventana anatómica: pared de la prominencia translúcida; fases del ciclo a 150 lpm (0,4 s)",
+   "look": "neutro",
+   "stills": [
+    0.0,
+    0.03,
+    0.06,
+    0.12,
+    0.2,
+    0.32
+   ],
+   "scale_bar_mm": 0.5,
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1B",
+    "domain": "clinico",
+    "refs": [
+     "Revisión ecográfica, synapse.koreamed.org/articles/1516091459"
+    ]
+   }
+  },
+  {
+   "id": "L_exterior",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.heart_center",
+    "dist": 36,
+    "yaw": -25,
+    "pitch": 5,
+    "fov": 40
+   },
+   "intent": "Misma toma sin ventana (exterior): la prominencia es pared corporal, el corazón no queda expuesto",
+   "look": "neutro",
+   "stills": [
+    0.0
+   ]
+  },
+  {
+   "id": "N_c1_reposo",
+   "scene": "c1",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0,
+     4,
+     0
+    ],
+    "dist": 46,
+    "yaw": 15,
+    "pitch": 12,
+    "fov": 40
+   },
+   "intent": "C-1 · reposo",
+   "look": "neutro",
+   "stills": [
+    0.4
+   ],
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "reposo",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6
+    }
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "caption": "Esquemático: C-1 representa un linaje celular"
+  },
+  {
+   "id": "A_c1_reposo",
+   "scene": "c1",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0,
+     4,
+     0
+    ],
+    "dist": 46,
+    "yaw": 15,
+    "pitch": 12,
+    "fov": 40
+   },
+   "intent": "C-1 · reposo",
+   "look": "atlas_v2",
+   "stills": [
+    0.4
+   ],
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "reposo",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6
+    }
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "caption": "Esquemático: C-1 representa un linaje celular"
+  },
+  {
+   "id": "N_c1_migracion",
+   "scene": "c1",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0,
+     4,
+     0
+    ],
+    "dist": 46,
+    "yaw": 15,
+    "pitch": 12,
+    "fov": 40
+   },
+   "intent": "C-1 · migracion",
+   "look": "neutro",
+   "stills": [
+    0.4
+   ],
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "migracion",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6
+    }
+   },
+   "evidence": {
+    "register": "4",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "caption": "Esquemático: C-1 representa un linaje celular"
+  },
+  {
+   "id": "A_c1_migracion",
+   "scene": "c1",
+   "dur": 1,
+   "camera": {
+    "target": [
+     0,
+     4,
+     0
+    ],
+    "dist": 46,
+    "yaw": 15,
+    "pitch": 12,
+    "fov": 40
+   },
+   "intent": "C-1 · migracion",
+   "look": "atlas_v2",
+   "stills": [
+    0.4
+   ],
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "migracion",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6
+    }
+   },
+   "evidence": {
+    "register": "4",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "caption": "Esquemático: C-1 representa un linaje celular"
+  },
+  {
+   "id": "Z_antes_lateral",
+   "scene": "emb_v10",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "ANTES (v1.0) · lateral",
+   "look": "neutro"
+  },
+  {
+   "id": "Z_despues_lateral",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 102,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "intent": "DESPUÉS (v1.1) · lateral",
+   "look": "neutro"
+  },
+  {
+   "id": "Z_antes_cabeza",
+   "scene": "emb_v10",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "intent": "ANTES (v1.0) · cabeza",
+   "look": "neutro"
+  },
+  {
+   "id": "Z_despues_cabeza",
+   "scene": "emb",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "intent": "DESPUÉS (v1.1) · cabeza",
+   "look": "neutro"
+  }
+ ]
+}

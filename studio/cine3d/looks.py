@@ -52,9 +52,35 @@ BASE = {
     "pgc_peach_nucleus": (_r("#120a1c", "#1e1028", "#2e1a38", "#42284c", "#583a62"), 0.0, 0, 1),
     # miocardio: como «heart» pero SIN emisión (el corazón se contrae; no es una fuente de luz)
     "myocardium":  (_r("#2a060e", "#4e0c18", "#7a1424", "#a82232", "#d23a40", "#f2705a"), 0.25, 0.0, 1),
+    # --- Fase A.1: tejidos del embrión maestro (rampas largas y suaves; sin moteado) ---
+    "embryo_skin": (_r("#2a141e", "#3c1c28", "#522632", "#6a323c", "#844248", "#9e5656", "#b86c64", "#cc8476", "#de9e8a", "#ecb9a2"), 0.45, 0, 1),
+    "body_wall":   (_r("#3a1c26", "#583038", "#7a4a4c", "#a06a64", "#c4907e", "#e6b8a0"), 0.6, 0, 1),
+    "retina_pigment": (_r("#07060e", "#0e0b18", "#171224", "#221a30"), 0.0, 0, 1),
+    "lens":        (_r("#2a2232", "#3a3044", "#4c4258", "#60566c"), 0.3, 0, 1),
+    # CGP C-1 (Fase A.1): membrana y nucléolo propios para el primer plano celular
+    "pgc_peach_membrane": (_r("#4a2416", "#7a3e26", "#a85a38", "#d07c4e", "#f0a26c", "#ffcca0"), 0.3, 0.08, 1),
+    "nucleolus_peach": (_r("#0c0610", "#180c18", "#261420"), 0, 0, 0),
 }
 
 LOOKS = {
+    # Fase A.1 · referencia anatómica: luz clave ligada a la cámara (frontal ¾), sin gradación ni viñeta, contraste
+    # moderado y difusión ordenada entre niveles. Mismas geometrías que Atlas: sólo cambia la luz.
+    "neutro": {
+        "title": "Anatómico neutro",
+        "desc": "Iluminación anatómica neutra de referencia: clave ligada a la cámara, relleno simétrico, sin perspectiva aérea.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 0.85, "fill": [0.6, -0.2, 0.5], "fill_i": 0.35, "rim_i": 0.25,
+        "ambient": 0.22, "fog": 0.0, "shadow_k": 6.0, "contrast": 0.9, "emissive_boost": 1.0,
+        "ramps": {}, "camera_key": True, "dither": True,
+    },
+    # Fase A.1 · Cinematic Atlas v2 (propuesta): igual identidad que «atlas» + luz relativa a la cámara (sin caras
+    # muertas), difusión ordenada 2×2 entre niveles de la rampa (gradientes orgánicos sin bandas), contraluz más alto.
+    "atlas_v2": {
+        "title": "Cinematic Atlas v2 (propuesta)",
+        "desc": "Atlas con clave relativa a la cámara, contraluz frío, difusión ordenada y perspectiva aérea.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.24, "rim_i": 0.7,
+        "ambient": 0.14, "fog": 0.0018, "shadow_k": 10.0, "contrast": 1.05, "emissive_boost": 1.0,
+        "depth_cue": 0.45, "vignette": 0.22, "ramps": {}, "camera_key": True, "dither": True,
+    },
     "atlas": {
         "title": "Cinematic Atlas",
         "desc": "Luz clave cálida desde arriba-izquierda, relleno frío, sombras suaves, perspectiva aérea azul marino "
