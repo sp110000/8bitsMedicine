@@ -1,0 +1,22 @@
+{
+"cientifico": [
+["Hacia la segunda semana del desarrollo, un pequeño grupo de células del embrión toma una decisión que marcará a la siguiente generación.", "Se convierten en células germinales primordiales, las precursoras de los óvulos y de los espermatozoides."],
+["La señal que inicia este destino es la proteína morfogenética ósea, conocida como BMP.", "En modelos celulares humanos, BMP activa a SOX17, un factor de transcripción que funciona como interruptor maestro.", "SOX17 induce a su vez a PRDM1, también llamado BLIMP1, que reprime los programas somáticos.", "Más tarde aparece TFAP2C, y la célula queda comprometida con la línea germinal."],
+["Entre la tercera y la cuarta semana, estas células se reconocen en la pared del saco vitelino, junto a la base del alantoides.", "Con el plegamiento del embrión, quedan incorporadas al epitelio del intestino posterior.", "Desde allí abandonan el epitelio, atraviesan el mesenterio dorsal y, hacia la quinta semana, alcanzan las crestas gonadales."],
+["Durante el viaje, el receptor KIT de su membrana reconoce a su ligando, KITLG, presente en los tejidos de la ruta.", "En modelos animales, la quimiocina CXCL12 y su receptor CXCR4 contribuyen a orientar la migración.", "Las células que se desvían de la línea media suelen eliminarse por apoptosis."],
+["Al mismo tiempo, el genoma germinal se reprograma.", "La metilación del ADN desciende desde alrededor del dieciséis por ciento en la quinta semana hasta cerca del cinco por ciento entre la séptima y la novena.", "Se borran casi todas las marcas de impronta, de modo que cada gameto podrá escribir de nuevo la memoria de su sexo."],
+["Si una célula germinal sobrevive fuera de su destino, podría originar un tumor de células germinales en la región sacrococcígea o en el mediastino.", "Es una hipótesis predominante, pero todavía no está demostrada.", "Comprender este viaje es comprender el origen celular de la reproducción humana."]
+],
+"sintesis_reemplazos": {
+"BMP": "be eme pe",
+"SOX17": "sox diecisiete",
+"PRDM1": "pe erre de eme uno",
+"BLIMP1": "blimp uno",
+"TFAP2C": "te efe a pe dos ce",
+"KITLG": "kit ele ge",
+"KIT": "kit",
+"CXCL12": "ce equis ce ele doce",
+"CXCR4": "ce equis ce erre cuatro",
+"ADN": "a de ene"
+}
+}

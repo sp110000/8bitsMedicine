@@ -132,3 +132,57 @@ Similitud de timbre frente a la muestra A (1,0 = idéntica; entre voces femenina
 
 ## 8. Próximo paso (pendiente de su selección)
 Usted elige 2 candidatas → genero con cada una la misma narración médica de unos 2 minutos, con el flujo del §6 y el diccionario fonético → usted escucha → aprueba 8BM Voice V1 → solo entonces se integra en Studio.
+
+---
+
+# Ronda final de casting — narración de unos 2 minutos (2026-12-11)
+Candidatas autorizadas por el director: **A** (IA científica), **E** (científica cálida) y **F** (Chatterbox, español latinoamericano).
+
+**Guion:** `output/casting_v1/final/guion_2min.json`, 300 palabras en 6 párrafos y 18 frases. Recorre especificación (BMP, SOX17, PRDM1/BLIMP1, TFAP2C), ruta migratoria, KIT/KITLG, CXCL12/CXCR4, apoptosis, metilación del ADN con cifras, impronta y correlación tumoral presentada como hipótesis. Es idéntico para las tres voces.
+
+**Procedimiento:**
+- **A y E:** Qwen3-TTS **Base**, clonación con referencia fija (el WAV del casting y su transcripción exacta). Se genera **frase a frase**, con semilla = 100 + número de frase.
+- **F:** Chatterbox es-mx-latam con referencia A, exaggeration 0.4, temperature 0.7, cfg 0.5, la misma semilla.
+- **Montaje:** pausas de 0,38 s entre frases y 0,85 s entre párrafos; sin aceleración.
+- **Siglas:** el sintetizador recibe el texto adaptado (sustituciones en `sintesis_reemplazos`); el texto científico se conserva aparte.
+- **Postproceso:** solo normalización a −16 LUFS y pico real de −1,5 dBFS.
+
+| Métrica | A · Qwen Base (ref. A) | E · Qwen Base (ref. E) | F · Chatterbox LatAm (ref. A) |
+|---|---|---|---|
+| Duración | 2:31 | 2:27 | 2:15 |
+| Ritmo | 119 palabras/min | 122 palabras/min | 133 palabras/min |
+| Tiempo de generación en CPU | 13,7 min | 12,8 min | 7,9 min |
+| RAM máxima | 11,8 GB | 11,8 GB | 6,8 GB |
+| Similitud de timbre con la referencia: mínima / media | 0,909 / 0,947 | **0,931 / 0,966** | 0,865 / 0,930 |
+| F0 (mediana por frase, rango) | 167-194 Hz | 180-201 Hz | 175-187 Hz |
+| Concordancia ASR (Whisper medium) con el guion por frase: mínima / media | 0,99 / 0,999 | 0,98 / 0,998 | 0,99 / 0,999 |
+| Repeticiones, omisiones, bucles | **No detectados** | **No detectados** | **No detectados** (con texto adaptado; con siglas literales hubo bucles en la ronda anterior) |
+| Incidencias puntuales | — | — | El ASR oyó «crestas **conadales**» en las dos pruebas: posible /g/ débil, **verificar por escucha**. Tres frases con similitud < 0,90 (deriva de timbre) |
+
+**Interpretación:**
+- **E** es la más estable en timbre a lo largo de 2 minutos.
+- **A** muestra una variación algo mayor, aunque dentro de lo aceptable.
+- **F** es la más rápida de generar y la de ritmo más ágil, pero también la menos estable en timbre: es la única que baja de 0,90.
+- Ninguna métrica mide naturalidad, autoridad, elegancia, acento, personalidad futurista ni fatiga auditiva. **Esos criterios se deciden por escucha del director.**
+
+## Prueba específica: «mesenterio»
+Seis enunciados: la palabra aislada; «mesenterio dorsal»; tres frases médicas; y «Mesentério dorsal» con tilde forzada como variante de control. Las voces son A, E y F.
+
+Para separar errores del ASR de errores del sintetizador se compararon tres transcriptores:
+- Whisper small;
+- Whisper medium;
+- Whisper medium con un sesgo de vocabulario ("prompt" que contiene la palabra).
+
+| Voz | Whisper small | Whisper medium (sin sesgo) | Whisper medium con sesgo |
+|---|---|---|---|
+| A | «mesentero» 3 de 6, «Me senterio», «Mesa Enterio» | **mesenterio 6/6** | 6/6 |
+| E | «mesentero»/«mes entero»/«Mecenterio» | mesenterio 5/6 («mes entero» en 1) | 6/6 |
+| F | «mesentero», «mes anterior», «mesenteria» | mesenterio 4/6 («mesentereo» en 2) | 6/6 |
+
+**Conclusión:**
+- El «mesentero» de la ronda anterior se debía **principalmente al ASR pequeño**: el modelo medium, sin ayuda, transcribe «mesenterio» en 15 de 18 casos.
+- Los restos («mes entero» en E; «mesentereo» en F) sugieren, como mucho, una **i átona breve**. No son una sustitución de fonema.
+- El sesgo de vocabulario corrige todos los casos. Eso indica que el audio es compatible con la palabra correcta, pero **no prueba** que la pronunciación sea perfecta.
+- **Dictamen final: su escucha.** Si percibe «mesentero», la entrada del diccionario sería «me·sen·TÉ·rio» con la grafía de síntesis «mesentério»; la sexta frase de la prueba ya permite comparar.
+
+Archivos: `output/casting_v1/final/` (WAV por frase, narración completa, `config_narracion.json` y `evaluacion.json`), MP3 normalizados en `final/mp3/`.

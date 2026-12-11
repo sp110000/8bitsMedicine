@@ -62,3 +62,8 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - `docs/VOZ_8BM.md`: investigación de licencias, viabilidad (Qwen3-TTS en CPU: 11,9 GB, RTF ~5), casting A-F + B2 + R, pronunciación, estabilidad y procedimiento reproducible. Pendiente de que el director seleccione 2 candidatas.
 - Artefactos: `voz/8BM_Voice_V1/casting_v1/` (Git); audio en `output/casting_v1/`; pesos en /home/user/hf_cache (NO en Git); venvs aislados /home/user/venv_voz y /home/user/venv_cb (Studio intacto).
 - Contenedor efímero: si se reinicia, los venvs y pesos se reinstalan con `voz/8BM_Voice_V1/casting_v1/tools/*` + pesos_sha256.txt.
+
+## 2026-12-11 · Ronda final de casting y V3 académica
+- Narraciones de unos 2 min con A, E (Qwen Base, referencia fija) y F (Chatterbox LatAm) + prueba «mesenterio». Resultados en `docs/VOZ_8BM.md` (sección «Ronda final»). Pendiente: elección por escucha del director.
+- `docs/DICCIONARIO_FONETICO.md` (propuesta, no implementada). `docs/capitulo01/PROPUESTA_CAPITULO01_V3.md` (contenido completo, 15 MC + mapa; incluye la MC15 de síntesis y autoevaluación).
+- Drive: carpeta «8bitsMedicine/Identidad sonora · 8BM Voice V1» (referencias, MP3, configuraciones, documentos). Recuperación de pesos: `voz/8BM_Voice_V1/RECUPERACION.md`.
