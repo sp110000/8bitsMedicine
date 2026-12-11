@@ -17,7 +17,7 @@ The exact arguments for each script are in its argparse/`sys.argv`. The NIH STL 
 
 ## Tags (create from an authorised environment; this proxy refuses them)
 ```
-git tag fase-a2-prototipo 520b6d0 && git tag fase-a3 831d976 && git tag fase-a4-experimental <A.4 commit>
+git tag fase-a2-prototipo 520b6d0 && git tag fase-a3 831d976 && git tag fase-a4-experimental 9c232e1
 git push origin fase-a2-prototipo fase-a3 fase-a4-experimental
 ```
 
@@ -45,4 +45,18 @@ f168b76059502f9d28eae973016e569af3e84a61997a46a1539e72dd603fa911  docs/studio/fa
 3dda7dabf7d0d637ad4ba85d82649e2594ccd11120a2d807c63ef209ae0e804b  docs/studio/fase_a4/error_conversion.json
 9146d7eb87ad2d727419db28d6bebc526a7774753dae76fdbe1aca31539fcedf  docs/studio/fase_a4/horneado_nih.json
 b10b04038934884e51c74a7b0bf1094f1ca37ce6c6acf6ad7f93d00734bf6692  docs/studio/fase_a4/objetivos_nih.json
+```
+
+## Drive backup (folder 1luKxHt8RQJBVdLiexHEztoMHOqe-tYLa), verified by re-download
+Reassemble: `cat fase_a4_backup.tar.xz.part0* > fase_a4_backup.tar.xz && tar -xJf fase_a4_backup.tar.xz`
+```
+d261e61e76e34d07c7f41f8e336c4a45b8a487fcc12d256cedbdc9d53b60c61f  fase_a4_backup.tar.xz
+9002223c298001753704cb6c5f5c3cddb123cb9c4aecceec3eea4600e24ba90e  fase_a4_backup.tar.xz.part00
+cd3b4977abd755b53776740e24a9ff975051ce96e734dcf21793c72e764e79da  fase_a4_backup.tar.xz.part01
+be7a58d83efcfda888821d3a7c0f716c491b46e13e21f36cf83920bf118079d4  fase_a4_backup.tar.xz.part02
+09a54bdd0118e244a804ece8e8a48104ee88ce621cecd8b9dc151d4fc83d2562  fase_a4_backup.tar.xz.part03
+92f705771efb7e05d079bf9a474c7de8d1b8dd34452e264f4ec27ad6fff9ffb4  fase_a4_backup.tar.xz.part04
+a923d9ff260a60e8a35abc8a83018dd22e7e1cf83379f76fb648936b821ce8cc  fase_a4_backup.tar.xz.part05
+15b638f623dfa51c5ee639378f19fc1fd21f0a7d0e61189f8705098a0152e206  fase_a4_backup.tar.xz.part06
+32d5a8adfde74eb7597760b588e91608cb7bf110160c1772d5190041595fccf5  fase_a4_backup.tar.xz.part07
 ```
