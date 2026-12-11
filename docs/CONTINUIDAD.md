@@ -32,6 +32,16 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - v1.1 (2026-12-11): marca de agua animada 8BM por defecto (`docs/MARCA.md`). Aprobada por Santiago Polo, MD (2026-12-11) como identidad predeterminada de todas las asignaturas y de los 60 episodios de Embriología.
 - EP01: la marca se compone en ffmpeg sobre los PNG máster limpios → se puede rehacer con la marca nueva sin re-renderizar el 3D.
 
+## EP01 — persistencia y revisión (2026-12-11)
+- Partes (≤ 6,5 MB) de ambos MP4 y de `EP01_frames_master_y_voz.tar` (PNG máster por plano + voz WAV, 257 MB) subidas a
+  `…/v002_20261211 - Modo G (oficial)/partes` con `manifiesto_partes.json`. Reensamblar en Colab: celda 1 (rama
+  `ccr-2fb3f87a-pvsg8a`) → celda 1b (`carpeta` = EP01 · v002). Sin re-render.
+- Defecto confirmado: el subtítulo grabado del plano 9 se corta a 3 líneas («sacrococcígea» no aparece). Propuesta de
+  corrección (sólo plano 9) en `projects/embriologia/ep01/propuesta_correccion_plano9.json`, pendiente de aprobación.
+- **Caché y marca**: la zona reservada de la marca entra en la huella de cada plano. Con la marca animada por defecto,
+  las huellas del EP01 cambian (re-render completo). Para reutilizar la caché de un plan renderizado con la marca v1.0,
+  el plan debe llevar `"brand": {"watermark": {"mode": "static"}}`; la marca 8BM se compone después sobre los PNG máster.
+
 ## Pendiente
 1. Auditar el MP4 de EP01; persistir en Drive (conector de Google Drive o Colab).
 2. Aprobación médica de Santiago Polo, MD. Luego EP02 — Teoría de los cromosomas y la herencia.
