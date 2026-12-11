@@ -35,3 +35,6 @@ Ninguna producción completa sin aprobación explícita del director. Avanzar de
 
 ## Fase · Auditoría bibliográfica y curricular del Capítulo 01 (2026-12-11)
 Estado: **entregada, pendiente de aprobación del director médico y científico.** Guion V3 en `docs/capitulo01/guiones_v3/`.
+
+## Fase · Revisión científica focalizada del Capítulo 01 → V4 (2026-12-11)
+Estado: **V4 entregada como candidata a aprobación definitiva**, en `docs/capitulo01/guiones_v4/`. Siguiente fase tras la aprobación: dirección artística, diseño anatómico, storyboard y planificación cinematográfica.

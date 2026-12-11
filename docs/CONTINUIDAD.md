@@ -88,3 +88,12 @@ Maestro `docs/capitulo01/guiones_v2/CAP01_GUION_DOCUMENTAL_MAESTRO_V2.md` (4545 
 - Entregados: auditoría, matriz de contraste, informe de cobertura, guion V3 (maestro y 16 episodios), matriz de continuidad V3, registro de cambios V2→V3 e incertidumbres.
 - V3: 4704 palabras (~39:32).
 - **V3 no aprobada.** No hay render, ni integración de voz, ni cambios de motor, ni capítulo 02.
+
+## 2026-12-11 · Revisión científica focalizada → guion V4 (candidata)
+- El director aprueba el procedimiento de auditoría y mantiene provisionalmente los 16 episodios.
+- Se corrigen la formación somática de la gónada, el ácido retinoico y CYP26B1 (ratón frente a cultivo humano), la integrina β1 (Anderson 1999), las medianas de Tang 2015 y el razonamiento sobre las cadenas simpáticas.
+- Se añaden introducciones mínimas de prerrequisitos.
+- EP15 pasa a ser una síntesis documental; las preguntas van a `BANCO_PREGUNTAS_CAP01_V4.md`.
+- Total: 4595 palabras, ≈43:12 con pausas y cierre.
+- Muestra de pronunciación con 8BM Voice V1 en `output/pron_v4/` y en Drive.
+- No hay render, ni integración del motor vocal, ni cambios en Studio, ni capítulo 02.

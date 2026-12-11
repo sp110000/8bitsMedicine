@@ -83,3 +83,6 @@ Cada entregable se versiona en GitHub y en Drive con verificación SHA-256. Las 
    - Desconocido: zona difusa.
 
    La imagen nunca transmite más certeza que la narración.
+6. **Una ausencia en una ilustración no demuestra una ausencia anatómica.** Una estructura que no aparece en una figura de un libro no se elimina por ese motivo; se busca evidencia directa.
+7. **Primer capítulo de cada asignatura:** no se presupone el contenido de capítulos posteriores. Los conceptos necesarios se introducen con una definición mínima en su primer uso.
+8. **Cierre de capítulo:** termina como documental, con una síntesis y una conclusión memorable. Las preguntas de autoevaluación van en un documento complementario, no en la narración.
