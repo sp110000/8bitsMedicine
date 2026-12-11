@@ -1,0 +1,34 @@
+{
+ "name": "cs16_cabeza_idavuelta_n128",
+ "lo": [
+  -22.5,
+  -4.5,
+  -10.0
+ ],
+ "hi": [
+  4.5,
+  22.5,
+  10.0
+ ],
+ "n": 128,
+ "dtype": "float16",
+ "bytes": 4194304,
+ "sha256": "8d60114d40737b3edd259d6bfa1ea8b975c7b88fb43751a645241c9158ff3253",
+ "created": "2026-12-11 22:04:18",
+ "license": "propio",
+ "source": "8bitsMedicine · derivado de la SDF analítica embryo_cs16 v1.1 (sin activos externos)",
+ "box": [
+  [
+   -21.5,
+   -3.5,
+   -9.0
+  ],
+  [
+   3.5,
+   21.5,
+   9.0
+  ]
+ ],
+ "stage": "Carnegie 16",
+ "method": "marching cubes → SDF (KD-tree + relleno)"
+}
