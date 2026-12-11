@@ -20,3 +20,11 @@ cinematográfico), **historiasclinicas.net** (marca tecnológica). Marca de agua
 (no es una introducción): 0–3 s identidad completa (Studios + historiasclinicas.net + 8BM); 3–4 s el texto se contrae y
 se desvanece y el 8BM se desliza a la esquina; desde 4 s hasta el cierre sólo 8BM (≈11 % del ancho, sup. izq., 90 %).
 Cierre de 1,8 s sin cambios. Duración de los Shorts: la que exija el contenido, máximo 3 min.
+
+## Enmienda 2026-12-11 — Filosofía documental (sustituye «microclases» y cualquier división en «Mundos»)
+8bitsMedicine Studios produce documentales médicos universitarios serializados. Jerarquía: Studios → Asignatura → Capítulo →
+Episodios consecutivos (00 = prólogo cinematográfico; el último = conclusión con autoevaluación integrada). Prohibido usar «Mundos»
+o divisiones similares en pantalla o documentación; se admiten «momentos narrativos» internos, no cronológicos. Títulos:
+`<Capítulo> (NN/TT) — <título académico>`, sin sensacionalismo. Flujo: guion maestro continuo → división en episodios →
+matriz de continuidad entre episodios → doble formato (Shorts + documental completo, planos maestros renderizados una vez).
+Voz única: 8BM Voice V1. Sin saludos, despedidas ni recapitulaciones extensas. Normativa: `docs/BIBLIA_DOCUMENTAL_8BM.md`.

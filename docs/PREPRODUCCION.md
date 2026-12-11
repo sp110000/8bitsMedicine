@@ -25,5 +25,10 @@ Ninguna producción completa sin aprobación explícita del director. Avanzar de
 
 ### 2026-12-11 · Fase 2 (guiones) — entregado para revisión
 - Auditoría científica adicional: `docs/capitulo01/AUDITORIA_CIENTIFICA_V1.md` (9 puntos; corrige TFAP2C, clasificación tipo I/II/GCNIS, cronología posfecundación, origen humano abierto, CXCR4 H-iv, expresión ≠ pluripotencia).
-- Guiones V1 MC00–MC15 (4 Mundos): `docs/capitulo01/guiones/` (fuente única `guiones_v1.py`). 4442 palabras ≈ 37:20 con voz A.
+- Guiones V1 MC00–MC15 (agrupados en 4 bloques; denominación retirada el 2026-12-11): `docs/capitulo01/guiones/` (fuente única `guiones_v1.py`). 4442 palabras ≈ 37:20 con voz A.
 - Estado: BORRADOR. Pronunciaciones no aprobadas. Sin render, sin integración Studio. **Espera aprobación del director.**
+
+### 2026-12-11 · Revisión editorial del director → Guion documental continuo V2
+- Nueva filosofía: documental continuo en episodios verticales; se elimina el concepto «Mundos»; títulos `Células germinales primordiales (NN/15) — …`. Norma general en `docs/BIBLIA_DOCUMENTAL_8BM.md`.
+- Entregados para revisión: `docs/capitulo01/guiones_v2/` (maestro + 16 episodios), `MATRIZ_CONTINUIDAD_CAP01.md`, `PROPUESTA_IDENTIDAD_CAP01.md`, `PROPUESTA_ENSAMBLAJE_DOCUMENTAL.md`, `BANCO_PREGUNTAS_CAP01.md`, `CAMBIOS_V1_V2.md`. V1 intacta.
+- Estado: BORRADOR, no aprobado. Sin render, sin integración de Qwen3-TTS, sin cambios de motor, sin capítulo 02.

@@ -1,0 +1,1653 @@
+{
+ "episodios": [
+  {
+   "id": "MC00",
+   "titulo": "Células germinales primordiales (00/15) — Prólogo",
+   "objetivos": [
+    "Situar a las CGP en el embrión humano y en la transmisión hereditaria.",
+    "Reconocer los tres tipos de evidencia (embrión humano, modelo celular humano, otras especies) que se usarán en todo el documental."
+   ],
+   "previos": [
+    "Ninguno específico; recordatorio visual de las semanas 2-4 (disco embrionario, saco vitelino, alantoides)."
+   ],
+   "narracion": [
+    "Cinco semanas y media después de la fecundación. El embrión mide unos nueve milímetros. Sus extremidades son apenas esbozos, y sus gónadas todavía no se han diferenciado.",
+    "Sin embargo, junto a la pared dorsal de su cuerpo, un pequeño grupo de células está terminando un viaje que comenzó semanas atrás.",
+    "Son las células germinales primordiales: las únicas que, algún día, podrán formar óvulos o espermatozoides. Todo lo que este embrión transmita a la siguiente generación pasará por ellas.",
+    "Nacen lejos del lugar donde vivirán. Adquieren su identidad muy temprano, en una etapa que casi nunca ha podido observarse en un embrión humano. Atraviesan el cuerpo en formación siguiendo señales químicas. Y, mientras avanzan, borran casi toda la memoria química de su ADN.",
+    "Esta historia se reconstruye con piezas de distinto valor: embriones humanos donados para la investigación, células humanas cultivadas en el laboratorio y experimentos en otras especies. En este documental diremos siempre de dónde procede cada dato. Y diremos también lo que todavía no sabemos.",
+    "Porque, cuando el viaje falla, algunas de estas células podrían estar en el origen de tumores poco frecuentes.",
+    "Para entender por qué, empecemos por la pregunta más básica: ¿qué hace diferente a una célula germinal?"
+   ],
+   "terminos": [
+    "células germinales primordiales",
+    "alantoides",
+    "crestas gonadales",
+    "impronta genómica"
+   ],
+   "matriz": [
+    [
+     "Embrión de 5,5 semanas, CRL ~9 mm, CGP en la región gonadal",
+     "Ma",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Gónadas aún indiferenciadas a las 5,5 semanas",
+     "⚑ libro de texto (diferenciación gonadal ~sem 6-7)",
+     "H",
+     "⚑ Pendiente de fuente del curso"
+    ],
+    [
+     "Extremidades como esbozos en esa etapa",
+     "⚑ libro de texto / UNSW (CS15-16)",
+     "H",
+     "⚑ Pendiente de fuente del curso"
+    ],
+    [
+     "Existen CGP precursoras de gametos que migran del saco vitelino a las crestas",
+     "Ma, Ro",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Borran la metilación y la impronta",
+     "Ta",
+     "H",
+     "Hecho (n pequeño)"
+    ],
+    [
+     "Relación con tumores germinales",
+     "DF, Zh",
+     "H epidemiología + hipótesis",
+     "Hipótesis predominante"
+    ]
+   ],
+   "simplificaciones": [
+    "«Antes de que existan los órganos» es una licencia narrativa: los primordios de algunos órganos coexisten con las CGP en las semanas 3-4."
+   ],
+   "fuentes": [
+    "Ma",
+    "Ro",
+    "Ta",
+    "DF",
+    "Zh"
+   ],
+   "escenas": "Apertura en frío sobre el embrión maestro (CS15-16, ~9 mm) en penumbra; la cámara orbita lento desde ventral hasta la pared dorsal; un puñado de CGP en durazno junto a la cresta gonadal. Tres tarjetas de evidencia (embrión humano / célula en cultivo / otras especies) que se convierten en el sistema de iconos de todo el documental. Sin índice ni lista de episodios. El plano 9 sigue pendiente de corrección.",
+   "preguntas": [
+    "¿Por qué las CGP son las únicas células que pueden transmitir el genoma a la siguiente generación?",
+    "¿Qué tres tipos de evidencia sostienen lo que sabemos sobre ellas?"
+   ],
+   "ep": 0,
+   "bloque": "Apertura",
+   "palabras": 201,
+   "duracion": "1:41"
+  },
+  {
+   "id": "MC01",
+   "titulo": "Células germinales primordiales (01/15) — La línea germinal",
+   "objetivos": [
+    "Definir célula germinal primordial.",
+    "Diferenciar línea germinal y línea somática.",
+    "Enumerar los marcadores que identifican a las CGP humanas y explicar por qué la expresión de OCT4/NANOG no implica pluripotencia."
+   ],
+   "previos": [
+    "Concepto de linaje celular y diferenciación.",
+    "Factores de transcripción (concepto)."
+   ],
+   "narracion": [
+    "Casi todas las células de un organismo pertenecen a la línea somática. Forman la piel, los músculos, el corazón o el cerebro, y su historia termina con la vida del individuo.",
+    "Solo una pequeña población sigue un camino distinto: la línea germinal. Es la única capaz de formar gametos y, por tanto, de transmitir el genoma a la siguiente generación.",
+    "Las fundadoras de ese linaje son las células germinales primordiales. Aparecen muy temprano, mucho antes que las gónadas que las albergarán. Durante semanas recorrerán el embrión hasta alcanzar las crestas gonadales, donde darán origen a las precursoras de los óvulos o de los espermatozoides.",
+    "¿Cómo se reconocen? En el embrión humano expresan una combinación característica de proteínas: OCT4 y NANOG, asociadas a la pluripotencia; SOX17 y TFAP2C, propias del programa germinal humano; el receptor KIT en su membrana; y la enzima fosfatasa alcalina. Ningún marcador aislado basta: es la combinación la que define su identidad.",
+    "Una aclaración importante. Que una célula exprese OCT4 o NANOG no significa que sea pluripotente. Las células germinales primordiales están comprometidas con un destino: formar gametos. Ese compromiso es progresivo, y se considera definitivo después de colonizar la gónada, cuando activan genes germinales tardíos como DAZL.",
+    "Para seguir a estas células necesitamos, antes que nada, un calendario fiable."
+   ],
+   "terminos": [
+    "OCT4 (/ok-tó-cuatro/)",
+    "NANOG (/ná-nog/)",
+    "SOX17 (/sox diecisiete/)",
+    "TFAP2C (/te-efe-a-pe-dos-ce/)",
+    "KIT (/kit/)",
+    "DAZL (/dázel/ ⚑ por validar)",
+    "fosfatasa alcalina"
+   ],
+   "matriz": [
+    [
+     "Solo la línea germinal forma gametos y transmite el genoma",
+     "Concepto; Ro",
+     "—",
+     "Hecho"
+    ],
+    [
+     "Marcadores OCT4, NANOG, SOX17, TFAP2C en CGP humanas",
+     "Ir, Ta",
+     "H (semanas 6-7) + H-iv",
+     "Hecho"
+    ],
+    [
+     "KIT en la membrana de las CGP",
+     "Ma",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Fosfatasa alcalina (TNAP) en CGP humanas",
+     "Ir",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Restricción del linaje tras la colonización, con DAZL",
+     "Ro; Ir (DAZL solo en CGP gonadales)",
+     "M, H, O",
+     "Hecho/modelo"
+    ],
+    [
+     "Expresión de OCT4/NANOG ≠ pluripotencia funcional",
+     "St25",
+     "H-iv",
+     "Principio metodológico"
+    ]
+   ],
+   "simplificaciones": [
+    "«Células precursoras de los óvulos o espermatozoides» agrupa ovogonias y gonocitos/prospermatogonias, que se tratan en gametogénesis.",
+    "«Billones de células»: orden de magnitud, no una cifra precisa."
+   ],
+   "fuentes": [
+    "Ro",
+    "Ir",
+    "Ta",
+    "Ma",
+    "St25"
+   ],
+   "escenas": "Organismo adulto translúcido → zoom a un embrión de la semana 5 → separación cromática entre el soma (gris azulado) y las CGP (durazno). Escala celular: una CGP en 3D con su núcleo y 6 «etiquetas» moleculares que se encienden una a una. Rótulos: OCT4 · NANOG · SOX17 · TFAP2C · KIT · TNAP. Cartela «Expresión ≠ pluripotencia».",
+   "preguntas": [
+    "¿Qué distingue funcionalmente a la línea germinal de la somática?",
+    "¿Basta la expresión de OCT4 para afirmar que una célula es pluripotente? Justifica.",
+    "¿En qué momento se restringe definitivamente el linaje germinal?"
+   ],
+   "ep": 1,
+   "bloque": "Identidad",
+   "palabras": 213,
+   "duracion": "1:47"
+  },
+  {
+   "id": "MC02",
+   "titulo": "Células germinales primordiales (02/15) — Cronología del desarrollo",
+   "objetivos": [
+    "Diferenciar edad posfecundación, edad gestacional y estadios de Carnegie.",
+    "Ordenar los eventos de las CGP entre la semana 2 y la 9 posfecundación.",
+    "Explicar por qué las equivalencias entre estadio, días y CRL son aproximadas."
+   ],
+   "previos": [
+    "Fecundación y semanas 1-3 del desarrollo.",
+    "Concepto de longitud vértice-nalga (CRL)."
+   ],
+   "narracion": [
+    "Fechar el desarrollo humano exige elegir un reloj. Los embriólogos cuentan el tiempo desde la fecundación; la obstetricia, desde el primer día de la última menstruación. La diferencia es de unas dos semanas. En este documental usaremos siempre semanas después de la fecundación.",
+    "Existe además un tercer sistema: los estadios de Carnegie, que clasifican al embrión por su morfología, y no por su edad ni por su tamaño. Por eso, cualquier equivalencia entre estadio, días y longitud vértice-nalga es solo aproximada: los embriones varían, y las medidas de especímenes fijados pueden alterarse de forma notable.",
+    "Con esa advertencia, ordenemos los hechos.",
+    "Hacia la segunda o tercera semana se especifican las células germinales primordiales. Este momento se infiere de modelos celulares y animales: en el ser humano no se ha observado directamente.",
+    "Entre la tercera y la cuarta semana, se reconocen en la pared del saco vitelino, cerca de la base del alantoides. Durante la cuarta semana, el plegamiento del embrión las incorpora al epitelio del intestino posterior.",
+    "Entre la cuarta y la sexta semana, abandonan el intestino, atraviesan el mesenterio dorsal y alcanzan las crestas gonadales. En un embrión de cuatro semanas y media, de unos cinco milímetros, ya se observan en el mesenterio; hacia las cinco semanas y media, con unos nueve milímetros, se encuentran en la región gonadal.",
+    "Al mismo tiempo, y no después, su genoma pierde metilación: alrededor del dieciséis por ciento en células femeninas de cinco semanas y media, y cerca del cinco por ciento entre la séptima y la novena semana.",
+    "Después de la novena semana, las células germinales femeninas comienzan a entrar en meiosis, mientras que las masculinas entran en reposo.",
+    "Este calendario será nuestro mapa. Pero su primera fecha es también la más incierta: el momento, y el lugar, en que nace una célula germinal humana."
+   ],
+   "terminos": [
+    "estadios de Carnegie (/carnegui/ ⚑ validar: «cárnegui»)",
+    "longitud vértice-nalga (CRL; en pantalla «CRL»)",
+    "edad gestacional",
+    "posfecundación"
+   ],
+   "matriz": [
+    [
+     "Edad gestacional ≈ posfecundación + 2 semanas",
+     "UNSW",
+     "—",
+     "Convención"
+    ],
+    [
+     "Los estadios de Carnegie son morfológicos; las equivalencias son aproximadas; encogimiento de especímenes",
+     "UNSW",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Especificación en la semana 2-3, inferida",
+     "Ko; Ta (introducción); Ch19 (día 12 in vitro)",
+     "O, H-iv, H-iv embrionario",
+     "Inferencia"
+    ],
+    [
+     "Saco vitelino 3-4 sem; intestino posterior 4 sem; mesenterio-cresta 4-6 sem; CRL 5 mm a las 4,5 sem y 9 mm a las 5,5 sem",
+     "Ma",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Metilación 16 % (♀ sem 5,5) → ~5 % (sem 7-9)",
+     "Ta",
+     "H",
+     "Hecho (n pequeño)"
+    ],
+    [
+     "Meiosis femenina después de la semana 9; reposo masculino",
+     "Ta (introducción, como antecedente)",
+     "H",
+     "Hecho de la literatura citada"
+    ]
+   ],
+   "simplificaciones": [
+    "Las semanas de Mamsen y Tang se tratan como posfecundación (Mamsen usa «post conception»; la equivalencia exacta con «semanas de desarrollo» de Tang ⚑).",
+    "«Reposo» simplifica «quiescencia mitótica»."
+   ],
+   "fuentes": [
+    "UNSW",
+    "Ma",
+    "Ta",
+    "Ko",
+    "Ch19"
+   ],
+   "escenas": "Línea de tiempo horizontal (en 9:16, vertical) con dos relojes superpuestos (posfecundación / gestacional, desplazados 2 semanas). Embriones esquemáticos a escala relativa de los estadios CS7, CS10, CS13, CS16 y CS20 con un rótulo «≈». Marcadores de evento en color durazno. Pequeño gráfico de barras de metilación (16 % → 5 %).",
+   "preguntas": [
+    "Un embrión de 5 semanas posfecundación, ¿qué edad gestacional tiene?",
+    "¿Por qué no se puede asignar un estadio de Carnegie solo por la CRL?",
+    "Ordena: cresta gonadal, saco vitelino, intestino posterior, mesenterio dorsal."
+   ],
+   "ep": 2,
+   "bloque": "Identidad",
+   "palabras": 304,
+   "duracion": "2:33"
+  },
+  {
+   "id": "MC03",
+   "titulo": "Células germinales primordiales (03/15) — El origen celular",
+   "objetivos": [
+    "Comparar dónde se especifican las CGP en el ratón, el cerdo y el macaco.",
+    "Explicar por qué el origen humano no está resuelto.",
+    "Valorar el uso y los límites de las hPGCLC como modelo."
+   ],
+   "previos": [
+    "Epiblasto, hipoblasto, amnios y estría primitiva (semanas 2-3)."
+   ],
+   "narracion": [
+    "El lugar exacto en que nace una célula germinal humana todavía no se conoce con certeza.",
+    "En el ratón, el proceso se conoce con detalle. Hacia el sexto día, unas seis células del epiblasto proximal activan el gen Prdm1. Poco después, un grupo de unos cuarenta y cinco precursores se reúne en la base del alantoides, junto a la región posterior de la estría primitiva.",
+    "En el cerdo, cuyo embrión forma, como el nuestro, un disco plano, las células germinales aparecen en el epiblasto posterior, justo antes de que se forme la estría primitiva: primero, alrededor de sesenta; pocos días después, más de trescientas.",
+    "En el macaco, en cambio, las primeras células germinales se han descrito en el amnios naciente, antes de la gastrulación. Y en la frontera entre el amnios y el epiblasto se detectan células con marcadores germinales.",
+    "¿Y en el ser humano? Por razones éticas y legales, los embriones solo pueden cultivarse hasta el día catorce, justo cuando ocurre la especificación, y los embriones de la tercera semana son extraordinariamente escasos. En el análisis de un único embrión humano en gastrulación, en el estadio siete de Carnegie, las células con firma germinal aparecen asociadas a la región de la estría primitiva.",
+    "Para estudiar lo que no podemos observar, se usan células madre pluripotentes humanas que, con las señales adecuadas, generan células semejantes a las germinales primordiales. Son un modelo poderoso, pero con límites: su eficiencia es variable y no reproducen todo el desarrollo posterior.",
+    "Con estos datos coexisten tres hipótesis: un origen en el epiblasto posterior, un origen en el amnios, o un progenitor compartido en la frontera entre ambos. La evidencia actual apunta a la región posterior del embrión, probablemente cerca de esa frontera, pero la cuestión sigue abierta.",
+    "Sea cual sea el lugar exacto, en todas las especies y modelos estudiados el proceso necesita una misma señal."
+   ],
+   "terminos": [
+    "Prdm1 (ratón; /pe-erre-de-eme-uno/)",
+    "epiblasto proximal",
+    "estría primitiva",
+    "amnios naciente",
+    "hPGCLC (en pantalla; no se pronuncia: el guion dice «células semejantes a las germinales primordiales»)"
+   ],
+   "matriz": [
+    [
+     "Ratón: ~6 células PRDM1+ (E6,25); ~45 precursores en la base del alantoides",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "Cerdo: epiblasto posterior pre-estría; ~60 → >300 CGP",
+     "Ko",
+     "O",
+     "Hecho"
+    ],
+    [
+     "Macaco: CGP en el amnios naciente antes de la gastrulación",
+     "Ro, Ko, CV23 (citan a Sasaki 2016, no leído)",
+     "PNH",
+     "Hecho reportado (fuente secundaria)"
+    ],
+    [
+     "Células germinales en la frontera amnios-epiblasto (CS6/7)",
+     "Se25",
+     "PNH",
+     "Hecho"
+    ],
+    [
+     "Regla de los 14 días; embriones de E9-E16 inaccesibles",
+     "Ro, Ir",
+     "—",
+     "Hecho"
+    ],
+    [
+     "Embrión humano CS7: firma germinal en la región de la estría",
+     "CV23, Se25 (reanálisis de Tyser 2021, no leído)",
+     "H (n=1)",
+     "Hecho por reanálisis"
+    ],
+    [
+     "Tres hipótesis de origen",
+     "CV23, Se25, Po19, Ko",
+     "H-iv, PNH",
+     "Hipótesis"
+    ],
+    [
+     "Límites de las hPGCLC",
+     "Ir",
+     "H-iv",
+     "Hecho"
+    ]
+   ],
+   "simplificaciones": [
+    "«Hacia el sexto día» del ratón corresponde a E6,25.",
+    "Se omiten los nombres de los marcadores de progenitores (TFAP2A, CLDN10) para no saturar; quedan en la matriz."
+   ],
+   "fuentes": [
+    "Ro",
+    "Ko",
+    "Ir",
+    "CV23",
+    "Se25",
+    "Po19"
+   ],
+   "escenas": "Pantalla dividida en tres especies con discos embrionarios esquemáticos (ratón en copa, cerdo plano, macaco con amnios) y el punto de origen en durazno. Escena humana: disco CS7 con una zona difusa y signo de interrogación, y tres flechas de hipótesis. Placa de cultivo con agregados de hPGCLC. Rótulos de evidencia: «Ratón», «Cerdo», «Macaco», «Humano n=1», «Modelo celular».",
+   "preguntas": [
+    "¿Por qué no se ha observado directamente la especificación germinal humana?",
+    "¿Qué diferencia de origen se describe en el macaco frente al ratón?",
+    "Menciona una ventaja y una limitación de las hPGCLC."
+   ],
+   "ep": 3,
+   "bloque": "Identidad",
+   "palabras": 312,
+   "duracion": "2:37"
+  },
+  {
+   "id": "MC04",
+   "titulo": "Células germinales primordiales (04/15) — Señalización BMP",
+   "objetivos": [
+    "Describir la vía BMP → receptor → pSMAD1/5/8 → núcleo.",
+    "Definir competencia y explicar su carácter transitorio.",
+    "Señalar el papel de WNT y ACTIVINA/NODAL y el nivel de evidencia en humanos."
+   ],
+   "previos": [
+    "Transducción de señales: receptores con actividad cinasa y factores SMAD (concepto)."
+   ],
+   "narracion": [
+    "Esa señal es la proteína morfogenética ósea, conocida como BMP. La especificación germinal no es un programa que la célula active por sí sola: necesita recibirla desde fuera.",
+    "En el ratón, BMP procede de los tejidos extraembrionarios vecinos al epiblasto. Al unirse a sus receptores en la membrana, estos fosforilan a las proteínas SMAD uno, cinco y ocho. Las SMAD fosforiladas entran en el núcleo y activan los genes que inician el destino germinal. El equilibrio entre BMP y otra señal, NODAL, induce además a WNT3.",
+    "Pero la señal sola no basta. La célula debe ser competente, es decir, capaz de responder. Y la competencia es una ventana transitoria.",
+    "En embriones de cerdo cultivados, el epiblasto de la fase bilaminar temprana no responde a las señales inductoras. Responde con eficacia justo antes de que aparezca la estría primitiva, y esa capacidad disminuye cuando comienza la gastrulación. Si se bloquea la señal BMP, la inducción desaparece: ninguno de cinco explantes tratados formó células germinales.",
+    "En los modelos celulares humanos ocurre algo semejante. Las células madre se orientan primero hacia un estado precursor del mesendodermo. Hacia las doce horas alcanzan su máxima competencia germinal, y hacia las dieciocho ya la están perdiendo, a medida que se dirigen hacia endodermo y mesodermo. Para adquirir esa competencia hacen falta, además, WNT y ACTIVINA o NODAL. Si se inhibe BMP, la formación de células germinales cae drásticamente.",
+    "Un matiz esencial: el papel de BMP en el embrión humano vivo no se ha demostrado directamente. Lo inferimos del ratón, del cerdo y de los modelos celulares humanos.",
+    "Dentro del núcleo, la señal enciende un circuito de genes. Y en el ser humano ese circuito no es el mismo que en el ratón."
+   ],
+   "terminos": [
+    "BMP (/be-eme-pe/)",
+    "SMAD uno, cinco y ocho (en pantalla «pSMAD1/5/8»)",
+    "NODAL (/nodal/)",
+    "WNT3 (/uint tres/ ⚑ validar)",
+    "ACTIVINA",
+    "mesendodermo"
+   ],
+   "matriz": [
+    [
+     "BMP de los tejidos extraembrionarios; BMP/NODAL induce WNT3",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "pSMAD1/5/8 nuclear en el epiblasto posterior",
+     "Ko",
+     "O",
+     "Hecho"
+    ],
+    [
+     "Competencia: ausente en el bilaminar temprano, máxima pre-estría, decae con la gastrulación; LDN193189 0/5",
+     "Ko",
+     "O ex vivo",
+     "Hecho"
+    ],
+    [
+     "Pico de competencia ~12 h y declive ~18 h; WNT y ACTIVINA/NODAL necesarios; inhibir BMP reduce la inducción",
+     "Ko",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "BMP en el humano in vivo",
+     "—",
+     "—",
+     "No demostrado (se declara)"
+    ]
+   ],
+   "simplificaciones": [
+    "Se omite la identidad de los receptores BMP (tipo I/II) y los ligandos BMP2/4/8b.",
+    "«Explantes» = epiblastos cultivados ex vivo."
+   ],
+   "fuentes": [
+    "Ro",
+    "Ko",
+    "Ir"
+   ],
+   "escenas": "Escala molecular: membrana con receptor dimérico; ligandos BMP que se acoplan; fosforilación (destello) de SMAD; translocación nuclear. Escala tisular: disco embrionario con un gradiente posterior. Gráfico de «ventana de competencia» (curva en campana; eje de horas en H-iv y de estadios en cerdo). Cartela de evidencia «Ratón · Cerdo · Modelo humano».",
+   "preguntas": [
+    "¿Qué significa que una célula sea «competente» para una señal?",
+    "¿Qué ocurre con la inducción germinal si se inhibe BMP en el modelo de cerdo?",
+    "¿Está demostrado el papel de BMP en el embrión humano in vivo?"
+   ],
+   "ep": 4,
+   "bloque": "Identidad",
+   "palabras": 286,
+   "duracion": "2:24"
+  },
+  {
+   "id": "MC05",
+   "titulo": "Células germinales primordiales (05/15) — Especificación molecular",
+   "objetivos": [
+    "Explicar las funciones de SOX17, TFAP2C y BLIMP1 (PRDM1) en la especificación humana.",
+    "Contrastar el circuito humano con el murino.",
+    "Reconocer CD38, la pérdida de SOX2 y el nivel de evidencia (H-iv frente a H)."
+   ],
+   "previos": [
+    "Factores de transcripción y represión génica (concepto).",
+    "MC04."
+   ],
+   "narracion": [
+    "En el ratón, el destino germinal depende de tres factores: Prdm1, Prdm14 y Tfap2c. Durante años se asumió que el ser humano usaría el mismo circuito. Los modelos celulares humanos mostraron otra cosa.",
+    "El primer protagonista es SOX17. En el ratón no interviene en la especificación germinal; en las células humanas es indispensable. Sin SOX17 no se forman células germinales, y SOX17 es necesario para que se exprese PRDM1, también llamado BLIMP1.",
+    "BLIMP1 actúa como un guardián: reprime los programas somáticos. Cuando falta, se activan genes de endodermo, de mesodermo y genes HOX que la célula germinal debería mantener apagados. En células humanas sin BLIMP1 se alteran más de novecientos genes, y dos tercios de ellos quedan desreprimidos.",
+    "El tercer protagonista es TFAP2C. En células madre humanas a las que se elimina este gen, la formación de células germinales desaparece por completo, aunque esas mismas células siguen formando otros tejidos. TFAP2C ayuda a abrir regiones reguladoras asociadas a la pluripotencia, entre ellas un potenciador del gen OCT4, y favorece la expresión de KLF4.",
+    "¿En qué orden actúan? Aquí no hay consenso. Algunos estudios sitúan a TFAP2C por encima de SOX17; otros lo describen actuando en paralelo y de forma interdependiente. Lo más prudente es entenderlos como un trío que se sostiene mutuamente, activado por la señal BMP a través de efectores inmediatos como GATA3.",
+    "El resultado es una célula con una identidad singular: expresa OCT4 y NANOG, pierde SOX2, que en el ratón sí se mantiene, y muestra en su superficie la proteína CD38, presente en todas las células germinales humanas analizadas en las semanas seis y siete.",
+    "Recuerda la naturaleza de esta evidencia: casi todo procede de células humanas en cultivo. En el embrión humano solo podemos observar correlaciones.",
+    "Con esa identidad, las células germinales esperan en la región posterior del embrión, junto al saco vitelino. Desde allí comenzará su viaje."
+   ],
+   "terminos": [
+    "SOX17 (/sox diecisiete/)",
+    "PRDM1 (/pe-erre-de-eme-uno/) = BLIMP1 (/blimp uno/)",
+    "TFAP2C (/te-efe-a-pe-dos-ce/)",
+    "Prdm14 (ratón)",
+    "HOX (/jox/ ⚑ validar: «hox» o «jox»)",
+    "KLF4 (/ka-ele-efe-cuatro/)",
+    "GATA3 (/gata tres/)",
+    "CD38 (/ce-de treinta y ocho/)",
+    "SOX2 (/sox dos/)"
+   ],
+   "matriz": [
+    [
+     "Ratón: Prdm1, Prdm14, Tfap2c; Sox17 sin papel",
+     "Ko21 (introducción), Ch19",
+     "M",
+     "Hecho"
+    ],
+    [
+     "SOX17 indispensable; necesario para BLIMP1",
+     "Ir, Ko21",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "BLIMP1 reprime los programas somáticos; 920 genes alterados, 68 % desreprimidos",
+     "Ir, Ta",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "TFAP2C−/−: hPGCLC abolidas; los teratomas se conservan",
+     "Ch18",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "TFAP2C abre el potenciador naíf de OCT4 e induce KLF4",
+     "Ch18",
+     "H-iv",
+     "Hecho/mecanismo propuesto"
+    ],
+    [
+     "Orden TFAP2C↔SOX17 sin consenso",
+     "Ch19 frente a Ko21",
+     "H-iv",
+     "Controversia"
+    ],
+    [
+     "GATA3/GATA2 como efectores inmediatos de BMP",
+     "Ko21",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "Pérdida de SOX2; CD38 en todas las CGP TNAP+ (semanas 6-7)",
+     "Ir",
+     "H + H-iv",
+     "Hecho"
+    ],
+    [
+     "Humano in vivo: solo correlación (triple+ NANOG/SOX17/TFAP2C en 2 de 26 embriones a día 12, in vitro)",
+     "Ch19",
+     "H embrión in vitro",
+     "Hecho"
+    ]
+   ],
+   "simplificaciones": [
+    "El «trío» resume una red con más nodos (NANOS3, PRDM14, KLF4, GATA3).",
+    "«Otros tejidos» = teratomas formados por células TFAP2C−/−."
+   ],
+   "fuentes": [
+    "Ir",
+    "Ko21",
+    "Ch18",
+    "Ch19",
+    "Ta",
+    "Ko"
+   ],
+   "escenas": "Núcleo celular estilizado: tres «llaves» de colores (SOX17, TFAP2C, BLIMP1) entrelazadas en un triángulo; puertas rotuladas «endodermo», «mesodermo» y «HOX» que BLIMP1 cierra. Panel comparativo ratón/humano. Membrana con CD38 iluminado. Cartela fija «Evidencia: modelos celulares humanos».",
+   "preguntas": [
+    "¿Qué factor es indispensable en humanos pero no participa en el ratón?",
+    "¿Qué ocurre en células humanas TFAP2C−/−?",
+    "¿Por qué se describe el circuito como «interdependiente» y no lineal?"
+   ],
+   "ep": 5,
+   "bloque": "Identidad",
+   "palabras": 312,
+   "duracion": "2:37"
+  },
+  {
+   "id": "MC06",
+   "titulo": "Células germinales primordiales (06/15) — Anatomía de la migración",
+   "objetivos": [
+    "Localizar en 3D el saco vitelino, el alantoides, el intestino posterior, el mesenterio dorsal, la aorta, las cadenas simpáticas, el mesonefros y las crestas gonadales.",
+    "Describir la secuencia topográfica de la ruta de las CGP."
+   ],
+   "previos": [
+    "Plegamiento del embrión e intestino primitivo (semana 4)."
+   ],
+   "narracion": [
+    "Para seguir ese viaje necesitamos ver el embrión en tres dimensiones, entre la tercera y la sexta semana.",
+    "Comencemos por el saco vitelino. Hacia la tercera y cuarta semana, las células germinales se reconocen en su pared, cerca de la base del alantoides, una pequeña evaginación del extremo caudal.",
+    "En la cuarta semana, el embrión se pliega en dos direcciones: de la cabeza a la cola y de lado a lado. Este plegamiento incorpora la porción dorsal del saco vitelino al interior del cuerpo y forma el intestino primitivo. Su parte caudal es el intestino posterior, y las células germinales quedan dentro de su epitelio.",
+    "Ahora hagamos un corte transversal del tronco. En el centro, el tubo intestinal. Por encima, el mesenterio dorsal, una lámina que suspende el intestino de la pared posterior del cuerpo. Más arriba, en la línea media, la aorta dorsal, y a ambos lados, las cadenas simpáticas en formación. Lateralmente se sitúan los mesonefros, y en su cara medial se engrosan las crestas gonadales.",
+    "En un embrión de cuatro semanas y media, las células germinales se observan en el epitelio del intestino posterior y en el mesénquima del mesenterio dorsal. Una semana después, se encuentran ya en la región de las crestas.",
+    "La ruta, por tanto, va del saco vitelino al intestino posterior; del intestino, al mesenterio dorsal; de ahí, a la pared dorsal del cuerpo; y finalmente, a las crestas gonadales, a ambos lados de la línea media.",
+    "Recuerda esa línea media: volveremos a ella cuando hablemos de tumores.",
+    "Ahora acerquémonos a una sola célula, en el momento en que debe abandonar el epitelio del intestino."
+   ],
+   "terminos": [
+    "alantoides",
+    "intestino posterior",
+    "mesenterio dorsal (/me-sen-TÉ-rio/; prueba de pronunciación pendiente de aprobación)",
+    "mesonefros",
+    "crestas gonadales",
+    "cadenas simpáticas"
+   ],
+   "matriz": [
+    [
+     "CGP en la pared del saco vitelino junto al alantoides, semanas 3-4",
+     "Ma",
+     "H",
+     "Hecho"
+    ],
+    [
+     "El plegamiento incorpora el saco vitelino dorsal al intestino posterior",
+     "Ma (introducción, citando a Freeman y Witschi)",
+     "H",
+     "Hecho clásico"
+    ],
+    [
+     "CGP OCT4+ en el epitelio del intestino posterior y el mesénquima del mesenterio a las 4,5 semanas",
+     "Ma (Fig., CRL 5 mm)",
+     "H",
+     "Hecho"
+    ],
+    [
+     "CGP en la región gonadal a las 5,5 semanas",
+     "Ma (CRL 9 mm)",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Relaciones topográficas aorta / cadena simpática / mesonefros / cresta",
+     "Anatomía general ⚑ libro de texto",
+     "H",
+     "⚑ Pendiente de fuente del curso"
+    ]
+   ],
+   "simplificaciones": [
+    "Se omite el celoma y el epitelio celómico que engrosa la cresta.",
+    "«Cresta gonadal» y «cresta genital» se usan como sinónimos ⚑ (se unificará con el libro del curso)."
+   ],
+   "fuentes": [
+    "Ma",
+    "Ro"
+   ],
+   "escenas": "**La microclase más tridimensional:** el embrión CS13 del EP01 (reutilizado) → transparencia progresiva → el plegamiento (planos s04-s05 del EP01) → el tronco cortado transversal (s05-s07 del EP01) con capas rotuladas. La ruta animada como una línea de luz durazno. Rótulos: Saco vitelino · Alantoides · Intestino posterior · Mesenterio dorsal · Aorta dorsal · Cadena simpática · Mesonefros · Cresta gonadal.",
+   "preguntas": [
+    "Describe en orden las estaciones de la ruta.",
+    "¿En qué relación topográfica se encuentra la cresta gonadal respecto al mesonefros?",
+    "¿Por qué la línea media tiene importancia clínica?"
+   ],
+   "ep": 6,
+   "bloque": "Viaje",
+   "palabras": 271,
+   "duracion": "2:17"
+  },
+  {
+   "id": "MC07",
+   "titulo": "Células germinales primordiales (07/15) — Motilidad celular",
+   "objetivos": [
+    "Distinguir el transporte pasivo de la migración activa.",
+    "Describir la hipótesis de salida tipo EMT.",
+    "Explicar el papel de las integrinas y la matriz extracelular."
+   ],
+   "previos": [
+    "Epitelio, membrana basal y mesénquima.",
+    "Concepto de matriz extracelular e integrinas."
+   ],
+   "narracion": [
+    "Para llegar hasta ese epitelio, las células germinales no tuvieron que moverse por sí mismas. Durante el plegamiento fueron transportadas pasivamente, como pasajeras de los movimientos del propio embrión.",
+    "Para salir, en cambio, deben atravesar la membrana basal y pasar al mesénquima del mesenterio dorsal. En embriones humanos de cuatro a cinco semanas se ha propuesto que lo hagan mediante un proceso semejante a la transición epitelio-mesénquima, el mismo tipo de cambio que permite a otras células abandonar un epitelio y volverse móviles. Es una hipótesis: los propios autores advierten que las células germinales quizá no sean células epiteliales típicas, y que podrían usar otro mecanismo.",
+    "Ya en el mesénquima, la migración se vuelve activa. Las células germinales se adhieren a la matriz extracelular, la red de proteínas que ocupa el espacio entre las células, y la usan como soporte. Las integrinas son los receptores que conectan la célula con esa matriz. En el ratón, sin la integrina beta uno las células germinales se especifican, pero su migración hacia las crestas queda gravemente obstaculizada; otras integrinas, en cambio, resultan prescindibles. A lo largo de la ruta abunda la fibronectina, una proteína de la matriz propuesta como sustrato del desplazamiento.",
+    "En el laboratorio, las células humanas semejantes a las germinales se desplazan activamente sobre matrices de membrana basal, lo que muestra su capacidad intrínseca de moverse.",
+    "Durante décadas se discutió si esta migración era activa o pasiva. Hoy se entiende como una combinación: primero, transporte pasivo; después, desplazamiento activo.",
+    "Moverse, sin embargo, no basta. Para llegar al destino correcto, la célula necesita orientarse."
+   ],
+   "terminos": [
+    "transición epitelio-mesénquima (en pantalla «tipo EMT»)",
+    "membrana basal",
+    "integrina beta uno (en pantalla «integrina β1»)",
+    "fibronectina",
+    "Matrigel (no se nombra en la narración)"
+   ],
+   "matriz": [
+    [
+     "Fase inicial pasiva",
+     "Ro; Ma",
+     "M; H (morfología)",
+     "Hecho/interpretación"
+    ],
+    [
+     "Salida tipo EMT a las 4-5 semanas",
+     "Ma",
+     "H (morfología)",
+     "Hipótesis"
+    ],
+    [
+     "Las CGP quizá no sean epiteliales típicas",
+     "Ma",
+     "H",
+     "Advertencia de los autores"
+    ],
+    [
+     "Sin integrina β1 la migración queda gravemente afectada; α3, α6 y αV prescindibles",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "Fibronectina en la ruta",
+     "Ma (citando a Fujimoto)",
+     "—",
+     "Evidencia indirecta"
+    ],
+    [
+     "Migración activa de hPGCLC sobre Matrigel",
+     "Mi17",
+     "H-iv",
+     "Hecho"
+    ]
+   ],
+   "simplificaciones": [
+    "Se omiten los pseudópodos y la E-cadherina ⚑ (sin fuente leída).",
+    "«Matrices de membrana basal» describe Matrigel."
+   ],
+   "fuentes": [
+    "Ma",
+    "Ro",
+    "Mi17"
+   ],
+   "escenas": "Escala celular: epitelio intestinal en corte con una CGP (durazno, redondeada y grande) que perfora la membrana basal (animación tipo EMT rotulada «hipótesis»). Mesénquima con fibras de matriz (fibronectina) e integrinas en la superficie celular como «anclas»; la célula avanza por ciclos de adhesión y desadhesión. Panel inferior: placa de cultivo con trayectorias de hPGCLC.",
+   "preguntas": [
+    "¿Qué parte del viaje es pasiva?",
+    "¿Por qué la salida tipo EMT se considera una hipótesis?",
+    "¿Qué ocurre en ratones sin integrina β1?"
+   ],
+   "ep": 7,
+   "bloque": "Viaje",
+   "palabras": 263,
+   "duracion": "2:13"
+  },
+  {
+   "id": "MC08",
+   "titulo": "Células germinales primordiales (08/15) — Quimiotaxis",
+   "objetivos": [
+    "Explicar los ejes CXCL12/CXCR4, KITLG/KIT y WNT5A/ROR2.",
+    "Distinguir la evidencia humana (expresión, modelos) de la funcional animal.",
+    "Analizar la controversia sobre las fibras nerviosas."
+   ],
+   "previos": [
+    "Receptores acoplados a proteína G y receptores tirosina cinasa (concepto).",
+    "MC07."
+   ],
+   "narracion": [
+    "Orientarse dentro de un embrión significa leer gradientes químicos. Este proceso se llama quimiotaxis.",
+    "El eje mejor estudiado es el de la quimiocina CXCL12 y su receptor CXCR4. En el ratón, CXCL12 se expresa en los tejidos dorsales y en el mesonefros, y las células germinales expresan CXCR4. Cuando se añade CXCL12 de manera uniforme a cortes de intestino en cultivo, las células salen del intestino, pero quedan dispersas en la línea media: pierden la dirección. Y los ratones sin CXCR4 llegan con menos células germinales a las crestas.",
+    "¿Y en el ser humano? Las células humanas semejantes a las germinales expresan intensamente CXCR4, y al exponerlas a CXCL12 activan genes de migración y de supervivencia. Es una evidencia sólida, pero procede de modelos celulares.",
+    "El segundo eje es KIT, el receptor que ya identificamos en la membrana de estas células, y su ligando, KITLG, también llamado factor de células madre. En embriones humanos, este ligando se detecta en el epitelio del intestino posterior y a lo largo de la ruta migratoria. Su función quimiotáctica en humanos se propone, pero no se ha demostrado.",
+    "Un tercer eje, descrito en el ratón, es WNT5A, que actúa sobre el receptor ROR2: sin WNT5A, las células germinales quedan retenidas en el intestino posterior.",
+    "Existe además una controversia. En embriones humanos, a partir de la sexta semana, se observaron células germinales a lo largo de fibras nerviosas simpáticas, y se propuso que los nervios las guiaran. Sin embargo, en otros primates y en el ratón, los nervios llegan después que las células germinales. La pregunta sigue abierta.",
+    "Seguir las señales tiene una consecuencia: la célula que se aparta de ellas queda expuesta."
+   ],
+   "terminos": [
+    "CXCL12 (/ce-equis-ce-ele doce/)",
+    "CXCR4 (/ce-equis-ce-erre cuatro/)",
+    "quimiocina",
+    "KITLG (/kit-ele-ge/) = factor de células madre (SCF)",
+    "WNT5A (/uint cinco a/ ⚑)",
+    "ROR2 (/ror dos/)"
+   ],
+   "matriz": [
+    [
+     "CXCL12 dorsal y mesonéfrico; Cxcr4 en CGP; CXCL12 uniforme → dispersión en la línea media; Cxcr4−/− con menos CGP",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "hPGCLC CXCR4+; CXCL12 induce genes de migración y antiapoptóticos",
+     "Mi17",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "SCF en el epitelio del intestino posterior y la ruta; c-Kit en CGP; papel quimiotáctico sugerido",
+     "Ma",
+     "H (expresión)",
+     "Hecho + hipótesis"
+    ],
+    [
+     "WNT5A/ROR2: retención en el intestino sin WNT5A",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "CGP sobre nervios simpáticos desde la semana 6",
+     "Ma",
+     "H",
+     "Hecho morfológico"
+    ],
+    [
+     "Los nervios llegan después que las CGP en tití y ratón",
+     "Ro",
+     "PNH, M",
+     "Hecho; controversia"
+    ]
+   ],
+   "simplificaciones": [
+    "«Otros primates» = tití (marmoset).",
+    "Se omite el tipo de receptor (CXCR4 acoplado a proteína G; KIT tirosina cinasa) ⚑ puede añadirse en rótulo."
+   ],
+   "fuentes": [
+    "Ro",
+    "Mi17",
+    "Ma"
+   ],
+   "escenas": "Campo de gradiente coloreado (CXCL12 en cian desde el mesonefros y la pared dorsal); CGP con receptores CXCR4 que «leen» el gradiente y giran. Reutilización del mecanismo SCF-KIT del EP01 (s06) para KITLG/KIT. Mini panel: ratón Wnt5a−/− con CGP retenidas en el intestino. Controversia: nervio simpático en amarillo con CGP alineadas, y el rótulo «¿guía o coincidencia?».",
+   "preguntas": [
+    "¿Qué ocurre si CXCL12 se distribuye de forma uniforme?",
+    "¿Qué tipo de evidencia existe para CXCR4 en humanos?",
+    "Expón los argumentos a favor y en contra del papel guía de los nervios."
+   ],
+   "ep": 8,
+   "bloque": "Viaje",
+   "palabras": 278,
+   "duracion": "2:20"
+  },
+  {
+   "id": "MC09",
+   "titulo": "Células germinales primordiales (09/15) — Supervivencia y apoptosis",
+   "objetivos": [
+    "Relacionar KITLG/KIT con la supervivencia de las CGP.",
+    "Describir la apoptosis dependiente de Bax de las CGP ectópicas.",
+    "Comparar la velocidad de proliferación humana y murina y su consecuencia epigenética."
+   ],
+   "previos": [
+    "Apoptosis: vía mitocondrial y Bax (concepto).",
+    "MC08."
+   ],
+   "narracion": [
+    "Durante el viaje, cada célula germinal depende de su entorno para seguir viva.",
+    "La señal de supervivencia mejor conocida es, de nuevo, KITLG. En el ratón existe en dos formas: una soluble y otra anclada en la membrana de las células vecinas. Ambas son necesarias, y la forma de membrana se ha descrito como un nicho que acompaña a las células germinales durante su desplazamiento.",
+    "Cuando una célula se aleja de la ruta y pierde el contacto con KITLG, activa la apoptosis, la muerte celular programada, a través de la proteína Bax. En el ratón, las células germinales de la línea media presentan casi cuatro veces más apoptosis que las situadas lateralmente. Si se elimina Bax específicamente en las células germinales, aumenta el número de células ectópicas, aunque con el tiempo también desaparecen, por mecanismos aún desconocidos. Otras proteínas, como NANOS3, protegen a las que migran correctamente.",
+    "En las células humanas semejantes a las germinales, CXCL12 induce genes antiapoptóticos, lo que sugiere que orientación y supervivencia también están conectadas en nuestra especie.",
+    "Mientras migran, las células germinales se dividen, pero a ritmos muy distintos según la especie. En el ser humano, una célula germinal tarda unos seis días en duplicarse; en el ratón, unas doce horas. Esta lentitud será decisiva cuando veamos cómo se borra su memoria epigenética.",
+    "El balance entre proliferación y apoptosis determina cuántas células llegan a la gónada. Y explica algo clínicamente importante: normalmente, casi todas las células extraviadas mueren.",
+    "Las que permanecen en la ruta, en cambio, alcanzan su destino."
+   ],
+   "terminos": [
+    "apoptosis",
+    "Bax (/bax/)",
+    "NANOS3 (/nanos tres/)",
+    "ectópicas"
+   ],
+   "matriz": [
+    [
+     "KITLG soluble y de membrana, ambos necesarios; nicho de membrana",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "Sin SCF, apoptosis dependiente de Bax",
+     "Ro; Ma (introducción)",
+     "M",
+     "Hecho"
+    ],
+    [
+     "3,7 veces más apoptosis en la línea media",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "Deleción de Bax en CGP → más ectópicas; eliminación final por un mecanismo desconocido",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "NANOS3 protege",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "CXCL12 induce genes antiapoptóticos en hPGCLC",
+     "Mi17",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "Duplicación ~6 días (H) frente a ~12 h (M)",
+     "Ta",
+     "H / M",
+     "Hecho"
+    ]
+   ],
+   "simplificaciones": [
+    "«Casi cuatro veces» = 3,7.",
+    "No se dan cifras absolutas de CGP humanas ⚑ (sin fuente leída)."
+   ],
+   "fuentes": [
+    "Ro",
+    "Ma",
+    "Mi17",
+    "Ta"
+   ],
+   "escenas": "Población de CGP en la ruta (luz durazno); una célula se desvía hacia la línea media, pierde el contacto con KITLG (halo verde que se apaga) y se fragmenta (apoptosis estilizada, sin dramatismo). Contadores divididos «Humano: 6 días / Ratón: 12 h» con relojes. Balanza «proliferación / apoptosis».",
+   "preguntas": [
+    "¿Qué proteína media la apoptosis de las CGP sin KITLG en el ratón?",
+    "¿Qué sucede con las CGP ectópicas si falta Bax?",
+    "¿Qué consecuencia tiene la proliferación lenta de las CGP humanas?"
+   ],
+   "ep": 9,
+   "bloque": "Viaje",
+   "palabras": 254,
+   "duracion": "2:08"
+  },
+  {
+   "id": "MC10",
+   "titulo": "Células germinales primordiales (10/15) — Colonización gonadal",
+   "objetivos": [
+    "Describir la llegada y la restricción del linaje en la cresta.",
+    "Explicar que el entorno somático determina la entrada en meiosis.",
+    "Delimitar los contenidos que corresponden a gametogénesis."
+   ],
+   "previos": [
+    "Concepto de meiosis.",
+    "MC06-MC09."
+   ],
+   "narracion": [
+    "Hacia la quinta semana, las células germinales que han completado el viaje se instalan en las crestas gonadales. En un embrión de cinco semanas y media ya se encuentran en la región gonadal.",
+    "La llegada marca un cambio de estado. Tras colonizar la gónada, activan genes germinales tardíos, y su linaje queda definitivamente restringido: su destino será formar gametos.",
+    "¿Quién decide si formarán óvulos o espermatozoides? No solo su sexo cromosómico, sino también el entorno somático que las rodea. Una observación en el ratón lo muestra con claridad: las células germinales que quedan atrapadas en la glándula suprarrenal entran en meiosis, el programa típico femenino, tanto si son XX como si son XY. En humanos también se han encontrado células germinales en la suprarrenal, y las masculinas siguen allí un patrón femenino, aunque no se ha demostrado que entren en meiosis.",
+    "En la gónada humana, los caminos divergen después de la novena semana. En el ovario, las células germinales comienzan a entrar en meiosis. En el testículo, en cambio, entran en un estado de reposo mitótico, y no completarán su diferenciación hasta mucho después.",
+    "Las señales moleculares que desencadenan la meiosis y la formación de los gametos se estudian en la gametogénesis.",
+    "Pero estas células no llegan a la gónada iguales a como partieron. Mientras migraban y se dividían, se estaba produciendo otra transformación, invisible al microscopio. Para verla, debemos volver unas semanas atrás y descender hasta su ADN."
+   ],
+   "terminos": [
+    "colonización",
+    "XX / XY (/equis equis, equis i griega/)",
+    "glándula suprarrenal",
+    "reposo mitótico (quiescencia)"
+   ],
+   "matriz": [
+    [
+     "Colonización hacia las semanas 4-5; CGP en la región gonadal a las 5,5 semanas",
+     "Ro; Ma",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Restricción del linaje tras colonizar (DAZL)",
+     "Ro",
+     "M, H, O",
+     "Hecho/modelo"
+    ],
+    [
+     "CGP en la suprarrenal entran en meiosis sea cual sea su sexo",
+     "Ro",
+     "M",
+     "Hecho"
+    ],
+    [
+     "CGP masculinas en la suprarrenal humana siguen un patrón femenino; meiosis no demostrada",
+     "Ma (introducción); Ro",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Meiosis femenina después de la semana 9; quiescencia masculina",
+     "Ta (introducción)",
+     "H",
+     "Hecho de la literatura citada"
+    ]
+   ],
+   "simplificaciones": [
+    "«Hasta mucho después» evita detallar la pubertad y los gonocitos (gametogénesis).",
+    "Se omiten el ácido retinoico y STRA8 ⚑ (reservados para el capítulo siguiente)."
+   ],
+   "fuentes": [
+    "Ro",
+    "Ma",
+    "Ta"
+   ],
+   "escenas": "Cresta gonadal en 3D (reutiliza el final del EP01) que se puebla de CGP. Bifurcación animada: ovario (CGP entrando en meiosis, cromosomas que se aparean) frente a testículo (CGP en reposo, con un reloj detenido). Mini escena de la suprarrenal con una CGP «perdida» rotulada «ratón: meiosis / humano: patrón femenino». Rótulo discreto «Gametogénesis» (referencia, no cartela de cierre).",
+   "preguntas": [
+    "¿Qué determina la entrada en meiosis de una CGP según el modelo murino de la suprarrenal?",
+    "¿Qué ocurre después de la semana 9 en el ovario y en el testículo?",
+    "¿Qué cambia en el linaje germinal tras colonizar la gónada?"
+   ],
+   "ep": 10,
+   "bloque": "Viaje",
+   "palabras": 239,
+   "duracion": "2:01"
+  },
+  {
+   "id": "MC11",
+   "titulo": "Células germinales primordiales (11/15) — Reprogramación epigenética",
+   "objetivos": [
+    "Describir con cifras la desmetilación del ADN en las CGP humanas.",
+    "Explicar los mecanismos propuestos (UHRF1, DNMT3, TET).",
+    "Identificar las regiones resistentes y distinguir asociación de hipótesis transgeneracional."
+   ],
+   "previos": [
+    "Metilación del ADN en islas CpG y su papel en el silenciamiento (concepto).",
+    "Replicación del ADN."
+   ],
+   "narracion": [
+    "Cada célula del cuerpo guarda una memoria química sobre su ADN. Una de sus formas principales es la metilación: la adición de grupos metilo a las citosinas, que contribuye a mantener genes silenciados. En las células somáticas y en las células madre embrionarias, cerca del ochenta por ciento de las regiones analizadas está metilado.",
+    "La línea germinal no puede transmitir esa memoria tal cual. Debe borrarla, y lo hace durante el mismo periodo en que migra y coloniza la gónada.",
+    "En células germinales humanas de embriones de cuatro a nueve semanas, la metilación cae de forma espectacular. En células femeninas de cinco semanas y media, la mediana es del dieciséis por ciento. A las siete semanas desciende al cuatro coma cinco por ciento, y entre la séptima y la novena se mantiene cerca del cinco por ciento. Es la ola de desmetilación más completa conocida en el ser humano.",
+    "¿Cómo ocurre? Las células germinales apagan la maquinaria que copia la metilación en cada división: la proteína UHRF1 se vuelve indetectable, y las metiltransferasas DNMT3A y DNMT3B se reprimen. Al mismo tiempo aumentan las enzimas TET1 y TET2, que oxidan los grupos metilo. Los autores proponen que la metilación se diluye división tras división. Y como cada división humana tarda unos seis días, el proceso se prolonga unas cuatro semanas, frente a unos cinco días en el ratón.",
+    "En las células femeninas, el cromosoma X inactivo pierde una marca represiva característica, lo que indica su reactivación.",
+    "Pero el borrado no es total. Más de cien mil regiones resisten, la mayoría ricas en secuencias repetidas. Entre ellas, la mitad de los retrotransposones jóvenes de tipo SVA mantienen una metilación apreciable, lo que podría proteger al genoma de su movilización. Algunas regiones resistentes se asocian estadísticamente con rasgos neurológicos y metabólicos; que transmitan información entre generaciones es, por ahora, una hipótesis.",
+    "Esta evidencia procede de pocos embriones, con solo dos réplicas por estadio. Y entre las memorias que se borran, hay una que exige un tratamiento especial: la impronta genómica."
+   ],
+   "terminos": [
+    "citosina",
+    "metiltransferasas",
+    "UHRF1 (/u-hache-erre-efe uno/)",
+    "DNMT3A/3B (/de-ene-eme-te tres a, tres be/)",
+    "TET1/TET2 (/tet uno, tet dos/)",
+    "retrotransposones SVA (/ese-uve-a/)",
+    "cromosoma X inactivo"
+   ],
+   "matriz": [
+    [
+     "Soma y células madre embrionarias: >79 % de metilación",
+     "Ta",
+     "H",
+     "Hecho"
+    ],
+    [
+     "16 % (♀ sem 5,5) → 4,5 % (sem 7) → ~5 % (sem 7-9)",
+     "Ta",
+     "H",
+     "Hecho (n pequeño)"
+    ],
+    [
+     "«La ola de desmetilación más completa conocida en humanos»",
+     "Ta",
+     "H",
+     "Afirmación de los autores"
+    ],
+    [
+     "UHRF1 indetectable; DNMT3A/B reprimidas; TET1/2 altas",
+     "Ta",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Dilución acoplada a la replicación",
+     "Ta",
+     "H",
+     "Interpretación de los autores"
+    ],
+    [
+     "~4 semanas (H) frente a ~5 días (M); duplicación ~6 días",
+     "Ta",
+     "H/M",
+     "Hecho"
+    ],
+    [
+     "Xi sin focos H3K27me3 a la semana 7 → reactivación",
+     "Ta",
+     "H",
+     "Inferencia"
+    ],
+    [
+     "116.618 regiones resistentes, 93,9 % repetitivas; la mitad de los SVA con >30 %",
+     "Ta",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Asociación GWAS y herencia transgeneracional",
+     "Ta",
+     "H (estadística)",
+     "Asociación / hipótesis"
+    ]
+   ],
+   "simplificaciones": [
+    "«Cerca del ochenta por ciento» = «>79 %».",
+    "«Pierde una marca represiva» = pérdida de los focos H3K27me3.",
+    "El término «escapistas» (escapees) se sustituye por «regiones resistentes»."
+   ],
+   "fuentes": [
+    "Ta",
+    "Ro"
+   ],
+   "escenas": "Escala molecular: doble hélice con grupos metilo como pequeñas esferas que se desprenden en cada replicación (dilución). Enzimas UHRF1 que se apagan y TET que se encienden. Gráfico 16 % → 4,5 % → 5 % sobre la línea de tiempo del MC02. El cromosoma X se «abre». Islas brillantes que permanecen metiladas (regiones resistentes) con el rótulo «asociación ≠ causalidad».",
+   "preguntas": [
+    "¿Por qué la desmetilación humana tarda ~4 semanas?",
+    "¿Qué enzimas aumentan y cuáles disminuyen durante el proceso?",
+    "¿Está demostrada la herencia transgeneracional a través de las regiones resistentes?"
+   ],
+   "ep": 11,
+   "bloque": "Memoria",
+   "palabras": 337,
+   "duracion": "2:50"
+  },
+  {
+   "id": "MC12",
+   "titulo": "Células germinales primordiales (12/15) — Impronta genómica",
+   "objetivos": [
+    "Definir la impronta genómica y las ICR.",
+    "Explicar por qué la línea germinal debe borrar y reescribir la impronta.",
+    "Describir el momento del borrado en humanos y su relación con la enfermedad."
+   ],
+   "previos": [
+    "MC11.",
+    "Herencia mendeliana y alelos."
+   ],
+   "narracion": [
+    "Para la mayoría de los genes da igual si la copia procede de la madre o del padre. Pero en un grupo de genes no: solo se expresa una de las dos copias, según su origen parental. Este fenómeno se llama impronta genómica, y se controla mediante regiones de control cuya metilación difiere entre el alelo materno y el paterno.",
+    "Pensemos en el problema que esto plantea a la línea germinal. Una mujer hereda de su padre improntas paternas; sin embargo, todos sus óvulos deberán llevar improntas maternas. En el varón ocurre lo mismo, a la inversa. La única solución es borrar las improntas y volver a escribirlas según el sexo de quien formará los gametos.",
+    "En las células germinales humanas, el borrado ocurre temprano. A las cinco semanas y media, solo seis de veintidós regiones de control conservan más del veinte por ciento de metilación. Hacia la séptima semana casi todas se han borrado; las excepciones observadas fueron IGF2R y PEG10. Por tanto, en humanos la mayor parte del borrado ocurre alrededor de la colonización de la cresta gonadal, antes que en el ratón. Incluso en los modelos celulares, a los cuatro o cinco días ya se detecta una pérdida parcial en regiones como H19 y GNAS.",
+    "La reescritura llega más tarde y depende del sexo. En la línea masculina, la remetilación se observa desde el segundo trimestre, y el espermatozoide maduro alcanza alrededor del ochenta y siete por ciento de metilación.",
+    "Si el borrado o la reescritura fallan, puede producirse una expresión anómala de genes improntados. Existen enfermedades humanas causadas por alteraciones de la impronta, que se estudian en genética médica.",
+    "Borrar la memoria vuelve a estas células excepcionalmente flexibles. Esa flexibilidad es necesaria. Pero se ha propuesto que también podría entrañar un riesgo, cuando una célula se extravía y sobrevive."
+   ],
+   "terminos": [
+    "impronta genómica",
+    "regiones de control de la impronta (en pantalla «ICR»)",
+    "alelo",
+    "IGF2R (/i-ge-efe dos erre/)",
+    "PEG10 (/peg diez/)",
+    "H19 (/hache diecinueve/)",
+    "GNAS (/gue-nas/ ⚑ validar)"
+   ],
+   "matriz": [
+    [
+     "Concepto de impronta e ICR con metilación diferencial",
+     "Ta (contexto); concepto general ⚑ libro de genética",
+     "—",
+     "Hecho conceptual"
+    ],
+    [
+     "6/22 ICR con >20 % a la semana 5,5; casi todas borradas a la semana 7, excepto IGF2R y PEG10",
+     "Ta",
+     "H",
+     "Hecho"
+    ],
+    [
+     "Borrado predominante antes de la colonización y antes que en el ratón",
+     "Ta",
+     "H/M",
+     "Interpretación de los autores"
+    ],
+    [
+     "Pérdida parcial en H19 y GNAS en hPGCLC a los días 4-5",
+     "Ta",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "Remetilación masculina desde el segundo trimestre; espermatozoide ~87 %",
+     "Ta (citando a Wermann 2010 y datos publicados)",
+     "H",
+     "Hecho de la literatura citada"
+    ],
+    [
+     "Enfermedades de impronta",
+     "⚑ libro de genética",
+     "—",
+     "Mencionadas sin detalle"
+    ]
+   ],
+   "simplificaciones": [
+    "«La mitad de esas regiones» simplifica que la impronta paterna afecta a las ICR metiladas paternamente.",
+    "No se nombran síndromes concretos ⚑ hasta disponer de una fuente leída."
+   ],
+   "fuentes": [
+    "Ta"
+   ],
+   "escenas": "Par de cromosomas homólogos con «sellos» de color (materno magenta, paterno cian) en las ICR. Animación: los sellos se borran en la CGP y se reescriben en un solo color según el sexo (óvulo: todos maternos; espermatozoide: todos paternos). Contador 22 ICR → 6 → 2 (IGF2R, PEG10). Rótulo discreto «Genética médica».",
+   "preguntas": [
+    "¿Por qué la línea germinal debe borrar la impronta?",
+    "¿Qué ICR escaparon al borrado en el estudio de Tang?",
+    "¿Cuándo ocurre el borrado en humanos respecto a la colonización gonadal?"
+   ],
+   "ep": 12,
+   "bloque": "Memoria",
+   "palabras": 303,
+   "duracion": "2:33"
+  },
+  {
+   "id": "MC13",
+   "titulo": "Células germinales primordiales (13/15) — Tumores extragonadales",
+   "objetivos": [
+    "Relacionar la localización de los tumores germinales extragonadales con la ruta migratoria.",
+    "Clasificar por edad y relación con GCNIS (tipos I y II).",
+    "Comparar las teorías de origen y distinguir hipótesis de hecho."
+   ],
+   "previos": [
+    "MC06, MC09.",
+    "Concepto de neoplasia y lesión precursora."
+   ],
+   "narracion": [
+    "Normalmente, las células germinales que se extravían mueren. Pero si alguna sobrevive en el lugar equivocado, podría originar un tumor de células germinales fuera de la gónada.",
+    "Estos tumores extragonadales no aparecen al azar: se concentran en la línea media del cuerpo, el mismo eje que recorren las células germinales durante su viaje. En niños predominan en la región sacrococcígea y en el cráneo; en adultos, en el mediastino, el retroperitoneo y el cráneo. Representan una minoría, alrededor del tres por ciento de todos los tumores germinales, y casi la mitad de ellos se localiza en el sistema nervioso central.",
+    "Para entenderlos, la patología distingue tipos según la edad y el origen. Los tumores de tipo uno aparecen en recién nacidos y niños pequeños, típicamente antes de los seis años: son los teratomas y los tumores del saco vitelino prepuberales. El teratoma sacrococcígeo neonatal pertenece a este grupo. Los de tipo dos aparecen desde la adolescencia; incluyen seminomas, carcinomas embrionarios y otros, y en el testículo derivan de una lesión precursora llamada neoplasia de células germinales in situ, o GCNIS. Los tumores germinales mediastínicos de adolescentes y adultos se clasifican en este segundo tipo.",
+    "La explicación más aceptada para su localización en la línea media es la teoría de la célula germinal: células germinales primordiales que no alcanzaron la gónada, no fueron eliminadas y quedaron detenidas en su maduración. Se ha propuesto incluso que algunas sigan las fibras nerviosas simpáticas hasta otros órganos.",
+    "Pero existen alternativas. Algunos autores proponen un origen en células madre embrionarias desplazadas durante la gastrulación; otros, en células madre neurales o, para los tumores intracraneales, en poblaciones residentes en la hipófisis. Y hay una objeción importante: no se han demostrado células germinales primordiales en el cerebro fetal humano.",
+    "La teoría germinal es plausible y predominante, pero sigue siendo una hipótesis. Para ponerla a prueba, necesitamos un puente entre la biología del desarrollo y la patología: los marcadores moleculares."
+   ],
+   "terminos": [
+    "extragonadales",
+    "sacrococcígea (/sa-cro-coc-CÍ-gea/; prueba pendiente)",
+    "mediastino",
+    "retroperitoneo",
+    "teratoma",
+    "tumor del saco vitelino",
+    "seminoma",
+    "carcinoma embrionario",
+    "GCNIS (en pantalla; la narración dice «neoplasia de células germinales in situ»)",
+    "hipófisis"
+   ],
+   "matriz": [
+    [
+     "Localización en la línea media: niños (sacrococcígea, cráneo); adultos (mediastino > retroperitoneo > cráneo)",
+     "DF",
+     "H",
+     "Hecho"
+    ],
+    [
+     "~3 % de los tumores germinales; casi la mitad de los extragonadales en el SNC",
+     "Ma (citando a Arora y Smith)",
+     "H",
+     "Hecho epidemiológico citado"
+    ],
+    [
+     "Tipo I: prepuberal (<6 años), teratoma/tumor del saco vitelino, sin GCNIS",
+     "CM26, Fi25, Bo25",
+     "H",
+     "Clasificación (OMS 2016 vía revisiones)"
+    ],
+    [
+     "Sacrococcígeo neonatal = tipo I; mediastínico adolescente/adulto = tipo II",
+     "Bo25 (tabla 3)",
+     "H",
+     "Clasificación"
+    ],
+    [
+     "Tipo II testicular derivado de GCNIS",
+     "Fi25, CM26",
+     "H",
+     "Hecho patológico"
+    ],
+    [
+     "Teoría de la célula germinal «la más aceptada»",
+     "DF",
+     "—",
+     "Hipótesis predominante"
+    ],
+    [
+     "Vía por la cadena simpática",
+     "Ma",
+     "—",
+     "Hipótesis"
+    ],
+    [
+     "Alternativas: células madre embrionarias, neurales, hipofisarias",
+     "Zh",
+     "—",
+     "Hipótesis"
+    ],
+    [
+     "Sin evidencia de CGP en el cerebro fetal humano",
+     "Zh",
+     "H",
+     "Hecho (ausencia de evidencia)"
+    ]
+   ],
+   "simplificaciones": [
+    "El teratoma mediastínico infantil puede ser de tipo prepuberal (Bo25); la narración generaliza «adolescentes y adultos» → tipo II.",
+    "No se menciona el tipo III (espermatocítico) ni el esquema 0-5 de Oosterhuis-Looijenga.",
+    "La clasificación OMS 2016 se cita a través de revisiones (no se leyó el original)."
+   ],
+   "fuentes": [
+    "DF",
+    "Ma",
+    "Zh",
+    "Bo25",
+    "CM26",
+    "Fi25",
+    "Ku20"
+   ],
+   "escenas": "Figura corporal neutra translúcida con la línea media iluminada; los sitios aparecen como puntos (sacrococcígeo y cráneo en niño; mediastino, retroperitoneo y cráneo en adulto). Reutiliza el plano 9 corregido del EP01 (rótulos «futuro mediastino» y «eminencia caudal»). Tabla animada tipo I / tipo II con iconos de edad. Balanza «Teoría germinal / alternativas» con el rótulo «HIPÓTESIS».",
+   "preguntas": [
+    "¿Por qué los tumores germinales extragonadales se concentran en la línea media?",
+    "Un teratoma sacrococcígeo neonatal, ¿de qué tipo es y se relaciona con GCNIS?",
+    "Menciona una teoría alternativa al origen en CGP y una objeción a la teoría germinal."
+   ],
+   "ep": 13,
+   "bloque": "Clínica",
+   "palabras": 322,
+   "duracion": "2:42"
+  },
+  {
+   "id": "MC14",
+   "titulo": "Células germinales primordiales (14/15) — Marcadores y pluripotencia",
+   "objetivos": [
+    "Usar SOX17, CD38, SOX2 y CD30 para conectar las CGP con seminoma y carcinoma embrionario.",
+    "Explicar el papel de GCNIS e i(12p).",
+    "Distinguir pluripotencia por marcadores de pluripotencia funcional.",
+    "Sintetizar hecho, hipótesis y lo desconocido."
+   ],
+   "previos": [
+    "MC05, MC13."
+   ],
+   "narracion": [
+    "Las células germinales primordiales y algunos tumores germinales comparten un lenguaje molecular. Conocerlo ayuda a entender su parentesco, pero exige no confundir semejanza con origen.",
+    "Una línea celular derivada de un seminoma, llamada TCam-2, se parece mucho a las células humanas semejantes a las germinales: expresa SOX17 y CD38, los mismos marcadores que distinguen a la célula germinal humana, y su perfil se sitúa entre esas células y las germinales de la gónada fetal. En cambio, las células madre embrionarias y las de carcinoma embrionario expresan SOX2 y CD30. Se ha propuesto usar estas diferencias para distinguir el seminoma del carcinoma embrionario, aunque esa aplicación todavía requiere validación.",
+    "Otro dato clave: en el testículo, la lesión precursora GCNIS no presenta el isocromosoma del brazo corto del cromosoma doce, la alteración característica de los tumores invasivos pospuberales. Se piensa que esta alteración aparece durante la progresión hacia el tumor invasivo. Los teratomas y los tumores del saco vitelino prepuberales, en cambio, no se asocian a GCNIS.",
+    "Y volvemos a una distinción del comienzo: expresión no es función. Que una célula germinal exprese OCT4 y NANOG no demuestra que sea pluripotente. La pluripotencia se comprueba con pruebas funcionales, como la capacidad de diferenciarse en las tres capas germinales. Las células germinales primordiales están comprometidas con un destino. Sin embargo, en cultivo pueden reprogramarse: a partir de células humanas semejantes a las germinales se han obtenido líneas que sí se diferencian en las tres capas. Esa capacidad latente es una de las razones por las que se propone que una célula germinal extraviada podría originar un tumor con tejidos muy diversos.",
+    "Sabemos que la ruta existe y que los tumores extragonadales siguen la línea media. Sospechamos que muchos derivan de células germinales extraviadas. Y todavía no sabemos por qué unas pocas escapan a la apoptosis.",
+    "Con estas piezas podemos, por fin, recorrer el viaje completo."
+   ],
+   "terminos": [
+    "TCam-2 (/te-cam dos/)",
+    "CD30 (/ce-de treinta/)",
+    "isocromosoma 12p (en pantalla «i(12p)»)",
+    "pospuberal",
+    "tres capas germinales (ectodermo, mesodermo, endodermo)"
+   ],
+   "matriz": [
+    [
+     "TCam-2 similar a hPGCLC; SOX17, CD38; perfil intermedio",
+     "Ir",
+     "H-iv / línea tumoral",
+     "Hecho"
+    ],
+    [
+     "Células madre embrionarias y carcinoma embrionario: SOX2 y CD30",
+     "Ir",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "Uso diagnóstico CD38/SOX17 frente a CD30/SOX2",
+     "Ir",
+     "—",
+     "Propuesta no validada"
+    ],
+    [
+     "GCNIS sin i(12p); i(12p) en la progresión",
+     "Fi25, CM26",
+     "H",
+     "Hecho + «se piensa»"
+    ],
+    [
+     "Teratoma/tumor del saco vitelino prepuberales no relacionados con GCNIS",
+     "Fi25, CM26, Bo25",
+     "H",
+     "Hecho (clasificación)"
+    ],
+    [
+     "Expresión ≠ pluripotencia funcional",
+     "Principio; St25",
+     "—",
+     "Principio"
+    ],
+    [
+     "hEGCLC derivadas de hPGCLC: diferenciación en tres capas",
+     "St25",
+     "H-iv",
+     "Hecho"
+    ],
+    [
+     "Pluripotencia latente → tumores con tejidos diversos",
+     "Ro, DF",
+     "—",
+     "Hipótesis"
+    ]
+   ],
+   "simplificaciones": [
+    "«Se ha obtenido líneas» = hEGCLC (St25); no se mencionan las CGE de fetos humanos (Shamblott 1998, no leído).",
+    "«Muchos derivan» refleja la hipótesis predominante; no es un hecho."
+   ],
+   "fuentes": [
+    "Ir",
+    "Fi25",
+    "CM26",
+    "Bo25",
+    "St25",
+    "Ro",
+    "DF"
+   ],
+   "escenas": "Tabla molecular «semáforo»: columnas CGP · seminoma · carcinoma embrionario; filas SOX17, CD38, SOX2, CD30 (encendido/apagado). Cariotipo estilizado con i(12p) resaltado. Escena «expresión ≠ función»: una célula con etiquetas OCT4/NANOG frente a una prueba de tres capas (tres colores). Cartela final de tres columnas: SABEMOS · SOSPECHAMOS · NO SABEMOS.",
+   "preguntas": [
+    "¿Qué marcadores diferencian, en principio, el seminoma del carcinoma embrionario?",
+    "¿Presenta GCNIS el i(12p)?",
+    "¿Por qué la expresión de OCT4 no demuestra pluripotencia?"
+   ],
+   "ep": 14,
+   "bloque": "Clínica",
+   "palabras": 313,
+   "duracion": "2:38"
+  },
+  {
+   "id": "MC15",
+   "titulo": "Células germinales primordiales (15/15) — Síntesis y conclusión",
+   "objetivos": [
+    "Integrar especificación, migración, reprogramación epigenética y correlación clínica en un modelo coherente, conservando el nivel de evidencia de cada parte.",
+    "Autoevaluar los objetivos principales mediante recuperación activa."
+   ],
+   "previos": [
+    "MC01-MC14."
+   ],
+   "narracion": [
+    "Volvamos al embrión de cinco semanas y media del comienzo, y recorramos el viaje que lo trajo hasta aquí.",
+    "Hacia la segunda o tercera semana, en la región posterior del embrión, un pequeño grupo de células adquiere el destino germinal. Por los modelos animales y celulares sabemos que necesita la señal BMP durante una breve ventana de competencia. En las células humanas en cultivo, el trío formado por SOX17, TFAP2C y BLIMP1 establece su identidad y silencia los programas somáticos.",
+    "Entre la tercera y la cuarta semana se reconocen en la pared del saco vitelino. El plegamiento las incorpora al intestino posterior. Atraviesan el mesenterio dorsal, guiadas, según los modelos, por señales como CXCL12, y hacia la quinta semana colonizan las crestas gonadales.",
+    "Mientras viajan, borran casi toda la metilación de su ADN y sus improntas. Las que se extravían suelen morir; si sobreviven, podrían originar tumores de la línea media.",
+    "Cinco preguntas para comprobar lo aprendido. Haz una pausa después de cada una.",
+    "Primera. ¿Qué factor de transcripción es indispensable para la especificación germinal en los modelos humanos, pero no participa en la del ratón? Respuesta: SOX17.",
+    "Segunda. Ordena estas estaciones: mesenterio dorsal, pared del saco vitelino, cresta gonadal e intestino posterior. Respuesta: saco vitelino, intestino posterior, mesenterio dorsal y cresta gonadal.",
+    "Tercera. ¿Por qué la desmetilación del genoma germinal tarda unas cuatro semanas en humanos y solo días en el ratón? Respuesta: según la interpretación más aceptada, porque las células humanas se dividen más lentamente y la metilación se diluye con cada división.",
+    "Cuarta. Un recién nacido presenta un teratoma sacrococcígeo. ¿Se relaciona con la neoplasia de células germinales in situ? Respuesta: no. Es un tumor de tipo uno, prepuberal, no relacionado con esa lesión.",
+    "Quinta. Una célula expresa OCT4 y NANOG. ¿Es necesariamente pluripotente? Respuesta: no. La pluripotencia se demuestra con pruebas funcionales, no solo con marcadores.",
+    "Este fue el viaje de las células germinales primordiales: el origen celular de la siguiente generación. Un viaje que, en el embrión humano, todavía guarda muchas preguntas."
+   ],
+   "terminos": [
+    "(los de MC01-MC14)"
+   ],
+   "matriz": [
+    [
+     "Todas las afirmaciones resumen MC01-MC14",
+     "Ver matrices previas",
+     "—",
+     "Heredado"
+    ],
+    [
+     "Explicación de la dilución por replicación",
+     "Ta",
+     "H",
+     "Interpretación de los autores (se presenta como explicación aceptada; ⚑ matizar «se explica principalmente»)"
+    ]
+   ],
+   "simplificaciones": [
+    "La respuesta 3 presenta como causa la interpretación de Tang (dilución acoplada a la replicación).",
+    "«Hacia la segunda o tercera semana» engloba la inferencia temporal (MC02)."
+   ],
+   "fuentes": [
+    "(todas las del capítulo)"
+   ],
+   "escenas": "Sin montaje de «resumen» con cortes rápidos: un único recorrido continuo de cámara por el embrión maestro, que retrocede de la semana 5,5 a la 3 y avanza de nuevo siguiendo la ruta (los planos maestros de los episodios 03, 06, 08 y 10, reencuadrados). Las preguntas aparecen como rótulos sobrios sobre la imagen en reposo (sin cuenta regresiva ni efectos de concurso); la respuesta se revela con la voz. Plano final: el embrión del prólogo, misma cámara y luz que el primer plano del episodio 00. En la versión Shorts, cierre corporativo 8BM de 1,8 s; en el documental, fundido a negro y créditos.",
+   "preguntas": [
+    "Las 5 integradas en la narración",
+    "Banco complementario: docs/capitulo01/BANCO_PREGUNTAS_CAP01.md (36 preguntas)"
+   ],
+   "ep": 15,
+   "bloque": "Cierre",
+   "palabras": 337,
+   "duracion": "2:50"
+  }
+ ],
+ "transiciones": {
+  "0": {
+   "vis_out": "Embrión maestro CS15-16 visto desde dorsal; CGP durazno en la cresta, pulsando suavemente.",
+   "vis_in": "Mismo embrión; la cámara sube y se aleja hasta mostrar la silueta somática (gris azulado) frente a las CGP (durazno).",
+   "est": "CS15-16 (~5,5 sem posfecundación, ~9 mm) en ambos lados",
+   "esc": "Embrión completo → embrión completo",
+   "cam": "Órbita dorsal lenta; continúa el mismo movimiento sin corte (dolly out)",
+   "mod": "Embrión maestro E-M1; CGP maestra C-1",
+   "luz": "Clave fría cenital y contraluz cálido sobre las CGP",
+   "pal": "Fondo azul noche; soma gris azulado; CGP durazno",
+   "mov": "CGP con latido de luz lento; sin migración visible",
+   "son": "Fondo ambiental grave continuo; la voz entra sin pausa larga (≤0,85 s)",
+   "rot": "Desaparece el rótulo del título del prólogo; aparece el título del episodio 01",
+   "nota": "Continuidad estricta."
+  },
+  "1": {
+   "vis_out": "Primer plano de una CGP con sus seis etiquetas moleculares; DAZL encendido como última.",
+   "vis_in": "La CGP se reduce a un punto y se coloca sobre una línea de tiempo vertical; aparecen los dos relojes.",
+   "est": "Sin estadio fijo (célula esquemática) → línea temporal sem 2-9",
+   "esc": "Celular → esquema temporal",
+   "cam": "Zoom out frontal estático",
+   "mod": "CGP maestra C-1 (misma geometría y color)",
+   "luz": "Se mantiene la clave fría; el fondo pasa a gráfico",
+   "pal": "Durazno sobre azul noche; relojes en blanco cálido",
+   "mov": "Las etiquetas moleculares se apagan una a una",
+   "son": "Sin cambio de ambiente; un tic sutil al aparecer los relojes",
+   "rot": "Las 6 etiquetas desaparecen; aparecen «posfecundación» y «gestacional»",
+   "nota": "Cambio de escala de célula a calendario: es esquema, no anatomía."
+  },
+  "2": {
+   "vis_out": "Línea de tiempo completa; el primer hito (sem 2-3, «especificación») parpadea con un signo «≈».",
+   "vis_in": "Disco embrionario CS7 visto desde dorsal; zona posterior difusa con signo de interrogación.",
+   "est": "Línea temporal → CS7 (~15-17 días)",
+   "esc": "Esquema temporal → embrión bilaminar/trilaminar",
+   "cam": "El hito se amplía y se convierte en el disco (match cut por forma)",
+   "mod": "Disco embrionario maestro D-7 (nuevo; se reutiliza en 03, 04 y 15)",
+   "luz": "Fría, difusa; sin contraluz (incertidumbre)",
+   "pal": "Azul noche; epiblasto en marfil; zona posterior durazno pálido",
+   "mov": "Ninguno; respiración muy lenta del disco",
+   "son": "Continuo",
+   "rot": "Desaparece la línea temporal; rótulo de especie «Humano · n = 1»",
+   "nota": "RETROCESO TEMPORAL declarado: de la sem 9 a la 2-3; el rótulo de la semana lo indica."
+  },
+  "3": {
+   "vis_out": "Disco humano con tres flechas de hipótesis que convergen en la región posterior.",
+   "vis_in": "El mismo disco; acercamiento a la región posterior hasta la membrana de una célula del epiblasto.",
+   "est": "CS6-7 en ambos lados",
+   "esc": "Embrión → célula → membrana",
+   "cam": "Dolly in continuo, cenital",
+   "mod": "Disco D-7; célula del epiblasto (precursora, marfil)",
+   "luz": "Fría; aparece un brillo cian de la señal BMP desde el borde extraembrionario",
+   "pal": "Se introduce el cian como color de señal (BMP)",
+   "mov": "Partículas de BMP difundiendo",
+   "son": "Continuo; textura más fina al entrar en escala molecular",
+   "rot": "Desaparecen las flechas de hipótesis; los rótulos de especie pasan a «Ratón · Cerdo · Modelo humano»",
+   "nota": "Las especies cambian de rótulo; el universo visual no."
+  },
+  "4": {
+   "vis_out": "Núcleo celular con SMAD fosforiladas entrando; se encienden puntos en la cromatina.",
+   "vis_in": "El mismo núcleo; los puntos de cromatina se resuelven en tres factores (SOX17, TFAP2C, BLIMP1).",
+   "est": "Equivalente CS6-7 / modelo celular",
+   "esc": "Molecular → molecular",
+   "cam": "Estática dentro del núcleo; leve deriva",
+   "mod": "Núcleo de la célula precursora, que adquiere el color durazno al final del episodio 05",
+   "luz": "Interior nuclear cálido-tenue",
+   "pal": "Cian (señal) → tres colores de factor; la célula vira de marfil a durazno",
+   "mov": "Los SMAD se disocian; los factores se ensamblan",
+   "son": "Continuo",
+   "rot": "Rótulo fijo «Evidencia: modelos celulares humanos» permanece en el episodio 05",
+   "nota": "Continuidad estricta."
+  },
+  "5": {
+   "vis_out": "Zoom out: la célula ya durazno junto a otras CGP en la región posterior del embrión, próxima al saco vitelino.",
+   "vis_in": "Embrión maestro en transparencia en la semana 3-4; CGP en la pared del saco vitelino junto al alantoides.",
+   "est": "CS7-9 → CS10-11 (~3-4 sem)",
+   "esc": "Celular → embrión completo",
+   "cam": "Dolly out continuo hasta plano general lateral",
+   "mod": "CGP C-1 (durazno) → embrión maestro E-M1 en su fase de 3-4 sem",
+   "luz": "Pasa a la clave general del embrión (fría cenital + contraluz)",
+   "pal": "Durazno + estructuras anatómicas en marfil translúcido",
+   "mov": "Inicio del plegamiento apenas sugerido",
+   "son": "Continuo; ambiente amplio",
+   "rot": "Desaparece el rótulo de modelo celular; aparecen etiquetas anatómicas",
+   "nota": "Avance temporal moderado y real."
+  },
+  "6": {
+   "vis_out": "Corte transversal del tronco; una CGP en el epitelio del intestino posterior iluminada.",
+   "vis_in": "Misma CGP en el mismo epitelio, a escala celular: membrana basal visible.",
+   "est": "CS13 (~4,5 sem, ~5 mm)",
+   "esc": "Tisular → celular",
+   "cam": "Dolly in sobre el corte, sin cambio de ángulo",
+   "mod": "Embrión E-M1 en corte; CGP C-1",
+   "luz": "Constante",
+   "pal": "Constante",
+   "mov": "La CGP se redondea y emite prolongaciones",
+   "son": "Continuo",
+   "rot": "Desaparecen las 8 etiquetas anatómicas excepto «Intestino posterior»",
+   "nota": "Continuidad estricta."
+  },
+  "7": {
+   "vis_out": "CGP ya en el mesénquima, avanzando por fibras de matriz; se detiene.",
+   "vis_in": "Mismo campo de mesénquima; aparece el gradiente cian de CXCL12 desde dorsal.",
+   "est": "CS13-15",
+   "esc": "Celular → celular/tisular",
+   "cam": "Ligero dolly out para abarcar el gradiente",
+   "mod": "CGP C-1; matriz",
+   "luz": "Constante; el gradiente añade luz cian dorsal",
+   "pal": "Se añade cian (CXCL12) por coherencia con el código de señal",
+   "mov": "La célula gira hacia el gradiente",
+   "son": "Continuo",
+   "rot": "«Integrina β1» desaparece; aparecen CXCL12/CXCR4",
+   "nota": "Continuidad estricta."
+  },
+  "8": {
+   "vis_out": "Una CGP se desvía hacia la línea media y se aleja del gradiente.",
+   "vis_in": "La misma célula desviada; el halo verde de KITLG a su alrededor comienza a apagarse.",
+   "est": "CS14-16",
+   "esc": "Celular",
+   "cam": "Seguimiento lateral de la célula desviada",
+   "mod": "CGP C-1 (instancia desviada)",
+   "luz": "La zona de la línea media se vuelve más fría",
+   "pal": "Verde KITLG se introduce como color de supervivencia",
+   "mov": "La célula se ralentiza",
+   "son": "Continuo; el ambiente pierde un armónico",
+   "rot": "Desaparece «controversia: nervios»",
+   "nota": "Continuidad estricta."
+  },
+  "9": {
+   "vis_out": "Población de CGP que alcanza la cresta mientras una ectópica se fragmenta en segundo plano.",
+   "vis_in": "Cresta gonadal a escala tisular poblándose de CGP.",
+   "est": "CS15-16 (~5-5,5 sem)",
+   "esc": "Celular → tisular",
+   "cam": "Dolly out y elevación hacia la cresta",
+   "mod": "CGP C-1; cresta del embrión E-M1",
+   "luz": "Contraluz cálido vuelve sobre la cresta",
+   "pal": "Durazno dominante",
+   "mov": "Agrupamiento en la cresta",
+   "son": "Continuo",
+   "rot": "Desaparecen los contadores 6 días/12 h",
+   "nota": "Este plano coincide con el estado del embrión del prólogo: se cierra el círculo."
+  },
+  "10": {
+   "vis_out": "Cresta colonizada; la cámara entra en una CGP y atraviesa su núcleo.",
+   "vis_in": "Doble hélice con grupos metilo; rótulo de semana «4,5 → 9».",
+   "est": "Retroceso: sem 4-9 en paralelo con la migración",
+   "esc": "Tisular → molecular",
+   "cam": "Dolly in continuo hasta la cromatina",
+   "mod": "CGP C-1 → ADN maestro",
+   "luz": "Interior nuclear cálido-tenue (mismo que en el episodio 04/05)",
+   "pal": "Metilos en magenta tenue sobre ADN marfil",
+   "mov": "Replicación lenta",
+   "son": "Continuo; textura fina (molecular) como en el episodio 04",
+   "rot": "Aparece el rótulo «Simultáneo a la migración»",
+   "nota": "RETROCESO TEMPORAL declarado: la desmetilación no ocurre después de la colonización, sino durante la migración."
+  },
+  "11": {
+   "vis_out": "ADN casi sin metilos salvo islas brillantes resistentes.",
+   "vis_in": "Par de cromosomas homólogos con sellos de impronta materno/paterno.",
+   "est": "Sem 5,5-7",
+   "esc": "Molecular → cromosómico",
+   "cam": "Dolly out del ADN al cromosoma",
+   "mod": "ADN maestro → cromosomas homólogos",
+   "luz": "Constante",
+   "pal": "Sellos magenta (materno) y cian claro (paterno) ⚑ revisar contraste con el cian de señal",
+   "mov": "Los sellos comienzan a desvanecerse",
+   "son": "Continuo",
+   "rot": "Desaparece «asociación ≠ causalidad»",
+   "nota": "Continuidad estricta."
+  },
+  "12": {
+   "vis_out": "Cromosomas sin sellos dentro de una CGP; zoom out a una CGP aislada en la línea media.",
+   "vis_in": "Figura corporal translúcida con la línea media iluminada.",
+   "est": "Embrión → posnatal (salto clínico)",
+   "esc": "Cromosómico → celular → cuerpo completo",
+   "cam": "Dolly out largo continuo",
+   "mod": "CGP C-1 → figura corporal neutra (nuevo modelo clínico, mismo material translúcido que el embrión)",
+   "luz": "La clave fría se mantiene; aparece un acento ámbar clínico",
+   "pal": "Se añade ámbar para patología",
+   "mov": "La CGP extraviada persiste (no se fragmenta)",
+   "son": "Continuo; ligero descenso de registro",
+   "rot": "Aparecen sitios anatómicos clínicos",
+   "nota": "SALTO TEMPORAL declarado (vida posnatal); la línea media conecta con el episodio 06."
+  },
+  "13": {
+   "vis_out": "Balanza «teoría germinal / alternativas» sobre la figura corporal.",
+   "vis_in": "Tabla molecular «semáforo» con CGP, seminoma y carcinoma embrionario.",
+   "est": "Posnatal",
+   "esc": "Cuerpo → molecular/tabla",
+   "cam": "Push in hacia el mediastino que se convierte en la tabla",
+   "mod": "Figura corporal → CGP C-1, célula de seminoma y de carcinoma embrionario (mismo lenguaje visual)",
+   "luz": "Constante",
+   "pal": "Ámbar + durazno",
+   "mov": "Mínimo",
+   "son": "Continuo",
+   "rot": "Desaparece «HIPÓTESIS»",
+   "nota": "Continuidad estricta."
+  },
+  "14": {
+   "vis_out": "Cartela de tres columnas SABEMOS · SOSPECHAMOS · NO SABEMOS que se disuelve.",
+   "vis_in": "Embrión maestro del prólogo, mismo encuadre y luz.",
+   "est": "Posnatal → CS15-16",
+   "esc": "Tabla → embrión completo",
+   "cam": "Fundido encadenado al encuadre exacto del primer plano del episodio 00",
+   "mod": "Embrión maestro E-M1",
+   "luz": "Clave del prólogo",
+   "pal": "Paleta del prólogo",
+   "mov": "Latido de las CGP del prólogo",
+   "son": "Continuo; retorno del ambiente del prólogo",
+   "rot": "Desaparecen todas las tablas",
+   "nota": "RETORNO declarado al comienzo (estructura circular)."
+  }
+ }
+}

@@ -72,7 +72,13 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - El director seleccionó la voz A como «8BM Voice V1 — Official Scientific AI Voice». Motor: Qwen3-TTS Base con la referencia fija de A. La selección es artística; la pronunciación se aprueba por término durante la revisión de guiones.
 - `voz/8BM_Voice_V1/oficial/`: referencia WAV + texto, manifiesto (modelo, revisiones, hashes, parámetros, postproceso, controles, licencias) y verificación de Drive (7/7 SHA-256 OK).
 - Integración en Studio: solo propuesta (`docs/VOZ_8BM_INTEGRACION_PROPUESTA.md`). Prohibido cambiar de voz o de motor automáticamente.
-- Académico: arquitectura V3 aprobada provisionalmente (MC00 + MC01-MC15, 4 Mundos). En curso: auditoría adicional y guiones de la Fase 2.
+- Académico: arquitectura V3 aprobada provisionalmente (MC00 + MC01-MC15; ahora Episodios 00-15). En curso: auditoría adicional y guiones de la Fase 2.
 
 ## Fase 2 · Guiones V1 (2026-12-11)
 Auditoría `docs/capitulo01/AUDITORIA_CIENTIFICA_V1.md`; guiones `docs/capitulo01/guiones/guiones_mundo0-4.md` generados por `guiones_v1.py`. Pendiente: aprobación del director, banco de ~30 preguntas MC15 (Fase 2b), validación de pronunciaciones ⚑, fragmentos de libros de texto para los ⚑ de MC06/MC12.
+
+## Filosofía documental (vigente desde 2026-12-11) — aplica a todas las asignaturas
+Cada capítulo es UNA obra documental continua dividida en episodios verticales consecutivos (00 = prólogo). Jerarquía: 8bitsMedicine Studios → Asignatura → Capítulo → Episodios. Prohibido «Mundos» o divisiones equivalentes. Título: `<Capítulo> (NN/TT) — <título académico>`. Doble formato (Shorts + documental completo) desde planos maestros renderizados una vez. Voz única 8BM Voice V1. Normativa completa: `docs/BIBLIA_DOCUMENTAL_8BM.md`.
+
+## Capítulo 01 · Guion V2 (2026-12-11)
+Maestro `docs/capitulo01/guiones_v2/CAP01_GUION_DOCUMENTAL_MAESTRO_V2.md` (4545 palabras ≈ 38:12), episodios `guiones_v2/episodios/EP00-15_V2.md`, generador `guiones_v2.py` (reutiliza datos de V1). Pendiente: revisión del director; ⚑ de libros de texto (MC00 gónada/extremidades, MC06 topografía, MC12 impronta/enfermedades); pronunciaciones; decisión sobre ambiente sonoro.
