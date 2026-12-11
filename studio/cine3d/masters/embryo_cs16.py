@@ -40,6 +40,10 @@ ANCHORS = ["head", "mesencephalon", "forebrain", "hindbrain", "eye", "nasal_pit"
            "cord", "tail", "gonadal_ridge_l", "gonadal_ridge_r", "dorsal_mesentery", "hindgut", "aorta", "cut_trunk"]
 
 
+# Región cefálica del prototipo híbrido (Fase A.2): caja [lo, hi] en unidades del modelo (size = 1)
+HEAD_BOX = ([-21.5, -3.5, -9.0], [3.5, 21.5, 9.0])
+
+
 def _arc(th, R):
     t = math.radians(th); return np.array([R * math.cos(t), R * math.sin(t), 0.0])
 
@@ -180,6 +184,13 @@ def build(p):
         {"prim": "chain", "pts": lum, "radii": lumr}, {"prim": "chain", "pts": gl, "radii": glr},
         {"prim": "chain", "pts": co_l, "radii": cor}, {"prim": "chain", "pts": co_r, "radii": cor},
         {"prim": "chain", "pts": ao, "radii": [r * 0.55 for r in aor]}]}
+    outer_analytic = outer
+    hv = p.get("head_volume")
+    if hv:  # Fase A.2 · prototipo híbrido: la región cefálica procede de una SDF precalculada desde malla
+        lo, hi = np.array(HEAD_BOX[0]) * s, np.array(HEAD_BOX[1]) * s
+        box = {"prim": "box", "c": ((lo + hi) / 2).tolist(), "b": ((hi - lo) / 2).tolist(), "round": 0.0}
+        outer = {"op": "union", "children": [{"op": "subtract", "children": [outer, box]},
+                                             {"op": "intersect", "children": [{"prim": "volume", "name": hv}, box]}]}
     shape = {"op": "subtract", "children": [outer, cav]}
     tissues = [
         {"prim": "chain", "pts": nt, "radii": ntr, "mat": "neural"},
@@ -232,4 +243,5 @@ def build(p):
          "cut_center": at(0.0), "cut_neural_tube": at(0.56), "cut_notochord": at(0.3), "cut_aorta": at(0.12),
          "cut_gut": at(-0.42), "cut_mesentery": at(-0.16), "cut_gonadal_ridge": at(-0.1, 0.26),
          "cut_gonadal_ridge_r": at(-0.1, -0.26), "cut_mesonephros": at(0.06, 0.46), "cut_coelom": at(-0.36, 0.36)}
+    A["outer_node"] = outer_analytic  # superficie externa analítica (para hornear volúmenes)
     return node, A

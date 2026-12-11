@@ -15,7 +15,7 @@ Registros, de mayor a menor certeza:
 """
 from __future__ import annotations
 
-VERSION = "1.0"
+VERSION = "1.1"  # 1.1 (Fase A.2): componentes con registro propio y tipo de evidencia
 
 REGISTERS = {
     "1A": "observación humana documentada",
@@ -39,6 +39,11 @@ DOMAINS = {
     "in_vitro": "cultivo celular, organoide o sistema acelular",
     "estructural": "estructura molecular (cristalografía, crio-EM)",
 }
+
+
+KINDS = {"estructural", "funcional", "histologica", "molecular", "clinica", "morfologica", "dinamica", "convencion"}
+# «convencion» = decisión pedagógica (amplitud, desfase, color, escala); se registra en 4 (inferencia) o se marca
+# explícitamente como convención: nunca hereda la certeza del dato observado al que acompaña.
 
 
 class EvidenceError(ValueError):
@@ -66,6 +71,27 @@ def declare(register, domain, species=None, system=None, refs=(), note=""):
         raise EvidenceError(f"el registro {r} exige al menos una referencia")
     return {"register": r, "domain": domain, "species": species or ("humano" if r in ("1A", "1B") else None),
             "system": system, "refs": refs, "note": note}
+
+
+def component(name, register, domain, kind, refs=(), species=None, system=None, observed="", inferred="", note=""):
+    """Componente de un mecanismo con su propio fundamento (p. ej. la frecuencia del latido frente a su amplitud)."""
+    if kind not in KINDS:
+        raise EvidenceError(f"tipo de evidencia '{kind}' desconocido (válidos: {sorted(KINDS)})")
+    if kind == "convencion" and _norm_reg(register) in ("1A", "1B", "2", "3"):
+        raise EvidenceError(f"'{name}': una convención pedagógica no puede declararse con registro {register}")
+    d = declare(register, domain, species, system, refs, note)
+    return {**d, "name": name, "kind": kind, "observed": observed, "inferred": inferred}
+
+
+def with_components(decl, comps):
+    """Añade componentes a una declaración. El registro global no puede ser más cierto que el MENOS cierto de los
+    componentes que se muestran como dinámica o forma (las convenciones no rebajan ni elevan: se declaran aparte)."""
+    shown = [c for c in comps if c["kind"] != "convencion"]
+    if shown:
+        worst = max(shown, key=lambda c: ORDER.index(c["register"]))
+        if more_certain(decl["register"], worst["register"]):
+            raise EvidenceError(f"registro global {decl['register']} más cierto que el componente '{worst['name']}' ({worst['register']})")
+    return {**decl, "components": comps}
 
 
 def more_certain(a, b):

@@ -20,7 +20,8 @@ from .looks import INDEX
 MAXI = 160         # instancias máximas por escena (4×160 vec4 uniformes: dentro del mínimo de GL 3.3)
 KINDS = {"pgc": 0, "mesen": 1, "epi": 2, "rbc": 3, "receptor": 4, "ligand": 5, "phosphate": 6, "generic": 7,
          "pgc_c1": 8}  # Fase A.1: CGP C-1 (primer plano; reposo ↔ migración), opcional
-PRIMS = {"sphere", "ellipsoid", "capsule", "cone", "torus", "box", "chain", "lattice", "slab"}
+PRIMS = {"sphere", "ellipsoid", "capsule", "cone", "torus", "box", "chain", "lattice", "slab", "volume"}
+MAX_VOLUMES = 4  # Fase A.2: texturas 3D de distancia por escena (prototipo híbrido)
 OPS = {"union", "smooth", "subtract", "intersect", "nest", "displace", "shell", "instances", "group", "beat"}
 BEAT_RANGES = {"bpm": (30.0, 240.0), "amp": (0.0, 0.3), "time_scale": (0.05, 1.0), "offset": (0.0, 1.0), "systole": (0.15, 0.6)}
 LIMIT_NODES = 600
@@ -167,6 +168,7 @@ vec2 instCell(vec3 p, int i, bool inclT){
 class Gen:
     def __init__(self, translucent):
         self.lines = []; self.n = 0; self.nodes = 0; self.trans = translucent; self.groups = {}; self.used_inst = 0
+        self.volumes = []  # Fase A.2: [(nombre, lo, hi)] → uniform sampler3D uVolK
 
     def var(self, expr):
         v = f"v{self.n}"; self.n += 1; self.lines.append(f"  vec2 {v} = {expr};"); return v
@@ -220,6 +222,15 @@ class Gen:
                 sp = _f(node["spacing"]); ex = node.get("extent", [40, 40])
                 d = (f"max(sdSphere(vec3(mod({p}.x+{sp}*0.5,{sp})-{sp}*0.5,{p}.y-({_f(node['y'])}),mod({p}.z+{sp}*0.5,{sp})-{sp}*0.5),"
                      f"{_f(node['r'])}), max(abs({p}.x)-{_f(ex[0])}, abs({p}.z)-{_f(ex[1])}))")
+            elif t == "volume":  # Fase A.2: SDF precalculada (malla → rejilla) muestreada en una textura 3D
+                from .volumes import meta
+                m = meta(node["name"]); lo, hi = m["lo"], m["hi"]
+                if node["name"] not in [x[0] for x in self.volumes]:
+                    if len(self.volumes) >= MAX_VOLUMES:
+                        raise SceneError(f"máximo {MAX_VOLUMES} volúmenes por escena")
+                    self.volumes.append((node["name"], lo, hi))
+                k = [x[0] for x in self.volumes].index(node["name"])
+                d = f"sdVol({p},uVol{k},{_v3(lo)},{_v3(hi)})"
             elif t == "slab":
                 ex = node.get("extent", [40, 40])
                 d = f"sdBox({p}-vec3(0.0,{_f(node['y'])},0.0), vec3({_f(ex[0])},{_f(node['h'])},{_f(ex[1])}), {_f(node.get('round', 0.3))})"
@@ -310,10 +321,28 @@ class Gen:
         raise SceneError(op)
 
 
-def compile_scene(root, translucent):
+VOL_FN = r"""
+float sdVol(vec3 p, sampler3D T, vec3 lo, vec3 hi){
+  vec3 q=(p-lo)/(hi-lo); vec3 c=clamp(q,0.002,0.998);
+  float d=texture(T,c).r; vec3 e=(q-c)*(hi-lo);
+  return d+length(e);   // fuera de la caja: distancia a la caja + valor del borde (cota inferior conservadora)
+}
+"""
+
+
+def compile_scene_ex(root, translucent):
+    """Como compile_scene, más la lista de volúmenes [(nombre, lo, hi)] que el renderer debe enlazar."""
     g = Gen(set(translucent))
     v = g.emit(root)
     body = "\n".join(g.lines)
-    code = PRELUDE + "\nuniform float uTime;\n" + INSTANCE_FN.replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
+    vol = ""
+    if g.volumes:
+        vol = "".join(f"uniform sampler3D uVol{k};\n" for k in range(len(g.volumes))) + VOL_FN
+    code = PRELUDE + "\nuniform float uTime;\n" + vol + INSTANCE_FN.replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
-    return code, g.groups, g.nodes
+    return code, g.groups, g.nodes, g.volumes
+
+
+def compile_scene(root, translucent):
+    code, groups, nodes, _ = compile_scene_ex(root, translucent)
+    return code, groups, nodes

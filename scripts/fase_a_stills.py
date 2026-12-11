@@ -4,7 +4,7 @@ Uso: python scripts/fase_a_stills.py OUT_DIR [--ss 2] [--only id1,id2]
 Renderiza solo fotogramas sueltos (no anima, no renderiza episodios). Deterministas.
 """
 from __future__ import annotations
-import argparse, json, sys, time
+import argparse, json, os, sys, time
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -23,11 +23,10 @@ def main():
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     plan = json.loads(Path(a.plan).read_text())
     # ruta aórtica de la propia entidad → flujo del mecanismo `latido` (sin coordenadas copiadas a mano)
-    _, A, _ = compose(plan["scenes"]["emb"])
-    path = [np.round(q, 3).tolist() for q in A["e.aorta_path"]]
     for s in plan["shots"]:
         if (s.get("mechanism") or {}).get("type") == "latido":
-            s["mechanism"]["params"]["vessel"] = path
+            _, A, _ = compose(plan["scenes"][s["scene"]])
+            s["mechanism"]["params"]["vessel"] = [np.round(q, 3).tolist() for q in A["e.aorta_path"]]
     D = Director(plan, ss=a.ss); tl, _ = D.timeline(); log = []
     only = set(x for x in a.only.split(",") if x)
     for (t0, t1, s) in tl:
@@ -39,7 +38,7 @@ def main():
                                                                         "caption": s.get("intent", "")})
             print(f"{sid}: {dt:.2f} s", flush=True)
     (out / "stills.json").write_text(json.dumps(log, indent=1, ensure_ascii=False))
-    contact(out, log, title=a.title)
+    contact(out, log, title=a.title, cols=int(os.environ.get("COLS", 4)))
 
 
 def contact(out, log, cols=4, tw=270, title=""):

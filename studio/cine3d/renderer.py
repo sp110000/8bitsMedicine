@@ -9,7 +9,7 @@ import math
 import numpy as np
 import cv2
 from .looks import palette, LOOKS, NAMES, INDEX, BASE
-from .sdf import compile_scene, MAXI
+from .sdf import compile_scene, compile_scene_ex, MAXI
 
 _CTX = None
 # materiales que se ven a través (translucidez real, 2 pasadas); el resto sólo tiene luz envolvente (SSS aprox.)
@@ -135,7 +135,7 @@ class Renderer3D:
         self.w, self.h, self.ss, self.look = w, h, ss, look
         self.lut, self.levels, self.props = palette(look)
         trans = sorted(SEE_THROUGH)
-        code, self.groups, self.nodes = compile_scene(scene_root, trans)
+        code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans)
         src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("BGID", str(INDEX["bg"])) \
                   .replace("STEPS", str(int(steps)))
         ctx = context()
@@ -156,6 +156,15 @@ class Renderer3D:
         self._set("uEmit", [float(BASE[n][2]) * L["emissive_boost"] for n in NAMES])
         self.fog_base = L["fog"]; self.contrast = L["contrast"]
         self.inst = np.zeros((4, MAXI, 4), np.float32); self.inst[3, :, 3] = 1.0  # todas ocultas
+        self._vtex = []  # Fase A.2: texturas 3D de distancia (unidades de textura 0..3)
+        if self.volumes:
+            from .volumes import load
+            for k, (name, lo, hi) in enumerate(self.volumes):
+                D, _ = load(name); n = D.shape[0]
+                t3 = ctx.texture3d((n, n, n), 1, np.ascontiguousarray(D).tobytes(), dtype="f4")
+                t3.filter = (0x2601, 0x2601); t3.repeat_x = t3.repeat_y = t3.repeat_z = False  # GL_LINEAR
+                self._vtex.append(t3); self._set(f"uVol{k}", k)
+        self.vol_bytes = sum(t.width * t.height * t.depth * 4 for t in self._vtex)
 
     def _set(self, name, v):
         if name in self.prog:
@@ -190,6 +199,8 @@ class Renderer3D:
             if nm in self.prog:
                 n = max(1, getattr(self.prog[nm], "array_length", MAXI) or MAXI)  # el compilador GLSL puede recortar el array
                 self.prog[nm].write(self.inst[k][:n].tobytes())
+        for k, t3 in enumerate(self._vtex):
+            t3.use(location=k)
         self.fbo.use(); self.vao.render(mode=0x0005)  # TRIANGLE_STRIP
         raw = np.frombuffer(self.fbo.read(components=4, dtype="f4"), np.float32).reshape(self.H, self.W, 4)[::-1]
         return self.pixelize(raw)

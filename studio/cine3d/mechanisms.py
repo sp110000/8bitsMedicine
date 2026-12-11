@@ -165,7 +165,7 @@ def ninguno(p, t, groups):
     return {}
 
 
-from studio.evidence import declare as _ev
+from studio.evidence import declare as _ev, component as _co, with_components as _wc
 
 MECHANISMS = {
     "tejido": dict(fn=tejido, groups=["epi", "mesen", "pgc", "rbc"], scale="celular/histológica",
@@ -180,9 +180,19 @@ MECHANISMS = {
                                        "topología cristalográfica; la secuencia temporal animada es inferida")),
     "latido": dict(fn=latido, groups=["rbc"], scale="embrionaria/orgánica",
                    description="flujo pulsátil de eritrocitos sincronizado con la operación `beat` (mismos bpm y fase)",
-                   evidence=_ev("1B", "clinico", "humano", "ecografía transvaginal del primer trimestre",
-                                ["Revisión ecográfica, synapse.koreamed.org/articles/1516091459"],
-                                "frecuencia medida in vivo; la secuencia de contracción y el flujo se reconstruyen")),
+                   evidence=_wc(_ev("1B", "clinico", "humano", "ecografía transvaginal del primer trimestre",
+                                    ["Revisión ecográfica, synapse.koreamed.org/articles/1516091459"],
+                                    "reconstrucción animada; ver componentes"), [
+                       _co("frecuencia ≈150 lpm", "1A", "clinico", "funcional",
+                           ["Revisión ecográfica, synapse.koreamed.org/articles/1516091459"], "humano", "ecografía in vivo",
+                           observed="FC ≈145-160 lpm a 7,6-8 sem EG", inferred="correspondencia EG ↔ CS16 por conversión de edad"),
+                       _co("contracción rítmica de las cavidades", "1B", "clinico", "dinamica",
+                           ["Revisión ecográfica, synapse.koreamed.org/articles/1516091459"], "humano", "ecografía in vivo",
+                           observed="actividad cardíaca rítmica", inferred="forma de la deformación"),
+                       _co("amplitud 12 % lineal", "4", "embrionario", "convencion", ["docs/studio/fase_a1/LATIDO_FUNDAMENTO.md"],
+                           note="amplitud pedagógica, no medida"),
+                       _co("desfases aurícula → ventrículo → tracto de salida", "4", "embrionario", "convencion",
+                           ["docs/studio/fase_a1/LATIDO_FUNDAMENTO.md"], note="secuencia cualitativa; tiempos no medidos")])),
     "celula_c1": dict(fn=celula_c1, groups=["c1"], scale="celular",
                       description="CGP C-1 en primer plano: reposo (esférica) o migración (polarizada, pseudópodo frontal)",
                       evidence=_ev("4", "embrionario", "humano", "morfología en tejido fijado; dinámica inferida",

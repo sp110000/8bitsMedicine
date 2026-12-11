@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 *.part
 *.chunks/
+
+# Fase A.2: volúmenes SDF horneados (binarios, se regeneran; respaldo en Drive)
+data/volumes/*.npy
