@@ -22,3 +22,8 @@ Ninguna producción completa sin aprobación explícita del director. Avanzar de
 | 2026-12-11 | 8BM Voice V1 | 3 | Ronda final A/E/F (2 min) | Entregada, pendiente de escucha |
 | 2026-12-11 | Cap. 01 V3 | 1 | PROPUESTA_CAPITULO01_V3.md | Aceptada provisionalmente como base; pendiente |
 | — | EP01 v002 | — | Producción previa al protocolo | Pendiente de aprobación médica y audiovisual; reutilizable como MC00 |
+
+### 2026-12-11 · Fase 2 (guiones) — entregado para revisión
+- Auditoría científica adicional: `docs/capitulo01/AUDITORIA_CIENTIFICA_V1.md` (9 puntos; corrige TFAP2C, clasificación tipo I/II/GCNIS, cronología posfecundación, origen humano abierto, CXCR4 H-iv, expresión ≠ pluripotencia).
+- Guiones V1 MC00–MC15 (4 Mundos): `docs/capitulo01/guiones/` (fuente única `guiones_v1.py`). 4442 palabras ≈ 37:20 con voz A.
+- Estado: BORRADOR. Pronunciaciones no aprobadas. Sin render, sin integración Studio. **Espera aprobación del director.**

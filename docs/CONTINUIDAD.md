@@ -73,3 +73,6 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - `voz/8BM_Voice_V1/oficial/`: referencia WAV + texto, manifiesto (modelo, revisiones, hashes, parámetros, postproceso, controles, licencias) y verificación de Drive (7/7 SHA-256 OK).
 - Integración en Studio: solo propuesta (`docs/VOZ_8BM_INTEGRACION_PROPUESTA.md`). Prohibido cambiar de voz o de motor automáticamente.
 - Académico: arquitectura V3 aprobada provisionalmente (MC00 + MC01-MC15, 4 Mundos). En curso: auditoría adicional y guiones de la Fase 2.
+
+## Fase 2 · Guiones V1 (2026-12-11)
+Auditoría `docs/capitulo01/AUDITORIA_CIENTIFICA_V1.md`; guiones `docs/capitulo01/guiones/guiones_mundo0-4.md` generados por `guiones_v1.py`. Pendiente: aprobación del director, banco de ~30 preguntas MC15 (Fase 2b), validación de pronunciaciones ⚑, fragmentos de libros de texto para los ⚑ de MC06/MC12.
