@@ -146,6 +146,17 @@ def validate(plan):
         mech = (s.get("mechanism") or {}).get("type", "ninguno")
         if mech not in MECHANISMS:
             missing.append({"plano": s.get("id", i), "falta": f"mecanismo '{mech}' no implementado"})
+        elif "evidence" in s or P.get("evidence_required") or "time_scale" in (s.get("mechanism") or {}).get("params", {}):
+            # Fase A: una animación no puede transmitir más certeza que su fuente (studio/evidence.py)
+            from studio import evidence
+            decl = MECHANISMS[mech].get("evidence")
+            errs = evidence.check_shot(s, decl, bool(P.get("evidence_required")))
+            if errs:
+                raise PlanError(f"{w}: evidencia — " + "; ".join(errs))
+        if "scale_bar_mm" in s:
+            _num(s["scale_bar_mm"], 0.001, 1000, f"{w}.scale_bar_mm")
+            if not any(str(k).endswith("mm_per_unit") for k in A):
+                missing.append({"plano": s.get("id", i), "falta": "barra de escala calibrada sin entidad con `mm_per_unit`"})
         labels = s.get("labels", [])
         if len(labels) > LIMITS["labels"]:
             raise PlanError(f"{w}: máximo {LIMITS['labels']} rótulos")
@@ -348,12 +359,21 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
     if shot.get("time_note"):
         tw = fs.getlength(shot["time_note"])
         d.text((W - 40 - tw, y0 + 18), shot["time_note"], font=fs, fill=accent)
+    if shot.get("_bar_px"):  # Fase A: barra calibrada (longitud real) en lugar del rectángulo fijo
+        bl = int(round(shot["_bar_px"] * k)); yb = y0 - 46
+        d.rectangle([40, yb, 40 + max(bl, 2), yb + 6], fill=ink, outline=shade, width=1)
+        mm = shot["scale_bar_mm"]; d.text((40, yb + 10), f"{mm:g} mm".replace(".", ","), font=fs, fill=ink)
+    if shot.get("evidence"):  # Fase A: distintivo del registro de evidencia
+        from studio.evidence import badge
+        fe = font("reg", 20); txt = badge(shot["evidence"]); tw = fe.getlength(txt)
+        d.text((W - 40 - tw + 1, y0 - 34 + 1), txt, font=fe, fill=shade); d.text((W - 40 - tw, y0 - 34), txt, font=fe, fill=(200, 210, 236))
     return np.asarray(im)
 
 
 # ----------------------------------------------------------------------------------------- render
 class Director:
     def __init__(self, plan, look=None, ss=2, size=None, fps=None, steps=110):
+        self._bar_px = {}
         self.plan, self.report = validate(plan)
         if look: self.plan["look"] = look
         if size: self.plan["size"] = list(size)
@@ -411,6 +431,13 @@ class Director:
             P = _resolve(an, A, inst) if an is not None else None
             labels.append((lb["text"], project(P, eye, tgt, fov, roll, up, W, H) if P is not None else None,
                            *lb.get("t", [0.0, 1.0])))
+        mpu = next((v for k, v in A.items() if str(k).endswith("mm_per_unit")), None)
+        if "scale_bar_mm" in s and mpu:  # barra calibrada: longitud real proyectada en el blanco
+            fw = (tgt - eye) / np.linalg.norm(tgt - eye); rt = np.cross(fw, up / np.linalg.norm(up)); rt /= np.linalg.norm(rt)
+            L = float(s["scale_bar_mm"]) / float(mpu)
+            a, b = project(tgt, eye, tgt, fov, roll, up, W, H), project(tgt + rt * L, eye, tgt, fov, roll, up, W, H)
+            if a is not None and b is not None:
+                self._bar_px[s["id"]] = math.hypot(b[0] - a[0], b[1] - a[1])
         return img, labels
 
     def frame(self, t, look=None):
@@ -437,7 +464,8 @@ class Director:
         if self.cues and self.plan.get("subtitles", True):
             from .voice import cue_at
             sub = cue_at(self.cues, t)
-        return overlay(img, s, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub, self.reserved()), (i, s["id"])
+        so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
+        return overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub, self.reserved()), (i, s["id"])
 
     def brand_cfg(self):
         from studio import brand

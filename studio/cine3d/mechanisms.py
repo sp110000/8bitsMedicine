@@ -118,14 +118,57 @@ def union_scf_kit(p, t, groups):
     return out
 
 
+def beat_wave(t, bpm=150.0, time_scale=1.0, offset=0.0, systole=0.35):
+    """Misma onda que la operación SDF `beat` (0 = relajado, 1 = contracción máxima)."""
+    ph = (t * bpm / 60.0 * time_scale - offset) % 1.0
+    up = _smooth(ph / (systole * 0.3)) if systole > 0 else 0.0
+    down = _smooth((ph - systole * 0.3) / (systole * 1.3))
+    return up * (1.0 - down)
+
+
+def latido(p, t, groups):
+    """Flujo pulsátil de eritrocitos sincronizado con el latido (mismos bpm, time_scale y fase que `beat`).
+    Durante la sístole la sangre avanza deprisa; en la diástole, despacio. Sin luz sincronizada."""
+    out = {}
+    if "rbc" not in groups:
+        return out
+    bpm, ts = float(p.get("bpm", 150.0)), float(p.get("time_scale", 1.0)); sy = float(p.get("systole", 0.35))
+    f = bpm / 60.0 * ts; path = p.get("vessel", [[-10, 0, 0], [10, 0, 0]])
+    n = int(p.get("n_rbc", 12)); v = float(p.get("flow", 0.25)); a = float(p.get("pulsatility", 0.7))
+    cyc = t * f; k0 = math.floor(cyc); ph = cyc - k0
+    # avance acumulado: fracción (1−a) continua + fracción a concentrada en la sístole (rampa suave)
+    adv = (1 - a) * cyc + a * (k0 + _smooth(ph / max(0.05, sy)))
+    items = []
+    for k in range(n):
+        pos, d = _polyline(path, (k / n + adv * v / max(f, 1e-6)) % 1.0)
+        off = np.array([0, math.sin(k * 2.1) * 0.25, math.cos(k * 1.3) * 0.25]) * float(p.get("spread", 1.0))
+        items.append({"pos": (pos + off).tolist(), "r": float(p.get("r_rbc", 0.3)), "dir": [math.sin(k), 1.0, math.cos(k * 0.7)],
+                      "phase": float(k)})
+    out["rbc"] = items
+    return out
+
+
 def ninguno(p, t, groups):
     return {}
 
 
+from studio.evidence import declare as _ev
+
 MECHANISMS = {
     "tejido": dict(fn=tejido, groups=["epi", "mesen", "pgc", "rbc"], scale="celular/histológica",
-                   description="lámina epitelial, mesénquima estrellado, CGP migrando por una ruta, eritrocitos en flujo"),
+                   description="lámina epitelial, mesénquima estrellado, CGP migrando por una ruta, eritrocitos en flujo",
+                   evidence=_ev("1B", "embrionario", "humano", "especímenes fijados",
+                                ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
+                                "posiciones observadas en embriones humanos; el movimiento entre ellas es reconstruido")),
     "union_scf_kit": dict(fn=union_scf_kit, groups=["kit", "scf", "pho", "sig"], scale="molecular",
-                          description="unión SCF–KIT, dimerización, autofosforilación y señal intracelular"),
-    "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas"),
+                          description="unión SCF–KIT, dimerización, autofosforilación y señal intracelular",
+                          evidence=_ev("4", "estructural", "humano (proteínas)", "cristalografía in vitro",
+                                       ["Yuzawa S et al. Cell 2007"],
+                                       "topología cristalográfica; la secuencia temporal animada es inferida")),
+    "latido": dict(fn=latido, groups=["rbc"], scale="embrionaria/orgánica",
+                   description="flujo pulsátil de eritrocitos sincronizado con la operación `beat` (mismos bpm y fase)",
+                   evidence=_ev("1B", "clinico", "humano", "ecografía transvaginal del primer trimestre",
+                                ["Revisión ecográfica, synapse.koreamed.org/articles/1516091459"],
+                                "frecuencia medida in vivo; la secuencia de contracción y el flujo se reconstruyen")),
+    "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas", evidence=None),
 }

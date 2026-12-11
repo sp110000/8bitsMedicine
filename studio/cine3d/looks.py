@@ -46,6 +46,12 @@ BASE = {
     "scf":         (_r("#3a2a04", "#5e4408", "#86620e", "#b08418", "#d8a826", "#f6d050", "#fff0a0"), 0.2, 0.25, 1),
     "phosphate":   (_r("#3a0a2a", "#601040", "#901a5a", "#c02a76", "#ec4c96", "#ff8cc0"), 0.0, 0.7, 1),
     "signal":      (_r("#2a3a08", "#46600e", "#668a16", "#8ab622", "#b2de3a", "#e0ff80"), 0.0, 0.8, 0),
+    # --- Fase A (2026-12): añadidos AL FINAL para no alterar los índices de los materiales anteriores ---
+    # CGP en durazno (identidad Cap01, aprobada conceptualmente). Emisión = convención de lectura constante.
+    "pgc_peach":   (_r("#2c120c", "#4a2216", "#723622", "#9c4e30", "#c66e44", "#e8945e", "#ffbe8c", "#ffe0c4"), 0.55, 0.12, 1),
+    "pgc_peach_nucleus": (_r("#120a1c", "#1e1028", "#2e1a38", "#42284c", "#583a62"), 0.0, 0, 1),
+    # miocardio: como «heart» pero SIN emisión (el corazón se contrae; no es una fuente de luz)
+    "myocardium":  (_r("#2a060e", "#4e0c18", "#7a1424", "#a82232", "#d23a40", "#f2705a"), 0.25, 0.0, 1),
 }
 
 LOOKS = {

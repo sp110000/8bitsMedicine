@@ -20,7 +20,8 @@ from .looks import INDEX
 MAXI = 160         # instancias máximas por escena (4×160 vec4 uniformes: dentro del mínimo de GL 3.3)
 KINDS = {"pgc": 0, "mesen": 1, "epi": 2, "rbc": 3, "receptor": 4, "ligand": 5, "phosphate": 6, "generic": 7}
 PRIMS = {"sphere", "ellipsoid", "capsule", "cone", "torus", "box", "chain", "lattice", "slab"}
-OPS = {"union", "smooth", "subtract", "intersect", "nest", "displace", "shell", "instances", "group"}
+OPS = {"union", "smooth", "subtract", "intersect", "nest", "displace", "shell", "instances", "group", "beat"}
+BEAT_RANGES = {"bpm": (30.0, 240.0), "amp": (0.0, 0.3), "time_scale": (0.05, 1.0), "offset": (0.0, 1.0), "systole": (0.15, 0.6)}
 LIMIT_NODES = 600
 
 
@@ -228,6 +229,26 @@ class Gen:
                 self.lines.append(f"{pre} {loop}")
             return acc
         kids = node.get("children", [])
+        if op == "beat":  # Fase A: contracción temporal de un subárbol (latido). Sin hijos → error.
+            if len(kids) != 1:
+                raise SceneError("beat necesita exactamente un hijo")
+            prm = {}
+            for k, (lo, hi) in BEAT_RANGES.items():
+                dv = {"bpm": 150.0, "amp": 0.12, "time_scale": 1.0, "offset": 0.0, "systole": 0.35}[k]
+                x = float(node.get(k, dv))
+                if not (lo <= x <= hi):
+                    raise SceneError(f"beat.{k} fuera de rango [{lo}, {hi}]")
+                prm[k] = x
+            f = prm["bpm"] / 60.0 * prm["time_scale"]
+            ph, sv, q = f"bp{self.n}", f"bs{self.n}", f"pb{self.n}"; self.n += 1
+            sy = _f(prm["systole"])
+            # fase del ciclo; sístole rápida (subida en el 30 % de la sístole) y relajación; s(t) ≤ 1
+            self.lines.append(f"  float {ph}=fract(uTime*{_f(f)}-{_f(prm['offset'])});")
+            self.lines.append(f"  float {sv}=1.0-{_f(prm['amp'])}*smoothstep(0.0,{sy}*0.3,{ph})*(1.0-smoothstep({sy}*0.3,{sy}*1.6,{ph}));")
+            c = _v3(node.get("c", [0, 0, 0]))
+            self.lines.append(f"  vec3 {q}={c}+({p}-{c})/{sv};")
+            v = self.emit(kids[0], mat, q)
+            return self.var(f"vec2({v}.x*{sv},{v}.y)")
         if op in ("displace", "shell"):
             if len(kids) != 1:
                 raise SceneError(f"{op} necesita exactamente un hijo")
