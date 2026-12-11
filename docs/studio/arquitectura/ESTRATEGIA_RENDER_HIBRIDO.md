@@ -36,7 +36,7 @@ Fase A.2 · 2026-12-11 · Rama experimental `ccr-2fb3f87a-pvsg8a-fase-a2`. **Sin
 | IoU de silueta frente a A (lateral / oblicua / frontal) | 1 | 0,998 / 0,998 / 0,995 | 0,998 / 0,998 / 0,995 |
 | Distancia superficie B → referencia 256³: media / p95 / Hausdorff | — | 13,2 / 18,8 / 58,1 µm | 13,7 / 19,2 / 176 µm (incluye los surcos esculpidos, que son cambios intencionados) |
 | Vóxel | — | 53,7 µm | 53,7 µm |
-| Memoria de GPU adicional | 0 | 8,4 MB | 8,4 MB |
+| Memoria de textura adicional (teórica, calculada; sin GPU física: llvmpipe usa RAM — ver fase_a3/ACLARACIONES) | 0 | 8,4 MB | 8,4 MB |
 | Disco (f16) | 0 | 4,2 MB | 4,2 MB |
 | Preparación: rejilla GPU + marching cubes | — | 0,19 s | 0,19 s |
 | Preparación: malla → SDF (CPU) | — | 93,5 s | 97,1 s (+ pinceles 0,14 s) |
