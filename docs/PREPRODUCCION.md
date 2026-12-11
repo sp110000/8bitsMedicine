@@ -17,4 +17,6 @@ Ninguna producción completa sin aprobación explícita del director. Avanzar de
 |---|---|---|---|---|
 | 2026-12-11 | Cap. 01 (CGP) | 1 | PROPUESTA_CAPITULO01.md (2744690) | Entregada, pendiente |
 | 2026-12-11 | Voz | 3 | Muestras A/B/C kokoro-piper | Rechazado el marco; se reabre casting ampliado |
+| 2026-12-11 | Cap. 01 V2 | 1 | PROPUESTA_CAPITULO01_V2.md | Entregada, pendiente |
+| 2026-12-11 | 8BM Voice V1 | 3 | casting_v1 (A-F, B2, R) | Entregado, pendiente de selección |
 | — | EP01 v002 | — | Producción previa al protocolo | Pendiente de aprobación médica y audiovisual; reutilizable como MC00 |

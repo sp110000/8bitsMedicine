@@ -1,0 +1,31 @@
+{
+ "jobs": [
+  {
+   "seed": 8,
+   "out": "pruebas/F_cb_estabilidad.wav",
+   "ref": "wav/A_ia_cientifica.wav",
+   "text": "Durante la cuarta semana, el plegamiento del embrión incorpora la pared del saco vitelino al intestino posterior. Desde allí, las células germinales abandonan el epitelio y avanzan por el mesenterio dorsal.",
+   "exaggeration": 0.4,
+   "temperature": 0.7,
+   "cfg_weight": 0.5
+  },
+  {
+   "seed": 8,
+   "out": "pruebas/F_cb_pron_cientifico.wav",
+   "ref": "wav/A_ia_cientifica.wav",
+   "text": "Las células germinales primordiales cruzan el mesenterio dorsal hacia la cresta gonadal. Las que se desvían hacia la región sacrococcígea suelen morir. En la línea germinal ocurre una reprogramación epigenética con pérdida de la metilación del ADN. SOX17 y PRDM1 especifican el linaje, junto con TFAP2C, tras la señal BMP. KIT y KITLG sostienen su supervivencia, y CXCL12 y CXCR4 guían la migración.",
+   "exaggeration": 0.4,
+   "temperature": 0.7,
+   "cfg_weight": 0.5
+  },
+  {
+   "seed": 8,
+   "out": "pruebas/F_cb_pron_sintesis.wav",
+   "ref": "wav/A_ia_cientifica.wav",
+   "text": "Las células germinales primordiales cruzan el mesenterio dorsal hacia la cresta gonadal. Las que se desvían hacia la región sacrococcígea suelen morir. En la línea germinal ocurre una reprogramación epigenética con pérdida de la metilación del A De Ene. Sox diecisiete y pe erre de eme uno especifican el linaje, junto con te efe a pe dos ce, tras la señal be eme pe. Kit y kit ele ge sostienen su supervivencia, y ce equis ce ele doce y ce equis ce erre cuatro guían la migración.",
+   "exaggeration": 0.4,
+   "temperature": 0.7,
+   "cfg_weight": 0.5
+  }
+ ]
+}

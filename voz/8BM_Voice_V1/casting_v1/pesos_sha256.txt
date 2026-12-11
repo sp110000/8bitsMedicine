@@ -1,0 +1,6 @@
+391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522 models--Qwen--Qwen3-TTS-12Hz-1.7B-VoiceDesign/model.safetensors
+836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258 models--Qwen--Qwen3-TTS-12Hz-1.7B-VoiceDesign/speech_tokenizer/model.safetensors (compartido con Base)
+38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/model.safetensors
+c66c4517f11c2b35a56e28615c0689deb864cbc411e329552223bbd0a6a063f8 models--ResembleAI--Chatterbox-Multilingual-es-mx-latam/t3_es_mx_latam.safetensors
+f7abce4b196dae2d08d9296cbebc6521b046079577643b42a19a03499d08721e models--ResembleAI--Chatterbox-Multilingual-es-mx-latam/s3gen_v3.pt
+4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1 models--ResembleAI--chatterbox/ve.pt

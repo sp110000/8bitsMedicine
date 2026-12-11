@@ -56,3 +56,9 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - Ver `docs/PREPRODUCCION.md`: 7 fases con puerta de aprobación entre cada una. Registro de aprobaciones allí.
 - Voz: casting ampliado "8BM Voice V1" (referencia artística: IA científica elegante; sin clonar a nadie). Sin servicios de pago; licencia compatible con monetización.
 - Prohibido: re-render EP01, corregir plano 9, iniciar capítulo 02, modificar motor.
+
+## 2026-12-11 · Fase 1 V2 y casting 8BM Voice V1
+- `docs/capitulo01/PROPUESTA_CAPITULO01_V2.md`: 13 microclases + mapa (~36:36), prerrequisitos, justificación, delimitación con capítulos posteriores. Pendiente de aprobación.
+- `docs/VOZ_8BM.md`: investigación de licencias, viabilidad (Qwen3-TTS en CPU: 11,9 GB, RTF ~5), casting A-F + B2 + R, pronunciación, estabilidad y procedimiento reproducible. Pendiente de que el director seleccione 2 candidatas.
+- Artefactos: `voz/8BM_Voice_V1/casting_v1/` (Git); audio en `output/casting_v1/`; pesos en /home/user/hf_cache (NO en Git); venvs aislados /home/user/venv_voz y /home/user/venv_cb (Studio intacto).
+- Contenedor efímero: si se reinicia, los venvs y pesos se reinstalan con `voz/8BM_Voice_V1/casting_v1/tools/*` + pesos_sha256.txt.
