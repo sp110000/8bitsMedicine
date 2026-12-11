@@ -67,3 +67,9 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 - Narraciones de unos 2 min con A, E (Qwen Base, referencia fija) y F (Chatterbox LatAm) + prueba «mesenterio». Resultados en `docs/VOZ_8BM.md` (sección «Ronda final»). Pendiente: elección por escucha del director.
 - `docs/DICCIONARIO_FONETICO.md` (propuesta, no implementada). `docs/capitulo01/PROPUESTA_CAPITULO01_V3.md` (contenido completo, 15 MC + mapa; incluye la MC15 de síntesis y autoevaluación).
 - Drive: carpeta «8bitsMedicine/Identidad sonora · 8BM Voice V1» (referencias, MP3, configuraciones, documentos). Recuperación de pesos: `voz/8BM_Voice_V1/RECUPERACION.md`.
+
+## 2026-12-11 · 8BM Voice V1 OFICIAL (voz A)
+- El director seleccionó la voz A como «8BM Voice V1 — Official Scientific AI Voice». Motor: Qwen3-TTS Base con la referencia fija de A. La selección es artística; la pronunciación se aprueba por término durante la revisión de guiones.
+- `voz/8BM_Voice_V1/oficial/`: referencia WAV + texto, manifiesto (modelo, revisiones, hashes, parámetros, postproceso, controles, licencias) y verificación de Drive (7/7 SHA-256 OK).
+- Integración en Studio: solo propuesta (`docs/VOZ_8BM_INTEGRACION_PROPUESTA.md`). Prohibido cambiar de voz o de motor automáticamente.
+- Académico: arquitectura V3 aprobada provisionalmente (MC00 + MC01-MC15, 4 Mundos). En curso: auditoría adicional y guiones de la Fase 2.

@@ -1,0 +1,37 @@
+{
+ "nombre": "8BM Voice V1 — Official Scientific AI Voice of 8bitsMedicine Studios",
+ "estado": "Voz seleccionada artísticamente por el director el 2026-12-11. Pronunciación médica NO aprobada globalmente: se valida término a término durante la revisión de guiones.",
+ "origen_identidad": {
+  "metodo": "Qwen3-TTS 1.7B VoiceDesign (creación desde descripción textual; sin clonar voces humanas identificables)",
+  "instruccion": "A sophisticated adult female artificial intelligence narrator, with a smooth, warm, medium-low vocal register. Calm, intellectually confident, precise and subtly futuristic. Elegant cinematic documentary delivery, natural human prosody, controlled emotional expression, impeccable articulation and neutral Latin American Spanish. She sounds like an advanced scientific intelligence guiding the listener through the complexity of human biology. No robotic distortion, no exaggerated acting, no commercial announcer style.",
+  "idioma": "Spanish", "semilla": 8, "dispositivo": "CPU fp32",
+  "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "revision_hf": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "sha256_pesos": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522"
+ },
+ "referencia_fija": {
+  "wav": "8BM_Voice_V1_referencia.wav", "sha256": "91c762f932d0fd1cb40a161bd3a259f88f14f19906712abdd9bf02e3c718b284",
+  "formato": "WAV PCM 16 bit, mono, 24000 Hz, 19,76 s, sin procesar (no normalizado)",
+  "texto": "8BM_Voice_V1_referencia.txt", "sha256_texto": "0ec8a3655cfcc452cdf4749f17aa0315a4f13f03beb21b84e27dfec6c5936107"
+ },
+ "motor_produccion": {
+  "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "revision_hf": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "sha256_pesos": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c",
+  "sha256_speech_tokenizer": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+  "paquete": "qwen-tts==0.1.1", "dependencias": {"transformers": "4.57.3", "torch": "2.15.0+cpu", "python": "3.13"},
+  "licencia_codigo": "Apache-2.0 (github.com/QwenLM/Qwen3-TTS LICENSE, verificado 2026-12-11)",
+  "licencia_pesos": "Apache-2.0 (ficha HF; el repo de pesos no incluye archivo LICENSE)",
+  "llamada": "create_voice_clone_prompt(ref_audio=referencia.wav, ref_text=referencia.txt) -> generate_voice_clone(text, language='Spanish', voice_clone_prompt=...)",
+  "segmentacion": "frase a frase", "semilla": "100 + n de frase (registrar siempre)",
+  "pausas": {"entre_frases_s": 0.38, "entre_parrafos_s": 0.85},
+  "velocidad": "natural (sin time-stretch)", "ritmo_medido": "≈119 palabras/min"
+ },
+ "postproceso": {"cadena": "ffmpeg loudnorm doble pasada I=-16 LUFS, TP=-1.5 dBFS, LRA=11, linear=true; remuestreo 48 kHz", "efectos": "ninguno (sin EQ, reverberación, chorus ni compresión adicional)"},
+ "controles_calidad": {"similitud_timbre_min": 0.93, "similitud_frase_alerta": 0.90, "f0_mediana_hz": [165, 215], "asr_referencia": "Whisper medium; concordancia textual por frase >= 0.97 (alarma, no árbitro)", "deteccion": "repeticiones, omisiones, bucles, segundos/palabra fuera de 0.30-0.75"},
+ "pruebas": {
+  "estabilidad": {"A_clon_estabilidad": 0.953, "A_clon_pron_cientifico": 0.973, "A_clon_pron_sintesis": 0.962, "A_clon_casting": 0.976},
+  "narracion_larga": {"archivo": "8BM_Voice_V1_narracion_referencia_2min.flac", "sha256_wav_original": "8d586ac7f3aa784b98e9084263e66cc6e385bc2dc1398ddd325abf5e9587e5b6", "sha256_flac": "67db42caa5400b670d3a59f0e8f2b7cdd4e45a48bc73014f6da89e902bbb14fd", "duracion_s": 151.45, "similitud_min_media": [0.909, 0.947], "concordancia_asr_min_media": [0.99, 0.999], "repeticiones_omisiones": "no detectadas"},
+  "pronunciacion": "docs/DICCIONARIO_FONETICO.md + prueba mesenterio (ASR medium 6/6). Aprobación fonética pendiente por término."
+ },
+ "politica": "No cambiar de voz ni de motor automáticamente. Si la generación falla: detener, registrar y consultar al director.",
+ "recuperacion": "voz/8BM_Voice_V1/RECUPERACION.md"
+}
