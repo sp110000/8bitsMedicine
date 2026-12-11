@@ -13,3 +13,10 @@ XI Continuidad (Colab detallado, `docs/CONTINUIDAD.md`, privacidad, desarrollo s
 XII Transferencia a Claude Code (dirección científica + artística + producción).
 
 El texto completo fue entregado en la conversación del 2026-12-10; incorpórelo íntegro aquí si se desea la copia literal.
+
+## Enmienda 2026-12-11 — Identidad animada 8BM (sustituye la marca de agua fija de §26)
+Cuatro elementos: **8BM** (símbolo audiovisual), **8bitsMedicine** (marca educativa), **8bitsMedicine Studios** (sello
+cinematográfico), **historiasclinicas.net** (marca tecnológica). Marca de agua dinámica, simultánea al contenido médico
+(no es una introducción): 0–3 s identidad completa (Studios + historiasclinicas.net + 8BM); 3–4 s el texto se contrae y
+se desvanece y el 8BM se desliza a la esquina; desde 4 s hasta el cierre sólo 8BM (≈11 % del ancho, sup. izq., 90 %).
+Cierre de 1,8 s sin cambios. Duración de los Shorts: la que exija el contenido, máximo 3 min.

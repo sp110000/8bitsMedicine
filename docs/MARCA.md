@@ -67,3 +67,24 @@ margin_x/margin_y/shadow/logo_plate`, y `end_card.enabled/duration (1,5–2)/log
 no se pueden cambiar desde MCP.
 
 Las producciones ya renderizadas no cambian: la marca sólo se aplica a las nuevas.
+
+
+## v1.1 — Marca de agua animada 8BM (por defecto desde 2026-12-11)
+
+`brand.json` → `"symbol": "logo_8bm.png"`, `watermark.mode: "animated"` (o `"static"` = marca v1.0 de las producciones anteriores).
+
+| Tramo | Qué se ve |
+|---|---|
+| 0–3 s (`hold`) | Identidad completa: «8bitsMedicine / S T U D I O S / [logo] historiasclinicas.net» · filete · **8BM** |
+| 3–4 s (`transition`) | 1.ª mitad: el texto se contrae (escala uniforme, sin deformar) y se desvanece hacia el símbolo; después el 8BM se desliza a la esquina (smootherstep) |
+| 4 s → cierre | Sólo **8BM**, `symbol_width` 0,11 del ancho (119 px en 1080), opacidad 90 %, sombra suave |
+
+- Composición determinista a 2× con reducción por área (movimiento subpíxel sin parpadeo); fuera de la transición la capa
+  es idéntica fotograma a fotograma (prueba `test_marca_animada_8bm`).
+- Caja de la identidad completa en 1080×1920: x 58, y 218, 437×103 px (40 % × 5,4 %); los rótulos de cine3d la evitan.
+- Símbolo: `studio/brand/assets/logo_8bm.png`, extraído del diseño 8BM entregado por Santiago Polo, MD (GIF 720×234):
+  sólo se separó del fondo y se fijaron los colores blanco y #FF6A13; no se redibujó. **Pendiente**: el archivo original
+  en alta resolución (PNG transparente o SVG) para máxima nitidez.
+- MCP: `set_brand` admite `watermark.mode`, `hold` (1–6 s), `transition` (0,5–2 s), `symbol_width` (0,08–0,14),
+  `lockup_text_width` (0,18–0,32); `preview_brand` admite `t_mark` (instante de la animación).
+- BioScene 2.5D y cine3d usan la misma `compose_args`: la marca se compone sobre el vídeo montado, nunca dentro del motor.

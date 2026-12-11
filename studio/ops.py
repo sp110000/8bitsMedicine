@@ -788,7 +788,7 @@ def set_brand(watermark=None, end_card=None, reset=False):
         raise OpError(str(e))
 
 
-def preview_brand(background=None, t_card=None, watermark=None, end_card=None):
+def preview_brand(background=None, t_card=None, watermark=None, end_card=None, t_mark=None):
     """PNG 1080×1920 de verificación: marca de agua sobre el fondo corporativo o sobre un PNG de output/ y,
     con t_card (0–2 s), el cierre en ese instante. watermark/end_card: ajustes a probar sin guardarlos."""
     from . import brand
@@ -803,8 +803,10 @@ def preview_brand(background=None, t_card=None, watermark=None, end_card=None):
             raise OpError("background: un PNG existente dentro de output/ (p. ej. el de preview_plan)")
         bg = bp
     out = OUTPUT / "api" / "marca"; out.mkdir(parents=True, exist_ok=True)
-    p = out / (f"cierre_t{float(t_card):.2f}.png" if t_card is not None else "marca_de_agua.png")
-    brand.preview(1080, 1920, bg, cfg, None if t_card is None else min(2.0, max(0.0, float(t_card)))).save(p)
+    tm = None if t_mark is None else min(10.0, max(0.0, float(t_mark)))
+    p = out / (f"cierre_t{float(t_card):.2f}.png" if t_card is not None else
+               (f"marca_t{tm:.2f}.png" if tm is not None else "marca_de_agua.png"))
+    brand.preview(1080, 1920, bg, cfg, None if t_card is None else min(2.0, max(0.0, float(t_card))), t_mark=tm).save(p)
     return {"png": _rel(p), "path": str(p), "watermark_box": brand.watermark_layout(1080, 1920, cfg)["box"]}
 
 
@@ -916,8 +918,9 @@ OPS = {
                   "próximas producciones de la sesión; reset=true restaura brand.json.",
                   {"watermark": "object", "end_card": "object", "reset": "boolean"}),
     "preview_brand": (preview_brand, "PNG 1080×1920 para verificar la marca de agua (sobre un PNG de output/, p. ej. de preview_plan) "
-                      "o el cierre en el instante t_card; admite ajustes de prueba sin guardarlos.",
-                      {"background": "string", "t_card": "number", "watermark": "object", "end_card": "object"}),
+                      "o el cierre en el instante t_card; t_mark = instante de la marca animada (0–3 s identidad completa, 3–4 s "
+                      "transición, después 8BM); admite ajustes de prueba sin guardarlos.",
+                      {"background": "string", "t_card": "number", "watermark": "object", "end_card": "object", "t_mark": "number"}),
     "get_render_profiles": (get_render_profiles, "Hardware detectado (GPU real o CPU) y perfiles de render disponibles; "
                             "indica el perfil que se usará con profile='auto'.", {}),
     "drive_acceptance": (drive_acceptance, "Prueba de aceptación real de Google Drive: fase 'escribir' y, tras reiniciar Colab, 'recuperar'.",

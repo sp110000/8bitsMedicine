@@ -1,7 +1,7 @@
 # Continuidad de 8bitsMedicine Studios (entre IAs)
 
 Actualizado: 2026-12-10 · Rama activa: `ccr-2fb3f87a-pvsg8a` (base `2f894a5`, V8.1.3)
-Prompt maestro vigente: [`docs/PROMPT_MAESTRO_V8.2.md`](PROMPT_MAESTRO_V8.2.md) (resumen; el texto íntegro lo conserva Santiago Polo, MD)
+Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resumen; el texto íntegro lo conserva Santiago Polo, MD)
 
 ## Estado
 - Serie oficial: **Embriología** (60 episodios, 13 unidades). Producción actual: **EP01 — Células germinales primordiales** (Modo G).
@@ -21,6 +21,10 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO_V8.2.md`](PROMPT_MAESTRO_V8.2.md) 
 
 ## Reglas de la serie
 - Duración: la que exija el contenido, máximo 3 min (Shorts). Entrega: MP4 original sin recomprimir por la conversación + Drive privado (conector autorizado por el usuario).
+
+## Identidad corporativa
+- v1.1 (2026-12-11): marca de agua animada 8BM por defecto (`docs/MARCA.md`). Previsualización de 5 s entregada para aprobación.
+- EP01: la marca se compone en ffmpeg sobre los PNG máster limpios → se puede rehacer con la marca nueva sin re-renderizar el 3D.
 
 ## Pendiente
 1. Auditar el MP4 de EP01; persistir en Drive (conector de Google Drive o Colab).

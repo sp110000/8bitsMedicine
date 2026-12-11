@@ -93,3 +93,20 @@ def test_plan_brand_override_is_validated():
         director.validate(p)
     p["brand"] = {"watermark": {"position": "top_right"}}
     assert director.validate(p)[0]["brand"]["watermark"]["position"] == "top_right"
+
+
+def test_marca_animada_8bm():
+    """v1.1: identidad completa 0–3 s → transición 3–4 s → sólo 8BM (≈11 % del ancho), estable fuera de la transición."""
+    import numpy as np
+    from studio import brand
+    c = brand.config(); W, H = 1080, 1920
+    assert c["watermark"]["mode"] == "animated"
+    L = brand.anim_layout(W, H, c)
+    assert abs(L["symbol_size"][0] / W - 0.11) < 0.005
+    a0, a1 = np.asarray(brand.watermark_at(W, H, 0.5, c)), np.asarray(brand.watermark_at(W, H, 2.5, c))
+    b0, b1 = np.asarray(brand.watermark_at(W, H, 4.2, c)), np.asarray(brand.watermark_at(W, H, 9.0, c))
+    assert (a0 == a1).all() and (b0 == b1).all()          # sin parpadeo antes y después de la transición
+    assert a0[..., 3].astype(bool).sum() > 1.8 * b0[..., 3].astype(bool).sum()  # el texto desaparece
+    assert a0[..., 3].max() <= int(255 * 0.9) + 1        # opacidad 90 %
+    st = brand.config({"watermark": {"mode": "static"}})  # producciones anteriores: marca v1.0 intacta
+    assert brand.reserved_rect(W, H, st) is not None

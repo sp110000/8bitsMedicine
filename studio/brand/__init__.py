@@ -28,6 +28,8 @@ EDITABLE = {  # lo que MCP/planes pueden cambiar, con sus límites (los textos d
     "watermark.enabled": bool, "watermark.position": POSITIONS, "watermark.width": (0.15, 0.45),
     "watermark.max_height": (0.03, 0.10), "watermark.opacity": (0.3, 1.0), "watermark.margin_x": (0.02, 0.2),
     "watermark.margin_y": (0.02, 0.3), "watermark.shadow": bool, "watermark.logo_plate": bool,
+    "watermark.mode": ("animated", "static"), "watermark.hold": (1.0, 6.0), "watermark.transition": (0.5, 2.0),
+    "watermark.symbol_width": (0.08, 0.14), "watermark.lockup_text_width": (0.18, 0.32),
     "end_card.enabled": bool, "end_card.duration": (1.5, 2.0), "end_card.logo_plate": bool,
 }
 
@@ -230,7 +232,10 @@ def reserved_rect(W, H, cfg=None):
     cfg = cfg or config()
     if not cfg["watermark"]["enabled"]:
         return None
-    x, y, w, h = watermark_layout(W, H, cfg)["box"]; m = int(W * 0.015)
+    if _animated(cfg):
+        x, y, w, h = anim_layout(W, H, cfg)["box"]; m = int(W * 0.015)
+    else:
+        x, y, w, h = watermark_layout(W, H, cfg)["box"]; m = int(W * 0.015)
     return [x - m, y - m, x + w + m, y + h + m]
 
 
@@ -297,7 +302,21 @@ def compose_args(W, H, fps, T, workdir, cfg=None, end_card=True, src="[0:v]", fi
     D = float(cfg["end_card"]["duration"])
     card = end_card and cfg["end_card"]["enabled"] and T > D + 0.5
     ts = T - D if card else T + 1
-    if cfg["watermark"]["enabled"]:
+    if cfg["watermark"]["enabled"] and _animated(cfg):
+        # marca animada: secuencia RGBA de 0 a hold+transition s (identidad completa → 8BM) y 8BM fijo hasta el cierre
+        ad = work / "marca_animada"; ad.mkdir(exist_ok=True)
+        for q in ad.glob("*.png"): q.unlink()
+        n = 0
+        for n, im in enumerate(watermark_anim_frames(W, H, fps, cfg)):
+            im.save(ad / f"{n:04d}.png", compress_level=1)
+        ta = (n + 1) / fps
+        p = work / "marca_8bm.png"; watermark_compact(W, H, cfg).save(p)
+        inputs += ["-framerate", str(fps), "-i", str(ad / "%04d.png")]
+        chain.append(f"[{k}:v]format=rgba[wa]"); chain.append(f"{cur}[wa]overlay=0:0:eof_action=pass:enable='lt(t,{min(ta, ts):.4f})'[ba]")
+        cur = "[ba]"; k += 1
+        inputs += ["-loop", "1", "-framerate", str(fps), "-i", str(p)]
+        chain.append(f"{cur}[{k}:v]overlay=0:0:shortest=1:enable='between(t,{ta:.4f},{ts:.4f})'[bw]"); cur = "[bw]"; k += 1
+    elif cfg["watermark"]["enabled"]:
         p = work / "marca_de_agua.png"; watermark(W, H, cfg).save(p)
         inputs += ["-loop", "1", "-framerate", str(fps), "-i", str(p)]
         chain.append(f"{cur}[{k}:v]overlay=0:0:shortest=1:enable='lt(t,{ts:.4f})'[bw]"); cur = "[bw]"; k += 1
@@ -339,7 +358,7 @@ def apply(mp4, cfg=None, crf=16, log=print):
     return rep
 
 
-def preview(W=1080, H=1920, background=None, cfg=None, t_card=None):
+def preview(W=1080, H=1920, background=None, cfg=None, t_card=None, t_mark=None):
     """PNG de verificación: fotograma con la marca de agua (sobre `background` o el fondo corporativo) y,
     si t_card se indica, el cierre en ese instante."""
     cfg = cfg or config()
@@ -348,4 +367,98 @@ def preview(W=1080, H=1920, background=None, cfg=None, t_card=None):
     if t_card is not None:
         fps = 30; frames = list(end_card_frames(W, H, fps, cfg)); i = min(len(frames) - 1, int(t_card * fps))
         return Image.alpha_composite(base, frames[i]).convert("RGB")
-    return Image.alpha_composite(base, watermark(W, H, cfg)).convert("RGB") if cfg["watermark"]["enabled"] else base.convert("RGB")
+    if not cfg["watermark"]["enabled"]:
+        return base.convert("RGB")
+    if _animated(cfg):
+        return Image.alpha_composite(base, watermark_at(W, H, 0.0 if t_mark is None else t_mark, cfg)).convert("RGB")
+    return Image.alpha_composite(base, watermark(W, H, cfg)).convert("RGB")
+
+
+# ------------------------------------------------------------------ marca de agua animada (v1.1: 8BM)
+def _animated(cfg):
+    return cfg["watermark"].get("mode", "static") == "animated" and (ASSETS / cfg.get("symbol", "")).is_file()
+
+
+@functools.lru_cache(maxsize=4)
+def _symbol():
+    return Image.open(ASSETS / DEFAULTS["symbol"]).convert("RGBA")
+
+
+def _ease(u):
+    u = min(1.0, max(0.0, u)); return u * u * u * (u * (6 * u - 15) + 10)  # smootherstep: sin tirones al empezar/acabar
+
+
+def anim_layout(W, H, cfg=None):
+    """Geometría de la identidad completa (texto | filete | 8BM) y del 8BM compacto, a resolución final."""
+    cfg = cfg or config(); wm = cfg["watermark"]; sym = _symbol()
+    sw = W * wm["symbol_width"]; sh = sw * sym.height / sym.width
+    tcfg = copy.deepcopy(cfg); tcfg["watermark"]["width"] = wm["lockup_text_width"]; tcfg["watermark"]["max_height"] = min(wm["max_height"], sh / H)
+    T = watermark_layout(W, H, tcfg)
+    mx, my = W * wm["margin_x"], H * wm["margin_y"]
+    gap = W * 0.022
+    tw, th = T["box"][2], T["box"][3]
+    total = tw + gap + sw
+    left = wm["position"].endswith("left"); top = wm["position"].startswith("top")
+    x0 = mx - T["pad"] if left else W - mx - total
+    y0 = my if top else H - my - sh
+    text_xy = (x0, y0 + (sh - th) / 2)
+    sym_full = (x0 + tw + gap, y0); sym_compact = (mx if left else W - mx - sw, y0)
+    box = [int(x0), int(y0 - 2), int(total + 2), int(max(sh, th) + 4)]
+    return {"symbol_size": (sw, sh), "text_cfg": tcfg, "text_box": T["box"], "text_xy": text_xy, "divider_x": x0 + tw + gap / 2,
+            "sym_full": sym_full, "sym_compact": sym_compact, "box": box, "left": left}
+
+
+def watermark_at(W, H, t, cfg=None, ss=2):
+    """Capa RGBA W×H de la marca en el instante t: 0–hold identidad completa; hold→hold+transición el texto se
+    contrae y se desvanece hacia el símbolo y el 8BM se desliza a su posición compacta; después sólo 8BM.
+    Se compone a ss× y se reduce con filtro de área: movimiento subpíxel sin parpadeo; tipografía sin deformar
+    (sólo escalado uniforme)."""
+    cfg = cfg or config(); wm = cfg["watermark"]; L = anim_layout(W, H, cfg)
+    tr = wm["transition"]; ut = _ease((t - wm["hold"]) / (tr * 0.5))  # 1.ª mitad: el texto se contrae y se desvanece
+    u = _ease((t - wm["hold"] - tr * 0.3) / (tr * 0.7))                 # después: el 8BM se desliza a la esquina
+    canvas = Image.new("RGBA", (W * ss, H * ss), (0, 0, 0, 0))
+    a_text = 1.0 - ut
+    if a_text > 0.002:
+        tile = _text_tile(W, H, json.dumps(L["text_cfg"], sort_keys=True))
+        sc = 1.0 - 0.3 * ut  # contracción uniforme anclada al lado del símbolo
+        tw, th = tile.size; nw, nh = max(1, int(round(tw * sc * ss))), max(1, int(round(th * sc * ss)))
+        im = tile.resize((nw, nh), Image.LANCZOS)
+        ax = (L["text_xy"][0] + L["text_box"][2]) if L["left"] else L["text_xy"][0]
+        x = ax * ss - nw if L["left"] else ax * ss
+        y = (L["text_xy"][1] + th * (1 - sc) / 2) * ss
+        arr = np.asarray(im).copy(); arr[..., 3] = (arr[..., 3] * a_text).astype(np.uint8)
+        canvas.alpha_composite(Image.fromarray(arr), (int(round(x)), int(round(y))))
+        dv = int(round((L["divider_x"] + (L["sym_compact"][0] - L["sym_full"][0]) * u) * ss))
+        d = ImageDraw.Draw(canvas); sw, sh = L["symbol_size"]
+        d.line([(dv, int((L["sym_full"][1] + sh * 0.18) * ss)), (dv, int((L["sym_full"][1] + sh * 0.82) * ss))],
+               fill=(255, 255, 255, int(150 * a_text)), width=max(1, ss))
+    sw, sh = L["symbol_size"]
+    sx = L["sym_full"][0] + (L["sym_compact"][0] - L["sym_full"][0]) * u; sy = L["sym_full"][1]
+    s_img = _symbol().resize((int(round(sw * ss)), int(round(sh * ss))), Image.LANCZOS)
+    if wm.get("shadow", True):
+        a = s_img.getchannel("A").filter(ImageFilter.GaussianBlur(max(1.5, sw * ss * 0.03)))
+        shd = Image.new("RGBA", s_img.size, _rgb(cfg["colors"]["shadow"]) + (0,)); shd.putalpha(a.point(lambda v: int(v * 0.5)))
+        canvas.alpha_composite(shd, (int(round(sx * ss)), int(round(sy * ss))))
+    canvas.alpha_composite(s_img, (int(round(sx * ss)), int(round(sy * ss))))
+    out = canvas.resize((W, H), Image.BOX)
+    arr = np.asarray(out).copy(); arr[..., 3] = (arr[..., 3].astype(np.float32) * wm["opacity"]).astype(np.uint8)
+    return Image.fromarray(arr)
+
+
+@functools.lru_cache(maxsize=4)
+def _text_tile(W, H, tcfg_json):
+    """Bloque «8bitsMedicine / STUDIOS / [logo] historiasclinicas.net» recortado (la marca v1.0, sin opacidad)."""
+    tcfg = json.loads(tcfg_json); tcfg["watermark"]["opacity"] = 1.0
+    full = watermark(W, H, tcfg); x, y, w, h = watermark_layout(W, H, tcfg)["box"]
+    return full.crop((x, y, x + w, y + h))
+
+
+def watermark_anim_frames(W, H, fps, cfg=None):
+    cfg = cfg or config(); wm = cfg["watermark"]; n = int(round((wm["hold"] + wm["transition"]) * fps))
+    for i in range(n):
+        yield watermark_at(W, H, i / fps, cfg)
+
+
+def watermark_compact(W, H, cfg=None):
+    cfg = cfg or config(); wm = cfg["watermark"]
+    return watermark_at(W, H, wm["hold"] + wm["transition"] + 1.0, cfg)
