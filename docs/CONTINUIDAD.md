@@ -103,3 +103,10 @@ Maestro `docs/capitulo01/guiones_v2/CAP01_GUION_DOCUMENTAL_MAESTRO_V2.md` (4545 
 - Total V4.1: 4601 palabras, ≈43:18 estimados.
 - Planificación artística, en `capitulo01/direccion_artistica/`: Biblia visual, inventario de modelos maestros, storyboard del EP00, viabilidad técnica, dirección sonora y matriz de continuidad visual. **No aprobada.**
 - No hay render, ni narraciones definitivas, ni modelos nuevos, ni cambios de motor, ni capítulo 02.
+
+## 2026-12-11 · V4.1.1 y Fase A
+- **Guion vigente candidato:** V4.1.1 (`docs/capitulo01/guiones_v4_1_1/`). Las versiones previas no se modifican.
+- **Embrión maestro:** CS16, 10 mm de longitud máxima. Ya no es CS15-16.
+- **Latido:** contracción a ≈150 lpm en tiempo real. No es luz.
+- **CGP:** durazno exclusivo (aprobado conceptualmente); C-1 representa un linaje.
+- **Código:** rama `ccr-2fb3f87a-pvsg8a-fase-a`; `studio/evidence.py` es transversal.

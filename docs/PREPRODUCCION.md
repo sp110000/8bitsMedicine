@@ -41,3 +41,25 @@ Estado: **V4 entregada como candidata a aprobación definitiva**, en `docs/capit
 
 ## Fase · Dirección artística y cinematográfica del Capítulo 01 (iniciada 2026-12-11)
 Estado: **planificación entregada para revisión; no aprobada**. Requisito previo cumplido: V4.1 entregada. Pendiente de la escucha del director: la muestra de pronunciación V4.
+
+## 2026-12-11 · Dictamen V4.1 y autorización limitada de desarrollo (Fase A)
+
+**Aprobado conceptualmente por el director:**
+- identidad «Un atlas que respira»;
+- estructura de 16 episodios;
+- paleta;
+- inventario;
+- continuidad narrativa.
+
+**Pendiente de validación:** modelos anatómicos, storyboard y dirección sonora.
+
+**Entregado (documentos):**
+- guion V4.1.1 (cierre científico IHC: Nonaka 2009 y Fichtner 2025/2026; consistencia de EP09/EP10/EP14);
+- duraciones con la cortinilla incluida, más la nota de fps;
+- Biblia v1.1;
+- storyboard EP00 v1.1;
+- ficha CS16;
+- dirección sonora v1.1 con las alternativas A/B/C;
+- plan técnico de la Fase A.
+
+**En curso:** Fase A en la rama aislada `ccr-2fb3f87a-pvsg8a-fase-a`, sin fusión.
