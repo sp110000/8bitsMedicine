@@ -38,3 +38,6 @@ Estado: **entregada, pendiente de aprobación del director médico y científico
 
 ## Fase · Revisión científica focalizada del Capítulo 01 → V4 (2026-12-11)
 Estado: **V4 entregada como candidata a aprobación definitiva**, en `docs/capitulo01/guiones_v4/`. Siguiente fase tras la aprobación: dirección artística, diseño anatómico, storyboard y planificación cinematográfica.
+
+## Fase · Dirección artística y cinematográfica del Capítulo 01 (iniciada 2026-12-11)
+Estado: **planificación entregada para revisión; no aprobada**. Requisito previo cumplido: V4.1 entregada. Pendiente de la escucha del director: la muestra de pronunciación V4.

@@ -97,3 +97,9 @@ Maestro `docs/capitulo01/guiones_v2/CAP01_GUION_DOCUMENTAL_MAESTRO_V2.md` (4545 
 - Total: 4595 palabras, ≈43:12 con pausas y cierre.
 - Muestra de pronunciación con 8BM Voice V1 en `output/pron_v4/` y en Drive.
 - No hay render, ni integración del motor vocal, ni cambios en Studio, ni capítulo 02.
+
+## 2026-12-11 · Dictamen V4 → revisión menor V4.1 e inicio de la planificación artística
+- El director aprueba la estructura académica, narrativa, curricular y documental (16 episodios). La aprobación científica definitiva queda condicionada a la V4.1, entregada en `capitulo01/guiones_v4_1/`.
+- Total V4.1: 4601 palabras, ≈43:18 estimados.
+- Planificación artística, en `capitulo01/direccion_artistica/`: Biblia visual, inventario de modelos maestros, storyboard del EP00, viabilidad técnica, dirección sonora y matriz de continuidad visual. **No aprobada.**
+- No hay render, ni narraciones definitivas, ni modelos nuevos, ni cambios de motor, ni capítulo 02.
