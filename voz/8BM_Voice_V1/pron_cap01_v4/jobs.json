@@ -1,0 +1,102 @@
+{
+ "jobs": [
+  {
+   "text": "Síndrome de Prader Vili.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 100,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/01_prader_willi.wav"
+  },
+  {
+   "text": "Síndrome de Ánguelman.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 101,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/02_angelman.wav"
+  },
+  {
+   "text": "Síndrome de Békuiz Vídeman.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 102,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/03_beckwith.wav"
+  },
+  {
+   "text": "La laminina y la tenascina.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 103,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/04_tenascina.wav"
+  },
+  {
+   "text": "Ce equis ce ele doce, y su receptor, ce equis ce erre cuatro.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 104,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/05_cxcl12.wav"
+  },
+  {
+   "text": "La enzima ci-ip veintiséis be uno.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 105,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/06_cyp26b1.wav"
+  },
+  {
+   "text": "El factor te efe a pe dos ce.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 106,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/07_tfap2c.wav"
+  },
+  {
+   "text": "El mesenterio dorsal.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 107,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/08_mesenterio.wav"
+  },
+  {
+   "text": "El teratoma sacrococcígeo.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 108,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/09_sacrococcigeo.wav"
+  },
+  {
+   "text": "Neoplasia de células germinales in situ, o ge ce ene i ese.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 109,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/10_gcnis.wav"
+  },
+  {
+   "text": "I ge efe dos erre, y pe e ge diez.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 110,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/11_igf2r_peg10.wav"
+  },
+  {
+   "text": "Pe erre de eme uno, también llamado blimp uno.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 111,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/12_blimp1.wav"
+  },
+  {
+   "text": "El epiblasto y la gastrulación.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 112,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/13_epiblasto.wav"
+  },
+  {
+   "text": "El saco vitelino y el alantoides.",
+   "ref": "voz/8BM_Voice_V1/oficial/8BM_Voice_V1_referencia.wav",
+   "ref_text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "seed": 113,
+   "out": "/home/user/8bitsMedicine/output/pron_v4/14_alantoides.wav"
+  }
+ ]
+}

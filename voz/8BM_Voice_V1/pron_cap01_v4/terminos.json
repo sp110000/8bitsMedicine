@@ -1,0 +1,86 @@
+[
+ {
+  "id": "01_prader_willi",
+  "capa1": "Síndrome de Prader-Willi.",
+  "capa2": "Síndrome de Prader Vili.",
+  "semilla": 100
+ },
+ {
+  "id": "02_angelman",
+  "capa1": "Síndrome de Angelman.",
+  "capa2": "Síndrome de Ánguelman.",
+  "semilla": 101
+ },
+ {
+  "id": "03_beckwith",
+  "capa1": "Síndrome de Beckwith-Wiedemann.",
+  "capa2": "Síndrome de Békuiz Vídeman.",
+  "semilla": 102
+ },
+ {
+  "id": "04_tenascina",
+  "capa1": "La laminina y la tenascina.",
+  "capa2": "La laminina y la tenascina.",
+  "semilla": 103
+ },
+ {
+  "id": "05_cxcl12",
+  "capa1": "CXCL12 y su receptor CXCR4.",
+  "capa2": "Ce equis ce ele doce, y su receptor, ce equis ce erre cuatro.",
+  "semilla": 104
+ },
+ {
+  "id": "06_cyp26b1",
+  "capa1": "La enzima CYP26B1.",
+  "capa2": "La enzima ci-ip veintiséis be uno.",
+  "semilla": 105
+ },
+ {
+  "id": "07_tfap2c",
+  "capa1": "El factor TFAP2C.",
+  "capa2": "El factor te efe a pe dos ce.",
+  "semilla": 106
+ },
+ {
+  "id": "08_mesenterio",
+  "capa1": "El mesenterio dorsal.",
+  "capa2": "El mesenterio dorsal.",
+  "semilla": 107
+ },
+ {
+  "id": "09_sacrococcigeo",
+  "capa1": "El teratoma sacrococcígeo.",
+  "capa2": "El teratoma sacrococcígeo.",
+  "semilla": 108
+ },
+ {
+  "id": "10_gcnis",
+  "capa1": "Neoplasia de células germinales in situ, o GCNIS.",
+  "capa2": "Neoplasia de células germinales in situ, o ge ce ene i ese.",
+  "semilla": 109
+ },
+ {
+  "id": "11_igf2r_peg10",
+  "capa1": "IGF2R y PEG10.",
+  "capa2": "I ge efe dos erre, y pe e ge diez.",
+  "semilla": 110
+ },
+ {
+  "id": "12_blimp1",
+  "capa1": "PRDM1, también llamado BLIMP1.",
+  "capa2": "Pe erre de eme uno, también llamado blimp uno.",
+  "semilla": 111
+ },
+ {
+  "id": "13_epiblasto",
+  "capa1": "El epiblasto y la gastrulación.",
+  "capa2": "El epiblasto y la gastrulación.",
+  "semilla": 112
+ },
+ {
+  "id": "14_alantoides",
+  "capa1": "El saco vitelino y el alantoides.",
+  "capa2": "El saco vitelino y el alantoides.",
+  "semilla": 113
+ }
+]
