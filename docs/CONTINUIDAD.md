@@ -45,3 +45,9 @@ Prompt maestro vigente: [`docs/PROMPT_MAESTRO.md`](PROMPT_MAESTRO_V8.2.md) (resu
 ## Pendiente
 1. Auditar el MP4 de EP01; persistir en Drive (conector de Google Drive o Colab).
 2. Aprobación médica de Santiago Polo, MD. Luego EP02 — Teoría de los cromosomas y la herencia.
+
+## 2026-12-11 · Revisión académica del Capítulo 01
+- Nuevo modelo: capítulo = tema; microclases ≤3 min. Propuesta en `docs/capitulo01/PROPUESTA_CAPITULO01.md` (MC00 mapa + MC01-MC08).
+- Fuentes leídas: Mamsen 2012 y Roelen 2022 (completo); Tang, Irie, Kobayashi, De Felici, Zhang (parcial). Libros: no accesibles, fragmentos solicitados.
+- Voces de muestra en output/voces_femeninas (A original ia_femenina, B dora es-419, C Piper es_MX-claude). Pendiente de elección.
+- ESPERANDO APROBACIÓN: sin render, sin EP02, sin cambios de motor.
