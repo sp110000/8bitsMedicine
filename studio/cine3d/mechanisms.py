@@ -196,6 +196,19 @@ def c1_migracion(p, t, groups):
     return out
 
 
+def instancias_fijas(p, t, groups):
+    """EP00 · marcadores estáticos en posiciones dadas (p. ej. CGP en las crestas gonadales de un corte).
+    `items` [[x,y,z], ...], `r` (tamaño AMPLIADO por convención de lectura), `t_on` segundos de aparición por item
+    (crecen en 0,6 s). Sin movimiento: no representa dinámica."""
+    g = p.get("grupo", "pgc"); r = float(p.get("r", 0.4)); ton = p.get("t_on", [])
+    items = []
+    for i, c in enumerate(p.get("items", [])):
+        k = _smooth((t - (float(ton[i]) if i < len(ton) else 0.0)) / 0.6)
+        if k > 0.02:
+            items.append({"pos": [float(x) for x in c[:3]], "r": r * k, "dir": [0.0, 1.0, 0.0], "phase": float(i)})
+    return {g: items} if g in groups else {}
+
+
 def ninguno(p, t, groups):
     return {}
 
@@ -241,5 +254,10 @@ MECHANISMS = {
                          evidence=_ev("4", "embrionario", "humano", "morfología en tejido fijado; dinámica reconstruida",
                                       ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
                                       "no existe registro dinámico de la migración de CGP humanas; el ciclo y el tipo de protrusión son convenciones")),
+    "instancias_fijas": dict(fn=instancias_fijas, groups=["pgc"], scale="cualquiera",
+                             description="marcadores estáticos en posiciones dadas (tamaño ampliado por convención)",
+                             evidence=_ev("4", "embrionario", "humano", "localización en tejido fijado",
+                                          ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
+                                          "localización en crestas gonadales observada; número, tamaño y posición exacta son convención")),
     "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas", evidence=None),
 }

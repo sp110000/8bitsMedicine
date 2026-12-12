@@ -329,7 +329,14 @@ class Gen:
             sy = _f(prm["systole"])
             # fase del ciclo; sístole rápida (subida en el 30 % de la sístole) y relajación; s(t) ≤ 1
             self.lines.append(f"  float {ph}=fract(uTime*{_f(f)}-{_f(prm['offset'])});")
-            self.lines.append(f"  float {sv}=1.0-{_f(prm['amp'])}*smoothstep(0.0,{sy}*0.3,{ph})*(1.0-smoothstep({sy}*0.3,{sy}*1.6,{ph}));")
+            if "rise" in node:  # EP00: subida de duración explícita (fracción del ciclo) → sin salto de un fotograma a 24 fps
+                rs = float(node["rise"])
+                if not (0.02 <= rs <= 0.5):
+                    raise SceneError("beat.rise fuera de rango [0.02, 0.5]")
+                rel = max(prm["systole"] * 1.6, rs + 0.25)
+                self.lines.append(f"  float {sv}=1.0-{_f(prm['amp'])}*smoothstep(0.0,{_f(rs)},{ph})*(1.0-smoothstep({_f(rs)},{_f(rel)},{ph}));")
+            else:
+                self.lines.append(f"  float {sv}=1.0-{_f(prm['amp'])}*smoothstep(0.0,{sy}*0.3,{ph})*(1.0-smoothstep({sy}*0.3,{sy}*1.6,{ph}));")
             c = _v3(node.get("c", [0, 0, 0]))
             self.lines.append(f"  vec3 {q}={c}+({p}-{c})/{sv};")
             v = self.emit(kids[0], mat, q)

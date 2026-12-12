@@ -38,6 +38,38 @@ VOICES = {
     "m_patriarca": {"engine": "kokoro", "voice": "im_nicola+im_nicola+em_santa", "lang": "es", "speed": 0.80, "fx": "patriarca", "pause": 0.8, "label": "Masculina patriarca: anciana, grave y ronca", "license": "Apache-2.0"},
     "edge:es-CO-GonzaloNeural": {"engine": "edge", "voice": "es-CO-GonzaloNeural", "label": "Gonzalo · Edge · colombiano (online, no comercial)", "license": "propietaria"},
 }
+# Voz oficial A (selección del director, 2026-12-11): Qwen3-TTS 1.7B Base clonando la referencia fija
+# (voz/8BM_Voice_V1/oficial). El modelo vive en un entorno aislado: las frases se generan con
+# scripts/voz_a_generar.py y Studio las lee de la caché. Sin caché → error (nunca se sustituye por otra voz).
+VOICES["voz_a"] = {"engine": "qwen_a", "voice": "8BM_Voice_V1", "pause": 0.38, "raw": True,
+                   "label": "Voz oficial A · Qwen3-TTS 1.7B (clon de la referencia fija)", "license": "Apache-2.0"}
+VOZ_A_REEMPLAZOS = {"ADN": "a de ene"}  # capa 2 (texto para síntesis); diccionario fonético, entradas del guion de 2 min
+
+
+def voz_a_clave(frase: str) -> str:
+    import hashlib
+    return hashlib.sha256(("voz_a|fd4b2543|" + frase).encode("utf-8")).hexdigest()[:20]
+
+
+def voz_a_sintesis(frase: str) -> str:
+    import re
+    for k in sorted(VOZ_A_REEMPLAZOS, key=len, reverse=True):
+        frase = re.sub(r"(?<![\w])" + re.escape(k) + r"(?![\w])", VOZ_A_REEMPLAZOS[k], frase)
+    return frase
+
+
+def _synth_qwen_a(text, voice, speed, spec=None):
+    import soundfile as sf
+    from .config import OUTPUT
+    f = OUTPUT / "voz_a" / "cache" / f"{voz_a_clave(text)}.wav"
+    if not f.exists():
+        raise RuntimeError(f"voz A: frase sin generar en la caché ({text[:60]}…). Ejecute scripts/ep00_voz.py; "
+                           "no se sustituye por otra voz.")
+    if abs(speed - 1.0) > 1e-6:
+        raise RuntimeError("voz A: velocidad natural obligatoria (sin time-stretch)")
+    a, sr = sf.read(f, dtype="float32")
+    return _resample(a, sr)
+
 # Predeterminada masculina natural (coincide con la documentación). Cambiar sólo con aprobación del responsable.
 DEFAULT_VOICE = "kokoro:em_alex"
 
@@ -116,7 +148,7 @@ def apply_fx(audio, name):
     return np.pad(out, (0, max(0, len(audio) - len(out))))[:len(audio)]
 
 _CACHE: dict = {}
-_ENGINES = {"kokoro": _synth_kokoro, "piper": _synth_piper, "edge": _synth_edge}
+_ENGINES = {"kokoro": _synth_kokoro, "piper": _synth_piper, "edge": _synth_edge, "qwen_a": _synth_qwen_a}
 
 def _trim_silence(a, thr=0.01, pad=0.04):
     idx = np.where(np.abs(a) > thr)[0]
@@ -137,7 +169,7 @@ def synthesize(text: str, voice: str = DEFAULT_VOICE, speed: float = 1.0, senten
         key = (s, voice, round(speed, 3))
         if key not in _CACHE:
             if len(_CACHE) > 512: _CACHE.clear()
-            _CACHE[key] = _trim_silence(fn(normalize(s), spec["voice"], speed, spec))
+            _CACHE[key] = _trim_silence(fn(s if spec.get("raw") else normalize(s), spec["voice"], speed, spec))
         return _CACHE[key]
     gap = np.zeros(int(sentence_pause * SAMPLE_RATE), np.float32)
     for s in split_sentences(text):

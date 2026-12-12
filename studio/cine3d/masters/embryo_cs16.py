@@ -33,6 +33,8 @@ SOURCES = ("Hill MA, Embryology (UNSW): Carnegie Stage 16 y 17; Langman 15.ª ed
            "docs/studio/fase_a1/REFERENCIAS_CS16_VERIFICADAS.md")
 PARAMS = {"size": "escala (1.0)", "heartbeat": "latido on/off", "bpm": "lpm (150)", "time_scale": "1 = tiempo real",
           "beat_amp": "contracción lineal máx. de las cavidades (0,12; aproximación pedagógica)",
+          "beat_rise": "subida de la sístole en fracción del ciclo (EP00: 0,32 ≈ 3 fotogramas a 24 fps; convención 4)",
+          "prominence_beat": "pulsación de la prominencia cardíaca externa, pared intacta (EP00: 0,035; convención 4)",
           "heart_window": "pared de la prominencia cardíaca translúcida (ventana anatómica)",
           "greatest_length_mm": "longitud máxima (10)",
           "surface_only": "Fase A.4: sólo superficie externa, material único (evaluación)",
@@ -86,6 +88,8 @@ def build(p):
     s = float(p.get("size", 1.0)); R = 12.0 * s
     beat = bool(p.get("heartbeat", True)); bpm = float(p.get("bpm", 150.0)); ts = float(p.get("time_scale", 1.0))
     amp = float(p.get("beat_amp", 0.12)); window = bool(p.get("heart_window", False))
+    rise = p.get("beat_rise"); rise = float(rise) if rise else None      # EP00: subida de la sístole (fracción del ciclo)
+    prom_beat = float(p.get("prominence_beat", 0.0))                    # EP00: pulsación de la prominencia externa
     S = lambda v: [x * s for x in v]  # noqa: E731
     # Fase A.5 · v1.2 candidata (opt-in, version="1.2"): corrección mínima de proporciones guiada por la referencia
     # morfológica NIH 3D (ver V12 y docs/studio/fase_a5). Con version="1.1" (defecto) todo es idéntico a v1.1.
@@ -153,6 +157,9 @@ def build(p):
     prom_r = S([6.6, 6.0, 6.4])                                      # prominencia cardíaca (pared corporal)
     liver_c = S([3.0, -7.0, 0]); liver_r = S([6.0, 5.0, 5.8])        # prominencia hepática
     prom = _ell(hcen, prom_r, 25, "body_wall" if window else None)
+    if beat and not window and prom_beat > 0:  # EP00: la prominencia EXTERNA acompaña al latido (pared intacta; convención 4)
+        prom = {"op": "beat", "c": hcen.tolist(), "bpm": bpm, "amp": prom_beat, "offset": 0.12, "time_scale": ts,
+                **({"rise": rise} if rise else {}), "children": [prom]}
     if cfg["outflow_cover"] > 0:  # v1.2: pared corporal sobre el tracto de salida (ver V12_POST)
         oc = cfg["outflow_cover"] * s
         cover = _ell(hcen + S([-2.4, 2.8, 0.4]), [1.9 * s + oc, 2.8 * s + oc, 1.9 * s + oc], 20)
@@ -215,7 +222,7 @@ def build(p):
     for name, c, r, off in ch:
         e = _ell(c, r, 20, "myocardium")
         chambers.append({"op": "beat", "c": c.tolist(), "bpm": bpm, "amp": amp, "offset": off, "time_scale": ts,
-                         "children": [e]} if beat else e)
+                         **({"rise": rise} if rise else {}), "children": [e]} if beat else e)
     heart = {"op": "smooth", "k": 0.8 * s, "children": chambers, "mat": "myocardium"}
     # ------------------------------------------------------------------ interior para cortes (topografía del tronco)
     def along(off, rr, z=0.0, th0=96, th1=-100, n=9):

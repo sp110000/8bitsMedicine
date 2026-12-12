@@ -182,6 +182,9 @@ def validate(plan):
                 missing.append({"plano": s.get("id", i), "falta": f"rótulo '{lb.get('text')}': ancla '{an}' no existe"})
         if "narration" in s:
             _txt(s["narration"], LIMITS["narration"], f"{w}.narration")
+        for k in ("title", "placeholder"):  # EP00: título académico / tarjeta de previsualización (recurso pendiente)
+            if k in s:
+                _txt(s[k], 200, f"{w}.{k}")
         for k in ("caption", "scale_bar", "time_note", "intent"):
             if k in s:
                 _txt(s[k], 400 if k == "intent" else LIMITS["caption"], f"{w}.{k}")
@@ -404,11 +407,12 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
             d.text(((W - tw) / 2, y + i * lh), ln, font=fsub, fill=(250, 244, 230), stroke_width=max(2, W // 360),
                    stroke_fill=(8, 6, 18))
     if alpha <= 0.02: return np.asarray(im)
-    fl, fs = font("bold", 26), font("reg", 22)
+    movil = shot.get("label_style") == "movil"  # EP00: tipografía proporcional al ancho, legible en móvil (opt-in)
+    fl, fs = (font("bold", int(W * 0.036)), font("reg", int(W * 0.03))) if movil else (font("bold", 26), font("reg", 22))
     ink, shade, accent = (244, 236, 222), (8, 6, 18), (255, 214, 120)
     boxes = [tuple(reserved)] if reserved else []  # marca de agua: los rótulos se apartan de ella
-    if shot.get("label_style") == "v2":  # Fase A.1: rótulos legibles en móvil, sin colisiones (opcional por plano)
-        fl2 = font("bold", max(22, int(W * 0.034))); lh = int(fl2.size * 1.5)
+    if shot.get("label_style") in ("v2", "movil"):  # Fase A.1: rótulos legibles en móvil, sin colisiones (opcional por plano)
+        fl2 = font("bold", int(W * 0.042)) if movil else font("bold", max(22, int(W * 0.034))); lh = int(fl2.size * 1.5)
         vis = [(t, (p[0] * k, p[1] * k)) for (t, p, t0, t1) in labels_px if p is not None and t0 <= u <= t1
                and 0 <= p[0] * k < W and 0 <= p[1] * k < H]
         for txt, (x, y), b, end in layout_labels(vis, W, H, fl2.getlength, lh, boxes):
@@ -438,9 +442,9 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
     y0 = H - 150
     if shot.get("caption"):
         from studio.engine.render import wrap
-        lines = wrap(shot["caption"], fl, W - 80)[:3]
+        lines = wrap(shot["caption"], fl, W - 80)[:3]; cl = int(fl.size * 1.38) if movil else 36
         for i, ln in enumerate(lines):
-            d.text((40 + 2, 96 + i * 36 + 2), ln, font=fl, fill=shade); d.text((40, 96 + i * 36), ln, font=fl, fill=ink)
+            d.text((40 + 2, 96 + i * cl + 2), ln, font=fl, fill=shade); d.text((40, 96 + i * cl), ln, font=fl, fill=ink)
     if shot.get("scale_bar"):
         d.rectangle([40, y0, 200, y0 + 10], fill=ink, outline=shade, width=2)
         d.text((40, y0 + 18), shot["scale_bar"], font=fs, fill=ink)
@@ -453,8 +457,30 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
         mm = shot["scale_bar_mm"]; d.text((40, yb + 10), f"{mm:g} mm".replace(".", ","), font=fs, fill=ink)
     if shot.get("evidence"):  # Fase A: distintivo del registro de evidencia
         from studio.evidence import badge
-        fe = font("reg", 20); txt = badge(shot["evidence"]); tw = fe.getlength(txt)
+        fe = font("reg", int(W * 0.026) if movil else 20); txt = badge(shot["evidence"]); tw = fe.getlength(txt)
+        if movil: y0 -= int(W * 0.012)
         d.text((W - 40 - tw + 1, y0 - 34 + 1), txt, font=fe, fill=shade); d.text((W - 40 - tw, y0 - 34), txt, font=fe, fill=(200, 210, 236))
+    return np.asarray(im)
+
+
+CARD_BG = (16, 20, 44)
+
+
+def card_text(img, shot, ts):
+    """EP00 · texto centrado a resolución final: `placeholder` (aviso de previsualización, fijo) o `title`
+    (título académico: aparece y desaparece con fundido de 0,6 s). Es apertura NARRATIVA, no identidad corporativa."""
+    from studio.engine.render import font, wrap
+    im = Image.fromarray(img); d = ImageDraw.Draw(im); d.fontmode = "1"; W, H = im.size
+    if shot.get("placeholder"):
+        f = font("bold", int(W * 0.04)); lines = wrap(shot["placeholder"], f, int(W * 0.8))[:6]; lh = int(f.size * 1.4)
+        y = H // 2 - len(lines) * lh // 2; col = (190, 200, 228)
+        d.rectangle([W * 0.06, y - lh, W * 0.94, y + len(lines) * lh + lh // 2], outline=(120, 130, 170), width=max(2, W // 400))
+    else:
+        f = font("bold", int(W * 0.06)); lines = wrap(shot["title"], f, int(W * 0.84))[:4]; lh = int(f.size * 1.3)
+        a = min(1.0, ts / 0.6, max(0.0, (shot["dur"] - ts) / 0.6)); y = int(H * 0.42) - len(lines) * lh // 2
+        col = tuple(int(c * a) for c in (244, 236, 222))
+    for i, ln in enumerate(lines):
+        tw = f.getlength(ln); d.text(((W - tw) / 2, y + i * lh), ln, font=f, fill=col)
     return np.asarray(im)
 
 
@@ -494,6 +520,8 @@ class Director:
 
     def _shot_frame(self, s, ts, look):
         """Fotograma de un plano en su tiempo local ts (puede exceder dur: continuidad para transiciones)."""
+        if s.get("placeholder"):  # EP00: recurso inexistente → tarjeta neutra rotulada, nunca una imagen que lo aparente
+            W, H = self.plan["size"]; return np.zeros((H, W, 3), np.uint8) + np.array(CARD_BG, np.uint8), []
         name = s["scene"]; root, A, _ = self.scene(name); R = self.renderer(name, s.get("look", look))
         u = ts / s["dur"]; mech = s.get("mechanism") or {"type": "ninguno"}
         m = MECHANISMS[mech["type"]]
@@ -588,7 +616,10 @@ class Director:
             sub = cue_at(self.cues, t)
         so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
         k = int(self.plan.get("upscale", 2))  # Fase A.5: escalado entero por vecino más próximo (2 por defecto)
-        return overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], k, fade_lab, sub, self.reserved()), (i, s["id"])
+        out = overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], k, fade_lab, sub, self.reserved())
+        if s.get("placeholder") or s.get("title"):
+            out = card_text(out, s, ts)
+        return out, (i, s["id"])
 
     def brand_cfg(self):
         from studio import brand

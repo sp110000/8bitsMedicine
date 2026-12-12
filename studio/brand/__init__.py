@@ -1,4 +1,4 @@
-"""Identidad corporativa de 8bitsMedicine Studios: capa de composición independiente de los motores.
+"""Identidad corporativa (BySP Studios desde v2.0; antes 8bitsMedicine Studios): capa de composición independiente de los motores.
 
 Se aplica sobre el vídeo ya montado, a la resolución FINAL (1080×1920, 2160×3840…), nunca a la rejilla interna
 del píxel: la tipografía queda nítida y el motor (cine3d o 2.5D) no cambia. Dos elementos:
@@ -183,7 +183,8 @@ def watermark_layout(W, H, cfg=None):
     cfg = cfg or config(); wm = cfg["watermark"]
     bw = W * wm["width"]; hmax = H * wm["max_height"]
     for _ in range(40):
-        f1 = _font("display", 10); s1 = 10 * bw / f1.getlength(cfg["name"])  # «8bitsMedicine» ocupa el ancho
+        f1 = _font("display", 10); s1 = 10 * bw / f1.getlength(cfg["name"])  # el nombre ocupa el ancho…
+        s1 = min(s1, 100 * bw / _domain_width(30, cfg, plate=wm.get("logo_plate", True)))  # …salvo que el dominio sea más ancho (v2.0 BySP)
         b1 = _font("display", s1).getbbox(cfg["name"]); h1 = b1[3] - b1[1]
         s2 = s1 * 0.36; b2 = _font("display", s2).getbbox("STUDIOS"); h2 = b2[3] - b2[1]
         s3 = s1 * 0.30
@@ -210,7 +211,7 @@ def watermark(W, H, cfg=None):
     tile = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(tile)
     white = _rgb(cfg["colors"]["text"]) + (255,)
     f1 = _font("display", s1); b1 = f1.getbbox(cfg["name"])
-    y = pad - b1[1]; d.text((pad - b1[0], y), cfg["name"], font=f1, fill=white)
+    y = pad - b1[1]; d.text((pad - b1[0] + (L["width"] - (b1[2] - b1[0])) / 2, y), cfg["name"], font=f1, fill=white)  # centrado
     y = pad + L["heights"][0] + L["gaps"][0]
     f2 = _font("display", s2); text2 = cfg["studios"]; b2 = f2.getbbox(text2)
     _tracked(d, (pad, y - b2[1]), text2, f2, white, _fit_tracking(text2, f2, L["width"]))
@@ -255,7 +256,12 @@ def end_card_layers(W, H, cfg=None):
     tx = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(tx)
     white = _rgb(col["text"]) + (255,); muted = _rgb(col["muted"]) + (255,)
     bw = W * 0.62
-    f1 = _font("display", 10); s1 = 10 * bw / f1.getlength(cfg["name"]); f1 = _font("display", s1)
+    f1 = _font("display", 10); s1 = 10 * bw / f1.getlength(cfg["name"])
+    fit = W * 0.84  # v2.0: con un nombre corto, presentador, crédito y dominio también deben caber
+    s1 = min(s1, 100 * fit / _tracked_width(cfg["presenter"], _font("display", 22), 5),
+             100 * fit / _domain_width(27, cfg, plate=cfg["end_card"].get("logo_plate", True)),
+             100 * fit / _font("display", 100 * cfg["end_card"].get("credit_scale", 0.25)).getlength(cfg["credit"]))
+    f1 = _font("display", s1)
     b1 = f1.getbbox(cfg["name"]); h1 = b1[3] - b1[1]
     fp = _font("display", s1 * 0.22); tp = cfg["presenter"]; trp = s1 * 0.05
     fS = _font("display", s1 * 0.30); bS = fS.getbbox(cfg["studios"]); hS = bS[3] - bS[1]

@@ -28,7 +28,7 @@ def test_official_assets_are_the_originals_with_licenses():
 
 def test_watermark_size_opacity_transparency_and_position():
     cfg = brand.config(); L = brand.watermark_layout(W, H, cfg)
-    assert abs(L["width"] - 0.30 * W) < 1 and L["height"] <= 0.06 * H
+    assert L["width"] <= 0.30 * W + 1 and L["height"] <= 0.06 * H + 1  # la altura máxima puede reducir el ancho
     a = np.asarray(brand.watermark(W, H, cfg))[..., 3]
     assert a.max() <= round(0.90 * 255) + 1  # opacidad 90 %
     x, y, w, h = L["box"]; outside = a.copy(); outside[y:y + h, x:x + w] = 0
@@ -121,3 +121,14 @@ def test_identidad_suspendida_por_defecto_y_zona_reservada():
     on = brand.config({"watermark": {"enabled": True}})
     assert brand.reserved_rect(1080, 1920, cfg) == brand.reserved_rect(1080, 1920, on)  # mismos rótulos con o sin identidad
     assert cfg["author"] == "Santiago Polo, MD"
+
+
+def test_identidad_bysp_capa_independiente():
+    cfg = brand.config()
+    assert cfg["name"] == "BySP" and cfg["studios"] == "STUDIOS" and cfg["domain"] == ["historiasclinicas", ".net"]
+    assert cfg["symbol"] == "logo_bysp.png" and (brand.ASSETS / cfg["symbol"]).is_file() and cfg["tagline"] == ""
+    assert cfg["author"] == "Santiago Polo, MD"
+    assert not cfg["watermark"]["enabled"] and not cfg["end_card"]["enabled"]  # másteres limpios por defecto
+    _, tx, _ = brand.end_card_layers(W, H)
+    a = np.asarray(tx)[..., 3]; m = int(W * 0.03)
+    assert a[:, :m].max() == 0 and a[:, -m:].max() == 0  # ningún texto del cierre se sale del cuadro
