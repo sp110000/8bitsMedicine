@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from studio.cine3d import anotaciones as an
-es, li, out, *lin = sys.argv[1:]; W, H = 1080, 1920; f = an.font(W * 0.03); Y1 = int(H * 0.06 + len(lin) * f.size * 1.45 + 30)
+es, li, out, *lin = sys.argv[1:]; W, H = 1080, 1920; f = an.font(W * 0.03); Y1 = int(H * 0.06 + 4 * f.size * 1.45 + 30)  # cubre leyendas antiguas de hasta 4 líneas
 rd = lambda p: subprocess.Popen(["ffmpeg", "-v", "error", "-i", p, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 a, b = rd(es), rd(li)
 wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-",

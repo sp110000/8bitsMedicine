@@ -7,7 +7,7 @@ pasará por ellas.»
 1) CGP identificada, inmóvil, frente a las células somáticas (render del motor; sin migración decorativa).
 2) Ramas hacia óvulo / espermatozoide, «según el sexo del embrión» (ESQUEMA ilustrativo, no a escala).
 3) Ambos gametos convergen en la siguiente generación (el mismo embrión NIH del episodio) y el arco de la línea
-   germinal vuelve a la CGP. Ilustraciones en la capa visual; textos sólo en la versión española (máster limpio sin texto).
+   germinal vuelve a la CGP. Norma tipográfica: sólo nombres breves y la etiqueta «esquema»; textos sólo en la versión española (máster limpio sin texto).
 """
 import json, subprocess, sys
 from pathlib import Path
@@ -94,10 +94,9 @@ for k in range(n):
     t(cx - rr - 20, cy - rr * 1.25 - 120, "célula germinal", ease((ts - 0.4) / 0.6), col=ACC); t(cx - rr - 20, cy - rr * 1.25 - 76, "primordial", ease((ts - 0.4) / 0.6), col=ACC)
     if "s" in L: t(L["s"][0] - 40, L["s"][1] + 70, "células somáticas", a1, fs)
     t(OV[0] - 80, OV[1] + 200, "óvulo", ease((ts - 5.2) / 0.6) * (1 - 0.4 * f3)); t(SP[0] - 30, SP[1] + 50, "espermatozoide", ease((ts - 7.4) / 0.6) * (1 - 0.4 * f3))
-    t(W * 0.07, H * 0.06, "según el sexo del embrión: una u otra vía", ease((ts - 5.0) / 0.6) * (1 - f3), fs)
-    t(W * 0.07, H * 0.06, "línea germinal: la única vía hereditaria", ease((ts - 9.8) / 0.6), fs)
+    if g3 := ease((ts - 12.4) / 0.6): t(cx - rr * 1.3 - 330, (cy + NX[1]) / 2, "línea germinal", g3, fs, ACC)
     t(NX[0] - 140, NX[1] + 230, "siguiente generación", ease((ts - 11.0) / 0.6))
-    t(W * 0.07, H * 0.06 + 46, "esquema ilustrativo · no a escala", max(ease((ts - 5.0) / 0.6), 0) , fs, (190, 196, 208))
+    t(W * 0.07, H * 0.06, "esquema", ease((ts - 5.0) / 0.6), fs, (190, 196, 208))
     out_e = np.asarray(an._composite(out_l, tx))
     pl.stdin.write(out_l.tobytes()); pe.stdin.write(np.ascontiguousarray(out_e).tobytes())
     if k % 48 == 0: print(k, n, flush=True)

@@ -444,7 +444,7 @@
    },
    "scale_bar_mm": 1.0,
    "caption": "5,5 semanas · ≈ 10 mm",
-   "time_note": "representación esquemática · CS16"
+   "time_note": "CS16"
   },
   {
    "id": "P02",
@@ -491,8 +491,7 @@
       1.0
      ]
     }
-   ],
-   "caption": "Gónadas: aún sin rasgos de sexo"
+   ]
   },
   {
    "id": "P03",
@@ -605,7 +604,6 @@
      ]
     }
    ],
-   "caption": "Corte anatómico: convención de visualización · CGP como marcadores ampliados",
    "transition_out_note": "zoom_a_traves"
   },
   {
@@ -785,8 +783,7 @@
       0.45
      ]
     }
-   ],
-   "time_note": "tiempo comprimido"
+   ]
   },
   {
    "scene": "disco",
@@ -905,10 +902,10 @@
      ]
     }
    ],
-   "caption": "ORIGEN HUMANO · NO OBSERVADO DIRECTAMENTE",
-   "time_note": "≈ 2-3 semanas · esquema",
    "id": "P05a",
-   "narration": "Nacen lejos del lugar donde vivirán. Adquieren su identidad muy temprano, en una etapa que casi nunca ha podido observarse en un embrión humano."
+   "narration": "Nacen lejos del lugar donde vivirán. Adquieren su identidad muy temprano, en una etapa que casi nunca ha podido observarse en un embrión humano.",
+   "caption": "≈ 2–3 semanas",
+   "time_note": "esquema"
   },
   {
    "scene": "raton_tejido",
@@ -973,10 +970,10 @@
      ]
     }
    ],
-   "caption": "MODELO ANIMAL · ratón · señal química (esquema) · no observado en el embrión humano",
-   "time_note": "tiempo comprimido",
    "id": "P05b",
-   "narration": "Atraviesan el cuerpo en formación; en los modelos animales, orientadas por señales químicas."
+   "narration": "Atraviesan el cuerpo en formación; en los modelos animales, orientadas por señales químicas.",
+   "caption": "modelo: ratón",
+   "time_note": "tiempo comprimido"
   },
   {
    "scene": "nucleo",
@@ -1081,10 +1078,9 @@
      ]
     }
    ],
-   "caption": "Metilación del ADN: pérdida global medida en CGP humanas",
-   "time_note": "tiempo comprimido",
    "id": "P05c",
-   "narration": "Y, mientras avanzan, borran casi toda la memoria química de su ADN."
+   "narration": "Y, mientras avanzan, borran casi toda la memoria química de su ADN.",
+   "caption": "tiempo comprimido"
   },
   {
    "id": "P06a",
@@ -1108,7 +1104,7 @@
     "pitch": 6,
     "fov": 32
    },
-   "caption": "Observación en embriones humanos"
+   "caption": "embriones humanos"
   },
   {
    "scene": "cultivo",
@@ -1155,9 +1151,9 @@
      ]
     }
    ],
-   "caption": "MODELO CELULAR HUMANO · in vitro",
    "id": "P06b",
-   "narration": "células humanas cultivadas en el laboratorio"
+   "narration": "células humanas cultivadas en el laboratorio",
+   "caption": "modelo celular humano · in vitro"
   },
   {
    "scene": "raton",
@@ -1198,9 +1194,9 @@
      ]
     }
    ],
-   "caption": "MODELO ANIMAL · ratón ≈ E9,5",
    "id": "P06c",
-   "narration": "y experimentos en otras especies. En este documental diremos siempre de dónde procede cada dato."
+   "narration": "y experimentos en otras especies. En este documental diremos siempre de dónde procede cada dato.",
+   "caption": "modelo: ratón · E9,5"
   },
   {
    "scene": "incertidumbre",
@@ -1236,7 +1232,6 @@
      ]
     }
    ],
-   "caption": "NO SE CONOCE · p. ej., cuándo y cómo se especifican en el embrión humano",
    "id": "P06d",
    "narration": "Y diremos también lo que todavía no sabemos."
   },
@@ -1353,9 +1348,9 @@
      ]
     }
    ],
-   "caption": "HIPÓTESIS · el destino de las CGP fuera de lugar en humanos no está demostrado",
    "id": "P07",
-   "narration": "Porque, cuando el viaje falla, algunas de estas células podrían estar en el origen de tumores poco frecuentes."
+   "narration": "Porque, cuando el viaje falla, algunas de estas células podrían estar en el origen de tumores poco frecuentes.",
+   "caption": "hipótesis"
   },
   {
    "id": "P08",
