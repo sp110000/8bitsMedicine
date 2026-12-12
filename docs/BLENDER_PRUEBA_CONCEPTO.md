@@ -46,3 +46,36 @@ Blender se usa como herramienta complementaria, no como sustituto. El motor prop
    (usa `BYSP_GPU=CUDA` si OPTIX falla).
 5. Estimación sin medir: entre 15 y 40 s por fotograma en una T4.
 6. Eevee también debería funcionar en una GPU con controlador NVIDIA.
+
+## Integración experimental (2026-12-12)
+
+**Geometría.** La malla NIH 3D 3DPX-016953 se usa sin modificar como referencia (CC BY 4.0, Carnegie Collection; espécimen y unidades de origen sin documentar). STL SHA-256 `88a3a5b0…8a5cf`; OBJ alineado `nih_cs16.obj` SHA-256 `1e27f0ca…99e2`. Atribución en `brand.json → third_party.nih_cs16`. No es el modelo maestro definitivo.
+
+**Variantes** (`BYSP_VARIANTE`):
+- `referencia`: material base.
+- `bysp`: material propio con roughness 0,62, especular 0,3, coat 0,06 (menos aspecto de resina), SSS de radio (1, 0,42, 0,26), ruido multiescala, bump con Voronoi y tinte vascular ilustrativo. El material es IP de BySP.
+
+**Pigmento ocular.** Ficha UNSW16 (Hill MA, Carnegie 16): «pigmento retiniano visible». Máscara esférica centrada en el ancla `ojo` (coordenadas de objeto, rango 0,6–0,9 unidades ≈ 0,15–0,23 mm). El tamaño es ilustrativo y está pendiente de validación científica.
+
+**Calibración.** Con la escala heredada del motor, la LC de la malla NIH medía 9,45 mm. La medición directa sobre la malla da 39,58 unidades, y fijando LC = 10 mm (decisión de producción dentro del rango 8–11 mm de CS16) resulta `mm_per_unit` 0,25264 (`anclas_nih.json`).
+
+**Anclas** (vesícula óptica, esbozos de miembro superior e inferior): reubicadas sobre la malla NIH. El render proyecta cada ancla a `<png>.anclas.json` y la barra de 1 mm se calcula en el mismo plano. Verificación visual: las tres anclas caen sobre sus estructuras. Siguen pendientes de validación científica.
+
+**Textos.** Las anotaciones se dibujan después del render (`anotaciones.draw`). El máster queda limpio.
+
+**CPU local, 540×960:**
+
+| Configuración | Tiempo | RAM pico |
+|---|---|---|
+| Referencia, 64 spp, OIDN | 51 s | 105 MB |
+| BySP, 64 spp, OIDN | 66 s | 105 MB |
+
+A 270×480, OIDN añade unos 0,4–1 s, y con 16 spp + OIDN ya resulta limpio. Eevee no funciona en CPU (sin GPU).
+
+**Colab.** `notebooks/blender_cs16_benchmark_colab.ipynb` se usa con `bysp_blender_cs16_recursos.zip`. Hace lo siguiente:
+- instala Blender 4.2.3;
+- ejecuta la matriz Cycles OPTIX/CUDA × spp 32–256 × OIDN/OPTIX/NONE × 2 variantes, más Eevee 16/64;
+- mide tiempo, RAM y VRAM pico;
+- comprueba la estabilidad repitiendo 3 veces la misma configuración (MAE);
+- calcula el PSNR frente a 256 spp con OIDN;
+- genera un CSV y una hoja de contactos.
