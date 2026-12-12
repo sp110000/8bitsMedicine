@@ -18,6 +18,9 @@ from google.colab import drive; drive.mount('/content/drive')
 D = '/content/drive/MyDrive/BySP_EP00'; os.makedirs(D, exist_ok=True)
 print(subprocess.run(['nvidia-smi','--query-gpu=name,memory.total','--format=csv,noheader'],capture_output=True,text=True).stdout or 'SIN GPU: cambia el tipo de entorno')
 Z = f'{D}/BySP_EP00_produccion.zip'
+partes = sorted(glob.glob(f'{D}/BySP_EP00_produccion.zip.part*'))
+if not os.path.exists(Z) and partes:  # paquete subido en partes: se unen y se verifica
+    open(Z,'wb').write(b''.join(open(q,'rb').read() for q in partes))
 if not os.path.exists(Z):
     from google.colab import files; up = files.upload(); open(Z,'wb').write(up[next(iter(up))])
 zipfile.ZipFile(Z).extractall('/content/ep00'); os.chdir('/content/ep00'); print('paquete listo')""")
