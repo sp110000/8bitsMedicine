@@ -247,6 +247,7 @@ def plan():
         if not x.get("narration"): x.pop("narration", None)
     return {"engine": "cine3d", "title": "Cinematic Atlas EP00 Prologo CGP", "look": "atlas_cine", "size": [270, 480], "upscale": 4,
             "fps": 24, "voice": "voz_a", "subtitles": False,
+            "id_global": "EMB-C01-E00", "idioma": "es",
             "episodio": {"capitulo": "CAP01", "id": "EP00", "titulo_academico": "Células germinales primordiales (00/15) — Prólogo",
                          "guion": "docs/capitulo01/guiones_v4_1/episodios/EP00_V4_1.md",
                          "storyboard": "docs/capitulo01/direccion_artistica/STORYBOARD_EP00_V1_1.md",

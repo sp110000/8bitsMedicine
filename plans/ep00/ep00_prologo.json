@@ -10,6 +10,8 @@
  "fps": 24,
  "voice": "voz_a",
  "subtitles": false,
+ "id_global": "EMB-C01-E00",
+ "idioma": "es",
  "episodio": {
   "capitulo": "CAP01",
   "id": "EP00",

@@ -495,7 +495,7 @@ class Director:
         if size: self.plan["size"] = list(size)
         if fps: self.plan["fps"] = int(fps)
         self.ss, self.steps = ss, steps
-        self._scenes = {}; self._rend = {}; self.cues = []
+        self._scenes = {}; self._rend = {}; self.cues = []; self.text_track = []
 
     def scene(self, name):
         if name not in self._scenes:
@@ -619,6 +619,13 @@ class Director:
             sub = cue_at(self.cues, t)
         so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
         k = int(self.plan.get("upscale", 2))  # Fase A.5: escalado entero por vecino más próximo (2 por defecto)
+        if self.plan.get("textos_quemados", True) is False:  # BySP · máster biológico sin texto (versiones por idioma)
+            self.text_track.append({"t": round(t, 4), "plano": s["id"], "u": round(ts / s["dur"], 4), "alpha": round(fade_lab, 3),
+                                    "rotulos": [{"texto": x[0], "xy": None if x[1] is None else [x[1][0] * k, x[1][1] * k],
+                                                 "t": [x[2], x[3]]} for x in labels],
+                                    "barra_px": so.get("_bar_px", 0) * k if so.get("_bar_px") else None,
+                                    "subtitulo": (sub or {}).get("text") if isinstance(sub, dict) else sub})
+            return np.repeat(np.repeat(img, k, 0), k, 1), (i, s["id"])
         out = overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], k, fade_lab, sub, self.reserved())
         if s.get("placeholder") or s.get("title"):
             out = card_text(out, s, ts)
@@ -736,5 +743,10 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     for q in seq.glob("*.png"): q.unlink()
     if not master_png:
         import shutil; shutil.rmtree(base, ignore_errors=True)
+    if D.text_track:  # capa de textos independiente: rótulos (posición por fotograma), barra, subtítulos, títulos
+        meta["capa_textos"] = str(out / f"capa_textos_{look}.json")
+        Path(meta["capa_textos"]).write_text(json.dumps({"plan": D.plan.get("id"), "fps": fps, "fotogramas": D.text_track,
+            "titulos": {x["id"]: {k: x[k] for k in ("title", "caption", "time_note", "scale_bar_mm") if k in x} for x in D.plan["shots"]}},
+            ensure_ascii=False))
     (out / f"render_{look}.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False, default=str))
     return meta

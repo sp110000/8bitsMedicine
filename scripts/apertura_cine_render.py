@@ -11,8 +11,11 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 from studio.brand import apertura_cine as ac
 
-JER = {"asignatura": "Embriología", "capitulo": {"n": 1, "titulo": "Células germinales primordiales"},
-       "episodio": {"n": 0, "titulo": "Prólogo"}}
+# identificador único independiente del idioma + textos por idioma (sólo «es» mientras se valida la versión española)
+ID = "EMB-C01-E00"
+TEXTOS = {"es": {"asignatura": "Embriología", "capitulo": {"n": 1, "titulo": "Células germinales primordiales"},
+                 "episodio": {"n": 0, "titulo": "Prólogo"}}}
+JER = TEXTOS["es"]
 SR = 48000
 
 
@@ -103,19 +106,19 @@ def sonido(D, path):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--res", default="1080x1920"); ap.add_argument("--fps", type=int, default=24)
+    ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--res", default="1080x1920"); ap.add_argument("--fps", type=int, default=24); ap.add_argument("--idioma", default="es")
     a = ap.parse_args(); out = Path(a.out); fr = out / "frames"; fr.mkdir(parents=True, exist_ok=True)
-    W, H = map(int, a.res.split("x")); A = ac.Apertura(JER, W=W, H=H); n = int(round(ac.DUR * a.fps))
+    W, H = map(int, a.res.split("x")); J = TEXTOS[a.idioma]; A = ac.Apertura(J, W=W, H=H); n = int(round(ac.DUR * a.fps))
     for i in range(n):
         f = fr / f"{i:04d}.png"
         if not f.exists(): Image.fromarray(A.frame(i / a.fps)).save(f)
         if i % 24 == 0: print(f"{i}/{n}", flush=True)
     sonido(ac.DUR, out / "sonido.wav")
-    mp4 = out / "BySP_apertura_Embriologia_C01_E00.mp4"
+    mp4 = out / f"BySP_apertura_{ID}_{a.idioma}.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(a.fps), "-i", str(fr / "%04d.png"), "-i", str(out / "sonido.wav"),
                     "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k",
                     "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-shortest", str(mp4)], check=True)
-    (out / "apertura.json").write_text(json.dumps({"jerarquia": JER, "res": [W, H], "fps": a.fps, "dur": ac.DUR,
+    (out / "apertura.json").write_text(json.dumps({"id": ID, "idioma": a.idioma, "jerarquia": J, "res": [W, H], "fps": a.fps, "dur": ac.DUR,
                                                    "eye": ac.EYE, "tgt": ac.TGT}, ensure_ascii=False, indent=1))
     print(mp4)
 
