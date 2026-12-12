@@ -37,7 +37,8 @@ lay = Image.new("RGB", (1080, 1920), (5, 8, 18)); d = ImageDraw.Draw(lay); f1, f
 d.text((540, y), "créditos", font=f1, fill=an.INK, anchor="mm"); y += 90
 d.text((540, y), "dirección científica y producción · Santiago Polo, MD", font=f2, fill=an.INK, anchor="mm"); y += 80
 for tx in brand.third_party_credits(plan):
-    for ln_ in [tx[i:i + 58] for i in range(0, len(tx), 58)]:
+    from studio.engine.render import wrap
+    for ln_ in wrap(tx, f2, 900):
         d.text((540, y), ln_, font=f2, fill=(200, 206, 216), anchor="mm"); y += 42
     y += 24
 d.text((540, y + 20), "renderizado complementario: Blender Cycles · música y sonido originales BySP", font=f2, fill=(200, 206, 216), anchor="mm")

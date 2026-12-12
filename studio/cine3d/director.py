@@ -417,8 +417,10 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
         notas = [x for x in (shot.get("caption"), shot.get("time_note")) if x]
         if notas:  # leyenda superior discreta (la evidencia queda en metadatos, no en pantalla)
             lay = an._layer(W, H); dd = ImageDraw.Draw(lay); f = an.font(W * 0.03)
-            for i, x in enumerate(notas):
-                dd.text((W * 0.07, H * 0.06 + i * f.size * 1.5), an.minus(x), font=f, fill=an.INK + (int(225 * max(alpha, 0.3)),))
+            from studio.engine.render import wrap
+            lineas = [l for x in notas for l in wrap(an.minus(x), f, int(W * 0.86))]
+            for i, x in enumerate(lineas):
+                dd.text((W * 0.07, H * 0.06 + i * f.size * 1.45), x, font=f, fill=an.INK + (int(225 * max(alpha, 0.3)),))
             out = np.asarray(an._composite(out, lay))
         return out
     if alpha <= 0.02: return np.asarray(im)
