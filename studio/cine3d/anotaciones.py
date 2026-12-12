@@ -23,7 +23,11 @@ def font(px):
 def minus(text):
     """Minúsculas salvo siglas (≥2 mayúsculas seguidas: CGP, ADN) y símbolos de unidad."""
     text = text.replace("≈ ", "≈").replace("≈", "aprox. ")  # la familia aprobada no tiene el glifo ≈
-    return " ".join(w if sum(c.isupper() for c in w) >= 2 else w.lower() for w in text.split(" "))
+    def sigla(w):  # CGP, ADN, CS16, E9,5 se conservan; prefijos en mayúsculas («MODELO ANIMAL», «NO SE CONOCE») no
+        x = w.strip(".,;:()«»")
+        if x[:1].isupper() and any(c.isdigit() for c in x): return True  # E9,5 · CS16
+        return sum(c.isupper() for c in x) >= 2 and len(x) <= 4 and x not in ("NO", "SE", "EL", "LA", "DE", "LOS", "LAS")
+    return " ".join(w if sigla(w) else w.lower() for w in text.split(" "))
 
 
 def _layer(W, H):
