@@ -164,6 +164,38 @@ def celula_c1(p, t, groups):
     return out
 
 
+def c1_migracion(p, t, groups):
+    """Fase A.6 · ciclo migratorio PEDAGÓGICO de la C-1 v2 (reconstrucción, no registro): reposo → polarización →
+    protrusión frontal → desplazamiento del cuerpo (la protrusión se acorta: su extremo queda fijo en el sustrato) →
+    retracción posterior. Tiempo comprimido. No atribuye a la CGP humana un tipo concreto de protrusión ni de motor
+    (lamelipodio, bleb, etc.): la forma es una convención. Opcional: células mesenquimales vecinas (grupo `mesen`),
+    casi inmóviles, como contexto tisular."""
+    T = [float(x) for x in p.get("fases", [1.5, 3.5, 6.0, 8.5, 10.5])]  # fin de: reposo, polarización, protrusión, desplazamiento, retracción
+    r = float(p.get("r", 6.0)); d = np.array(p.get("dir", [1.0, 0.0, 0.0]), float); d /= np.linalg.norm(d)
+    pol = _smooth((t - T[0]) / (T[1] - T[0]))                       # polarización 0→1
+    ext = 0.15 * pol + (float(p.get("protrusion", 1.5)) - 0.15) * _smooth((t - T[1]) / (T[2] - T[1]))  # protrusión
+    mv = _smooth((t - T[2]) / (T[3] - T[2]))                         # desplazamiento del cuerpo 0→1
+    adv = float(p.get("paso", 0.55)) * r * mv                         # avance del cuerpo
+    ext -= adv / (0.38 * r)                                           # extremo frontal fijo mientras avanza el cuerpo
+    ret = pol + adv / (0.45 * r) * 0.9                                # la cola se estira (el extremo trasero casi no se mueve)
+    rt = _smooth((t - T[3]) / (T[4] - T[3]))
+    ret = ret * (1 - rt) + (0.55 * pol) * rt                          # retracción posterior
+    adv += 0.06 * r * rt                                              # pequeño avance final del cuerpo al retraerse la cola
+    pos = np.array(p.get("pos", [0, 0, 0]), float) + d * adv
+    out = {}
+    if "c1" in groups:
+        out["c1"] = [{"pos": pos.tolist(), "r": r, "dir": d.tolist(), "phase": float(p.get("fase", 1.3)), "mot": pol,
+                      "div": max(0.0, ext) + 1.0, "apo": max(0.0, ret) + 1.0, "state": float(p.get("contacto", 1.0))}]
+    if "mesen" in groups:
+        rng = np.random.default_rng(int(p.get("seed", 5))); items = []
+        for c in p.get("vecinas", []):
+            ph = rng.uniform(0, 6.28)
+            items.append({"pos": (np.asarray(c[:3], float) + 0.15 * np.array([math.sin(t * 0.4 + ph), 0, math.cos(t * 0.3 + ph)])).tolist(),
+                          "r": float(c[3]) if len(c) > 3 else 1.6, "phase": ph})
+        out["mesen"] = items
+    return out
+
+
 def ninguno(p, t, groups):
     return {}
 
@@ -204,5 +236,10 @@ MECHANISMS = {
                       evidence_by={"reposo": _ev("1A", "embrionario", "humano", "histología de tejido fijado",
                                                  ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
                                                  "célula grande, redonda, núcleo grande y nucléolos prominentes (morfología)")}),
+    "c1_migracion": dict(fn=c1_migracion, groups=["c1", "mesen"], scale="celular",
+                         description="C-1 v2: ciclo migratorio pedagógico (polarización, protrusión, desplazamiento, retracción)",
+                         evidence=_ev("4", "embrionario", "humano", "morfología en tejido fijado; dinámica reconstruida",
+                                      ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
+                                      "no existe registro dinámico de la migración de CGP humanas; el ciclo y el tipo de protrusión son convenciones")),
     "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas", evidence=None),
 }

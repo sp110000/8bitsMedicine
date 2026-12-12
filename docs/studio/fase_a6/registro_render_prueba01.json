@@ -1,0 +1,85 @@
+{
+  "plan_hash": "d7c2f98c3e502ee0",
+  "shot_hashes": {
+    "p01": "656dd7229113"
+  },
+  "look": "atlas_cine",
+  "fps": 24,
+  "frames": [
+    0,
+    264
+  ],
+  "rendered": 264,
+  "cached": 0,
+  "seconds": 280.0,
+  "s_per_frame": 1.06,
+  "report": {
+    "duration": 11.0,
+    "shots": 1,
+    "scenes": [
+      "emb"
+    ],
+    "narrated_shots": 0,
+    "missing_capabilities": [],
+    "complete": true,
+    "library": {
+      "by_scale": {
+        "molecular": [
+          "lipid_bilayer",
+          "receptor_population",
+          "ligand_population",
+          "particles"
+        ],
+        "subcelular": [
+          "mitochondrion"
+        ],
+        "celular": [
+          "cell_population"
+        ],
+        "histologica": [
+          "tissue_block",
+          "vessel",
+          "ecm_fibers"
+        ],
+        "embrionaria": [
+          "embryo_cs16",
+          "embryo_cs16_v1_0",
+          "embryo_cs13",
+          "amnion",
+          "allantois",
+          "yolk_sac"
+        ],
+        "organica": [],
+        "sistemica": [],
+        "organismo": [
+          "neonate"
+        ],
+        "cualquiera": [
+          "asset"
+        ]
+      },
+      "missing_by_scale": [
+        "organica",
+        "sistemica"
+      ]
+    }
+  },
+  "size_internal": [
+    270,
+    480
+  ],
+  "ss": 2,
+  "steps": 110,
+  "narration": null,
+  "brand": {
+    "watermark": true,
+    "end_card": false,
+    "end_card_start": null
+  },
+  "mp4": "output/fase_a6/prueba01/8BM_A6_prueba01_embrion_atlas_cine.mp4",
+  "mp4_bytes": 1361170,
+  "wall_s": 297.6,
+  "max_rss_mb": 618.6,
+  "gl": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "cpu": "x86_64"
+}

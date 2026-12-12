@@ -1,0 +1,135 @@
+{
+ "engine": "cine3d",
+ "look": "atlas_cine",
+ "size": [
+  270,
+  480
+ ],
+ "upscale": 4,
+ "fps": 24,
+ "subtitles": false,
+ "brand": {
+  "end_card": {
+   "enabled": false
+  }
+ },
+ "title": "8BM A6 prueba01 embrion",
+ "scenes": {
+  "emb": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "version": "1.2",
+      "heartbeat": true,
+      "heart_window": true,
+      "bpm": 150
+     }
+    }
+   ],
+   "detail": 0.0
+  }
+ },
+ "shots": [
+  {
+   "id": "p01",
+   "scene": "emb",
+   "dur": 11.0,
+   "type": "plano_general",
+   "intent": "Revelar el embrión desde la oscuridad (forma global y curvatura en C) y llevar la mirada hacia la prominencia cardíaca, donde el latido es el único movimiento biológico representado.",
+   "camera": {
+    "move": "dolly",
+    "ease": "suave",
+    "target": [
+     -1.0,
+     3.0,
+     2.0
+    ],
+    "dist": [
+     112,
+     104,
+     94,
+     82,
+     72,
+     65,
+     62
+    ],
+    "yaw": [
+     18,
+     14,
+     8,
+     0,
+     -8,
+     -14,
+     -18
+    ],
+    "pitch": [
+     10,
+     9,
+     7,
+     5,
+     4,
+     3,
+     3
+    ],
+    "fov": 40
+   },
+   "animate": {
+    "ease": "lineal",
+    "key_i": [
+     0.0,
+     0.05,
+     0.35,
+     0.8,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "fill_i": [
+     0.0,
+     0.1,
+     0.5,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "ambient": [
+     0.0,
+     0.12,
+     0.5,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rim_i": [
+     0.15,
+     1.2,
+     1.3,
+     1.1,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "labels": [
+    {
+     "text": "Prominencia cardíaca",
+     "anchor": "e.heart",
+     "t": [
+      0.74,
+      1.0
+     ]
+    }
+   ],
+   "caption": "CS16 v1.2 (candidato) · latido ≈150 lpm: frecuencia 1A; amplitud y secuencia, convención (4)",
+   "time_note": "tiempo real"
+  }
+ ]
+}

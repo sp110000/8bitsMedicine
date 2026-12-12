@@ -141,6 +141,8 @@ vec2 instCell(vec3 p, int i, bool inclT){
   } else if(kind==9){ // C-1 v2 (Fase A.5). c.x = estado 0 reposo → 1 migración; c.w = contacto con el tejido (0..1)
 #ifdef C1V2
     float m=clamp(c.x,0.0,1.0); float cw=clamp(c.w,0.0,1.0);
+    // A.6: ciclo migratorio opcional (c.y = extensión de la protrusión + 1, c.z = longitud posterior + 1; 0 = sigue a m)
+    float xe=c.y>0.0 ? c.y-1.0 : m; float xr=c.z>0.0 ? c.z-1.0 : m;
     vec3 up=normalize(cross(dir, vec3(0.0,1.0,0.0))+vec3(1e-3)); vec3 sd=cross(dir,up);
     vec3 l=vec3(dot(q,dir),dot(q,up),dot(q,sd)); vec3 u=normalize(l+vec3(1e-4));
     // forma: elipsoide con modos de bajo orden ESTABLES por célula (fase ph; amplitud ≤ 4 % del radio): variabilidad
@@ -148,11 +150,11 @@ vec2 instCell(vec3 p, int i, bool inclT){
     float lob=0.035*(sin(2.0*atan(u.y,u.x)+ph)*(1.0-u.z*u.z)+0.6*sin(3.0*u.z+ph*1.7)*u.x);
     float d=sdEllipsoid(l-vec3(0.12*m*r,0.0,0.0), vec3(r*(1.0+0.32*m), r*(0.94-0.12*m), r*(0.97-0.08*m)))-lob*r;
     // polarización migratoria: urópodo posterior estrecho; frente con lamelipodio aplanado y pliegues de membrana
-    d=SU(vec2(d,0.0), vec2(sdCapsule(l, vec3(-0.35*r,0.0,0.0), vec3(-r*(0.95+0.45*m),0.0,0.0), r*(0.10+0.18*m)),0.0), r*0.4*m+1e-3).x;
-    vec3 lf=l-vec3(r*(1.0+0.38*m),0.0,0.0);
+    d=SU(vec2(d,0.0), vec2(sdCapsule(l, vec3(-0.35*r,0.0,0.0), vec3(-r*(0.95+0.45*xr),0.0,0.0), r*(0.10+0.18*m)),0.0), r*0.4*m+1e-3).x;
+    vec3 lf=l-vec3(r*(1.0+0.38*xe),0.0,0.0);
     float pp=sdEllipsoid(lf, vec3(r*0.5, r*0.2, r*0.72))+0.05*r*sin(l.z/r*9.0+uTime*1.3+ph)*m;
-    d=mix(d, SU(vec2(d,0.0), vec2(pp,0.0), r*0.32).x, m);
-    for(int j=0;j<2;j++){ float an=float(j)*2.6+ph; vec3 tip=vec3(r*(1.55+0.2*sin(uTime*0.8+an)), r*0.35*cos(an), r*0.6*sin(an));
+    d=mix(d, SU(vec2(d,0.0), vec2(pp,0.0), r*0.32).x, min(xe,1.0));
+    for(int j=0;j<2;j++){ float an=float(j)*2.6+ph; vec3 tip=vec3(r*(1.17+0.38*xe+0.2*sin(uTime*0.8+an)), r*0.35*cos(an), r*0.6*sin(an));
       d=min(d, sdCapsule(l, vec3(r*1.0,0.0,0.0), tip, r*0.05)+(1.0-m)*1e3); }
     // contacto: la célula apoya en el tejido subyacente (−y del mundo) con una cara de contacto aplanada
     if(cw>0.0){ float fp=-q.y-r*(1.0-0.16*cw); float k2=r*0.25; float hh=clamp(0.5-0.5*(fp-d)/k2,0.0,1.0); d=mix(fp,d,hh)+k2*hh*(1.0-hh); }

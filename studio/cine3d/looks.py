@@ -108,6 +108,16 @@ LOOKS = {
         "depth_cue": 0.45, "vignette": 0.12, "ramps": {}, "camera_key": True, "dither": True,
         "edges": "selectivo", "clean": False, "dof": 0.35, "rim_glow": 0.5, "detail_scale": 0.5,
     },
+    "atlas_cine": {
+        "title": "Cinematic Atlas (A.6, candidato experimental)",
+        "desc": "Base HD-2D (270×480 → ×4) SIN tramado (evita la rejilla y su desplazamiento en movimiento), con el contorno de "
+                "silueta azul marino y la limpieza de píxeles huérfanos de la variante B; rampas completas; halo de contraluz y "
+                "desenfoque lejano cuantizados.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill_i": 0.26, "fill": [0.6, -0.2, 0.5], "rim_i": 0.8,
+        "ambient": 0.16, "fog": 0.0018, "shadow_k": 12.0, "contrast": 1.08, "emissive_boost": 1.2,
+        "depth_cue": 0.45, "vignette": 0.12, "ramps": {}, "camera_key": True, "dither": False,
+        "edges": "silueta", "outline_rgb": [6, 8, 26], "clean": True, "dof": 0.35, "rim_glow": 0.5, "detail_scale": 0.5,
+    },
     "atlas": {
         "title": "Cinematic Atlas",
         "desc": "Luz clave cálida desde arriba-izquierda, relleno frío, sombras suaves, perspectiva aérea azul marino "

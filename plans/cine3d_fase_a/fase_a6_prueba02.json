@@ -1,0 +1,239 @@
+{
+ "engine": "cine3d",
+ "look": "atlas_cine",
+ "size": [
+  270,
+  480
+ ],
+ "upscale": 4,
+ "fps": 24,
+ "subtitles": false,
+ "brand": {
+  "end_card": {
+   "enabled": false
+  }
+ },
+ "title": "8BM A6 prueba02 C1 migracion",
+ "scenes": {
+  "tej": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block",
+     "params": {
+      "extent": [
+       170,
+       130
+      ]
+     }
+    },
+    {
+     "id": "f",
+     "type": "ecm_fibers",
+     "params": {
+      "lo": [
+       -50,
+       -3,
+       -40
+      ],
+      "hi": [
+       50,
+       7,
+       -14
+      ],
+      "n": 16,
+      "seed": 4
+     }
+    },
+    {
+     "id": "m",
+     "type": "cell_population",
+     "params": {
+      "group": "mesen",
+      "kind": "mesen",
+      "max": 8
+     }
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1_v2",
+      "max": 1,
+      "material": "pgc_peach_membrane"
+     }
+    }
+   ],
+   "detail": 0.3,
+   "fog": 0.004,
+   "render": {
+    "layers": 1,
+    "trans": {
+     "pgc_peach_membrane": 0.0
+    }
+   }
+  }
+ },
+ "shots": [
+  {
+   "id": "p02",
+   "scene": "tej",
+   "dur": 11.0,
+   "type": "plano_medio",
+   "intent": "Mostrar la migración como un cambio de forma ordenado (polarización, protrusión, avance del cuerpo, retracción posterior) y no como una esfera rígida que se desliza.",
+   "camera": {
+    "move": "travelling",
+    "ease": "suave",
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dist": [
+     80,
+     76
+    ],
+    "yaw": [
+     22,
+     12
+    ],
+    "pitch": [
+     36,
+     32
+    ],
+    "fov": 38
+   },
+   "mechanism": {
+    "type": "c1_migracion",
+    "params": {
+     "pos": [
+      -5.0,
+      1.9,
+      0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "r": 6.0,
+     "contacto": 1.0,
+     "fases": [
+      1.5,
+      3.5,
+      6.0,
+      8.5,
+      10.5
+     ],
+     "vecinas": [
+      [
+       -26,
+       -0.6,
+       -9,
+       2.8
+      ],
+      [
+       15,
+       -0.4,
+       -12,
+       2.6
+      ],
+      [
+       27,
+       -0.8,
+       5,
+       2.8
+      ],
+      [
+       -20,
+       -0.6,
+       11,
+       2.5
+      ],
+      [
+       6,
+       -0.9,
+       -22,
+       2.6
+      ],
+      [
+       34,
+       -0.5,
+       -6,
+       2.5
+      ],
+      [
+       -36,
+       -0.8,
+       2,
+       2.7
+      ],
+      [
+       -8,
+       -0.7,
+       -16,
+       2.6
+      ]
+     ]
+    }
+   },
+   "evidence": {
+    "register": "4",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "labels": [
+    {
+     "text": "C-1",
+     "anchor": {
+      "follow": "c1",
+      "offset": [
+       -2,
+       6.5,
+       0
+      ]
+     },
+     "t": [
+      0.02,
+      0.3
+     ]
+    },
+    {
+     "text": "Protrusión frontal",
+     "anchor": {
+      "follow": "c1",
+      "offset": [
+       10,
+       6,
+       0
+      ]
+     },
+     "t": [
+      0.36,
+      0.58
+     ]
+    },
+    {
+     "text": "Retracción posterior",
+     "anchor": {
+      "follow": "c1",
+      "offset": [
+       -10,
+       1,
+       0
+      ]
+     },
+     "t": [
+      0.8,
+      1.0
+     ]
+    }
+   ],
+   "caption": "Reconstrucción pedagógica: no existe registro dinámico de la migración de CGP humanas",
+   "time_note": "tiempo comprimido"
+  }
+ ]
+}

@@ -1,0 +1,273 @@
+{
+ "engine": "cine3d",
+ "look": "atlas_cine",
+ "size": [
+  270,
+  480
+ ],
+ "upscale": 4,
+ "fps": 24,
+ "subtitles": false,
+ "brand": {
+  "end_card": {
+   "enabled": false
+  }
+ },
+ "title": "8BM A6 prueba03 interior C1",
+ "scenes": {
+  "int": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block",
+     "params": {
+      "extent": [
+       170,
+       130
+      ]
+     }
+    },
+    {
+     "id": "m",
+     "type": "cell_population",
+     "params": {
+      "group": "mesen",
+      "kind": "mesen",
+      "max": 8
+     }
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1_v2",
+      "max": 1,
+      "material": "pgc_peach_membrane"
+     }
+    }
+   ],
+   "detail": 0.3,
+   "fog": 0.004,
+   "render": {
+    "layers": 3,
+    "trans": {
+     "pgc_peach_membrane": 0.0,
+     "pgc_peach_nucleus": 0.0
+    },
+    "inner": {
+     "pgc_peach_membrane": "c1_citoplasma"
+    },
+    "band": 0.14,
+    "envelope": "c1_envoltura",
+    "cut_ao": 0.22,
+    "cut_l": 0.9,
+    "focus": "c1_nucleolo",
+    "ghost": 1.0,
+    "dim": 1.0,
+    "lift": 0.0
+   }
+  }
+ },
+ "shots": [
+  {
+   "id": "p03",
+   "scene": "int",
+   "dur": 12.0,
+   "type": "primer_plano",
+   "intent": "Una sola exploración continua: la misma célula, en la misma posición, se vuelve legible capa a capa.",
+   "camera": {
+    "move": "dolly",
+    "ease": "lineal",
+    "target": [
+     -2.4,
+     2.3,
+     0.0
+    ],
+    "dist": [
+     38,
+     37,
+     35,
+     33,
+     31,
+     28,
+     24,
+     21
+    ],
+    "yaw": [
+     32,
+     28,
+     24,
+     20,
+     17,
+     14,
+     12,
+     10
+    ],
+    "pitch": [
+     14,
+     14,
+     13,
+     13,
+     12,
+     12,
+     11,
+     11
+    ],
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "reposo",
+     "pos": [
+      -2.0,
+      1.9,
+      0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6,
+     "contacto": 1.0
+    }
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "animate": {
+    "ease": "lineal",
+    "ghost": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0.5,
+     0.18
+    ],
+    "dim": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0.7,
+     0.45
+    ],
+    "lift": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.06,
+     0.12
+    ]
+   },
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.89,
+    "ease": "lineal",
+    "offset": [
+     9,
+     9,
+     6.5,
+     4.0,
+     2.0,
+     0.6,
+     0,
+     0
+    ],
+    "sphere": {
+     "center": {
+      "follow": "c1",
+      "offset": [
+       0,
+       1.6,
+       0
+      ]
+     },
+     "r": 6.6
+    }
+   },
+   "labels": [
+    {
+     "text": "Membrana plasmática",
+     "anchor": [
+      -2.0,
+      7.6,
+      1.5
+     ],
+     "t": [
+      0.06,
+      0.3
+     ]
+    },
+    {
+     "text": "Citoplasma",
+     "anchor": [
+      -6.0,
+      5.0,
+      3.2
+     ],
+     "t": [
+      0.32,
+      0.48
+     ]
+    },
+    {
+     "text": "Núcleo",
+     "anchor": [
+      -3.0,
+      2.6,
+      3.0
+     ],
+     "t": [
+      0.5,
+      0.68
+     ]
+    },
+    {
+     "text": "Envoltura nuclear",
+     "anchor": [
+      -5.6,
+      3.0,
+      1.0
+     ],
+     "t": [
+      0.7,
+      0.84
+     ]
+    },
+    {
+     "text": "Nucléolo",
+     "anchor": [
+      -2.4,
+      2.4,
+      0.9
+     ],
+     "t": [
+      0.84,
+      1.0
+     ]
+    }
+   ],
+   "caption": "Corte y revelado selectivo: convenciones pedagógicas, no propiedades ópticas de la célula",
+   "time_note": "convención de visualización"
+  }
+ ]
+}

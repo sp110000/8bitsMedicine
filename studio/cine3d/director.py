@@ -41,7 +41,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from .library import compose, catalog, embryo_cut_plane, ENTITIES, LibraryError
-from .looks import LOOKS
+from .looks import LOOKS, NAMES, INDEX
 from .mechanisms import MECHANISMS
 
 SHOT_TYPES = {"plano_general", "plano_medio", "primer_plano", "detalle", "macro", "cenital", "contrapicado", "subjetivo"}
@@ -185,6 +185,24 @@ def validate(plan):
         for k in ("caption", "scale_bar", "time_note", "intent"):
             if k in s:
                 _txt(s[k], 400 if k == "intent" else LIMITS["caption"], f"{w}.{k}")
+        if "animate" in s:  # Fase A.6
+            an = s["animate"]
+            if not isinstance(an, dict):
+                raise PlanError(f"{w}.animate: objeto")
+            from .looks import INDEX as _IX
+            for k, v in an.items():
+                if k == "ease":
+                    if v not in EASES: raise PlanError(f"{w}.animate.ease desconocida")
+                    continue
+                if k.startswith("trans."):
+                    mn = k[6:]
+                    if mn not in _IX or mn not in ((scenes[s["scene"]].get("render") or {}).get("trans") or {}):
+                        raise PlanError(f"{w}.animate.{k}: material no declarado translúcido en la escena")
+                elif k not in ("key_i", "fill_i", "rim_i", "ambient", "lift", "dim", "ghost", "band"):
+                    raise PlanError(f"{w}.animate: clave '{k}' no válida")
+                vv = v if isinstance(v, list) else [v]
+                if not 1 <= len(vv) <= 8: raise PlanError(f"{w}.animate.{k}: 1–8 valores")
+                [_num(x, 0, 4, f"{w}.animate.{k}") for x in vv]
         lt = s.get("lighting") or {}
         if lt.get("key", "mundo") not in ("mundo", "camara"):
             raise PlanError(f"{w}.lighting.key: mundo | camara")
@@ -496,6 +514,7 @@ class Director:
                 pl = A.get(c["plane"], {"theta": -35.0})
                 cut = embryo_cut_plane({"R": A.get(c["plane"].split(".")[0] + ".R", 16.0)}, pl.get("theta", -35.0), off)[0]
         sc = self.plan["scenes"][name]
+        self._animate(R, s, u)  # A.6: pistas de uniformes por plano (luz, transparencia, revelado), opt-in
         key = None
         if (s.get("lighting") or {}).get("key") == "camara" or LOOKS[s.get("look", look)].get("camera_key"):  # luz clave ligada a la cámara (arriba-izquierda, ¾ frontal)
             fw = (tgt - eye) / np.linalg.norm(tgt - eye); rt = np.cross(fw, up / np.linalg.norm(up)); rt /= np.linalg.norm(rt)
@@ -516,6 +535,32 @@ class Director:
             if a is not None and b is not None:
                 self._bar_px[s["id"]] = math.hypot(b[0] - a[0], b[1] - a[1])
         return img, labels
+
+    def _animate(self, R, s, u):
+        """Fase A.6 · `animate` del plano: valores escalares o listas de claves equiespaciadas sobre u (curva `ease`).
+        Claves: key_i fill_i rim_i ambient (multiplican el valor del look), lift dim ghost band (absolutos),
+        trans.<material> (sólo materiales declarados translúcidos en la escena). Sin `animate` no cambia nada;
+        al cambiar de plano se restauran los valores base del renderer."""
+        base = getattr(R, "_base_anim", None)
+        if base is None:
+            L = LOOKS[R.look]; ro = self.plan["scenes"][s["scene"]].get("render") or {}
+            base = {"uKeyI": L["key_i"], "uFillI": L["fill_i"], "uRimI": L["rim_i"], "uAmb": L["ambient"],
+                    "uLift": float(ro.get("lift", 0.0)), "uDim": float(ro.get("dim", 0.6)), "uGhost": float(ro.get("ghost", 0.25)),
+                    "uBand": float(ro.get("band", 0.0)), "uTrans": [float(R.see.get(n, 0.0)) for n in NAMES]}
+            R._base_anim = base
+        an = s.get("animate") or {}
+        e = _ease(u, an.get("ease", "suave"))
+        mul = {"key_i": "uKeyI", "fill_i": "uFillI", "rim_i": "uRimI", "ambient": "uAmb"}
+        ab = {"lift": "uLift", "dim": "uDim", "ghost": "uGhost", "band": "uBand"}
+        for k, un in mul.items():
+            R._set(un, float(base[un]) * (_track(an[k], e) if k in an else 1.0))
+        for k, un in ab.items():
+            R._set(un, _track(an[k], e) if k in an else float(base[un]))
+        tr = list(base["uTrans"])
+        for k, v in an.items():
+            if k.startswith("trans."):
+                tr[INDEX[k[6:]]] = _track(v, e)
+        R._set("uTrans", tr)
 
     def frame(self, t, look=None):
         """Fotograma final (resolución ×2 con rótulos) en el tiempo global t."""
