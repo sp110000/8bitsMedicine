@@ -52,7 +52,7 @@ def stems(plan, meta, out):
                      "tipo": s.get("rol") or ("previsualizacion_recurso_pendiente" if s.get("placeholder") else "plano")}); t += d
     ep = plan["episodio"]
     man = {"capitulo": ep["capitulo"], "episodio": ep["id"], "titulo_academico": ep["titulo_academico"], "autor": ep["autor"],
-           "identidad_artistica": "Cinematic Atlas", "estado": "ANIMATIC · pendiente de aprobación de dirección",
+           "identidad_artistica": "Cinematic Atlas", "estado": plan.get("estado", "ANIMATIC · pendiente de aprobación de dirección"),
            "duracion_s": round(dur, 3), "fps": meta["fps"], "segmentos": segs,
            "apertura_narrativa": [x["id"] for x in segs if x["tipo"] == "titulo_academico"],
            "stems": {"master_limpio": {"archivo": "master_limpio.mp4", "sha256": sha(st / "master_limpio.mp4")},

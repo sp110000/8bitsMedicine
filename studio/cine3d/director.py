@@ -49,7 +49,7 @@ MOVES = {"orbita", "dolly", "travelling", "grua", "seguimiento", "fijo", "ruta"}
 EASES = {"lineal", "suave", "entrada", "salida"}
 TRANSITIONS = {"corte", "disolucion", "fundido", "zoom_a_traves"}
 LIMITS = {"shots": 40, "dur": 30.0, "total": 180.0, "labels": 8, "text": 64, "scenes": 12, "fps": (6, 60),
-          "size": (96, 1080), "caption": 140, "narration": 600}
+          "size": (96, 1920), "caption": 140, "narration": 600}
 
 
 class PlanError(ValueError):
@@ -408,6 +408,18 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
             tw = fsub.getlength(ln)
             d.text(((W - tw) / 2, y + i * lh), ln, font=fsub, fill=(250, 244, 230), stroke_width=max(2, W // 360),
                    stroke_fill=(8, 6, 18))
+    if shot.get("_rotulado") == "bysp":  # formato aprobado: minúsculas, una familia, líneas finas, sin cajas ni distintivos
+        from . import anotaciones as an
+        vis = [(t, (p[0] * k, p[1] * k)) for (t, p, t0, t1) in labels_px if p is not None and t0 <= u <= t1] if alpha > 0.02 else []
+        bar = (shot["_bar_px"] * k, f"{shot['scale_bar_mm']:g} mm".replace(".", ",")) if shot.get("_bar_px") else None
+        out = an.draw(np.asarray(im), vis, scale=bar, alpha=max(alpha, 0.0)) if (vis or bar) else np.asarray(im)
+        notas = [x for x in (shot.get("caption"), shot.get("time_note")) if x]
+        if notas:  # leyenda superior discreta (la evidencia queda en metadatos, no en pantalla)
+            lay = an._layer(W, H); dd = ImageDraw.Draw(lay); f = an.font(W * 0.03)
+            for i, x in enumerate(notas):
+                dd.text((W * 0.07, H * 0.06 + i * f.size * 1.5), an.minus(x), font=f, fill=an.INK + (int(225 * max(alpha, 0.3)),))
+            out = np.asarray(an._composite(out, lay))
+        return out
     if alpha <= 0.02: return np.asarray(im)
     movil = shot.get("label_style") == "movil"  # EP00: tipografía proporcional al ancho, legible en móvil (opt-in)
     fl, fs = (font("bold", int(W * 0.036)), font("reg", int(W * 0.03))) if movil else (font("bold", 26), font("reg", 22))
@@ -522,6 +534,13 @@ class Director:
         return out, t
 
     def _shot_frame(self, s, ts, look):
+        bl = _blender_frame(self.plan, s, int(round(ts * self.plan["fps"])))
+        if bl:  # Blender Cycles (renderizador complementario): imagen + anclas NIH proyectadas; mismo overlay del motor
+            W, H = self.plan["size"]; img = np.asarray(Image.open(bl[0]).convert("RGB").resize((W, H), Image.LANCZOS))
+            J = json.loads(bl[1].read_text(encoding="utf-8")) if bl[1].exists() else {}
+            labels = [(lb["text"], (J[k][0] * W, J[k][1] * H) if (k := lb["anchor"].split(".")[-1]) in J else None,
+                       *lb.get("t", [0.0, 1.0])) for lb in s.get("labels", [])]
+            return img, labels
         """Fotograma de un plano en su tiempo local ts (puede exceder dur: continuidad para transiciones)."""
         if s.get("placeholder"):  # EP00: recurso inexistente → tarjeta neutra rotulada, nunca una imagen que lo aparente
             W, H = self.plan["size"]; return np.zeros((H, W, 3), np.uint8) + np.array(CARD_BG, np.uint8), []
@@ -618,6 +637,7 @@ class Director:
             from .voice import cue_at
             sub = cue_at(self.cues, t)
         so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
+        if self.plan.get("rotulado"): so = dict(so, _rotulado=self.plan["rotulado"])
         k = int(self.plan.get("upscale", 2))  # Fase A.5: escalado entero por vecino más próximo (2 por defecto)
         if self.plan.get("textos_quemados", True) is False:  # BySP · máster biológico sin texto (versiones por idioma)
             self.text_track.append({"t": round(t, 4), "plano": s["id"], "u": round(ts / s["dur"], 4), "alpha": round(fade_lab, 3),
@@ -656,6 +676,7 @@ def shot_hashes(plan, look, ss, steps=110):
     code = _code_hash(); out = []; prev = None
     narr = [plan.get("voice"), plan.get("speed"), plan.get("subtitles", True)] if any(x.get("narration") for x in plan["shots"]) else []
     from studio import brand  # la marca de agua aparta los rótulos: su caja forma parte de la huella
+    narr += [sorted((plan.get("blender") or {}).get("planos", []))]  # planos servidos por Blender Cycles
     narr += [brand.reserved_rect(plan["size"][0] * 2, plan["size"][1] * 2, brand.config(plan.get("brand")))]
     for s in plan["shots"]:
         h = hashlib.sha256(json.dumps([s, plan["scenes"][s["scene"]], prev, prev and plan["scenes"][prev["scene"]],
@@ -667,6 +688,15 @@ def shot_hashes(plan, look, ss, steps=110):
 
 def plan_hash(plan, look, size, fps, ss, steps=110):
     return hashlib.sha256(("|".join(shot_hashes(plan, look, ss, steps)) + f"{size}{fps}").encode()).hexdigest()[:16]
+
+
+def _blender_frame(plan, shot, k):
+    """Fotograma externo de Blender Cycles (renderizador complementario) si el plan lo declara: plan["blender"] =
+    {"dir": ruta, "planos": [ids]}. Devuelve (png, json de anclas proyectadas) o None (se usa el motor)."""
+    b = plan.get("blender") or {}
+    if shot["id"] not in b.get("planos", []): return None
+    png = Path(os.path.expandvars(b["dir"])) / shot["id"] / f"{k:05d}.png"
+    return (png, png.with_suffix(".json")) if png.exists() else None
 
 
 def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=True, upscale=2, crf=16,
@@ -686,7 +716,7 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     if t_range:
         f0, f1 = int(t_range[0] * fps), min(n, int(t_range[1] * fps))
     starts = [int(round(t0 * fps)) for (t0, _, _) in tl]
-    seq = out / f"seq_{look}"; seq.mkdir(parents=True, exist_ok=True)
+    seq = Path(os.environ.get("BYSP_SEQ_DIR", out)) / f"seq_{look}"; seq.mkdir(parents=True, exist_ok=True)  # local en Colab
     for q in seq.glob("*.png"): q.unlink()
     t_start = time.time(); done = 0; skipped = 0
     for f in range(f0, f1):

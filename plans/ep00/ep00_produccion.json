@@ -1,0 +1,1514 @@
+{
+ "engine": "cine3d",
+ "title": "Cinematic Atlas EP00 Prologo CGP",
+ "look": "naturalista",
+ "size": [
+  1080,
+  1920
+ ],
+ "upscale": 1,
+ "fps": 24,
+ "voice": "voz_a",
+ "subtitles": false,
+ "id_global": "EMB-C01-E00",
+ "idioma": "es",
+ "episodio": {
+  "capitulo": "CAP01",
+  "id": "EP00",
+  "titulo_academico": "Células germinales primordiales (00/15) — Prólogo",
+  "guion": "docs/capitulo01/guiones_v4_1/episodios/EP00_V4_1.md",
+  "storyboard": "docs/capitulo01/direccion_artistica/STORYBOARD_EP00_V1_1.md",
+  "autor": "Santiago Polo, MD"
+ },
+ "scenes": {
+  "emb": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "version": "1.2",
+      "heartbeat": true,
+      "bpm": 150,
+      "beat_rise": 0.32,
+      "prominence_beat": 0.035
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "corte": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "version": "1.2",
+      "heartbeat": true,
+      "bpm": 150,
+      "beat_rise": 0.32,
+      "prominence_beat": 0.035,
+      "cut_detail": true
+     }
+    },
+    {
+     "id": "g",
+     "type": "cell_population",
+     "params": {
+      "group": "pgc",
+      "kind": "pgc",
+      "max": 12,
+      "material": "pgc_peach",
+      "material2": "pgc_peach_nucleus"
+     }
+    }
+   ],
+   "detail": 0.0,
+   "render": {
+    "layers": 3,
+    "cut_ao": 0.4,
+    "cut_l": 0.9,
+    "inner": {
+     "embryo_skin": "mesenchyme",
+     "pgc_peach": "pgc_peach"
+    },
+    "trans": {
+     "pgc_peach": 0.0,
+     "pgc_peach_nucleus": 0.0
+    }
+   }
+  },
+  "campo": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block",
+     "params": {
+      "extent": [
+       170,
+       130
+      ]
+     }
+    },
+    {
+     "id": "f",
+     "type": "ecm_fibers",
+     "params": {
+      "lo": [
+       -50,
+       -3,
+       -40
+      ],
+      "hi": [
+       50,
+       7,
+       -14
+      ],
+      "n": 16,
+      "seed": 4
+     }
+    },
+    {
+     "id": "f2",
+     "type": "ecm_fibers",
+     "params": {
+      "lo": [
+       -30,
+       -2.6,
+       -16
+      ],
+      "hi": [
+       30,
+       6,
+       14
+      ],
+      "n": 22,
+      "seed": 11,
+      "r": 0.18
+     }
+    },
+    {
+     "id": "m",
+     "type": "cell_population",
+     "params": {
+      "group": "mesen",
+      "kind": "mesen",
+      "max": 16
+     }
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1_v2",
+      "max": 1,
+      "material": "c1_membrana_tejido"
+     }
+    }
+   ],
+   "detail": 0.3,
+   "fog": 0.004,
+   "render": {
+    "layers": 1,
+    "trans": {
+     "c1_membrana_tejido": 0.0
+    }
+   }
+  },
+  "nucleo": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block",
+     "params": {
+      "extent": [
+       170,
+       130
+      ]
+     }
+    },
+    {
+     "id": "k",
+     "type": "cromatina_c1",
+     "params": {
+      "pos": [
+       -2.0,
+       1.9,
+       0.0
+      ],
+      "dir": [
+       1,
+       0,
+       0.2
+      ],
+      "r": 6,
+      "fase": 1.3,
+      "n": 9,
+      "grosor": 0.22
+     }
+    },
+    {
+     "id": "x",
+     "type": "particles",
+     "params": {
+      "group": "metil",
+      "max": 150,
+      "material": "scf"
+     }
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1_v2",
+      "max": 1,
+      "material": "c1_membrana_tejido"
+     }
+    }
+   ],
+   "detail": 0.3,
+   "fog": 0.004,
+   "render": {
+    "layers": 3,
+    "trans": {
+     "c1_membrana_tejido": 0.0,
+     "pgc_peach_nucleus": 0.0
+    },
+    "inner": {
+     "c1_membrana_tejido": "c1_citoplasma"
+    },
+    "band": 0.14,
+    "envelope": "c1_envoltura",
+    "cut_ao": 0.22,
+    "cut_l": 0.9
+   }
+  },
+  "disco": {
+   "entities": [
+    {
+     "id": "d",
+     "type": "disco_embrionario"
+    },
+    {
+     "id": "z",
+     "type": "zona_origen",
+     "params": {
+      "c": [
+       15,
+       1.2,
+       0
+      ],
+      "r": [
+       5,
+       1.6,
+       6
+      ]
+     }
+    },
+    {
+     "id": "g",
+     "type": "cell_population",
+     "params": {
+      "group": "pgc",
+      "kind": "pgc",
+      "max": 8,
+      "material": "pgc_peach",
+      "material2": "pgc_peach_nucleus"
+     }
+    }
+   ],
+   "detail": 0.2
+  },
+  "raton_tejido": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block",
+     "params": {
+      "extent": [
+       120,
+       60
+      ]
+     }
+    },
+    {
+     "id": "s",
+     "type": "particles",
+     "params": {
+      "group": "sig",
+      "max": 100,
+      "material": "signal"
+     }
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "pgc",
+      "kind": "pgc",
+      "max": 6
+     }
+    },
+    {
+     "id": "m",
+     "type": "cell_population",
+     "params": {
+      "group": "mesen",
+      "kind": "mesen",
+      "max": 10
+     }
+    }
+   ],
+   "detail": 0.3,
+   "fog": 0.004
+  },
+  "raton": {
+   "entities": [
+    {
+     "id": "r",
+     "type": "embrion_raton"
+    }
+   ],
+   "detail": 0.0
+  },
+  "cultivo": {
+   "entities": [
+    {
+     "id": "p",
+     "type": "placa_cultivo"
+    }
+   ],
+   "detail": 0.2
+  },
+  "incertidumbre": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "version": "1.2",
+      "heartbeat": true,
+      "bpm": 150,
+      "beat_rise": 0.32,
+      "prominence_beat": 0.035
+     }
+    },
+    {
+     "id": "n",
+     "type": "nube_incertidumbre",
+     "params": {
+      "c": [
+       6,
+       -3,
+       0
+      ],
+      "r": [
+       15,
+       12,
+       11
+      ]
+     }
+    }
+   ],
+   "detail": 0.0
+  }
+ },
+ "shots": [
+  {
+   "id": "T00",
+   "scene": "emb",
+   "dur": 3.0,
+   "rol": "titulo_academico",
+   "title": "Células germinales primordiales (00/15) — Prólogo",
+   "intent": "Apertura narrativa y título académico (no corporativo): oscuridad, sólo el contorno del embrión.",
+   "camera": {
+    "move": "fijo",
+    "target": [
+     -1.0,
+     3.0,
+     2.0
+    ],
+    "dist": 118,
+    "yaw": 20,
+    "pitch": 10,
+    "fov": 32
+   },
+   "animate": {
+    "key_i": 0.0,
+    "fill_i": 0.0,
+    "ambient": 0.0,
+    "rim_i": [
+     0.0,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "P01",
+   "scene": "emb",
+   "dur": 10.0,
+   "narration": "Cinco semanas y media después de la fecundación. El embrión mide alrededor de un centímetro.",
+   "label_style": "movil",
+   "intent": "Situar edad y tamaño; el latido se percibe como movimiento de la prominencia (pared intacta), no como luz.",
+   "camera": {
+    "move": "dolly",
+    "target": [
+     -1.0,
+     3.0,
+     2.0
+    ],
+    "dist": [
+     118,
+     100,
+     90
+    ],
+    "yaw": [
+     20,
+     8,
+     0
+    ],
+    "pitch": [
+     10,
+     6,
+     4
+    ],
+    "fov": 32
+   },
+   "animate": {
+    "ease": "lineal",
+    "key_i": [
+     0.0,
+     0.3,
+     1.0,
+     1.0
+    ],
+    "fill_i": [
+     0.0,
+     0.4,
+     1.0,
+     1.0
+    ],
+    "ambient": [
+     0.0,
+     0.5,
+     1.0,
+     1.0
+    ],
+    "rim_i": [
+     0.6,
+     1.2,
+     1.0,
+     1.0
+    ]
+   },
+   "scale_bar_mm": 1.0,
+   "caption": "5,5 semanas · ≈ 9 mm",
+   "time_note": "representación esquemática · CS16"
+  },
+  {
+   "id": "P02",
+   "scene": "emb",
+   "dur": 10.0,
+   "narration": "Sus brazos son pequeñas paletas, y sus gónadas todavía no muestran si serán ovarios o testículos.",
+   "label_style": "movil",
+   "intent": "Morfología externa: miembros en paleta; la gónada aún no es visible ni diferenciada.",
+   "camera": {
+    "move": "travelling",
+    "target": [
+     -1.0,
+     1.0,
+     2.0
+    ],
+    "dist": [
+     84,
+     74
+    ],
+    "yaw": [
+     12,
+     -6
+    ],
+    "pitch": [
+     4,
+     2
+    ],
+    "fov": 34
+   },
+   "labels": [
+    {
+     "text": "Miembro superior",
+     "anchor": "e.hand_plate",
+     "t": [
+      0.08,
+      0.55
+     ]
+    },
+    {
+     "text": "Miembro inferior",
+     "anchor": "e.foot_plate",
+     "t": [
+      0.5,
+      1.0
+     ]
+    }
+   ],
+   "caption": "Gónadas: aún sin rasgos de sexo"
+  },
+  {
+   "id": "P03",
+   "scene": "corte",
+   "dur": 12.0,
+   "narration": "Sin embargo, junto a la pared dorsal de su cuerpo, un pequeño grupo de células está terminando un viaje que comenzó semanas atrás.",
+   "label_style": "movil",
+   "intent": "Localizar las CGP junto a la pared dorsal mediante una REVELACIÓN anatómica explícita (corte del tronco).",
+   "camera": {
+    "move": "dolly",
+    "target": "e.cut_aorta",
+    "dist": [
+     70,
+     46,
+     31
+    ],
+    "yaw": [
+     -34,
+     -22
+    ],
+    "pitch": [
+     16,
+     10
+    ],
+    "fov": 40,
+    "up": "dorsal_de:e.cut_trunk"
+   },
+   "cut": {
+    "plane": "e.cut_trunk",
+    "offset": [
+     14,
+     6,
+     0,
+     0
+    ],
+    "ease": "suave"
+   },
+   "mechanism": {
+    "type": "instancias_fijas",
+    "params": {
+     "grupo": "pgc",
+     "r": 0.6,
+     "items": [
+      [
+       9.95,
+       -5.75,
+       1.39
+      ],
+      [
+       9.85,
+       -5.6,
+       -1.39
+      ],
+      [
+       10.2,
+       -6.0,
+       1.2
+      ],
+      [
+       10.05,
+       -5.9,
+       -1.25
+      ],
+      [
+       9.7,
+       -5.45,
+       1.5
+      ]
+     ],
+     "t_on": [
+      5.4,
+      6.2,
+      7.0,
+      7.7,
+      8.4
+     ]
+    }
+   },
+   "labels": [
+    {
+     "text": "Tubo neural",
+     "anchor": "e.cut_neural_tube",
+     "t": [
+      0.3,
+      1.0
+     ]
+    },
+    {
+     "text": "Aorta dorsal",
+     "anchor": "e.cut_aorta",
+     "t": [
+      0.35,
+      1.0
+     ]
+    },
+    {
+     "text": "Mesonefros",
+     "anchor": "e.cut_mesonephros",
+     "t": [
+      0.42,
+      1.0
+     ]
+    },
+    {
+     "text": "Cresta gonadal",
+     "anchor": "e.cut_gonadal_ridge",
+     "t": [
+      0.55,
+      1.0
+     ]
+    }
+   ],
+   "caption": "Corte anatómico: convención de visualización · CGP como marcadores ampliados",
+   "transition_out_note": "zoom_a_traves"
+  },
+  {
+   "id": "P04",
+   "scene": "campo",
+   "dur": 16.0,
+   "narration": "Son las células germinales primordiales: las únicas que, algún día, podrán formar óvulos o espermatozoides. Todo lo que este embrión transmita a la siguiente generación pasará por ellas.",
+   "label_style": "movil",
+   "transition_in": {
+    "type": "zoom_a_traves",
+    "dur": 0.8
+   },
+   "intent": "Presentar a C-1 a escala celular, entre mesénquima y matriz; migración como cambio de forma.",
+   "camera": {
+    "move": "travelling",
+    "target": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dist": [
+     80,
+     74
+    ],
+    "yaw": [
+     22,
+     10
+    ],
+    "pitch": [
+     36,
+     32
+    ],
+    "fov": 38
+   },
+   "mechanism": {
+    "type": "c1_migracion",
+    "params": {
+     "pos": [
+      -5.0,
+      1.9,
+      0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "r": 6.0,
+     "contacto": 1.0,
+     "fases": [
+      2.0,
+      4.5,
+      8.0,
+      12.0,
+      15.0
+     ],
+     "vecinas": [
+      [
+       -13,
+       0.4,
+       -6,
+       2.8
+      ],
+      [
+       9,
+       1.2,
+       -9,
+       2.6
+      ],
+      [
+       12,
+       0.2,
+       7,
+       2.7
+      ],
+      [
+       -9,
+       2.6,
+       9,
+       2.5
+      ],
+      [
+       2,
+       5.6,
+       -11,
+       2.4
+      ],
+      [
+       -3,
+       4.8,
+       10,
+       2.4
+      ],
+      [
+       -26,
+       -0.6,
+       -9,
+       2.8
+      ],
+      [
+       15,
+       -0.4,
+       -16,
+       2.6
+      ],
+      [
+       27,
+       -0.8,
+       5,
+       2.8
+      ],
+      [
+       -20,
+       -0.6,
+       14,
+       2.5
+      ],
+      [
+       6,
+       -0.9,
+       -24,
+       2.6
+      ],
+      [
+       34,
+       -0.5,
+       -6,
+       2.5
+      ],
+      [
+       -36,
+       -0.8,
+       2,
+       2.7
+      ],
+      [
+       -8,
+       -0.7,
+       -20,
+       2.6
+      ],
+      [
+       22,
+       3.0,
+       -3,
+       2.3
+      ],
+      [
+       -24,
+       2.4,
+       -2,
+       2.4
+      ]
+     ]
+    }
+   },
+   "evidence": {
+    "register": "4",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "labels": [
+    {
+     "text": "Célula germinal primordial",
+     "anchor": {
+      "follow": "c1",
+      "offset": [
+       -2,
+       7,
+       0
+      ]
+     },
+     "t": [
+      0.05,
+      0.45
+     ]
+    }
+   ],
+   "time_note": "tiempo comprimido"
+  },
+  {
+   "scene": "disco",
+   "dur": 10.0,
+   "label_style": "movil",
+   "intent": "Origen: disco embrionario ≈2-3 semanas; la especificación humana de las CGP no se ha observado (zona inferida).",
+   "camera": {
+    "move": "orbita",
+    "target": [
+     6,
+     -4,
+     0
+    ],
+    "dist": [
+     168,
+     150
+    ],
+    "yaw": [
+     6,
+     12
+    ],
+    "pitch": [
+     8,
+     6
+    ],
+    "fov": 36
+   },
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0,
+    "offset": [
+     24,
+     0,
+     0
+    ],
+    "ease": "suave"
+   },
+   "mechanism": {
+    "type": "instancias_fijas",
+    "params": {
+     "grupo": "pgc",
+     "r": 0.9,
+     "t_on": [
+      4.0,
+      4.6,
+      5.2,
+      5.8
+     ],
+     "items": [
+      [
+       15,
+       2.6,
+       -0.6
+      ],
+      [
+       17,
+       2.4,
+       -1.2
+      ],
+      [
+       13.5,
+       2.3,
+       -0.3
+      ],
+      [
+       18.5,
+       2.2,
+       -0.9
+      ]
+     ]
+    }
+   },
+   "evidence": {
+    "register": "4",
+    "domain": "embrionario",
+    "refs": [
+     "Roelen BAJ, Chuva de Sousa Lopes SM. Phil Trans R Soc B 2022;377:20210259",
+     "Sadler TW. Langman. Embriología médica. 15.ª ed. esp. Wolters Kluwer; 2023"
+    ]
+   },
+   "labels": [
+    {
+     "text": "Disco embrionario",
+     "anchor": "d.disc",
+     "t": [
+      0.05,
+      0.6
+     ]
+    },
+    {
+     "text": "Saco vitelino",
+     "anchor": "d.yolk_sac",
+     "t": [
+      0.1,
+      0.6
+     ]
+    },
+    {
+     "text": "Amnios",
+     "anchor": "d.amnion",
+     "t": [
+      0.12,
+      0.6
+     ]
+    },
+    {
+     "text": "Origen inferido",
+     "anchor": "z.zone",
+     "t": [
+      0.45,
+      1.0
+     ]
+    }
+   ],
+   "caption": "ORIGEN HUMANO · NO OBSERVADO DIRECTAMENTE",
+   "time_note": "≈ 2-3 semanas · esquema",
+   "id": "P05a",
+   "narration": "Nacen lejos del lugar donde vivirán. Adquieren su identidad muy temprano, en una etapa que casi nunca ha podido observarse en un embrión humano."
+  },
+  {
+   "scene": "raton_tejido",
+   "dur": 8.5,
+   "label_style": "movil",
+   "intent": "Guía química: SÓLO modelo animal (ratón); CGP en verde azulado (no humanas), gradiente esquemático.",
+   "camera": {
+    "move": "travelling",
+    "target": [
+     6,
+     1,
+     0
+    ],
+    "dist": [
+     74,
+     66
+    ],
+    "yaw": [
+     -96,
+     -88
+    ],
+    "pitch": [
+     30,
+     26
+    ],
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "gradiente_quimico",
+    "params": {
+     "n_pgc": 6,
+     "n_sig": 96,
+     "n_mesen": 10,
+     "velocidad": 1.6,
+     "r_sig": 0.5
+    }
+   },
+   "evidence": {
+    "register": "2",
+    "domain": "experimental",
+    "species": "ratón",
+    "system": "embrión de ratón",
+    "refs": [
+     "Roelen BAJ, Chuva de Sousa Lopes SM. Phil Trans R Soc B 2022;377:20210259"
+    ]
+   },
+   "labels": [
+    {
+     "text": "CGP de ratón",
+     "anchor": {
+      "follow": "pgc",
+      "index": 4,
+      "offset": [
+       0,
+       3,
+       0
+      ]
+     },
+     "t": [
+      0.05,
+      0.55
+     ]
+    }
+   ],
+   "caption": "MODELO ANIMAL · ratón · señal química (esquema) · no observado en el embrión humano",
+   "time_note": "tiempo comprimido",
+   "id": "P05b",
+   "narration": "Atraviesan el cuerpo en formación; en los modelos animales, orientadas por señales químicas."
+  },
+  {
+   "scene": "nucleo",
+   "dur": 8.5,
+   "label_style": "movil",
+   "intent": "Núcleo de una CGP humana: cromatina y marcas de metilación que se pierden (queda una fracción).",
+   "camera": {
+    "move": "dolly",
+    "target": [
+     -2.4,
+     2.3,
+     0.0
+    ],
+    "dist": [
+     30,
+     19
+    ],
+    "yaw": [
+     20,
+     10
+    ],
+    "pitch": [
+     12,
+     11
+    ],
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "c1_desmetilacion",
+    "params": {
+     "pos": [
+      -2.0,
+      1.9,
+      0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6,
+     "fase": 1.3,
+     "estado": "reposo",
+     "contacto": 1.0,
+     "ventana": [
+      3.6,
+      7.8
+     ],
+     "residuo": 0.12,
+     "r_metil": 0.38,
+     "plano_z": 0.85
+    }
+   },
+   "evidence": {
+    "register": "1B",
+    "domain": "embrionario",
+    "refs": [
+     "Tang WWC et al. Cell 2015;161:1453-1467"
+    ]
+   },
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.89,
+    "ease": "lineal",
+    "offset": [
+     6,
+     0,
+     0,
+     0
+    ],
+    "sphere": {
+     "center": {
+      "follow": "c1",
+      "offset": [
+       0,
+       1.6,
+       0
+      ]
+     },
+     "r": 6.6
+    }
+   },
+   "labels": [
+    {
+     "text": "Núcleo",
+     "anchor": "k.nucleus",
+     "t": [
+      0.1,
+      0.4
+     ]
+    },
+    {
+     "text": "Marcas de metilación (esquema)",
+     "anchor": "k.chromatin",
+     "t": [
+      0.35,
+      0.85
+     ]
+    }
+   ],
+   "caption": "Metilación del ADN: pérdida global medida en CGP humanas",
+   "time_note": "tiempo comprimido",
+   "id": "P05c",
+   "narration": "Y, mientras avanzan, borran casi toda la memoria química de su ADN."
+  },
+  {
+   "id": "P06a",
+   "scene": "emb",
+   "dur": 9.0,
+   "narration": "Esta historia se reconstruye con piezas de distinto valor: embriones humanos donados para la investigación,",
+   "label_style": "movil",
+   "intent": "Primer tipo de evidencia: embriones humanos donados.",
+   "camera": {
+    "move": "orbita",
+    "target": [
+     -1.0,
+     3.0,
+     2.0
+    ],
+    "dist": 130,
+    "yaw": [
+     -10,
+     10
+    ],
+    "pitch": 6,
+    "fov": 32
+   },
+   "caption": "Observación en embriones humanos"
+  },
+  {
+   "scene": "cultivo",
+   "dur": 5.5,
+   "label_style": "movil",
+   "intent": "Segundo tipo de evidencia: modelo celular humano in vitro.",
+   "camera": {
+    "move": "dolly",
+    "target": [
+     0,
+     1.5,
+     0
+    ],
+    "dist": [
+     84,
+     66
+    ],
+    "yaw": [
+     10,
+     18
+    ],
+    "pitch": [
+     48,
+     42
+    ],
+    "fov": 38
+   },
+   "evidence": {
+    "register": "3",
+    "domain": "in_vitro",
+    "species": "humano",
+    "system": "cultivo de células humanas",
+    "refs": [
+     "Roelen BAJ, Chuva de Sousa Lopes SM. Phil Trans R Soc B 2022;377:20210259"
+    ]
+   },
+   "labels": [
+    {
+     "text": "Células humanas en cultivo",
+     "anchor": "p.aggregate",
+     "t": [
+      0.2,
+      1.0
+     ]
+    }
+   ],
+   "caption": "MODELO CELULAR HUMANO · in vitro",
+   "id": "P06b",
+   "narration": "células humanas cultivadas en el laboratorio"
+  },
+  {
+   "scene": "raton",
+   "dur": 4.5,
+   "label_style": "movil",
+   "intent": "Tercer tipo de evidencia: experimentos en otras especies (ratón).",
+   "camera": {
+    "move": "orbita",
+    "target": [
+     -2,
+     2,
+     0
+    ],
+    "dist": 108,
+    "yaw": [
+     -12,
+     8
+    ],
+    "pitch": 6,
+    "fov": 34
+   },
+   "evidence": {
+    "register": "2",
+    "domain": "experimental",
+    "species": "ratón",
+    "system": "embrión de ratón",
+    "refs": [
+     "Roelen BAJ, Chuva de Sousa Lopes SM. Phil Trans R Soc B 2022;377:20210259"
+    ]
+   },
+   "labels": [
+    {
+     "text": "Embrión de ratón (esquema)",
+     "anchor": "r.head",
+     "t": [
+      0.15,
+      1.0
+     ]
+    }
+   ],
+   "caption": "MODELO ANIMAL · ratón ≈ E9,5",
+   "id": "P06c",
+   "narration": "y experimentos en otras especies. En este documental diremos siempre de dónde procede cada dato."
+  },
+  {
+   "scene": "incertidumbre",
+   "dur": 5.3,
+   "label_style": "movil",
+   "intent": "Lo que no se sabe: volumen vacío señalado, sin contenido inventado (registro 6).",
+   "camera": {
+    "move": "orbita",
+    "target": [
+     2,
+     0,
+     0
+    ],
+    "dist": 120,
+    "yaw": [
+     -6,
+     6
+    ],
+    "pitch": 6,
+    "fov": 34
+   },
+   "evidence": {
+    "register": "6",
+    "domain": "embrionario"
+   },
+   "labels": [
+    {
+     "text": "Sin datos humanos",
+     "anchor": "n.cloud",
+     "t": [
+      0.2,
+      1.0
+     ]
+    }
+   ],
+   "caption": "NO SE CONOCE · p. ej., cuándo y cómo se especifican en el embrión humano",
+   "id": "P06d",
+   "narration": "Y diremos también lo que todavía no sabemos."
+  },
+  {
+   "scene": "corte",
+   "dur": 10.0,
+   "label_style": "movil",
+   "intent": "Hipótesis clínica: CGP fuera de la cresta. No se muestra su eliminación ni su destino (no demostrados).",
+   "camera": {
+    "move": "orbita",
+    "target": "e.cut_aorta",
+    "dist": 24,
+    "yaw": [
+     -30,
+     -18
+    ],
+    "pitch": [
+     12,
+     10
+    ],
+    "fov": 40,
+    "up": "dorsal_de:e.cut_trunk"
+   },
+   "cut": {
+    "plane": "e.cut_trunk",
+    "offset": 0
+   },
+   "mechanism": {
+    "type": "instancias_fijas",
+    "params": {
+     "grupo": "pgc",
+     "r": 0.6,
+     "items": [
+      [
+       9.95,
+       -5.75,
+       1.39
+      ],
+      [
+       9.85,
+       -5.6,
+       -1.39
+      ],
+      [
+       10.2,
+       -6.0,
+       1.2
+      ],
+      [
+       10.05,
+       -5.9,
+       -1.25
+      ],
+      [
+       9.7,
+       -5.45,
+       1.5
+      ],
+      [
+       9.3,
+       -5.37,
+       0.55
+      ],
+      [
+       8.62,
+       -4.98,
+       0.75
+      ],
+      [
+       9.05,
+       -5.22,
+       -0.6
+      ]
+     ],
+     "t_on": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.5,
+      2.2,
+      2.9
+     ]
+    }
+   },
+   "evidence": {
+    "register": "5",
+    "domain": "anatomopatologico",
+    "refs": [
+     "De Felici M et al. Int J Mol Sci 2021;22:5982",
+     "Zhang Y et al. Sci Rep 2026;16:7086"
+    ]
+   },
+   "labels": [
+    {
+     "text": "Cresta gonadal",
+     "anchor": "e.cut_gonadal_ridge",
+     "t": [
+      0.05,
+      0.3
+     ]
+    },
+    {
+     "text": "CGP ectópica",
+     "anchor": [
+      8.62,
+      -4.98,
+      0.75
+     ],
+     "t": [
+      0.32,
+      1.0
+     ]
+    }
+   ],
+   "caption": "HIPÓTESIS · el destino de las CGP fuera de lugar en humanos no está demostrado",
+   "id": "P07",
+   "narration": "Porque, cuando el viaje falla, algunas de estas células podrían estar en el origen de tumores poco frecuentes."
+  },
+  {
+   "id": "P08",
+   "scene": "campo",
+   "dur": 11.0,
+   "narration": "Para entender por qué, empecemos por la pregunta más básica: ¿qué hace diferente a una célula germinal?",
+   "label_style": "movil",
+   "intent": "La pregunta: C-1 en reposo en su tejido; los últimos 2 s sin rótulos.",
+   "camera": {
+    "move": "dolly",
+    "target": [
+     -3.0,
+     1.5,
+     0.0
+    ],
+    "dist": [
+     64,
+     48
+    ],
+    "yaw": [
+     12,
+     18
+    ],
+    "pitch": [
+     30,
+     26
+    ],
+    "fov": 38
+   },
+   "mechanism": {
+    "type": "c1_migracion",
+    "params": {
+     "pos": [
+      -5.0,
+      1.9,
+      0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "r": 6.0,
+     "contacto": 1.0,
+     "fases": [
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "vecinas": [
+      [
+       -13,
+       0.4,
+       -6,
+       2.8
+      ],
+      [
+       9,
+       1.2,
+       -9,
+       2.6
+      ],
+      [
+       2,
+       5.6,
+       -11,
+       2.4
+      ],
+      [
+       -3,
+       4.8,
+       10,
+       2.4
+      ],
+      [
+       -26,
+       -0.6,
+       -9,
+       2.8
+      ],
+      [
+       15,
+       -0.4,
+       -16,
+       2.6
+      ],
+      [
+       27,
+       -0.8,
+       5,
+       2.8
+      ],
+      [
+       -20,
+       -0.6,
+       14,
+       2.5
+      ],
+      [
+       6,
+       -0.9,
+       -24,
+       2.6
+      ],
+      [
+       34,
+       -0.5,
+       -6,
+       2.5
+      ],
+      [
+       -36,
+       -0.8,
+       2,
+       2.7
+      ],
+      [
+       -8,
+       -0.7,
+       -20,
+       2.6
+      ],
+      [
+       22,
+       3.0,
+       -3,
+       2.3
+      ],
+      [
+       -24,
+       2.4,
+       -2,
+       2.4
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "estado": "PRODUCCIÓN ES · pendiente de validación de dirección",
+ "rotulado": "bysp",
+ "blender": {
+  "dir": "$BYSP_BLENDER_DIR",
+  "planos": [
+   "T00",
+   "P01",
+   "P02",
+   "P06a"
+  ],
+  "motor": "Blender 4.2.3 Cycles · variante bysp",
+  "geometria": "nih_cs16 (CC BY 4.0)"
+ }
+}

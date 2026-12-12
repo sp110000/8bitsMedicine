@@ -101,6 +101,8 @@ if engine == "CYCLES":
 else:
     sc_.eevee.taa_render_samples = spp
 sc_.render.filepath = out
+if os.environ.get("BYSP_SECUENCIA"):
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ep00_secuencia.py")).read()); raise SystemExit(0)
 from bpy_extras.object_utils import world_to_camera_view as _w2c
 _an = f"{d}/anclas_nih.json"
 if os.path.exists(_an) and obj.endswith("nih_cs16.obj"):
