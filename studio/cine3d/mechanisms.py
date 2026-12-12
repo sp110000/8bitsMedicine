@@ -209,6 +209,65 @@ def instancias_fijas(p, t, groups):
     return {g: items} if g in groups else {}
 
 
+def gradiente_quimico(p, t, groups):
+    """EP00 · MODELO ANIMAL (ratón): CGP que avanzan hacia la región de mayor concentración de una señal química
+    (gradiente esquemático; molécula no especificada). Partículas `sig` más densas hacia el destino (+x), con deriva
+    lenta; CGP orientadas hacia +x; mesénquima casi inmóvil. No representa el embrión humano."""
+    rng = np.random.default_rng(int(p.get("seed", 9))); out = {}
+    lo, hi = np.array(p.get("lo", [-40, -2, -14]), float), np.array(p.get("hi", [40, 8, 14]), float)
+    if "sig" in groups:
+        items = []; L = float(p.get("escala", 18.0))
+        for k in range(int(p.get("n_sig", 60))):
+            u = rng.uniform(0, 1); x = hi[0] + L * math.log(u * (1 - math.exp(-(hi[0] - lo[0]) / L)) + math.exp(-(hi[0] - lo[0]) / L))
+            yz = rng.uniform(lo[1:], hi[1:]); ph = rng.uniform(0, 6.28)
+            items.append({"pos": [x + 0.6 * math.sin(t * 0.5 + ph), yz[0] + 0.4 * math.sin(t * 0.7 + ph), yz[1]],
+                          "r": float(p.get("r_sig", 0.32)), "dir": [0, 1, 0], "phase": ph})
+        out["sig"] = items
+    if "pgc" in groups:
+        items = []; v = float(p.get("velocidad", 1.6))
+        for k in range(int(p.get("n_pgc", 6))):
+            x0 = lo[0] + 6 + k * 5.0 + rng.uniform(-2, 2); z = rng.uniform(-9, 9); y = rng.uniform(0.5, 3.5)
+            ph = rng.uniform(0, 6.28); w = 0.25 * math.sin(t * 1.1 + ph)
+            items.append({"pos": [x0 + v * t, y, z + 0.8 * math.sin(t * 0.4 + ph)], "r": float(p.get("r_pgc", 2.2)),
+                          "dir": [1.0, 0.0, w], "phase": ph})
+        out["pgc"] = items
+    if "mesen" in groups:
+        items = []
+        for k in range(int(p.get("n_mesen", 10))):
+            a = rng.uniform(lo, hi); ph = rng.uniform(0, 6.28)
+            items.append({"pos": (a + 0.2 * np.array([math.sin(t * 0.4 + ph), 0, math.cos(t * 0.3 + ph)])).tolist(),
+                          "r": float(rng.uniform(1.6, 2.2)), "phase": ph})
+        out["mesen"] = items
+    return out
+
+
+def c1_desmetilacion(p, t, groups):
+    """EP00 · C-1 en reposo con marcas de metilación (grupo `metil`) sobre la cromatina que se pierden de forma
+    escalonada; queda una fracción (`residuo`, por defecto 12 %): «casi toda», no toda. Marcas = convención visual
+    (no son moléculas a escala); la pérdida global de metilación en CGP humanas está medida (Tang 2015); la
+    secuencia temporal animada es interpolada."""
+    out = celula_c1(p, t, groups)
+    if "metil" in groups:
+        from .masters.ep00_activos import cromatina_puntos
+        fib = cromatina_puntos(p["pos"], p.get("dir", [1, 0, 0]), float(p.get("r", 6.0)), float(p.get("fase", 1.3)),
+                               int(p.get("n_fibras", 9)), int(p.get("seed_cromatina", 21)))
+        rng = np.random.default_rng(int(p.get("seed", 5))); t0, t1 = p.get("ventana", [1.5, 7.0]); res = float(p.get("residuo", 0.12))
+        items = []
+        for f in fib:
+            for q in f[1::1]:
+                # todas las variables aleatorias se extraen SIEMPRE (la secuencia no depende de t: sin parpadeo)
+                keep = rng.uniform() < res; toff = rng.uniform(t0, t1); jit = rng.normal(size=3) * 0.15
+                k = 1.0 if keep else 1.0 - _smooth((t - toff) / 0.6)
+                if k > 0.03:
+                    q = np.asarray(q) + jit
+                    if "plano_z" in p:  # convención de lectura: las marcas se agrupan junto al plano de corte (visibles en la sección)
+                        q[2] = float(p["plano_z"]) + (q[2] - float(p["plano_z"])) * 0.12
+                    items.append({"pos": q.tolist(), "r": float(p.get("r_metil", 0.34)) * k,
+                                  "dir": [0, 1, 0], "phase": 0.0})
+        out["metil"] = items[:150]
+    return out
+
+
 def ninguno(p, t, groups):
     return {}
 
@@ -259,5 +318,16 @@ MECHANISMS = {
                              evidence=_ev("4", "embrionario", "humano", "localización en tejido fijado",
                                           ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"],
                                           "localización en crestas gonadales observada; número, tamaño y posición exacta son convención")),
+    "gradiente_quimico": dict(fn=gradiente_quimico, groups=["sig", "pgc", "mesen"], scale="celular",
+                              description="MODELO ANIMAL: CGP que avanzan hacia la región de mayor concentración de una señal química",
+                              evidence=_ev("2", "experimental", "ratón", "embrión de ratón; estudios funcionales",
+                                           ["Roelen BAJ, Chuva de Sousa Lopes SM. Phil Trans R Soc B 2022;377:20210259"],
+                                           "guía química demostrada en modelos animales; no observada en el embrión humano; "
+                                           "gradiente y molécula esquemáticos")),
+    "c1_desmetilacion": dict(fn=c1_desmetilacion, groups=["c1", "metil"], scale="subcelular",
+                             description="C-1 en reposo con pérdida escalonada de marcas de metilación sobre la cromatina (queda un residuo)",
+                             evidence=_ev("1B", "embrionario", "humano", "secuenciación con bisulfito de CGP humanas (fetales)",
+                                          ["Tang WWC et al. Cell 2015;161:1453-1467"],
+                                          "pérdida global medida en CGP humanas; marcas y secuencia temporal = representación esquemática")),
     "ninguno": dict(fn=ninguno, groups=[], scale="cualquiera", description="sin instancias animadas", evidence=None),
 }

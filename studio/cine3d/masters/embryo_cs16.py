@@ -35,6 +35,8 @@ PARAMS = {"size": "escala (1.0)", "heartbeat": "latido on/off", "bpm": "lpm (150
           "beat_amp": "contracción lineal máx. de las cavidades (0,12; aproximación pedagógica)",
           "beat_rise": "subida de la sístole en fracción del ciclo (EP00: 0,32 ≈ 3 fotogramas a 24 fps; convención 4)",
           "prominence_beat": "pulsación de la prominencia cardíaca externa, pared intacta (EP00: 0,035; convención 4)",
+          "cut_detail": "EP00: topografía ampliada del corte del tronco (venas cardinales posteriores, túbulos mesonéfricos, "
+                        "epitelio celómico, esclerotomo y dermomiotomo); esquemática, Langman/Larsen; off por defecto",
           "heart_window": "pared de la prominencia cardíaca translúcida (ventana anatómica)",
           "greatest_length_mm": "longitud máxima (10)",
           "surface_only": "Fase A.4: sólo superficie externa, material único (evaluación)",
@@ -250,8 +252,24 @@ def build(p):
         box = {"prim": "box", "c": ((lo + hi) / 2).tolist(), "b": ((hi - lo) / 2).tolist(), "round": 0.0}
         outer = {"op": "union", "children": [{"op": "subtract", "children": [outer, box]},
                                              {"op": "intersect", "children": [{"prim": "volume", "name": hv}, box]}]}
+    detail = bool(p.get("cut_detail"))
+    if detail:  # EP00 · túbulos mesonéfricos (luz) como cavidades del corte
+        for z in (0.46, -0.46):
+            for dz in (-0.07, 0.07):
+                tl, tlr = along(0.06 + dz * 0.6, 0.035, z + dz, 30, -80, 6)
+                cav["children"].append({"prim": "chain", "pts": tl, "radii": tlr})
     shape = {"op": "subtract", "children": [outer, cav]}
-    tissues = [
+    pre = []
+    if detail:  # EP00 · capas que deben quedar DEBAJO (en `nest` el hijo posterior prevalece)
+        for z in (0.36, -0.36):
+            cl, clr = along(-0.36, 0.17 * 1.22, z, 50, -88, 7)
+            pre.append({"prim": "chain", "pts": cl, "radii": clr, "mat": "epithelium"})        # epitelio celómico
+        sc_, scr = along(0.3, 0.15); pre.append({"prim": "chain", "pts": sc_, "radii": scr, "mat": "mesen_cell"})  # esclerotomo
+        for z in (0.44, -0.44):
+            dm, dmr = along(0.5, 0.09, z, 90, -96, 9); pre.append({"prim": "chain", "pts": dm, "radii": dmr, "mat": "somite"})  # dermomiotomo
+        for z in (0.36, -0.36):
+            pc, pcr = along(0.22, 0.06, z, 30, -80, 6); pre.append({"prim": "chain", "pts": pc, "radii": pcr, "mat": "endothelium"})  # v. cardinal posterior
+    tissues = pre + [
         {"prim": "chain", "pts": nt, "radii": ntr, "mat": "neural"},
         {"prim": "chain", "pts": no, "radii": nor, "mat": "notochord"},
         {"prim": "chain", "pts": ao, "radii": aor, "mat": "vessel"},
@@ -308,6 +326,8 @@ def build(p):
          "mm_per_unit": mpu, "greatest_length_units": gl_u, "cut_trunk": {"theta": th},
          "cut_center": at(0.0), "cut_neural_tube": at(0.56), "cut_notochord": at(0.3), "cut_aorta": at(0.12),
          "cut_gut": at(-0.42), "cut_mesentery": at(-0.16), "cut_gonadal_ridge": at(-0.1, 0.26),
-         "cut_gonadal_ridge_r": at(-0.1, -0.26), "cut_mesonephros": at(0.06, 0.46), "cut_coelom": at(-0.36, 0.36)}
+         "cut_gonadal_ridge_r": at(-0.1, -0.26), "cut_mesonephros": at(0.06, 0.46), "cut_coelom": at(-0.36, 0.36),
+         "cut_cardinal_vein": at(0.22, 0.36), "cut_dermomyotome": at(0.5, 0.44), "cut_sclerotome": at(0.3, 0.12),
+         "cut_coelomic_epithelium": at(-0.36, 0.56)}
     A["outer_node"] = outer_analytic  # superficie externa analítica (para hornear volúmenes)
     return node, A

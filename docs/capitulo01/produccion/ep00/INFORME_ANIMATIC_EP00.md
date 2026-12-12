@@ -44,3 +44,31 @@ Capa independiente, **desactivada por defecto** (másteres limpios). Símbolo `s
 derivado del símbolo anterior (mismo círculo abierto y triángulo naranja; «BySP» en Cormorant Garamond SemiBold).
 Exportación por capas: `scripts/marca_bysp_exportar.py`. Sin eslogan aprobado (campo vacío). Pendiente de aprobación.
 Ondas azules de la referencia: sólo en apertura (3 s, `apertura_bysp.mov`) y cierre; la marca de agua queda transparente. Sin eslogan (confirmado).
+
+## Animatic v2 (revisión de dirección, 2026-12-12) — borrador de trabajo, sin render final
+
+**Activos científicos (sustituyen las 7 tarjetas provisionales).** Módulo `studio/cine3d/masters/ep00_activos.py`; cada plano rotula su registro:
+
+| Plano | Activo | Registro | Rótulo en pantalla |
+|---|---|---|---|
+| P05a | disco embrionario bilaminar (corte sagital) | 4 · inferencia | ORIGEN HUMANO · NO OBSERVADO DIRECTAMENTE |
+| P05b | tejido de embrión de ratón + guía química | 2 · ratón | MODELO ANIMAL · no observado en el embrión humano |
+| P05c | núcleo C-1 con cromatina y marcas de metilación | 1B · reconstrucción (Tang 2015) | queda un residuo (≈12 %): «casi toda», no toda |
+| P06b | placa de cultivo con agregados | 3 · células humanas in vitro | — |
+| P06c | embrión de ratón | 2 · ratón | — |
+| P06d | nube de incertidumbre | 6 · desconocido | NO SE CONOCE |
+| P07 | corte del tronco + CGP ectópicas | 5 · hipótesis | el destino de las CGP fuera de lugar en humanos no está demostrado |
+
+**P07** ya no muestra desaparición: las CGP ectópicas aparecen y permanecen.
+
+**Corte transversal** (`embryo_cs16`, opción `cut_detail`, por defecto apagada): epitelio celómico, esclerotomo, dermomiotomo, venas cardinales posteriores y luces de túbulos mesonéfricos; render en 3 capas con oclusión del corte.
+
+**C-1 integrada** en el tejido: membrana mate `c1_membrana_tejido` (sin brillo gelatinoso), anillo cercano de 16 células vecinas a alturas variadas, fibras de matriz extracelular.
+
+**Diseño sonoro** (`scripts/ep00_sonido.py`, procedural, sin servicios externos): lecho grave, granos, latido a 150 lpm (una convención, no un dato), clics sincronizados con la pérdida de marcas en P05c y lecho tenso en la hipótesis. Ambiente a −30 LUFS, atenuado −5 dB bajo la voz; mezcla de revisión a −16 LUFS. Sin música.
+
+**Marca:** se mejora la nitidez de la marca de agua (rasterizado a tamaño final, sin reescalado). Las ondas aparecen solo en la apertura y el cierre corporativos.
+
+**Desviaciones respecto al guion gráfico:**
+- P05a usa un corte sagital del disco en lugar de una vista dorsal.
+- P05b muestra la señal como partículas (esquema).

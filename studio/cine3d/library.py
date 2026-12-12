@@ -285,7 +285,7 @@ def tissue_block(p, A):
 
 
 CELL_MATERIALS = {"pgc", "pgc_nucleus", "pgc_peach", "pgc_peach_nucleus", "mesen_cell", "epithelium", "blood",
-                  "pgc_peach_membrane"}  # A.5: superficie opaca de la C-1 v2 (rampa de membrana de A.1)
+                  "pgc_peach_membrane", "c1_membrana_tejido"}  # A.5: superficie opaca de la C-1 v2 (rampa de membrana de A.1)
 
 
 def cell_population(p, A):
@@ -475,3 +475,8 @@ def catalog():
     return {"scales": SCALES, "units": SCALE_UNITS, "entities": {n: {k: v for k, v in e.items() if k != "fn"} for n, e in ENTITIES.items()},
             "by_scale": by, "missing_by_scale": [s for s in SCALES if not by.get(s)],
             "asset_licenses": sorted(ASSET_LICENSES)}
+
+
+# EP00 · activos científicos del prólogo (módulo propio; no altera las entidades anteriores)
+from .masters import ep00_activos as _ep00  # noqa: E402
+ENTITIES.update(_ep00.ENTITIES)

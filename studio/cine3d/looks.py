@@ -66,6 +66,10 @@ BASE = {
     # Fase A.5 · C-1 v2: envoltura nuclear (banda visible en cortes) y nucléolo con rampa legible (oscuro → magenta)
     "c1_envoltura": (_r("#120818", "#24102a", "#3a1a3c", "#542a50"), 0, 0, 1),
     "c1_nucleolo": (_r("#160812", "#2c0f22", "#4a1834", "#6e2448", "#94345c", "#b84a6e"), 0, 0, 1),
+    # EP00 · C-1 integrada en el tejido: membrana mate (menos luz envolvente y sin emisión → sin aspecto gelatinoso)
+    "c1_membrana_tejido": (_r("#3a1a12", "#5e2e1e", "#86462c", "#ac623e", "#cc8052", "#e8a070"), 0.12, 0.0, 1),
+    # EP00 · cromatina (fibras del núcleo; esquemática) — el contraste con el nucleoplasma la hace legible en el corte
+    "cromatina": (_r("#0c0616", "#180c28", "#26143c", "#381e52", "#4c2a68"), 0.1, 0, 1),
 }
 
 LOOKS = {

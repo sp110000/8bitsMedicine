@@ -457,7 +457,9 @@ def watermark_at(W, H, t, cfg=None, ss=2):
         tile = _text_tile(W, H, json.dumps(L["text_cfg"], sort_keys=True))
         sc = 1.0 - 0.3 * ut  # contracción uniforme anclada al lado del símbolo
         tw, th = tile.size; nw, nh = max(1, int(round(tw * sc * ss))), max(1, int(round(th * sc * ss)))
-        im = tile.resize((nw, nh), Image.LANCZOS)
+        # v2.0 · nitidez: el bloque de texto se dibuja de forma nativa a ss× (antes: 1× ampliado y reducido de nuevo)
+        hi = _text_tile(W * ss, H * ss, json.dumps(L["text_cfg"], sort_keys=True))
+        im = hi if (hi.width, hi.height) == (nw, nh) else hi.resize((nw, nh), Image.LANCZOS)
         ax = (L["text_xy"][0] + L["text_box"][2]) if L["left"] else L["text_xy"][0]
         x = ax * ss - nw if L["left"] else ax * ss
         y = (L["text_xy"][1] + th * (1 - sc) / 2) * ss
