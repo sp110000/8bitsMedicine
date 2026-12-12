@@ -183,10 +183,22 @@ vec2 instCell(vec3 p, int i, bool inclT){
     res=U(res, vec2(dnu, NUCLEOLUS_C1V2));
 #endif
   } else if(kind==1){ // célula mesenquimal estrellada
+#ifdef ORGANICO
+    // EP00 v3 · mesenquimal orgánica: soma aplanado e irregular, 3 prolongaciones que se afinan y se funden con el soma
+    vec3 ax=normalize(vec3(cos(ph*1.3),0.25*sin(ph*2.1),sin(ph*1.3))); vec3 ay=normalize(cross(ax,vec3(0.0,1.0,0.0))+vec3(1e-3)); vec3 az=cross(ax,ay);
+    vec3 l=vec3(dot(q,ax),dot(q,az),dot(q,ay));
+    float d=sdEllipsoid(l, vec3(r*1.25, r*0.55, r*0.8));
+    for(int j=0;j<3;j++){ float an=ph*2.3+float(j)*2.2; vec3 pd=normalize(vec3(cos(an),0.18*sin(an*1.7+ph),sin(an)));
+      vec3 tip=pd*r*(2.6+0.6*sin(ph*3.1+float(j)))+vec3(0.0,0.15*r*sin(uTime*0.4+an),0.0);
+      d=SU(vec2(d,0.0), vec2(sdRoundCone(l, pd*r*0.4, tip, r*0.34, r*0.05),0.0), r*0.45).x; }
+    d+=(fbm3(q/r*2.5+ph)-0.5)*r*0.14;
+    res=vec2(d, e.y);
+#else
     float d=sdEllipsoid(q, vec3(r, r*0.7, r*0.8));
     for(int j=0;j<4;j++){ float an=ph+float(j)*1.6; vec3 pd=vec3(cos(an),sin(an*1.3)*0.6,sin(an));
       d=min(d, sdCapsule(q, vec3(0.0), pd*r*(2.0+0.4*sin(uTime*0.6+an)), r*0.16)); }
     res=vec2(d, e.y);
+#endif
   } else if(kind==2){ // célula epitelial cilíndrica (eje = dir)
     vec3 up=dir; vec3 t1=normalize(cross(up, vec3(0.0,0.0,1.0)+vec3(1e-3))); vec3 t2=cross(up,t1);
     vec3 l=vec3(dot(q,t1),dot(q,up),dot(q,t2));
@@ -406,7 +418,7 @@ def _resolve_ifdef(src, defined):
     return "\n".join(out)
 
 
-def compile_scene_ex(root, translucent, multicapa=False):
+def compile_scene_ex(root, translucent, multicapa=False, organico=False):
     """Como compile_scene, más la lista de volúmenes [(nombre, lo, hi)] que el renderer debe enlazar.
     multicapa (Fase A.4, opt-in): define MULTICAPA y la variable de pelado gPeel; sin él el código es idéntico."""
     g = Gen(set(translucent), peel=multicapa)
@@ -416,7 +428,7 @@ def compile_scene_ex(root, translucent, multicapa=False):
     if g.volumes:
         vol = "".join(f"uniform sampler3D uVol{k};\n" for k in range(len(g.volumes))) + VOL_FN
     mc = "#define MULTICAPA\nint gPeel=0;\n" if multicapa else ""  # (las directivas ya se resolvieron en Python)
-    defs = ({"MULTICAPA"} if multicapa else set()) | ({"C1V2"} if any(gr["kind"] == KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
+    defs = ({"MULTICAPA"} if multicapa else set()) | ({"ORGANICO"} if organico else set()) | ({"C1V2"} if any(gr["kind"] == KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
     inst = _resolve_ifdef(INSTANCE_FN, defs)
     if "C1V2" not in defs:  # sin C-1 v2 en la escena: el bloque vacío desaparece → GLSL idéntico al anterior
         inst = inst.replace("  } else if(kind==9){ // C-1 v2 (Fase A.5). c.x = estado 0 reposo → 1 migración; c.w = contacto con el tejido (0..1)\n", "")

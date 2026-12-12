@@ -533,3 +533,47 @@ def youtube_description(title, summary="", references=(), plan=None, cfg=None):
     if tp: out += ["", "Recursos de terceros:"] + [f"• {r}" for r in tp]
     out += ["", f"{cfg['brand']} · {cfg['credit']} · {''.join(cfg['domain'])}", copyright_line(cfg)]
     return "\n".join(out).strip() + "\n"
+
+
+# ------------------------------------------------------------------ apertura académica (plantilla permanente)
+def jerarquia_lineas(j):
+    """Jerarquía académica → [(rol, texto)]: asignatura · capítulo NN + título · episodio NN + título.
+    j = {"asignatura": str, "capitulo": {"n": int, "titulo": str}, "episodio": {"n": int, "titulo": str}}"""
+    for k in ("asignatura", "capitulo", "episodio"):
+        if not j.get(k): raise ValueError(f"jerarquía académica incompleta: falta «{k}»")
+    return [("asignatura", j["asignatura"].lower()),
+            ("etiqueta", f"capítulo {int(j['capitulo']['n']):02d}"), ("titulo", j["capitulo"]["titulo"]),
+            ("etiqueta", f"episodio {int(j['episodio']['n']):02d}"), ("titulo", j["episodio"]["titulo"])]
+
+
+def academic_opening(W, H, j, cfg=None, background=None, t=None):
+    """Apertura académica (fotograma RGB). Fondo azul marino (o un fotograma del episodio, oscurecido y desenfocado);
+    asignatura y etiquetas en Instrument Sans minúscula espaciada; títulos en Cormorant Garamond.
+    t (s) anima la entrada en cascada; None = fotograma completo."""
+    cfg = cfg or config(); col = cfg["colors"]
+    bg = Image.new("RGB", (W, H), _rgb(col["background"]))
+    if background is not None:
+        b = (Image.fromarray(background) if isinstance(background, np.ndarray) else background).convert("RGB").resize((W, H), Image.LANCZOS)
+        b = b.filter(ImageFilter.GaussianBlur(W / 90)); arr = np.asarray(b, np.float32) * 0.32 + np.asarray(bg, np.float32) * 0.68
+        bg = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    tx = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(tx)
+    white = _rgb(col["text"]); muted = _rgb(col["muted"]); net = _rgb(col["net"])
+    u = W / 1080; L = jerarquia_lineas(j)
+    fa, fe, ft = _font("erp", 30 * u), _font("erp", 24 * u), _font("display", 66 * u)
+    rows = []
+    for rol, s in L:
+        f = {"asignatura": fa, "etiqueta": fe, "titulo": ft}[rol]
+        tr = {"asignatura": 9 * u, "etiqueta": 6 * u, "titulo": 0}[rol]
+        if rol == "titulo" and f.getlength(s) > W * 0.82: f = _font("display", 66 * u * W * 0.82 / f.getlength(s))
+        bb = f.getbbox(s); rows.append((rol, s, f, tr, bb[3] - bb[1], bb))
+    gap = {"asignatura": 120 * u, "etiqueta": 26 * u, "titulo": 84 * u}
+    total = sum(h + gap[r] for r, _, _, _, h, _ in rows) - gap[rows[-1][0]]
+    y = H * 0.46 - total / 2; x0 = W * 0.12; out_a = []
+    for i, (rol, s, f, tr, h, bb) in enumerate(rows):
+        a = 1.0 if t is None else min(1.0, max(0.0, (t - 0.3 - i * 0.35) / 0.6)); a = a * a * (3 - 2 * a)
+        fill = (white if rol == "titulo" else muted) + (int(255 * a),)
+        _tracked(d, (x0, y - bb[1] + (1 - a) * 12 * u), s, f, fill, tr)
+        if rol == "asignatura":  # filete naranja bajo la asignatura (acento de la identidad)
+            ly = y + h + 46 * u; d.line([(x0, ly), (x0 + 70 * u * a, ly)], fill=net + (int(230 * a),), width=max(1, round(2 * u)))
+        y += h + gap[rol]
+    return Image.alpha_composite(bg.convert("RGBA"), tx).convert("RGB")

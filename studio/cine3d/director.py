@@ -107,7 +107,9 @@ def validate(plan):
             from .looks import INDEX as _IX
             for k in ("band", "cut_ao", "cut_l", "lift"):
                 if k in ro: _num(ro[k], 0, 50, f"escena {name}.render.{k}")
-            for mname in list((ro.get("trans") or {})) + [ro.get(k) for k in ("focus", "envelope") if ro.get(k)] + \
+            for mname, v in (ro.get("hist") or {}).items():
+                _num(v, 0, 20, f"escena {name}.render.hist.{mname}")
+            for mname in list((ro.get("trans") or {})) + list((ro.get("hist") or {})) + [ro.get(k) for k in ("focus", "envelope") if ro.get(k)] + \
                     [x for kv in (ro.get("inner") or {}).items() for x in kv]:
                 if mname not in _IX:
                     raise PlanError(f"escena {name}.render: material '{mname}' no existe")
@@ -388,7 +390,7 @@ def layout_labels(items, W, H, measure, lh, reserved=(), safe=None, gap=10):
 
 
 # Fase A.4/A.5 · opciones de render de escena (todas opt-in)
-RENDER_KEYS = {"layers", "trans", "focus", "inner", "tau", "ghost", "dim", "band", "envelope", "cut_ao", "cut_l", "lift"}
+RENDER_KEYS = {"layers", "trans", "focus", "inner", "tau", "ghost", "dim", "band", "envelope", "cut_ao", "cut_l", "lift", "hist"}
 
 
 def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=None):
@@ -509,6 +511,7 @@ class Director:
             kw = {"layers": int(ro.get("layers", 1)), "trans_override": ro.get("trans"), "inner": ro.get("inner"),
                   "focus": ro.get("focus"), "envelope": ro.get("envelope"),
                   **{k: float(ro[k]) for k in ("tau", "ghost", "dim", "band", "cut_ao", "cut_l", "lift") if k in ro}} if ro else {}
+            if ro.get("hist"): kw["hist"] = ro["hist"]  # EP00 v3: textura histológica (sólo look documental)
             self._rend[key] = Renderer3D(root, w, h, look, ss=self.ss, steps=self.steps, **kw)
         return self._rend[key]
 

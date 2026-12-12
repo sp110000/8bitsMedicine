@@ -131,11 +131,33 @@ void main(){
 """
 
 
+HIST_FN = """uniform float uHist[NMAT];
+vec2 vor3(vec3 p){ vec3 i=floor(p), f=fract(p); float d1=8.0, d2=8.0;
+  for(int z=-1;z<=1;z++) for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec3 g=vec3(x,y,z);
+    vec3 o=vec3(hash13(i+g), hash13(i+g+17.3), hash13(i+g+41.9))*0.8+0.1; float d=length(g+o-f);
+    if(d<d1){ d2=d1; d1=d; } else if(d<d2) d2=d; }
+  return vec2(d1,d2); }
+float hist(vec3 p, int m){ float s=uHist[m]; if(s<=0.0) return 0.0; vec2 v=vor3(p/s);
+  float nuc=1.0-smoothstep(0.24,0.34,v.x+0.06*(vnoise(p/s*3.0)-0.5));
+  float mem=1.0-smoothstep(0.0,0.07,v.y-v.x);
+  return -0.17*nuc-0.05*mem+(vnoise(p/s*1.7)-0.5)*0.06; }
+"""
+
+
+def _organico(src):
+    """EP00 v3 · look documental: textura histológica 3D (núcleos y límites celulares, Voronoi) por material,
+    sólo donde la escena la declara (`render.hist`: material → separación celular en unidades de escena)."""
+    a = "float det=(fbm3(p*uDetail*1.7)-0.5)*0.10;"; assert a in src
+    src = src.replace(a, a + " det+=hist(p,m);")
+    b = "vec2 map(vec3 p, bool inclT){"; assert b in src
+    return src.replace(b, HIST_FN.replace("NMAT", str(len(NAMES))) + b, 1)
+
+
 class Renderer3D:
     """Compila una escena (nodo raíz de datos) y la dibuja con cámaras/estado por fotograma."""
 
     def __init__(self, scene_root, w=540, h=960, look="atlas", ss=2, steps=110, layers=1, trans_override=None, inner=None,
-                 focus=None, tau=0.3, ghost=0.25, dim=0.6, band=0.0, envelope=None, cut_ao=0.0, cut_l=1.0, lift=0.0):
+                 focus=None, tau=0.3, ghost=0.25, dim=0.6, band=0.0, envelope=None, cut_ao=0.0, cut_l=1.0, lift=0.0, hist=None):
         """layers>1 (Fase A.4, opt-in): transparencia multicapa por pelado (membrana → envoltura nuclear → nucléolo),
         interiores con identidad propia (`inner`: material → material de su interior), corte por compartimento y
         revelación selectiva (`focus`: material destacado; el resto se atenúa). layers=1: comportamiento anterior."""
@@ -144,9 +166,11 @@ class Renderer3D:
         self.layers = int(layers); multi = self.layers > 1
         self.see = dict(SEE_THROUGH, **(trans_override or {})) if (multi or trans_override) else SEE_THROUGH  # A.5: también 1 capa
         trans = sorted(self.see)
-        code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans, multicapa=multi)
+        org = bool(LOOKS[look].get("continuo"))  # EP00 v3: geometría orgánica + textura histológica sólo en el look documental
+        code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans, multicapa=multi, organico=org)
         src = (FRAG_MULTI if multi else FRAG).replace("PEELK", str(self.layers)).replace("SCENE", code) \
             .replace("NMAT", str(len(NAMES))).replace("BGID", str(INDEX["bg"])).replace("STEPS", str(int(steps)))
+        if org: src = _organico(src)
         ctx = context()
         self.prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
         vbo = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
@@ -169,6 +193,7 @@ class Renderer3D:
             self._set("uBand", float(band)); self._set("uEnvMat", INDEX[envelope] if envelope else -1)
             self._set("uCutAO", float(cut_ao)); self._set("uCutL", float(cut_l)); self._set("uLift", float(lift))
         self._set("uWrap", [float(BASE[n][1]) for n in NAMES])
+        if org: self._set("uHist", [float((hist or {}).get(n, 0.0)) for n in NAMES])
         self._set("uEmit", [float(BASE[n][2]) * L["emissive_boost"] for n in NAMES])
         self.fog_base = L["fog"]; self.contrast = L["contrast"]
         self.inst = np.zeros((4, MAXI, 4), np.float32); self.inst[3, :, 3] = 1.0  # todas ocultas
@@ -226,6 +251,8 @@ class Renderer3D:
     # ------------------------------------------------------------------ píxel
     def pixelize(self, raw):
         """Buffers de alta resolución → rejilla final por cobertura → rampas de paleta + contornos."""
+        if LOOKS[self.look].get("continuo"):  # EP00 v3 · look documental: sin cuantización ni contornos
+            return self._continuo(raw)
         k = self.ss; h, w = self.h, self.w
         lev, mat, dep, rim = raw[..., 0], np.rint(raw[..., 1]).astype(np.int16), raw[..., 2], raw[..., 3]
         mat = np.clip(mat, 0, len(NAMES) - 1)
@@ -287,6 +314,43 @@ class Renderer3D:
             img = _dof_palette(img, dmin, self._focus, Lk["dof"], self.lut, self.levels, best)
         self.last = {"mat": best, "lev": lv, "edge": ed}
         return img
+
+    def _continuo(self, raw):
+        """EP00 v3 · sombreado continuo (documental): rampa del material interpolada sin escalones, antialiasing por
+        promedio de submuestras, sin contornos; perspectiva aérea, profundidad de campo, floración y viñeta continuas."""
+        Lk = LOOKS[self.look]; k = self.ss; h, w = self.h, self.w
+        lev, dep, rim = raw[..., 0], raw[..., 2], raw[..., 3]
+        mat = np.clip(np.rint(raw[..., 1]).astype(np.int16), 0, len(NAMES) - 1)
+        lv = np.clip((lev - 0.45) * self.contrast + 0.45, 0, 1)
+        n = self.levels[mat].astype(np.float32); x = lv * (n - 1)
+        i0 = np.floor(x).astype(np.int16); i1 = np.minimum(i0 + 1, (n - 1).astype(np.int16)); f = (x - i0)[..., None]
+        col = self.lut[mat, i0].astype(np.float32) * (1 - f) + self.lut[mat, i1].astype(np.float32) * f
+        bg = mat == INDEX["bg"]
+        col += (np.clip(rim, 0, 1) * Lk.get("rim_tint", 0.0))[..., None] * np.array([150, 170, 200], np.float32) * (~bg)[..., None]
+        sat = Lk.get("saturation", 1.0)
+        if sat != 1.0:
+            g = col.mean(-1, keepdims=True); col = g + (col - g) * sat
+        img = cv2.resize(col, (w, h), interpolation=cv2.INTER_AREA)
+        dm = cv2.resize(dep, (w, h), interpolation=cv2.INTER_AREA)
+        bgm = cv2.resize(bg.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > 0.5
+        f0 = float(getattr(self, "_focus", 0.0) or 0.0)
+        if f0 > 0 and Lk.get("depth_cue"):
+            fz = np.clip((dm - f0 * 1.1) / (f0 * 1.8), 0, 1) * Lk["depth_cue"]; fz[bgm] = 0
+            haze = self.lut[INDEX["bg"], 3].astype(np.float32); img = img * (1 - fz[..., None]) + haze * fz[..., None]
+        if f0 > 0 and Lk.get("dof"):
+            fz = np.clip(np.abs(dm - f0) / (f0 * 0.9) - 0.15, 0, 1) * Lk["dof"]
+            bl = cv2.GaussianBlur(img, (0, 0), max(1.0, w / 300)); img = img * (1 - fz[..., None]) + bl * fz[..., None]
+        if Lk.get("bloom"):
+            hi = np.clip(img - 170, 0, None); img = img + cv2.GaussianBlur(hi, (0, 0), w / 60) * Lk["bloom"]
+        if Lk.get("vignette"):
+            yy, xx = np.mgrid[0:h, 0:w]; r = np.hypot((xx + 0.5) / w - 0.5, ((yy + 0.5) / h - 0.5) * (h / w) * 0.62) * 2
+            img *= (1 - np.clip((r - 0.55) / 0.7, 0, 1) ** 1.6 * Lk["vignette"])[..., None]
+        if Lk.get("grain"):  # grano fijo (no parpadea) para romper bandas de 8 bits
+            if getattr(self, "_grain", None) is None or self._grain.shape != (h, w):
+                self._grain = np.random.default_rng(7).normal(0, 1, (h, w)).astype(np.float32)
+            img += self._grain[..., None] * Lk["grain"]
+        self.last = {"mat": cv2.resize(mat.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST), "lev": lv, "edge": None}
+        return np.clip(img + 0.5, 0, 255).astype(np.uint8)
 
     def _grade(self, img, best, dep):
         """Gradación del look (Cinematic Atlas): perspectiva aérea hacia el azul marino de la identidad

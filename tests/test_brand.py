@@ -168,3 +168,12 @@ def test_descripcion_youtube_con_terceros_y_copyright():
     assert d.rstrip().endswith("© 2026 Santiago Polo Ballesteros. All rights reserved.")
     assert "SIL Open Font License" in d and "CC BY 4.0" in d and "Apache-2.0" in d and "• Ref A" in d
     assert "CC BY 4.0" not in brand.youtube_description("X", plan={"shots": []})
+
+
+def test_apertura_cine_jerarquia_y_guion():
+    from studio.brand import apertura_cine as ac
+    j = {"asignatura": "Embriología", "capitulo": {"n": 1, "titulo": "Células germinales primordiales"}, "episodio": {"n": 0, "titulo": "Prólogo"}}
+    tx = ac.text_field(j); assert tx.shape[2] == 3 and (tx[..., 0] < 0).any() and (tx[..., 1] < 0).any() and (tx[..., 2] < 0).any()
+    assert (tx[..., 0] < 0).sum() > (tx[..., 1] < 0).sum()  # la asignatura domina la composición
+    s0, s1 = ac.state(0.0), ac.state(ac.DUR)
+    assert s0["revc"] == 0 and s1["revc"] == 1 and s1["reve"] == 1 and s0["eye"][2] > 100
