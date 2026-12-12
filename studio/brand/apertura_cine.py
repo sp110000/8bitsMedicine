@@ -31,7 +31,7 @@ TX_LO, TX_HI = (-13.0, -14.0), (13.0, 5.0)
 TX_PX = 64.0  # píxeles de textura por unidad
 
 UNIVERSOS = {
-    "embriologia": {"tejido": [0.40, 0.09, 0.10], "celula": [0.40, 0.13, 0.30], "embrion": [0.62, 0.24, 0.18],
+    "embriologia": {"tejido": [0.40, 0.09, 0.10], "celula": [0.40, 0.13, 0.30], "embrion": [0.42, 0.13, 0.11],
                     "acento": [1.0, 0.62, 0.26], "frio": [0.16, 0.28, 0.70], "embrion_visible": 1.0},
 }
 
@@ -117,7 +117,7 @@ float text(vec3 p, out float which){
   which=0.0; vec2 lo=uTxLo, hi=uTxHi; vec2 e=max(max(lo-p.xy, p.xy-hi),0.0);
   float bz=abs(p.z)-0.6; if(length(e)>0.0 || bz>0.0) return max(length(e),bz)+0.3;
   vec3 s=texture(uTxt,(p.xy-lo)/(hi-lo)).rgb;
-  float d=slab(s.r, p.z, 0.42, 0.13);
+  float d=slab(s.r, p.z, 0.45, 0.2);
   if(uRevC>0.01){ float dc=slab(s.g+(1.0-uRevC)*0.5, p.z-(1.0-uRevC)*0.6, 0.09, 0.04); if(dc<d){ d=dc; which=1.0; } }
   if(uRevE>0.01){ float de=slab(s.b+(1.0-uRevE)*0.5, p.z-(1.0-uRevE)*0.6, 0.09, 0.04); if(de<d){ d=de; which=2.0; } }
   return d; }
@@ -134,7 +134,9 @@ vec2 map(vec3 p){
 vec3 nrm(vec3 p, float e){ vec2 k=vec2(1.0,-1.0)*e;
   return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x); }
 float ao(vec3 p, vec3 n){ float o=0.0, w=1.0; for(int i=1;i<=4;i++){ float h=0.35*float(i); o+=w*(h-map(p+n*h).x); w*=0.55; } return clamp(1.0-o*0.6,0.0,1.0); }
-vec3 env(vec3 r){ vec3 c=mix(vec3(0.004,0.007,0.02), vec3(0.012,0.022,0.06), clamp(r.y*0.5+0.5,0.0,1.0));
+vec3 env(vec3 r){ vec3 c=mix(vec3(0.002,0.005,0.018), vec3(0.008,0.018,0.06), clamp(r.y*0.5+0.5,0.0,1.0));
+  c+=cAcc*1.4*smoothstep(0.035,0.0,abs(r.y-0.32))+vec3(1.0,0.9,0.75)*0.9*smoothstep(0.02,0.0,abs(r.y+0.12))*smoothstep(0.9,0.2,abs(r.x));
+  c+=cCold*0.35*smoothstep(0.05,0.0,abs(r.x+0.55));
   c+=cAcc*pow(max(dot(r,normalize(uKeyP-uTgt)),0.0),6.0)*0.9; c+=cAcc*0.25*pow(1.0-abs(r.y),8.0); return c; }
 vec3 plight(vec3 p, vec3 n, vec3 rd, vec3 lp, vec3 lc, float spec, float rough, out vec3 sp){
   vec3 l=lp-p; float d2=dot(l,l); l*=inversesqrt(d2); float at=1.0/(1.0+d2*0.012);
@@ -142,15 +144,17 @@ vec3 plight(vec3 p, vec3 n, vec3 rd, vec3 lp, vec3 lc, float spec, float rough, 
   sp=lc*at*pow(max(dot(n,hv),0.0),rough)*spec; return lc*at*df; }
 float trans(vec3 p, vec3 l, float k){ float d=-map(p-l*0.9).x; return exp(-max(d,0.0)*k); }
 vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float t){
-  vec3 K=cAcc*uKeyI*18.0, Sw=vec3(1.0,0.82,0.6)*uSwI*30.0, E=cAcc*vec3(1.0,0.8,0.7)*2.2*uEmbOn;
+  vec3 K=cAcc*uKeyI*18.0, Sw=vec3(1.0,0.82,0.6)*uSwI*30.0, E=cAcc*vec3(1.0,0.8,0.7)*1.6*uEmbOn;
   vec3 Ep=uEmbC+vec3(0.0,-1.0,-2.5);
+  if(m<2.5||m>3.5){ float k=m>3.5?2.2:0.9; vec3 g=vec3(vnoise(p*k),vnoise(p*k+19.1),vnoise(p*k+37.7))-0.5;
+    vec3 g2=vec3(vnoise(p*k*3.3+5.0),vnoise(p*k*3.3+11.0),vnoise(p*k*3.3+23.0))-0.5; n=normalize(n+g*0.35+g2*0.15); }
   float fres=pow(1.0-max(dot(n,-rd),0.0),3.0); vec3 col; vec3 s1,s2,s3;
   if(m>2.5 && m<3.5){ // oro
-    vec3 F0=vec3(1.0,0.74,0.42); if(m>3.05) F0=vec3(0.98,0.80,0.58);
+    vec3 F0=vec3(0.92,0.62,0.30); if(m>3.05) F0=vec3(0.95,0.74,0.48);
     vec3 r=reflect(rd,n); vec3 F=F0+(1.0-F0)*fres;
-    vec3 dk=plight(p,n,rd,uKeyP,K,1.0,60.0,s1); vec3 ds=plight(p,n,rd,uSwP,Sw,1.0,90.0,s2);
+    vec3 dk=plight(p,n,rd,uKeyP,K,1.0,140.0,s1); vec3 ds=plight(p,n,rd,uSwP,Sw,1.0,220.0,s2); vec3 s4; plight(p,n,rd,uSwP,Sw,0.25,18.0,s4); s2+=s4;
     col=F*(env(r)*(0.5+uTitleI*2.2)+s1*3.0+s2*4.0)+F0*(dk+ds)*0.18;
-    col*=0.4+0.6*ao(p,n);
+    col*=0.25+0.75*ao(p,n); col*=0.75+0.25*smoothstep(-0.2,0.6,n.z);
   } else {
     vec3 alb= m<1.5? cTej : (m<2.5? cCel : cEmb);
     vec3 dk=plight(p,n,rd,uKeyP,K,0.35,40.0,s1); vec3 ds=plight(p,n,rd,uSwP,Sw,0.3,40.0,s2); vec3 de=plight(p,n,rd,Ep,E,0.3,40.0,s3);
@@ -158,10 +162,10 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float t){
     col=alb*(dk+ds+de+vec3(0.025,0.035,0.08))*a + (s1+s2+s3)*0.6;
     float tk=trans(p,normalize(uKeyP-p),1.6); float te=trans(p,normalize(Ep-p),1.6);
     float atk=1.0/(1.0+dot(uKeyP-p,uKeyP-p)*0.012), ate=1.0/(1.0+dot(Ep-p,Ep-p)*0.012);
-    vec3 sss=vec3(1.0,0.36,0.14)*(K*atk*tk+E*ate*te)*(m>3.5?0.35:0.4);
+    vec3 sss=vec3(1.0,0.36,0.14)*(K*atk*tk+E*ate*te)*(m>3.5?0.28:0.4);
     col+=alb*sss*(m<1.5?0.8:1.4)+sss*(m<1.5?0.05:0.12);
     col+=cCold*fres*(m<1.5?0.35:0.9)*(0.4+0.6*a);
-    if(m>3.5) col+=cAcc*fres*0.25;
+    if(m>3.5) col+=vec3(1.0,0.5,0.4)*fres*0.18;
   }
   return col; }
 vec2 march(vec3 ro, vec3 rd){ float t=0.05; float m=-1.0;
@@ -182,10 +186,10 @@ void main(){
   if(uEmbOn>0.5){ vec3 R=vec3(8.2,7.6,7.0); vec2 s=ellip(uEye,rd,uEmbC,R);
     for(int k=0;k<2;k++){ float ts=k==0?s.x:s.y; if(ts>0.0 && ts<t){ vec3 ps=uEye+rd*ts; vec3 ns=normalize((ps-uEmbC)/(R*R));
       float f=pow(1.0-abs(dot(ns,rd)),2.2); float v=1.0-smoothstep(0.0,0.035,abs(fbm3(ps*0.55)-0.5));
-      col=col*(k==0?0.86:0.93)+cCold*f*0.55+cAcc*(f*0.35+v*0.5)*(k==0?1.0:0.5)*(0.4+0.6*uEmbOn); } } }
+      col=col*(k==0?0.86:0.93)+cCold*f*0.5+cAcc*(f*0.25+v*0.22)*(k==0?1.0:0.5)*(0.4+0.6*uEmbOn); } } }
   // niebla y dispersión volumétrica (luces puntuales, integral analítica)
-  float fo=1.0-exp(-t*0.006); col=mix(col, vec3(0.006,0.011,0.03), fo);
-  col+=cAcc*uKeyI*scat(uEye,rd,t,uKeyP)*0.16 + vec3(1.0,0.8,0.6)*uSwI*scat(uEye,rd,t,uSwP)*0.07
+  float fo=1.0-exp(-t*0.006); col=mix(col, vec3(0.003,0.008,0.03), fo);
+  col+=cAcc*uKeyI*scat(uEye,rd,t,uKeyP)*0.13 + vec3(1.0,0.8,0.6)*uSwI*scat(uEye,rd,t,uSwP)*0.07
       + cAcc*uEmbOn*scat(uEye,rd,t,uEmbC)*0.05;
   frag=vec4(col, t);
 }
@@ -289,14 +293,14 @@ class Apertura:
             m = (i0 == k)[..., None]; out += m * (lv[k] * (1 - f) + lv[k + 1] * f)
         rgb = out
         # floración
-        hi = np.clip(rgb - 1.2, 0, None)
+        hi = np.clip(rgb - 1.5, 0, None)
         rgb = rgb + cv2.GaussianBlur(hi, (0, 0), W / 90) * 0.35 + cv2.GaussianBlur(hi, (0, 0), W / 25) * 0.25
         # ACES + gradación + viñeta + grano
-        a, b, c, d, e = 2.51, 0.03, 2.43, 0.59, 0.14; x = rgb * 0.8
+        a, b, c, d, e = 2.51, 0.03, 2.43, 0.59, 0.14; x = rgb * 0.72
         col = np.clip((x * (a * x + b)) / (x * (c * x + d) + e), 0, 1)
-        col = col + (1 - col) * np.array([0.010, 0.016, 0.034]) * (1 - col.mean(-1, keepdims=True))
+        col = col + (1 - col) * np.array([0.004, 0.012, 0.040]) * (1 - col.mean(-1, keepdims=True))
         yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx / W - 0.5), (yy / H - 0.5) * H / W * 0.6) * 2
-        col *= (1 - 0.45 * np.clip(r - 0.45, 0, 1) ** 1.5)[..., None]
+        col *= (1 - 0.6 * np.clip(r - 0.4, 0, 1) ** 1.4)[..., None]
         col = col ** (1 / 1.05)
         g = np.random.default_rng(int(t * 1000)).normal(0, 1, (H, W)).astype(np.float32)
         col = col * 255 + g[..., None] * 2.0

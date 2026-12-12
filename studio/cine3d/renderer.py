@@ -163,14 +163,16 @@ class Renderer3D:
         revelación selectiva (`focus`: material destacado; el resto se atenúa). layers=1: comportamiento anterior."""
         self.w, self.h, self.ss, self.look = w, h, ss, look
         self.lut, self.levels, self.props = palette(look)
-        self.layers = int(layers); multi = self.layers > 1
+        nat = bool(LOOKS[look].get("naturalista"))  # lenguaje documental naturalista (una capa, sombreado físico)
+        self.layers = 1 if nat else int(layers); multi = self.layers > 1
         self.see = dict(SEE_THROUGH, **(trans_override or {})) if (multi or trans_override) else SEE_THROUGH  # A.5: también 1 capa
         trans = sorted(self.see)
-        org = bool(LOOKS[look].get("continuo"))  # EP00 v3: geometría orgánica + textura histológica sólo en el look documental
+        org = bool(LOOKS[look].get("continuo") or LOOKS[look].get("naturalista"))  # EP00 v3: geometría orgánica + textura histológica sólo en el look documental
         code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans, multicapa=multi, organico=org)
-        src = (FRAG_MULTI if multi else FRAG).replace("PEELK", str(self.layers)).replace("SCENE", code) \
+        from .naturalista import NAT_FRAG
+        src = (NAT_FRAG if nat else FRAG_MULTI if multi else FRAG).replace("PEELK", str(self.layers)).replace("SCENE", code) \
             .replace("NMAT", str(len(NAMES))).replace("BGID", str(INDEX["bg"])).replace("STEPS", str(int(steps)))
-        if org: src = _organico(src)
+        if org and not nat: src = _organico(src)
         ctx = context()
         self.prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
         vbo = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
@@ -193,7 +195,10 @@ class Renderer3D:
             self._set("uBand", float(band)); self._set("uEnvMat", INDEX[envelope] if envelope else -1)
             self._set("uCutAO", float(cut_ao)); self._set("uCutL", float(cut_l)); self._set("uLift", float(lift))
         self._set("uWrap", [float(BASE[n][1]) for n in NAMES])
-        if org: self._set("uHist", [float((hist or {}).get(n, 0.0)) for n in NAMES])
+        if org or nat: self._set("uHist", [float((hist or {}).get(n, 0.0)) for n in NAMES])
+        if nat:
+            from .naturalista import albedos
+            self._set("uAlb", albedos(NAMES, self.lut, self.levels)); self._set("uSSS", [float(BASE[n][1]) for n in NAMES])
         self._set("uEmit", [float(BASE[n][2]) * L["emissive_boost"] for n in NAMES])
         self.fog_base = L["fog"]; self.contrast = L["contrast"]
         self.inst = np.zeros((4, MAXI, 4), np.float32); self.inst[3, :, 3] = 1.0  # todas ocultas
@@ -251,6 +256,9 @@ class Renderer3D:
     # ------------------------------------------------------------------ píxel
     def pixelize(self, raw):
         """Buffers de alta resolución → rejilla final por cobertura → rampas de paleta + contornos."""
+        if LOOKS[self.look].get("naturalista"):
+            from .naturalista import post
+            return post(raw, float(getattr(self, "_focus", 0.0) or 0.0), LOOKS[self.look])
         if LOOKS[self.look].get("continuo"):  # EP00 v3 · look documental: sin cuantización ni contornos
             return self._continuo(raw)
         k = self.ss; h, w = self.h, self.w

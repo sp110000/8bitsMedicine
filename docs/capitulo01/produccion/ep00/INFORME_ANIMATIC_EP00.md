@@ -72,3 +72,31 @@ Ondas azules de la referencia: sólo en apertura (3 s, `apertura_bysp.mov`) y ci
 **Desviaciones respecto al guion gráfico:**
 - P05a usa un corte sagital del disco en lugar de una vista dorsal.
 - P05b muestra la señal como partículas (esquema).
+
+## Dirección cinematográfica (revisiones v3–v4, 2026-12-12)
+
+**Dos lenguajes visuales oficiales de BySP Studios.**
+
+| | Aperturas | Documentales |
+|---|---|---|
+| Carácter | clásico, monumental | realismo médico contemporáneo |
+| Código | `studio/brand/apertura_cine.py` | look `naturalista` (`studio/cine3d/naturalista.py`) |
+| Geometría | sombreador dedicado; reutiliza el embrión CS16 del motor | mismas escenas, cámaras y mecanismos del motor |
+| Tipografía | serif 3D dorada, biselada | anotaciones en minúsculas, una familia, líneas finas |
+| Luz | volumétrica cálida sobre azul marino | sol suave con sombras blandas, cielo frío |
+| Materiales | tejidos translúcidos | transluminación, oclusión, textura histológica opcional |
+| Acabado | profundidad de campo, floración, ACES | profundidad de campo sin halos, ACES neutro |
+
+- **Apertura:** la jerarquía (asignatura · capítulo · episodio) es un parámetro y cada asignatura declara su universo en `UNIVERSOS`.
+  - Guion: viaje entre células, barrido de luz sobre el título, retroceso, capítulo y episodio, y ascenso al embrión.
+  - Música original (`scripts/apertura_cine_render.py`): motivo de cinco notas en re menor (re–la–fa–sol–la → re agudo), cuerdas, trompas sintetizadas, redoble de timbal y resolución en re mayor al completarse el título; arpegio de arpa final. No hay muestras de terceros.
+- **Documentales:** las barras de escala solo aparecen donde existe calibración (`mm_per_unit`). La escena celular no tiene calibración en µm y no se inventa. La textura histológica es ilustrativa: unas 3 veces el tamaño celular real.
+
+**Evaluación técnica.**
+- Hardware de la sesión: 4 núcleos, sin GPU, OpenGL por software; Blender no está disponible para este Python.
+- Con el motor actual, una apertura de 13 s (312 fotogramas a 1080×1920) tarda unos 15 minutos.
+- Limitaciones demostrables:
+  - Iluminación global real.
+  - Rayos de luz con sombra volumétrica.
+  - Geometría anatómica de alta resolución, que requiere modelado o escaneo.
+- Alternativa complementaria evaluada, sin migrar: Blender (Cycles o Eevee) con GPU en el equipo de dirección o en Google Colab, importando las mallas exportables del motor (`export_obj`).

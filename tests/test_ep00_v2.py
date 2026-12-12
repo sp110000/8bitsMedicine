@@ -70,3 +70,15 @@ def test_activos_ep00_componen_y_materiales_nuevos_al_final():
     emb_raton = compose({"entities": [{"id": "r", "type": "embrion_raton"}]})[0]
     assert '"heart"' not in json.dumps(emb_raton)  # prominencia cardíaca cubierta por la pared (no corazón expuesto)
     assert PLAN["scenes"]["campo"]["entities"][-1]["params"]["material"] == "c1_membrana_tejido"
+
+
+def test_lenguaje_documental_naturalista_opt_in():
+    from studio.cine3d.renderer import FRAG
+    from studio.cine3d.naturalista import NAT_FRAG, post
+    from studio.cine3d.looks import LOOKS
+    assert LOOKS["naturalista"]["naturalista"] and not LOOKS["atlas_cine"].get("naturalista")
+    assert "uAlb" in NAT_FRAG and "uAlb" not in FRAG  # el atlas_cine aprobado no cambia
+    raw = np.zeros((40, 30, 4), np.float32); raw[..., :3] = 0.5; raw[..., 3] = 50.0; raw[10:20, 10:20, 3] = 10.0
+    img = post(raw, 10.0, LOOKS["naturalista"]); assert img.shape == (40, 30, 3) and img.dtype == np.uint8
+    base = compile_scene(compose({"entities": [{"id": "e", "type": "embryo_cs16"}]})[0], {})[0]
+    assert "ORGANICO" not in base and "sdRoundCone(l, pd*r*0.4" not in base  # geometría orgánica sólo opt-in

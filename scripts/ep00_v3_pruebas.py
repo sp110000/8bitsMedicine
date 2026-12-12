@@ -44,6 +44,9 @@ def tejido_3d(P):
     return sc, vec
 
 
+LOOK = "documental"
+
+
 def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     P = json.loads((ROOT / "plans" / "ep00" / "ep00_prologo.json").read_text(encoding="utf-8"))
@@ -52,16 +55,16 @@ def main(out):
     sc, vec = tejido_3d(P); P["scenes"]["tejido3d"] = sc
     S = {s["id"]: s for s in P["shots"]}
     s4 = copy.deepcopy(S["P04"]); s4.update(id="T3", scene="tejido3d", labels=[])
-    s4["mechanism"]["params"]["vecinas"] = vec; s4["camera"].update(dist=[80, 80], yaw=[18, 18], pitch=[14, 14])
+    s4["mechanism"]["params"]["vecinas"] = vec; s4["mechanism"]["params"]["contacto"] = 0.0; s4["camera"].update(dist=[80, 80], yaw=[18, 18], pitch=[14, 14])
     P["shots"].append(s4)
-    D = Director(P, look="documental", size=(W, H), ss=SS)
+    D = Director(P, look=LOOK, size=(W, H), ss=SS)
     S = {s["id"]: s for s in D.plan["shots"]}
 
     def frame(sid, ts):
-        s = S[sid]; img, _ = D._shot_frame(s, ts, "documental")
+        s = S[sid]; img, _ = D._shot_frame(s, ts, LOOK)
         big = np.asarray(Image.fromarray(img).resize((OUT_W, OUT_H), Image.LANCZOS))
         root, A, _ = D.scene(s["scene"]); mech = s.get("mechanism") or {"type": "ninguno"}
-        inst = MECHANISMS[mech["type"]]["fn"](mech.get("params", {}), ts, set(D.renderer(s["scene"], "documental").groups))
+        inst = MECHANISMS[mech["type"]]["fn"](mech.get("params", {}), ts, set(D.renderer(s["scene"], LOOK).groups))
         cam = camera_at(s["camera"], ts / s["dur"], A, inst, ts)
         def px(anchor):
             p = _resolve(anchor, A, inst); return None if p is None else project(p, *cam, OUT_W, OUT_H)
@@ -86,6 +89,9 @@ def main(out):
     bar = an.scale_px(1.0, A["e.mm_per_unit"], *cam, OUT_W, OUT_H, project)
     Image.fromarray(an.draw(img, [("Miembro superior", px("e.hand_plate")), ("Miembro inferior", px("e.foot_plate"))], (bar, "1 mm"))
                     ).save(out / "4_anotaciones_medidas.png"); res["embrion_bar_px"] = bar
+    if LOOK != "documental":
+        (out / "pruebas.json").write_text(json.dumps({"look": LOOK, "render": [W, H, SS], **res}, ensure_ascii=False, indent=1))
+        print(json.dumps(res)); return
     # 1 · apertura académica (fotograma + 4 s animados sobre el embrión desenfocado)
     brand.academic_opening(OUT_W, OUT_H, JER, background=img).save(out / "1_apertura_academica.png")
     fr = out / "_ap"; fr.mkdir(exist_ok=True)
@@ -95,10 +101,12 @@ def main(out):
                     "-pix_fmt", "yuv420p", "-crf", "16", str(out / "1_apertura_academica.mp4")], check=True)
     for f in fr.iterdir(): f.unlink()
     fr.rmdir()
-    (out / "pruebas_v3.json").write_text(json.dumps({"look": "documental", "render": [W, H, SS], "salida": [OUT_W, OUT_H],
+    (out / "pruebas_v3.json").write_text(json.dumps({"look": LOOK, "render": [W, H, SS], "salida": [OUT_W, OUT_H],
                                                       "jerarquia": JER, "hist_ilustrativo": HIST, **res}, ensure_ascii=False, indent=1))
     print(json.dumps(res))
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2: LOOK = sys.argv[2]
+    if len(sys.argv) > 3: W, H = map(int, sys.argv[3].split("x"))
     main(sys.argv[1] if len(sys.argv) > 1 else "output/ep00/pruebas_v3")

@@ -147,6 +147,27 @@ LOOKS = {
         "camera_key": True, "continuo": True, "depth_cue": 0.5, "dof": 0.7, "vignette": 0.35,
         "bloom": 0.25, "grain": 2.2, "rim_tint": 0.12, "saturation": 0.88, "detail_scale": 1.6,
     },
+    # BySP · lenguaje documental oficial: realismo médico contemporáneo, iluminación naturalista (studio/cine3d/naturalista.py)
+    "naturalista": {
+        "title": "Documental naturalista (BySP)",
+        "desc": "Sombreado físico suave: sol con sombras blandas, cielo frío, transluminación, oclusión, profundidad de campo.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.3, "rim_i": 0.4,
+        "ambient": 0.2, "fog": 0.002, "shadow_k": 8.0, "contrast": 1.0, "emissive_boost": 0.5,
+        "camera_key": True, "naturalista": True, "dof": 1.2, "bloom": 0.12, "exposure": 0.9, "vignette": 0.3,
+        "grain": 1.6, "detail_scale": 1.6, "ramps": {"neural": _r("#3a2a34", "#5e4652", "#86687a", "#a88c9c", "#c8b0bc", "#e2d0d8"),
+                  "endothelium": _r("#40141a", "#6a2228", "#923a3a", "#b45a52", "#d07a6c"),
+                  "vessel": _r("#40141a", "#6a2228", "#923a3a", "#b45a52", "#d07a6c"),
+                  "blood": _r("#2a0808", "#4a1010", "#6e1a18", "#902a22", "#b03c2e"),
+                  "gut": _r("#3e2a1e", "#6a4a34", "#94704e", "#b8946c", "#d6b890"),
+                  "somite": _r("#3a2030", "#5a3446", "#7c4c5e", "#9c6678", "#ba8494"),
+                  "ridge": _r("#4a2a2a", "#704040", "#985a54", "#bc786c", "#d89888"),
+                  "notochord": _r("#3c3640", "#605866", "#867e8a", "#aca4ae", "#cec8d0"),
+                  "mesenchyme": _r("#2e1a26", "#4a2c3c", "#664056", "#82566c", "#9e6e84", "#ba8aa0"),
+                  "mesen_cell": _r("#34202c", "#523646", "#704c60", "#8e647a", "#ac7e94", "#c89cb0"),
+                  "epithelium": _r("#3a2430", "#5c3a4a", "#7e5466", "#a07084", "#c090a2"),
+                  "c1_membrana_tejido": _r("#4a2c22", "#76483a", "#a06a54", "#c48c72", "#deae92", "#f0cab0"),
+                  "ecm": _r("#262636", "#36364a", "#4a4a60", "#606078")},
+    },
     "atlas": {
         "title": "Cinematic Atlas",
         "desc": "Luz clave cálida desde arriba-izquierda, relleno frío, sombras suaves, perspectiva aérea azul marino "
