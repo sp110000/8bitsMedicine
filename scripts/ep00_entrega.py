@@ -52,13 +52,13 @@ for k in range(4 * FPS):
     p.stdin.write((np.asarray(im.convert("RGB"), np.float32) * min(1, k / 8, (4 * FPS - k) / 10)).astype(np.uint8).tobytes())
 p.stdin.close(); p.wait()
 # montaje: apertura (con su música) + episodio + créditos (cola de la música)
-ep = W0 / ".episodio_es.mp4"; ff("-i", st / "video_es.mp4", "-i", cr, "-i", st / "mezcla_es.wav", "-filter_complex",
+ep = W0 / ".episodio_es.mp4"; ff("-i", st / "video_es_marca.mp4", "-i", cr, "-i", st / "mezcla_es.wav", "-filter_complex",
      "[0:v][1:v]concat=n=2:v=1[v]", "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-crf", "14", "-preset", "medium",
      "-pix_fmt", "yuv420p", "-c:a", "pcm_s24le", "-shortest", ep)
 out = W0 / "BySP_EP00_es_1080x1920_24fps.mp4"
 ff("-i", APERTURA, "-i", ep, "-filter_complex", "[0:v]fps=24,format=yuv420p[a];[1:v]fps=24,format=yuv420p[b];"
    "[0:a]aresample=48000,aformat=channel_layouts=stereo[x];[1:a]aresample=48000,aformat=channel_layouts=stereo[y];"
-   "[a][x][b][y]concat=n=2:v=1:a=1[v][au]", "-map", "[v]", "-map", "[au]", "-c:v", "libx264", "-crf", "18", "-preset", "slow",
+   "[a][x][b][y]concat=n=2:v=1:a=1[v][au]", "-map", "[v]", "-map", "[au]", "-c:v", "libx264", "-crf", "14", "-preset", "slow",
    "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart",
    "-metadata", "title=Embriología · C01 · EP00 Prólogo (es)", "-metadata", "copyright=© 2026 Santiago Polo Ballesteros. All rights reserved.", out)
 ep.unlink(); print(out, out.stat().st_size // 1024 // 1024, "MB")

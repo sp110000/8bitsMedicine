@@ -80,6 +80,13 @@
   "episodio": "corporate_at: historiasclinicas.net (logo original + dominio) sup. izq. · BySP | VideoScope FILMS sup. der., completa y permanente",
   "cierre": "closing_at: identidad conjunta centrada + historiasclinicas.net debajo + copyright",
   "capas": "independientes del máster limpio",
-  "aprobado": "2026-12-12"
+  "aprobado": "2026-12-12",
+  "obligatorio": true,
+  "idiomas": [
+   "es",
+   "en"
+  ],
+  "aprobado_definitivo": "2026-12-12",
+  "nota": "Estándar obligatorio para todas las producciones (es/en): logotipo original de historiasclinicas.net con su placa blanca; no rediseñar ni alterar posiciones, tamaños ni animaciones."
  }
 }

@@ -173,7 +173,7 @@ def plan():
          "camera": {"move": "dolly", "target": [-1.0, 3.0, 2.0], "dist": [118, 100, 90], "yaw": [20, 8, 0], "pitch": [10, 6, 4], "fov": 32},
          "animate": {"ease": "lineal", "key_i": [0.0, 0.3, 1.0, 1.0], "fill_i": [0.0, 0.4, 1.0, 1.0], "ambient": [0.0, 0.5, 1.0, 1.0],
                      "rim_i": [0.6, 1.2, 1.0, 1.0]},
-         "scale_bar_mm": 1.0, "caption": "5,5 semanas · ≈ 10 mm", "time_note": "representación esquemática · CS16"},
+         "scale_bar_mm": 1.0, "caption": "5,5 semanas · ≈ 10 mm", "time_note": "CS16 · escala de reconstrucción"},
         {"id": "P02", "scene": "emb", "dur": 10.0, "narration": N["P02"], "label_style": L,
          "intent": "Morfología externa: miembros en paleta; la gónada aún no es visible ni diferenciada.",
          "camera": {"move": "travelling", "target": [-1.0, 1.0, 2.0], "dist": [84, 74], "yaw": [12, -6], "pitch": [4, 2], "fov": 34},
