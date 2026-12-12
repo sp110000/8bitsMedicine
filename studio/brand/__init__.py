@@ -265,8 +265,15 @@ def waves(W, H, t=0.0):
     return np.asarray(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)
 
 
-def end_card_layers(W, H, cfg=None, t=0.0):
-    """(fondo RGBA, texto RGBA) del cierre a resolución final. Composición editorial centrada. v2.0: ondas azules."""
+def copyright_line(cfg=None):
+    """Línea oficial de propiedad intelectual (año y titular configurables en brand.json → copyright)."""
+    c = (cfg or config())["copyright"]
+    return f"© {c['year']} {c['holder']}. {c['rights']}".strip()
+
+
+def end_card_layers(W, H, cfg=None, t=0.0, copyright=False):
+    """(fondo RGBA, texto RGBA) del cierre a resolución final. Composición editorial centrada. v2.0: ondas azules.
+    copyright=True añade la línea de propiedad intelectual, discreta, al pie (sin mover el resto de la composición)."""
     cfg = cfg or config(); col = cfg["colors"]
     bg = Image.new("RGBA", (W, H), _rgb(col["background"]) + (255,))
     # viñeta muy suave: profundidad sin degradados llamativos
@@ -307,15 +314,22 @@ def end_card_layers(W, H, cfg=None, t=0.0):
     pl = cfg["end_card"].get("logo_plate", True)
     wd = _domain_width(s3, cfg, plate=pl); fe = _font("erp", s3); be = fe.getbbox("hl")
     _domain_line(tx, (W - wd) / 2, y + (hd - (be[3] - be[1])) / 2 - be[1], s3, cfg, plate=pl)
+    if copyright and cfg.get("copyright", {}).get("enabled", True):
+        cc = cfg["copyright"]; line = copyright_line(cfg)
+        fr = _font("erp", max(8, s3 * cc.get("scale", 0.42)))
+        fr = fr if fr.getlength(line) <= W * 0.84 else _font("erp", fr.size * W * 0.84 / fr.getlength(line))
+        br = fr.getbbox(line); d.text(((W - (br[2] - br[0])) / 2 - br[0], H * cc.get("y", 0.935) - br[1]), line, font=fr,
+                                      fill=muted[:3] + (200,))
     return bg, tx, {"name_size": s1, "credit_size": fc.size, "credit_ratio": round(fc.size / s1, 3)}
 
 
-def end_card_frames(W, H, fps, cfg=None, opening=False, duration=None):
+def end_card_frames(W, H, fps, cfg=None, opening=False, duration=None, copyright=None):
     """Secuencia RGBA del cierre: el fondo entra en 0,35 s sobre el último plano, los textos en cascada.
     opening=True (v2.0): la misma composición como apertura corporativa: fondo opaco desde el inicio, textos que
     entran y salen, y fundido final a transparente sobre el episodio."""
     cfg = cfg or config(); D = float(duration or cfg["end_card"]["duration"]); n = max(1, int(round(D * fps)))
-    bg, tx, _ = end_card_layers(W, H, cfg)
+    if copyright is None: copyright = not opening  # el copyright sólo va en los créditos finales; misma duración
+    bg, tx, _ = end_card_layers(W, H, cfg, copyright=copyright)
     B = np.asarray(bg).astype(np.float32); T = np.asarray(tx).astype(np.float32)
     def ease(u): u = min(1.0, max(0.0, u)); return u * u * (3 - 2 * u)
     for i in range(n):
@@ -499,3 +513,23 @@ def watermark_anim_frames(W, H, fps, cfg=None):
 def watermark_compact(W, H, cfg=None):
     cfg = cfg or config(); wm = cfg["watermark"]
     return watermark_at(W, H, wm["hold"] + wm["transition"] + 1.0, cfg)
+
+
+# ------------------------------------------------------------------ descripción de YouTube
+def third_party_credits(plan=None, cfg=None):
+    """Atribuciones de recursos de terceros que aplican a un plan (brand.json → third_party)."""
+    cfg = cfg or config(); txt = json.dumps(plan or {}, ensure_ascii=False)
+    nih = '"embryo_cs16"' in txt and ('"version": "1.2"' in txt or "body_volume" in txt)
+    ok = {"always": True, "narration": bool(plan and any(s.get("narration") for s in plan.get("shots", []))),
+          "embryo_cs16_nih": nih}
+    return [x["text"] for x in cfg.get("third_party", []) if ok.get(x["applies"], False)]
+
+
+def youtube_description(title, summary="", references=(), plan=None, cfg=None):
+    """Plantilla de descripción de YouTube: resumen, referencias, atribuciones de terceros y copyright oficial."""
+    cfg = cfg or config(); out = [title, "", summary.strip()] if summary else [title]
+    if references: out += ["", "Referencias:"] + [f"• {r}" for r in references]
+    tp = third_party_credits(plan, cfg)
+    if tp: out += ["", "Recursos de terceros:"] + [f"• {r}" for r in tp]
+    out += ["", f"{cfg['brand']} · {cfg['credit']} · {''.join(cfg['domain'])}", copyright_line(cfg)]
+    return "\n".join(out).strip() + "\n"

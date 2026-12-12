@@ -144,3 +144,27 @@ def test_ondas_solo_en_secuencias_corporativas():
         assert a[int(H * 0.3):].max() == 0  # la marca de agua sigue transparente fuera de su zona: sin ondas
     op = list(brand.end_card_frames(W, H, 10, brand.config(), opening=True, duration=3.0))
     assert np.asarray(op[0])[..., 3].min() == 255 and np.asarray(op[-1])[..., 3].max() < 40  # apertura: opaca → transparente
+
+
+def test_copyright_oficial_solo_en_creditos_finales():
+    from studio import brand
+    c = brand.config(); assert brand.copyright_line(c) == "© 2026 Santiago Polo Ballesteros. All rights reserved."
+    c2 = json.loads(json.dumps(c)); c2["copyright"]["year"] = 2027; c2["copyright"]["holder"] = "X"
+    assert brand.copyright_line(c2) == "© 2027 X. All rights reserved."  # parámetros configurables
+    W, H = 270, 480
+    a = np.asarray(brand.end_card_layers(W, H, c)[1]); b = np.asarray(brand.end_card_layers(W, H, c, copyright=True)[1])
+    diff = np.argwhere((a != b).any(2)); assert len(diff) and diff[:, 0].min() > H * 0.85  # sólo al pie
+    assert len(list(brand.end_card_frames(W, H, 10, c))) == round(c["end_card"]["duration"] * 10)  # misma duración
+    op = np.asarray(list(brand.end_card_frames(W, H, 10, c, opening=True, duration=1.0))[5])
+    opn = np.asarray(list(brand.end_card_frames(W, H, 10, c, opening=True, duration=1.0, copyright=False))[5])
+    assert (op == opn).all()  # la apertura no lleva copyright
+    assert not c["watermark"]["enabled"] and not c["end_card"]["enabled"]  # másteres limpios
+
+
+def test_descripcion_youtube_con_terceros_y_copyright():
+    from studio import brand
+    P = json.loads((ROOT / "plans" / "ep00" / "ep00_prologo.json").read_text(encoding="utf-8"))
+    d = brand.youtube_description("EP00", "Resumen", ["Ref A"], P)
+    assert d.rstrip().endswith("© 2026 Santiago Polo Ballesteros. All rights reserved.")
+    assert "SIL Open Font License" in d and "CC BY 4.0" in d and "Apache-2.0" in d and "• Ref A" in d
+    assert "CC BY 4.0" not in brand.youtube_description("X", plan={"shots": []})

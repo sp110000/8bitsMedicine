@@ -48,5 +48,31 @@
  "symbol": "logo_bysp.png",
  "author": "Santiago Polo, MD",
  "_estado": "Identidad oficial BySP Studios (decisión de dirección, dic. 2026; inspirada en Bernardo y Santiago Polo). Capa independiente: desactivada por defecto para que los másteres sigan limpios; se activa sólo en composición (scripts/marca_bysp_exportar.py, brand.apply). Sin eslogan aprobado. Activos 8BM conservados como histórico, no usar.",
- "waves": true
+ "waves": true,
+ "copyright": {
+  "enabled": true,
+  "year": 2026,
+  "holder": "Santiago Polo Ballesteros",
+  "rights": "All rights reserved.",
+  "scale": 0.42,
+  "y": 0.935,
+  "_nota": "Política oficial de propiedad intelectual. Sólo en el cierre corporativo (créditos finales); nunca en la apertura, la marca de agua ni los másteres."
+ },
+ "third_party": [
+  {
+   "id": "fuentes",
+   "applies": "always",
+   "text": "Tipografías Cormorant Garamond e Instrument Sans · SIL Open Font License 1.1"
+  },
+  {
+   "id": "voz",
+   "applies": "narration",
+   "text": "Síntesis de voz: Qwen3-TTS (Qwen) · Apache-2.0"
+  },
+  {
+   "id": "nih_cs16",
+   "applies": "embryo_cs16_nih",
+   "text": "Referencia morfológica CS16: NIH 3D 3DPX-016953 v3.02 · Carnegie Collection, National Museum of Health and Medicine · CC BY 4.0"
+  }
+ ]
 }
