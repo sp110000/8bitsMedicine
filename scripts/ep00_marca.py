@@ -2,7 +2,7 @@
 
     python3 scripts/ep00_marca.py <entrada.mp4> <salida.mp4> [inicio_s] [desde_s] [hasta_s]
 Se compone sólo sobre la versión de publicación; el máster limpio no se toca. Fondo transparente, sin ondas.
-Posición inferior derecha (fuera de leyendas, superiores, y de la barra de escala, inferior izquierda).
+Posición superior derecha, con margen de seguridad; las leyendas van arriba a la izquierda.
 """
 import subprocess, sys
 import numpy as np
@@ -13,7 +13,7 @@ from studio import brand
 src, dst = sys.argv[1], sys.argv[2]; t0 = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
 a = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0; b = sys.argv[5] if len(sys.argv) > 5 else None
 W, H, FPS = 1080, 1920, 24
-cfg = brand.config(); cfg["watermark"].update(enabled=True, position="bottom_right", opacity=0.8)
+cfg = brand.config(); cfg["watermark"].update(enabled=True, position="top_right", opacity=0.8)
 fin = brand.watermark_at(W, H, 99.0, cfg); cache = {}
 def capa(t):
     if t < 0: return None

@@ -21,7 +21,7 @@ P = json.loads((ROOT / "plans/ep00/ep00_produccion.json").read_text(encoding="ut
 P.pop("blender", None)
 s = next(x for x in P["shots"] if x["id"] == "P04")
 s["mechanism"]["params"]["fases"] = [40, 41, 42, 43, 44]  # CGP en reposo: sin movimiento sin significado
-s["camera"] = {"move": "travelling", "target": [-3.0, 1.5, 0.0], "dist": [64, 60], "yaw": [16, 12], "pitch": [48, 44], "fov": 38}
+s["camera"] = {"move": "travelling", "target": [-3.0, 1.5, 0.0], "dist": [64, 60], "yaw": [16, 12], "pitch": [66, 62], "fov": 38}
 s["labels"] = [{"text": "c", "anchor": {"follow": "c1", "offset": [0, 0, 0]}}, {"text": "r", "anchor": {"follow": "c1", "offset": [6, 0, 0]}},
                {"text": "s", "anchor": [9, 1.2, -9]}]
 D = Director(P, ss=1); dur = s["dur"]; n = int(round(dur * FPS))
