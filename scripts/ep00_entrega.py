@@ -29,7 +29,7 @@ for i in range(0, len(v), 480):
     cur += (on[i] - cur) * (1 - np.exp(-0.01 / (0.08 if on[i] > cur else 0.6))); g[i:i + 480] = cur
 mix = np.stack([v, v], 1) + a * (1 - 0.44 * g)[:, None] + m * (1 - 0.6 * g)[:, None]
 sf.write(W0 / ".mix.wav", mix.astype(np.float32), SR, subtype="FLOAT"); loudnorm(W0 / ".mix.wav", st / "mezcla_es.wav"); (W0 / ".mix.wav").unlink()
-# créditos (8 s): atribuciones de terceros + cierre BySP con la línea de copyright
+# créditos (8 s): atribuciones de terceros + cierre corporativo «BySP | VideoScope FILMS» con copyright
 cr = W0 / "creditos.mp4"; plan = json.loads(PLAN.read_text(encoding="utf-8"))
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-",
                       "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", str(cr)], stdin=subprocess.PIPE)
@@ -45,9 +45,12 @@ d.text((540, y + 20), "renderizado complementario: Blender Cycles · música y s
 base = np.asarray(lay, np.float32)
 for k in range(4 * FPS):
     al = min(1, k / 12, (4 * FPS - k) / 12); p.stdin.write((base * al).astype(np.uint8).tobytes())
-bg = Image.new("RGBA", (1080, 1920), (0, 0, 0, 255))
-for fr in brand.end_card_frames(1080, 1920, FPS, copyright=True, duration=4):
-    p.stdin.write(np.asarray(Image.alpha_composite(bg, fr.convert("RGBA")).convert("RGB")).tobytes())
+from studio.brand import videoscope as vs          # cierre corporativo con la identidad conjunta definitiva
+fc = an.font(24); cl = brand.copyright_line(brand.config())
+for k in range(4 * FPS):
+    t = k / FPS; im = vs.card_at(1080, 1920, t - 0.2); dd = ImageDraw.Draw(im)
+    dd.text((540, 1600), cl, font=fc, fill=(150, 160, 178, int(255 * min(1, max(0, (t - 1.2) / 0.5)))), anchor="mm")
+    p.stdin.write((np.asarray(im.convert("RGB"), np.float32) * min(1, k / 8, (4 * FPS - k) / 10)).astype(np.uint8).tobytes())
 p.stdin.close(); p.wait()
 # montaje: apertura (con su música) + episodio + créditos (cola de la música)
 ep = W0 / ".episodio_es.mp4"; ff("-i", st / "video_es.mp4", "-i", cr, "-i", st / "mezcla_es.wav", "-filter_complex",
