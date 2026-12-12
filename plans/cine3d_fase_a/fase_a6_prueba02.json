@@ -8,12 +8,7 @@
  "upscale": 4,
  "fps": 24,
  "subtitles": false,
- "brand": {
-  "end_card": {
-   "enabled": false
-  }
- },
- "title": "8BM A6 prueba02 C1 migracion",
+ "title": "Cinematic Atlas A6 prueba02 C1 migracion",
  "scenes": {
   "tej": {
    "entities": [

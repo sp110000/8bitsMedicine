@@ -1,7 +1,7 @@
 {
-  "plan_hash": "e7b417fad5731b14",
+  "plan_hash": "496458b21ec09952",
   "shot_hashes": {
-    "p03": "c4d075d7e2ae"
+    "p03": "06cafbb55499"
   },
   "look": "atlas_cine",
   "fps": 24,
@@ -11,8 +11,8 @@
   ],
   "rendered": 288,
   "cached": 0,
-  "seconds": 145.3,
-  "s_per_frame": 0.5,
+  "seconds": 146.7,
+  "s_per_frame": 0.51,
   "report": {
     "duration": 12.0,
     "shots": 1,
@@ -72,14 +72,14 @@
   "steps": 110,
   "narration": null,
   "brand": {
-    "watermark": true,
+    "watermark": false,
     "end_card": false,
     "end_card_start": null
   },
-  "mp4": "output/fase_a6/prueba03/8BM_A6_prueba03_interior_C1_atlas_cine.mp4",
-  "mp4_bytes": 934728,
-  "wall_s": 159.9,
-  "max_rss_mb": 471.3,
+  "mp4": "output/fase_a6/prueba03/Cinematic_Atlas_A6_prueba03_interior_C1_atlas_cine.mp4",
+  "mp4_bytes": 894056,
+  "wall_s": 150.5,
+  "max_rss_mb": 471.5,
   "gl": "llvmpipe (LLVM 20.1.2, 256 bits)",
   "cpu": "x86_64"
 }

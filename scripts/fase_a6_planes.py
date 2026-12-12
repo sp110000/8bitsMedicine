@@ -12,15 +12,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-BASE = {"engine": "cine3d", "look": "atlas_cine", "size": [270, 480], "upscale": 4, "fps": 24, "subtitles": False,
-        "brand": {"end_card": {"enabled": False}}}
+BASE = {"engine": "cine3d", "look": "atlas_cine", "size": [270, 480], "upscale": 4, "fps": 24, "subtitles": False}
+# Identidad comercial suspendida (dic. 2026): máster limpio por defecto (studio/brand/brand.json); la zona de identidad
+# queda reservada para componer una identidad futura sin repetir el render.
 MAMSEN = ["Mamsen LS et al. Int J Dev Biol 2012;56:771-778"]
 
 
 def prueba01():
     """El embrión que respira: oscuridad → revelado por la luz de contorno y luego la clave → aproximación lenta
     a la prominencia cardíaca, donde se ve el latido (ventana cardíaca: convención)."""
-    return dict(BASE, title="8BM A6 prueba01 embrion", scenes={
+    return dict(BASE, title="Cinematic Atlas A6 prueba01 embrion", scenes={
         "emb": {"entities": [{"id": "e", "type": "embryo_cs16",
                               "params": {"version": "1.2", "heartbeat": True, "heart_window": True, "bpm": 150}}],
                 "detail": 0.0}},
@@ -45,7 +46,7 @@ def prueba02():
     pos = [-5.0, 1.9, 0.0]
     vec = [[-26, -0.6, -9, 2.8], [15, -0.4, -12, 2.6], [27, -0.8, 5, 2.8], [-20, -0.6, 11, 2.5], [6, -0.9, -22, 2.6],
            [34, -0.5, -6, 2.5], [-36, -0.8, 2, 2.7], [-8, -0.7, -16, 2.6]]
-    return dict(BASE, title="8BM A6 prueba02 C1 migracion", scenes={
+    return dict(BASE, title="Cinematic Atlas A6 prueba02 C1 migracion", scenes={
         "tej": {"entities": [{"id": "b", "type": "tissue_block", "params": {"extent": [170, 130]}},
                              {"id": "f", "type": "ecm_fibers", "params": {"lo": [-50, -3, -40], "hi": [50, 7, -14], "n": 16, "seed": 4}},
                              {"id": "m", "type": "cell_population", "params": {"group": "mesen", "kind": "mesen", "max": 8}},
@@ -72,7 +73,7 @@ def prueba03():
     """Viaje al interior de C-1: superficie → corte que avanza → núcleo → nucléolo."""
     c = [-2.0, 1.9, 0.0]
     K = 8  # claves equiespaciadas (0, 1.71, 3.43, 5.14, 6.86, 8.57, 10.29, 12 s)
-    return dict(BASE, title="8BM A6 prueba03 interior C1", scenes={
+    return dict(BASE, title="Cinematic Atlas A6 prueba03 interior C1", scenes={
         "int": {"entities": [{"id": "b", "type": "tissue_block", "params": {"extent": [170, 130]}},
                              {"id": "m", "type": "cell_population", "params": {"group": "mesen", "kind": "mesen", "max": 8}},
                              {"id": "c", "type": "cell_population", "params": {"group": "c1", "kind": "pgc_c1_v2", "max": 1, "material": "pgc_peach_membrane"}}],

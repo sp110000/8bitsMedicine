@@ -30,6 +30,7 @@ EDITABLE = {  # lo que MCP/planes pueden cambiar, con sus límites (los textos d
     "watermark.margin_y": (0.02, 0.3), "watermark.shadow": bool, "watermark.logo_plate": bool,
     "watermark.mode": ("animated", "static"), "watermark.hold": (1.0, 6.0), "watermark.transition": (0.5, 2.0),
     "watermark.symbol_width": (0.08, 0.14), "watermark.lockup_text_width": (0.18, 0.32),
+    "watermark.reserve_zone": bool,  # reservar la zona de identidad aunque no se dibuje (composición posterior)
     "end_card.enabled": bool, "end_card.duration": (1.5, 2.0), "end_card.logo_plate": bool,
 }
 
@@ -230,8 +231,10 @@ def watermark(W, H, cfg=None):
 def reserved_rect(W, H, cfg=None):
     """Zona que los rótulos y textos del motor deben evitar (marca de agua + margen), o None si está desactivada."""
     cfg = cfg or config()
-    if not cfg["watermark"]["enabled"]:
+    if not cfg["watermark"]["enabled"] and not cfg["watermark"].get("reserve_zone", False):
         return None
+    # identidad suspendida (dic. 2026): con reserve_zone la zona se reserva aunque no se dibuje, para que una
+    # identidad futura pueda componerse sobre el máster limpio sin mover rótulos ni repetir el render
     if _animated(cfg):
         x, y, w, h = anim_layout(W, H, cfg)["box"]; m = int(W * 0.015)
     else:

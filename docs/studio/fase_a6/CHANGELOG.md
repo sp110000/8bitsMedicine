@@ -12,3 +12,11 @@
 - Tests: `tests/test_fase_a6.py` (6). Full suite: **137 passed**.
 - GLSL of all reference scenes identical to A.5, and, outside FRAG_MULTI (changed in A.5), to A.4.
 - No anatomical changes. No changes to the script, chapters, Anatomía, Inmunología, TTS or music. Nothing deleted.
+
+## A.6 bis — commercial identity suspended (December 2026)
+- `brand.json`: watermark and end card disabled by default; `author` field = «Santiago Polo, MD»; note in `_estado`.
+- `brand.reserved_rect`: new option `watermark.reserve_zone` (default true), so labels stay in the same place with or without identity.
+- `render_plan`: MP4 metadata `artist` (author), `title` and `comment=Cinematic Atlas`.
+- A.6 plans renamed «Cinematic Atlas A6 …», with no brand override. The three MP4s were re-issued as clean masters (biological frames identical).
+- Tests: brand tests updated (suspended identity; post-composition still available) and 1 new test. Full suite: **138 passed**.
+- Record: `IDENTIDAD_SUSPENDIDA.md`.

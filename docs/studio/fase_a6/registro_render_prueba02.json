@@ -1,7 +1,7 @@
 {
-  "plan_hash": "b76b2da8bb4cc9ba",
+  "plan_hash": "260c7adf491143f9",
   "shot_hashes": {
-    "p02": "60b01580aa0d"
+    "p02": "206d0bec5c62"
   },
   "look": "atlas_cine",
   "fps": 24,
@@ -11,7 +11,7 @@
   ],
   "rendered": 264,
   "cached": 0,
-  "seconds": 213.3,
+  "seconds": 214.5,
   "s_per_frame": 0.81,
   "report": {
     "duration": 11.0,
@@ -72,14 +72,14 @@
   "steps": 110,
   "narration": null,
   "brand": {
-    "watermark": true,
+    "watermark": false,
     "end_card": false,
     "end_card_start": null
   },
-  "mp4": "output/fase_a6/prueba02/8BM_A6_prueba02_C1_migracion_atlas_cine.mp4",
-  "mp4_bytes": 503964,
-  "wall_s": 228.1,
-  "max_rss_mb": 414.1,
+  "mp4": "output/fase_a6/prueba02/Cinematic_Atlas_A6_prueba02_C1_migracion_atlas_cine.mp4",
+  "mp4_bytes": 466222,
+  "wall_s": 217.9,
+  "max_rss_mb": 414.3,
   "gl": "llvmpipe (LLVM 20.1.2, 256 bits)",
   "cpu": "x86_64"
 }

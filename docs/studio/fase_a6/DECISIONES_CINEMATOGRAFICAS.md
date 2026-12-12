@@ -1,6 +1,6 @@
 # Phase A.6 — Cinematographic decisions (three experimental tests)
 
-Common to all three: 9:16, 24 fps, internal resolution 270×480 → nearest-neighbour integer scaling ×4 → 1080×1920, look `atlas_cine`, H.264 (CRF 16, `-tune animation`), **no narration, music or sound** (silent MP4), brand watermark kept, no end card. **They are not definitive scenes of the documentary.** Each test is **a single continuous take**: light, cut and reveal are animated within the same take (tracks `animate` / `cut.offset`). It is not a sequence of diagrams joined by dissolves.
+Common to all three: 9:16, 24 fps, internal resolution 270×480 → nearest-neighbour integer scaling ×4 → 1080×1920, look `atlas_cine`, H.264 (CRF 16, `-tune animation`), **no narration, music or sound** (silent MP4), **clean master: no commercial name, slogan, logo, watermark or end card** (identity suspended, see `IDENTIDAD_SUSPENDIDA.md`); author in the MP4 metadata. **They are not definitive scenes of the documentary.** Each test is **a single continuous take**: light, cut and reveal are animated within the same take (tracks `animate` / `cut.offset`). It is not a sequence of diagrams joined by dissolves.
 
 ## Look `atlas_cine` (single language, A.6 directive §1–2)
 - Base: **variant C (HD-2D)**: 270×480, full ramps, quantised back-light halo, quantised depth of field snapped to the palette, navy-blue background.

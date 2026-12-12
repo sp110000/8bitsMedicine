@@ -8,12 +8,7 @@
  "upscale": 4,
  "fps": 24,
  "subtitles": false,
- "brand": {
-  "end_card": {
-   "enabled": false
-  }
- },
- "title": "8BM A6 prueba03 interior C1",
+ "title": "Cinematic Atlas A6 prueba03 interior C1",
  "scenes": {
   "int": {
    "entities": [

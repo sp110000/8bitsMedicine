@@ -23,7 +23,7 @@
  },
  "logo": "logo_historiasclinicas_net.png",
  "watermark": {
-  "enabled": true,
+  "enabled": false,
   "position": "top_left",
   "width": 0.3,
   "max_height": 0.06,
@@ -36,13 +36,16 @@
   "hold": 3.0,
   "transition": 1.0,
   "symbol_width": 0.11,
-  "lockup_text_width": 0.26
+  "lockup_text_width": 0.26,
+  "reserve_zone": true
  },
  "end_card": {
-  "enabled": true,
+  "enabled": false,
   "duration": 1.8,
   "credit_scale": 0.25,
   "logo_plate": true
  },
- "symbol": "logo_8bm.png"
+ "symbol": "logo_8bm.png",
+ "author": "Santiago Polo, MD",
+ "_estado": "Identidad comercial SUSPENDIDA (directiva dic. 2026): sin marca de agua ni cierre en las nuevas producciones; activos conservados, no usar."
 }

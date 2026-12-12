@@ -694,7 +694,9 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-start_number", str(f0), "-i", str(fr / "%05d.png"),
            *aud, *b_in, "-filter_complex", filt, "-map", b_out, *(["-map", "1:a", "-c:a", "aac", "-b:a", "192k"] if aud else []),
            "-frames:v", str(f1 - f0), "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
-           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)]
+           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+           "-metadata", f"artist={D.brand_cfg().get('author', 'Santiago Polo, MD')}", "-metadata", f"title={plan.get('title', '')}",
+           "-metadata", "comment=Cinematic Atlas", str(mp4)]
     subprocess.run(cmd, check=True)
     meta["mp4"] = str(mp4); meta["mp4_bytes"] = mp4.stat().st_size
     for q in seq.glob("*.png"): q.unlink()

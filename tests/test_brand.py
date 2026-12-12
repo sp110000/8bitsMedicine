@@ -36,7 +36,8 @@ def test_watermark_size_opacity_transparency_and_position():
     assert x < W * 0.1 and 0.08 * H < y < 0.15 * H  # arriba a la izquierda, bajo la barra superior de las plataformas
     cfg2 = brand.config({"watermark": {"position": "top_right"}})
     assert brand.watermark_layout(W, H, cfg2)["box"][0] > W / 2
-    assert brand.reserved_rect(W, H, brand.config({"watermark": {"enabled": False}})) is None
+    assert brand.reserved_rect(W, H, brand.config({"watermark": {"enabled": False, "reserve_zone": False}})) is None
+    assert brand.reserved_rect(W, H, brand.config({"watermark": {"enabled": False}})) is not None  # zona reservada por defecto (identidad suspendida)
 
 
 def test_watermark_is_native_resolution_not_pixel_grid():
@@ -70,7 +71,8 @@ def test_apply_keeps_duration_and_audio_and_ends_on_card(tmp_path):
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=270x480:rate=12:duration=4",
                     "-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-shortest", "-pix_fmt", "yuv420p", str(src)], check=True)
     ref = tmp_path / "ref.png"; subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(src), "-frames:v", "1", str(ref)], check=True)
-    rep = brand.apply(src, log=lambda *a: None)
+    # identidad suspendida por defecto: la post-composición sobre un máster limpio sigue disponible para la identidad futura
+    rep = brand.apply(src, brand.config({"watermark": {"enabled": True}, "end_card": {"enabled": True}}), log=lambda *a: None)
     assert rep["end_card"] and abs(rep["end_card_start"] - 2.2) < 0.1
     W_, H_, fps, T = brand._probe(src); assert (W_, H_) == (270, 480) and abs(T - 4) < 0.15
     st = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(src)],
@@ -110,3 +112,12 @@ def test_marca_animada_8bm():
     assert a0[..., 3].max() <= int(255 * 0.9) + 1        # opacidad 90 %
     st = brand.config({"watermark": {"mode": "static"}})  # producciones anteriores: marca v1.0 intacta
     assert brand.reserved_rect(W, H, st) is not None
+
+
+def test_identidad_suspendida_por_defecto_y_zona_reservada():
+    """Dic. 2026: sin marca de agua ni cierre por defecto; la zona de identidad sigue reservada para componerla después."""
+    cfg = brand.config()
+    assert not cfg["watermark"]["enabled"] and not cfg["end_card"]["enabled"]
+    on = brand.config({"watermark": {"enabled": True}})
+    assert brand.reserved_rect(1080, 1920, cfg) == brand.reserved_rect(1080, 1920, on)  # mismos rótulos con o sin identidad
+    assert cfg["author"] == "Santiago Polo, MD"
