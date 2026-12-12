@@ -43,4 +43,4 @@ Aprobación de encuadres, ritmo y voz antes del render definitivo. Validación m
 Capa independiente, **desactivada por defecto** (másteres limpios). Símbolo `studio/brand/assets/logo_bysp.png`
 derivado del símbolo anterior (mismo círculo abierto y triángulo naranja; «BySP» en Cormorant Garamond SemiBold).
 Exportación por capas: `scripts/marca_bysp_exportar.py`. Sin eslogan aprobado (campo vacío). Pendiente de aprobación.
-Nota: las ondas azules de la referencia no existen en el sistema de marca actual; no se han añadido.
+Ondas azules de la referencia: sólo en apertura (3 s, `apertura_bysp.mov`) y cierre; la marca de agua queda transparente. Sin eslogan (confirmado).

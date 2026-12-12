@@ -244,15 +244,37 @@ def reserved_rect(W, H, cfg=None):
 
 
 # ------------------------------------------------------------------ cierre
-def end_card_layers(W, H, cfg=None):
-    """(fondo RGBA, texto RGBA) del cierre a resolución final. Composición editorial centrada."""
+def waves(W, H, t=0.0):
+    """v2.0 BySP · ondas azules de la referencia aprobada (cinta de filamentos luminosos en el tercio inferior),
+    con deriva lenta. SÓLO para las secuencias corporativas de apertura y cierre, nunca en la marca de agua.
+    Devuelve luz aditiva RGB float32 (H×W×3), calculada a media resolución."""
+    w, h = max(2, W // 2), max(2, H // 2)
+    x = np.linspace(0, 1, w, dtype=np.float32)[None, :]; y = np.arange(h, dtype=np.float32)[:, None]
+    acc = np.zeros((h, w), np.float32); haze = np.zeros((h, w), np.float32)
+    yc = h * 0.86; amp = h * 0.035
+    for i in range(18):
+        k = i / 17.0
+        yi = (yc + amp * np.sin(2 * np.pi * (x * (0.9 + 0.25 * k) + 0.07 * t) + k * 1.9)
+              + h * 0.03 * (k - 0.5) * np.sin(2 * np.pi * (x * 0.55 - 0.04 * t) + 0.8))
+        sig = 0.55 + 0.9 * (1 - abs(k - 0.5) * 2)
+        acc += (0.35 + 0.65 * np.sin(np.pi * x) ** 0.6) * np.exp(-((y - yi) ** 2) / (2 * sig ** 2)) * (0.25 + 0.35 * (1 - abs(k - 0.5) * 2))
+        if i % 4 == 0: haze += np.exp(-((y - yi) ** 2) / (2 * (h * 0.02) ** 2)) * 0.12
+    acc = np.clip(acc, 0, 1.6)
+    rgb = acc[..., None] * np.array([70, 150, 255], np.float32) + haze[..., None] * np.array([20, 70, 170], np.float32) \
+        + (acc ** 2)[..., None] * np.array([40, 40, 0], np.float32)
+    return np.asarray(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)
+
+
+def end_card_layers(W, H, cfg=None, t=0.0):
+    """(fondo RGBA, texto RGBA) del cierre a resolución final. Composición editorial centrada. v2.0: ondas azules."""
     cfg = cfg or config(); col = cfg["colors"]
     bg = Image.new("RGBA", (W, H), _rgb(col["background"]) + (255,))
     # viñeta muy suave: profundidad sin degradados llamativos
     yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx - W / 2) / W, (yy - H * 0.47) / H * 0.9)
     v = np.clip(1.0 - np.maximum(0, r - 0.25) * 0.55, 0.78, 1.0)[..., None]
-    bg = Image.fromarray(np.concatenate([(np.asarray(bg)[..., :3] * v).astype(np.uint8),
-                                         np.full((H, W, 1), 255, np.uint8)], 2))
+    base = np.asarray(bg)[..., :3] * v
+    if cfg.get("waves", False): base = base + waves(W, H, t)
+    bg = Image.fromarray(np.concatenate([np.clip(base, 0, 255).astype(np.uint8), np.full((H, W, 1), 255, np.uint8)], 2))
     tx = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(tx)
     white = _rgb(col["text"]) + (255,); muted = _rgb(col["muted"]) + (255,)
     bw = W * 0.62
@@ -288,15 +310,19 @@ def end_card_layers(W, H, cfg=None):
     return bg, tx, {"name_size": s1, "credit_size": fc.size, "credit_ratio": round(fc.size / s1, 3)}
 
 
-def end_card_frames(W, H, fps, cfg=None):
-    """Secuencia RGBA del cierre: el fondo entra en 0,35 s sobre el último plano, los textos en cascada."""
-    cfg = cfg or config(); D = float(cfg["end_card"]["duration"]); n = max(1, int(round(D * fps)))
+def end_card_frames(W, H, fps, cfg=None, opening=False, duration=None):
+    """Secuencia RGBA del cierre: el fondo entra en 0,35 s sobre el último plano, los textos en cascada.
+    opening=True (v2.0): la misma composición como apertura corporativa: fondo opaco desde el inicio, textos que
+    entran y salen, y fundido final a transparente sobre el episodio."""
+    cfg = cfg or config(); D = float(duration or cfg["end_card"]["duration"]); n = max(1, int(round(D * fps)))
     bg, tx, _ = end_card_layers(W, H, cfg)
     B = np.asarray(bg).astype(np.float32); T = np.asarray(tx).astype(np.float32)
     def ease(u): u = min(1.0, max(0.0, u)); return u * u * (3 - 2 * u)
     for i in range(n):
         t = i / fps
+        if cfg.get("waves", False): B = np.asarray(end_card_layers(W, H, cfg, t)[0]).astype(np.float32)  # deriva de las ondas
         ab, at = ease(t / 0.35), ease((t - 0.2) / 0.45)
+        if opening: ab, at = 1.0 - ease((t - (D - 0.4)) / 0.4), ease((t - 0.15) / 0.5) * (1.0 - ease((t - (D - 0.55)) / 0.4))
         a_t = T[..., 3:] / 255 * at; a_b = ab
         alpha = np.clip(a_b + a_t[..., 0] * (1 - a_b), 0, 1)
         rgb = np.where(alpha[..., None] > 0, (B[..., :3] * a_b * (1 - a_t) + T[..., :3] * a_t) / np.maximum(alpha[..., None], 1e-6), 0)

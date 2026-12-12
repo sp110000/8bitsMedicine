@@ -132,3 +132,15 @@ def test_identidad_bysp_capa_independiente():
     _, tx, _ = brand.end_card_layers(W, H)
     a = np.asarray(tx)[..., 3]; m = int(W * 0.03)
     assert a[:, :m].max() == 0 and a[:, -m:].max() == 0  # ningún texto del cierre se sale del cuadro
+
+
+def test_ondas_solo_en_secuencias_corporativas():
+    bg, _, _ = brand.end_card_layers(W, H)
+    b = np.asarray(bg)[..., 2].astype(int)
+    assert b[int(H * 0.86)].max() > b[int(H * 0.5)].max() + 60  # ondas azules en el tercio inferior del cierre
+    cfg = brand.config({"watermark": {"enabled": True}})
+    for t in (0.0, 5.0):
+        a = np.asarray(brand.watermark_at(W, H, t, cfg))[..., 3]
+        assert a[int(H * 0.3):].max() == 0  # la marca de agua sigue transparente fuera de su zona: sin ondas
+    op = list(brand.end_card_frames(W, H, 10, brand.config(), opening=True, duration=3.0))
+    assert np.asarray(op[0])[..., 3].min() == 255 and np.asarray(op[-1])[..., 3].max() < 40  # apertura: opaca → transparente

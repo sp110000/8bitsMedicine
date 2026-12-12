@@ -3,7 +3,7 @@
     python3 scripts/marca_bysp_exportar.py output/marca_bysp [--master clip_limpio.mp4]
 
 Salida: simbolo_bysp.png · logotipo_bysp.png (identidad completa, transparente) · marca_agua_animada.mov y
-cierre_bysp.mov (ProRes 4444 con alfa, 1080×1920, 30 fps) · marca_agua_compacta.png · previsualizacion_bysp.mp4
+cierre_bysp.mov / apertura_bysp.mov (ProRes 4444 con alfa, 1080×1920, 30 fps) · marca_agua_compacta.png · previsualizacion_bysp.mp4
 (composición sobre una COPIA de un máster limpio existente: el máster original no se toca).
 """
 import argparse, shutil, subprocess, sys, tempfile
@@ -31,6 +31,7 @@ if __name__ == "__main__":
     mov(brand.watermark_anim_frames(W, H, fps, cfg), out / "marca_agua_animada.mov", fps)
     brand.watermark_compact(W, H, cfg).save(out / "marca_agua_compacta.png")
     mov(brand.end_card_frames(W, H, fps, cfg), out / "cierre_bysp.mov", fps)
+    mov(brand.end_card_frames(W, H, fps, cfg, opening=True, duration=3.0), out / "apertura_bysp.mov", fps)
     if a.master:
         prev = out / "previsualizacion_bysp.mp4"; shutil.copyfile(a.master, prev); print(brand.apply(prev, cfg))
     print("\n".join(sorted(p.name for p in out.iterdir())))
