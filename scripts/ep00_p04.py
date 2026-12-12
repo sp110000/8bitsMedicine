@@ -21,7 +21,7 @@ P = json.loads((ROOT / "plans/ep00/ep00_produccion.json").read_text(encoding="ut
 P.pop("blender", None)
 s = next(x for x in P["shots"] if x["id"] == "P04")
 s["mechanism"]["params"]["fases"] = [40, 41, 42, 43, 44]  # CGP en reposo: sin movimiento sin significado
-s["camera"] = {"move": "travelling", "target": [-3.0, 1.5, 0.0], "dist": [70, 64], "yaw": [16, 12], "pitch": [32, 30], "fov": 38}
+s["camera"] = {"move": "travelling", "target": [-3.0, 1.5, 0.0], "dist": [64, 60], "yaw": [16, 12], "pitch": [48, 44], "fov": 38}
 s["labels"] = [{"text": "c", "anchor": {"follow": "c1", "offset": [0, 0, 0]}}, {"text": "r", "anchor": {"follow": "c1", "offset": [6, 0, 0]}},
                {"text": "s", "anchor": [9, 1.2, -9]}]
 D = Director(P, ss=1); dur = s["dur"]; n = int(round(dur * FPS))
@@ -65,7 +65,7 @@ for k in range(n):
     base = Image.fromarray(img).resize((W, H), Image.LANCZOS)
     L = {t: (p[0] * 2, p[1] * 2) for t, p, *_ in labels if p is not None}; cx, cy = L["c"]; rr = abs(L["r"][0] - cx) or 90
     f2, f3 = ease((ts - 3.7) / 0.9), ease((ts - 9.3) / 0.9)
-    scrim = 0.45 * max(f2, f3)                                                   # el esquema se separa de la biología
+    scrim = 0.72 * max(f2, f3)                                                   # el esquema se separa de la biología
     vis = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dv = ImageDraw.Draw(vis)
     if scrim > 0:  # oscurece todo salvo la CGP
         m = Image.new("L", (W, H), int(255 * scrim)); ImageDraw.Draw(m).ellipse((cx - rr * 1.5, cy - rr * 1.5, cx + rr * 1.5, cy + rr * 1.5), fill=0)
@@ -75,7 +75,7 @@ for k in range(n):
     if f2 > 0:
         flecha(dv, (cx + rr * 1.3, cy - rr * 0.6), (OV[0] - 190, OV[1] + 60), ease((ts - 4.0) / 1.0), INK + (220,))
         flecha(dv, (cx + rr * 1.3, cy + rr * 0.6), (SP[0] - 50, SP[1] - 40), ease((ts - 6.2) / 1.0), INK + (220,))
-        ovocito(vis, OV, 150, ease((ts - 4.8) / 0.8) * (1 - 0.35 * f3)); esperma(vis, SP, ease((ts - 7.0) / 0.8) * (1 - 0.35 * f3), ts)
+        ovocito(vis, OV, 150, ease((ts - 4.8) / 0.8)); esperma(vis, SP, ease((ts - 7.0) / 0.8), ts)
     if f3 > 0:
         flecha(dv, (OV[0] - 40, OV[1] + 190), (NX[0] + 60, NX[1] - 230), ease((ts - 9.5) / 1.0), ACC + (230,))
         flecha(dv, (SP[0] + 60, SP[1] + 40), (NX[0] + 70, NX[1] - 220), ease((ts - 9.5) / 1.0), ACC + (230,))
@@ -92,9 +92,9 @@ for k in range(n):
         if a > 0.02: dt.text((x, y), s_, font=f, fill=col + (int(235 * a),))
     a1 = ease((ts - 0.6) / 0.6) * (1 - f2)
     t(cx - rr - 20, cy - rr * 1.25 - 120, "célula germinal", ease((ts - 0.4) / 0.6), col=ACC); t(cx - rr - 20, cy - rr * 1.25 - 76, "primordial", ease((ts - 0.4) / 0.6), col=ACC)
-    if "s" in L: t(L["s"][0] - 40, L["s"][1] + 70, "células somáticas", a1, fs)
+    t(max(40, cx - rr * 1.9), cy + rr * 1.5, "células somáticas", a1, fs)
     t(OV[0] - 80, OV[1] + 200, "óvulo", ease((ts - 5.2) / 0.6) * (1 - 0.4 * f3)); t(SP[0] - 30, SP[1] + 50, "espermatozoide", ease((ts - 7.4) / 0.6) * (1 - 0.4 * f3))
-    if g3 := ease((ts - 12.4) / 0.6): t(cx - rr * 1.3 - 330, (cy + NX[1]) / 2, "línea germinal", g3, fs, ACC)
+    if g3 := ease((ts - 12.4) / 0.6): t(max(40, cx - rr * 1.3 - 330), (cy + NX[1]) / 2, "línea germinal", g3, fs, ACC)
     t(NX[0] - 140, NX[1] + 230, "siguiente generación", ease((ts - 11.0) / 0.6))
     t(W * 0.07, H * 0.06, "esquema", ease((ts - 5.0) / 0.6), fs, (190, 196, 208))
     out_e = np.asarray(an._composite(out_l, tx))
