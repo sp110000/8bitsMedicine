@@ -157,7 +157,10 @@ def celula_c1(p, t, groups):
     pos = np.array(p.get("pos", [0, 0, 0]), float) + d * float(p.get("speed", 0.6)) * m * t
     out = {}
     if "c1" in groups:
-        out["c1"] = [{"pos": pos.tolist(), "r": float(p.get("r", 6.0)), "dir": d.tolist(), "phase": 1.3, "mot": m}]
+        it = {"pos": pos.tolist(), "r": float(p.get("r", 6.0)), "dir": d.tolist(), "phase": float(p.get("fase", 1.3)), "mot": m}
+        if "contacto" in p:  # Fase A.5 (C-1 v2): cara de contacto con el tejido subyacente, 0..1
+            it["state"] = float(min(1.0, max(0.0, float(p["contacto"]))))
+        out["c1"] = [it]
     return out
 
 

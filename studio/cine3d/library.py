@@ -284,14 +284,15 @@ def tissue_block(p, A):
     return {"op": "union", "children": [matrix, basal]}, {"surface": np.array([0, -3.0, 0])}
 
 
-CELL_MATERIALS = {"pgc", "pgc_nucleus", "pgc_peach", "pgc_peach_nucleus", "mesen_cell", "epithelium", "blood"}
+CELL_MATERIALS = {"pgc", "pgc_nucleus", "pgc_peach", "pgc_peach_nucleus", "mesen_cell", "epithelium", "blood",
+                  "pgc_peach_membrane"}  # A.5: superficie opaca de la C-1 v2 (rampa de membrana de A.1)
 
 
 def cell_population(p, A):
     """Población celular animada (instancias): tipo pgc | mesen | epi | rbc."""
     kind = p.get("kind", "pgc")
     mats = {"pgc": ("pgc", "pgc_nucleus"), "mesen": ("mesen_cell", "pgc_nucleus"), "epi": ("epithelium", "pgc_nucleus"),
-            "rbc": ("blood", "blood"), "pgc_c1": ("pgc_peach", "pgc_peach_nucleus")}
+            "rbc": ("blood", "blood"), "pgc_c1": ("pgc_peach", "pgc_peach_nucleus"), "pgc_c1_v2": ("pgc_peach", "pgc_peach_nucleus")}
     m1, m2 = mats.get(kind, ("mesen_cell", "pgc_nucleus"))
     # Fase A: material configurable (lista blanca); por defecto, el de siempre
     m1 = p.get("material", m1); m2 = p.get("material2", m2)

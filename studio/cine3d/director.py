@@ -86,6 +86,8 @@ def validate(plan):
     P["fps"] = int(_num(P.get("fps", 24), *LIMITS["fps"], "fps"))
     sz = P.get("size", [540, 960])
     P["size"] = [int(_num(sz[0], *LIMITS["size"], "ancho")), int(_num(sz[1], *LIMITS["size"], "alto"))]
+    if "upscale" in P:  # Fase A.5: factor entero de escalado final (vecino más próximo)
+        P["upscale"] = int(_num(P["upscale"], 1, 8, "upscale"))
     scenes = P.get("scenes") or {}
     if not scenes or len(scenes) > LIMITS["scenes"]:
         raise PlanError("el plan necesita 1–12 escenas")
@@ -99,11 +101,13 @@ def validate(plan):
         anchors_by_scene[name] = A
         if "render" in sc:  # Fase A.4 · opciones de render opt-in de la escena (multicapa, revelación selectiva)
             ro = sc["render"]
-            if not isinstance(ro, dict) or set(ro) - {"layers", "trans", "focus", "inner", "tau", "ghost", "dim"}:
-                raise PlanError(f"escena {name}.render: claves válidas layers, trans, focus, inner, tau, ghost, dim")
+            if not isinstance(ro, dict) or set(ro) - RENDER_KEYS:
+                raise PlanError(f"escena {name}.render: claves válidas {', '.join(sorted(RENDER_KEYS))}")
             _num(ro.get("layers", 1), 1, 4, f"escena {name}.render.layers")
             from .looks import INDEX as _IX
-            for mname in list((ro.get("trans") or {})) + [ro.get("focus")] * bool(ro.get("focus")) + \
+            for k in ("band", "cut_ao", "cut_l", "lift"):
+                if k in ro: _num(ro[k], 0, 50, f"escena {name}.render.{k}")
+            for mname in list((ro.get("trans") or {})) + [ro.get(k) for k in ("focus", "envelope") if ro.get(k)] + \
                     [x for kv in (ro.get("inner") or {}).items() for x in kv]:
                 if mname not in _IX:
                     raise PlanError(f"escena {name}.render: material '{mname}' no existe")
@@ -362,6 +366,10 @@ def layout_labels(items, W, H, measure, lh, reserved=(), safe=None, gap=10):
     return out
 
 
+# Fase A.4/A.5 · opciones de render de escena (todas opt-in)
+RENDER_KEYS = {"layers", "trans", "focus", "inner", "tau", "ghost", "dim", "band", "envelope", "cut_ao", "cut_l", "lift"}
+
+
 def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=None):
     """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
@@ -454,8 +462,9 @@ class Director:
             from .renderer import Renderer3D
             root = self.scene(name)[0]; w, h = self.plan["size"]
             ro = self.plan["scenes"][name].get("render") or {}  # Fase A.4: multicapa opt-in por escena
-            kw = {"layers": int(ro["layers"]), "trans_override": ro.get("trans"), "inner": ro.get("inner"),
-                  "focus": ro.get("focus"), **{k: float(ro[k]) for k in ("tau", "ghost", "dim") if k in ro}} if ro else {}
+            kw = {"layers": int(ro.get("layers", 1)), "trans_override": ro.get("trans"), "inner": ro.get("inner"),
+                  "focus": ro.get("focus"), "envelope": ro.get("envelope"),
+                  **{k: float(ro[k]) for k in ("tau", "ghost", "dim", "band", "cut_ao", "cut_l", "lift") if k in ro}} if ro else {}
             self._rend[key] = Renderer3D(root, w, h, look, ss=self.ss, steps=self.steps, **kw)
         return self._rend[key]
 
@@ -533,7 +542,8 @@ class Director:
             from .voice import cue_at
             sub = cue_at(self.cues, t)
         so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
-        return overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub, self.reserved()), (i, s["id"])
+        k = int(self.plan.get("upscale", 2))  # Fase A.5: escalado entero por vecino más próximo (2 por defecto)
+        return overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], k, fade_lab, sub, self.reserved()), (i, s["id"])
 
     def brand_cfg(self):
         from studio import brand
@@ -542,7 +552,8 @@ class Director:
     def reserved(self):
         if not hasattr(self, "_reserved"):
             from studio import brand
-            W, H = self.plan["size"]; self._reserved = brand.reserved_rect(W * 2, H * 2, self.brand_cfg())
+            W, H = self.plan["size"]; k = int(self.plan.get("upscale", 2))
+            self._reserved = brand.reserved_rect(W * k, H * k, self.brand_cfg())
         return self._reserved
 
 

@@ -135,14 +135,14 @@ class Renderer3D:
     """Compila una escena (nodo raíz de datos) y la dibuja con cámaras/estado por fotograma."""
 
     def __init__(self, scene_root, w=540, h=960, look="atlas", ss=2, steps=110, layers=1, trans_override=None, inner=None,
-                 focus=None, tau=0.3, ghost=0.25, dim=0.6):
+                 focus=None, tau=0.3, ghost=0.25, dim=0.6, band=0.0, envelope=None, cut_ao=0.0, cut_l=1.0, lift=0.0):
         """layers>1 (Fase A.4, opt-in): transparencia multicapa por pelado (membrana → envoltura nuclear → nucléolo),
         interiores con identidad propia (`inner`: material → material de su interior), corte por compartimento y
         revelación selectiva (`focus`: material destacado; el resto se atenúa). layers=1: comportamiento anterior."""
         self.w, self.h, self.ss, self.look = w, h, ss, look
         self.lut, self.levels, self.props = palette(look)
         self.layers = int(layers); multi = self.layers > 1
-        self.see = dict(SEE_THROUGH, **(trans_override or {})) if multi else SEE_THROUGH
+        self.see = dict(SEE_THROUGH, **(trans_override or {})) if (multi or trans_override) else SEE_THROUGH  # A.5: también 1 capa
         trans = sorted(self.see)
         code, self.groups, self.nodes, self.volumes = compile_scene_ex(scene_root, trans, multicapa=multi)
         src = (FRAG_MULTI if multi else FRAG).replace("PEELK", str(self.layers)).replace("SCENE", code) \
@@ -166,6 +166,8 @@ class Renderer3D:
             self._set("uInner", [float(INDEX[inn[n]]) if n in inn else -1.0 for n in NAMES])
             self._set("uFocus", INDEX[focus] if focus else -1)
             self._set("uTau", float(tau)); self._set("uGhost", float(ghost)); self._set("uDim", float(dim))
+            self._set("uBand", float(band)); self._set("uEnvMat", INDEX[envelope] if envelope else -1)
+            self._set("uCutAO", float(cut_ao)); self._set("uCutL", float(cut_l)); self._set("uLift", float(lift))
         self._set("uWrap", [float(BASE[n][1]) for n in NAMES])
         self._set("uEmit", [float(BASE[n][2]) * L["emissive_boost"] for n in NAMES])
         self.fog_base = L["fog"]; self.contrast = L["contrast"]
@@ -204,7 +206,8 @@ class Renderer3D:
         self._set("uTime", float(t)); self._set("uEye", tuple(map(float, eye))); self._set("uTarget", tuple(map(float, target)))
         self._set("uFov", float(fov)); self._set("uRoll", float(roll)); self._set("uFar", float(far))
         self._focus = float(np.linalg.norm(np.subtract(eye, target, dtype=np.float64)))
-        self._set("uFog", float(self.fog_base if fog is None else fog)); self._set("uDetail", float(detail))
+        self._set("uFog", float(self.fog_base if fog is None else fog))
+        self._set("uDetail", float(detail) * float(LOOKS[self.look].get("detail_scale", 1.0)))  # A.5: textura por look
         if cut is not None:
             self._set("uCut", tuple(map(float, cut[:4]))); self._set("uCutOn", 1.0)
             self._set("uCutS", tuple(map(float, cut[4:8])) if len(cut) >= 8 else (0.0, 0.0, 0.0, 0.0))  # A.4: corte local
@@ -232,10 +235,17 @@ class Renderer3D:
             m2 = np.roll(mat, (dy, dx), (0, 1)); d2 = np.roll(dep, (dy, dx), (0, 1))
             edge |= ((np.abs(d2 - dep) > 0.08 * dep) & (dep < d2)) | ((m2 != mat) & (dep <= d2))
         edge &= self.props[mat, 2] > 0
+        Lk = LOOKS[self.look]; emode = Lk.get("edges", "todos")
+        if emode != "todos":  # Fase A.5: contorno sólo de silueta (profundidad); los cambios de material, línea suave
+            edge_d = np.zeros(mat.shape, bool)
+            for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                d2 = np.roll(dep, (dy, dx), (0, 1)); edge_d |= (np.abs(d2 - dep) > 0.08 * dep) & (dep < d2)
+            edge_d &= self.props[mat, 2] > 0
         # cobertura k×k
         def blocks(a):
             return a[:h * k, :w * k].reshape(h, k, w, k).transpose(0, 2, 1, 3).reshape(h, w, k * k)
         M, L, E, R = blocks(mat), blocks(lev), blocks(edge), blocks(rim)
+        if emode != "todos": ED = blocks(edge_d).sum(-1) * 2 >= k * k - 1 if k > 1 else edge_d
         if k > 1:
             cnt = (M[..., :, None] == M[..., None, :]).sum(-1)
             best = np.take_along_axis(M, cnt.argmax(-1)[..., None], -1)[..., 0]
@@ -252,15 +262,29 @@ class Renderer3D:
             lv = lv + np.tile(B, (hh // 2 + 1, ww // 2 + 1))[:hh, :ww] / n * 0.9
         q = np.clip(np.floor(lv * n), 0, n - 1).astype(np.int16)
         q[(rm > 0.55) & ~ed] = np.minimum(q[(rm > 0.55) & ~ed] + 1, (n - 1)[(rm > 0.55) & ~ed].astype(np.int16))
-        q[ed] = 0
+        if emode == "todos":
+            q[ed] = 0
+        else:  # silueta: tono más oscuro (o color de contorno); límite entre materiales: un tono por debajo (sel-out)
+            inner = ed & ~ED; q[inner] = np.maximum(q[inner] - 1, 0); q[ED] = 0
+        if Lk.get("clean"):  # Fase A.5: limpieza de píxeles huérfanos (agrupaciones coherentes, menos centelleo)
+            q = _clean_orphans(q, best)
         img = self.lut[best, q]
+        if emode != "todos" and Lk.get("outline_rgb") is not None:
+            img[ED & (best != INDEX["bg"])] = Lk["outline_rgb"]
         # halo de emisión cuantizado (sin difuminar bordes: se suma en pasos)
         em = self.props[best, 1] * (lv > 0.5)
-        if em.max() > 0:
+        if em.max() > 0 and LOOKS[self.look].get("halo", True):  # A.5: atlas_pixel sin halo (sólo paleta)
             g = cv2.GaussianBlur(em.astype(np.float32), (0, 0), 5) * 0.9
             g = np.floor(g * 5 + 0.5) / 5
             img = np.clip(img.astype(np.int16) + (g[..., None] * np.array([90, 100, 70])).astype(np.int16), 0, 255).astype(np.uint8)
-        img = self._grade(img, best, blocks(dep).min(-1))
+        dmin = blocks(dep).min(-1)
+        if Lk.get("rim_glow"):  # Fase A.5: halo de contraluz en pasos cuantizados (no difumina el píxel del sujeto)
+            gm = cv2.GaussianBlur(((rm > 0.5) & (best != INDEX["bg"])).astype(np.float32), (0, 0), 2.0) * Lk["rim_glow"]
+            gm = np.floor(gm * 4 + 0.5) / 4
+            img = np.clip(img.astype(np.int16) + (gm[..., None] * np.array([70, 60, 40])).astype(np.int16), 0, 255).astype(np.uint8)
+        img = self._grade(img, best, dmin)
+        if Lk.get("dof") and getattr(self, "_focus", 0) > 0:  # Fase A.5: desenfoque de planos lejanos en 2 pasos
+            img = _dof_palette(img, dmin, self._focus, Lk["dof"], self.lut, self.levels, best)
         self.last = {"mat": best, "lev": lv, "edge": ed}
         return img
 
@@ -290,6 +314,33 @@ class Renderer3D:
         return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
+def _clean_orphans(q, best):
+    """Un píxel cuyo tono difiere del de sus 4 vecinos del mismo material, que coinciden entre sí, toma ese tono."""
+    q = q.copy(); nb = [(np.roll(q, sh, ax), np.roll(best, sh, ax)) for sh, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1))]
+    same = np.ones(q.shape, bool); v0 = nb[0][0]
+    for qq, bb in nb:
+        same &= (bb == best) & (qq == v0)
+    fix = same & (q != v0); fix[0, :] = fix[-1, :] = fix[:, 0] = fix[:, -1] = False
+    q[fix] = v0[fix]
+    return q
+
+
+def _dof_palette(img, dep, focus, amount, lut, levels, best):
+    """Desenfoque de profundidad cuantizado: 2 escalones según la distancia; el resultado se reajusta al color más
+    próximo de la PALETA del look (no aparecen colores nuevos). El sujeto enfocado no se toca."""
+    f = np.clip((dep - focus * 1.25) / (focus * 1.5), 0, 1); f = np.floor(f * 2 + 0.5) / 2 * amount * 2
+    if f.max() <= 0: return img
+    out = img.copy()
+    pal = np.unique(np.concatenate([lut[i, :levels[i]] for i in range(len(levels))]).reshape(-1, 3), axis=0).astype(np.float32)
+    for step, sig in ((0.5, 0.9), (1.0, 1.6)):
+        m = np.isclose(f, step * amount * 2) & (f > 0)
+        if not m.any(): continue
+        bl = cv2.GaussianBlur(img.astype(np.float32), (0, 0), sig)[m]
+        idx = ((bl[:, None, :] - pal[None]) ** 2).sum(-1).argmin(1)
+        out[m] = pal[idx].astype(np.uint8)
+    return out
+
+
 def look_at_orbit(target, dist, yaw, pitch):
     """Posición de cámara en órbita alrededor de un objetivo (grados)."""
     y, p = math.radians(yaw), math.radians(pitch)
@@ -304,6 +355,27 @@ assert _MAP0 in FRAG_MULTI
 # corte pedagógico local (sólo multicapa): uCutS = (centro, radio); radio <= 0 → corte global como antes
 FRAG_MULTI = FRAG_MULTI.replace(_MAP0, "if(uCutOn>0.5 && (uCutS.w<=0.0 || length(p-uCutS.xyz)<uCutS.w)){ float c = dot(p,uCut.xyz)-uCut.w; "
                                 "if(c>r.x) r = vec2(c, r.y); } return r; }").replace("uniform vec4 uCut;", "uniform vec4 uCut; uniform vec4 uCutS;")
+
+
+# Fase A.5 · sombreado de la sección (opt-in; con los valores por defecto el resultado es el de A.4):
+#   uBand  = semiancho de la banda de la envoltura nuclear visible en el corte (unidades del mundo; 0 = sin banda)
+#   uEnvMat = material de esa banda; uCutAO = oscurecimiento junto a los límites entre compartimentos (profundidad);
+#   uCutL  = distancia a la que el oscurecimiento desaparece; uLift = realce del material destacado en la revelación
+_SECC0 = "      mat=float(uInner[cm]>=0.0 ? int(uInner[cm]+0.5) : cm); secc=true;\n"
+assert _SECC0 in FRAG_MULTI
+FRAG_MULTI = FRAG_MULTI.replace(
+    "      int cm=m; for(int k=1;k<PEELK;k++){ gPeel=k; vec2 r=mapS(p,true); if(r.x<0.0) cm=int(r.y+0.5); else break; } gPeel=0;\n" + _SECC0,
+    "      int cm=m; int kin=0; float dB=1e5; gPeel=0; dB=abs(mapS(p,true).x);\n"
+    "      for(int k=1;k<PEELK;k++){ gPeel=k; vec2 r=mapS(p,true); dB=min(dB,abs(r.x)); if(r.x<0.0){ cm=int(r.y+0.5); kin=k; } else break; } gPeel=0;\n"
+    "      mat=float(uInner[cm]>=0.0 ? int(uInner[cm]+0.5) : cm); secc=true;\n"
+    "      if(uCutAO>0.0) lev*=mix(1.0-uCutAO, 1.0, smoothstep(0.0, uCutL, dB));\n"
+    "      if(uBand>0.0 && uEnvMat>=0){ gPeel=1; float de=mapS(p,true).x; gPeel=0; if(PEELK>2 && abs(de)<uBand && uInner[cm]>=0.0 && cm!=m){ mat=float(uEnvMat); lev*=0.9; }\n"
+    "        else if(PEELK>2 && abs(de)<uBand && kin==0){ mat=float(uEnvMat); lev*=0.9; } }\n")
+FRAG_MULTI = FRAG_MULTI.replace("uniform float uInner[NMAT]; uniform int uFocus;",
+                                "uniform float uInner[NMAT]; uniform float uBand; uniform int uEnvMat; uniform float uCutAO; uniform float uCutL; uniform float uLift; uniform int uFocus;")
+_F0 = "      gPeel=0; mat=float(dm); lev=dlev; t=dt;\n"
+assert _F0 in FRAG_MULTI
+FRAG_MULTI = FRAG_MULTI.replace(_F0, "      gPeel=0; mat=float(dm); lev=dlev; t=dt; if(uFocus>=0 && dm==uFocus) lev+=uLift;\n")
 
 
 SLICE = """#version 330

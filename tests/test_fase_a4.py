@@ -19,7 +19,7 @@ def test_default_shader_unchanged_and_multicapa_opt_in():
 
 def test_new_materials_appended_at_end():
     # los índices anteriores no cambian (paletas e imágenes doradas)
-    assert NAMES[-2:] == ["c1_citoplasma", "c1_nucleoplasma"]
+    assert NAMES[38:40] == ["c1_citoplasma", "c1_nucleoplasma"]  # A.5 añade más materiales DESPUÉS
     assert set(renderer.MULTI_INNER.values()) <= set(INDEX)
 
 

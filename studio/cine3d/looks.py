@@ -63,6 +63,9 @@ BASE = {
     # Fase A.4 · compartimentos interiores de la C-1 (sólo visibles en el modo multicapa opt-in o en cortes)
     "c1_citoplasma": (_r("#3a1a12", "#5c2c1c", "#80422a", "#a65c3a", "#c8784c", "#e49a66"), 0.4, 0.04, 1),
     "c1_nucleoplasma": (_r("#1c1030", "#2c1a44", "#3e2858", "#52386e", "#684a84", "#7e5e98"), 0.2, 0, 1),
+    # Fase A.5 · C-1 v2: envoltura nuclear (banda visible en cortes) y nucléolo con rampa legible (oscuro → magenta)
+    "c1_envoltura": (_r("#120818", "#24102a", "#3a1a3c", "#542a50"), 0, 0, 1),
+    "c1_nucleolo": (_r("#160812", "#2c0f22", "#4a1834", "#6e2448", "#94345c", "#b84a6e"), 0, 0, 1),
 }
 
 LOOKS = {
@@ -83,6 +86,27 @@ LOOKS = {
         "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.24, "rim_i": 0.7,
         "ambient": 0.14, "fog": 0.0018, "shadow_k": 10.0, "contrast": 1.05, "emissive_boost": 1.0,
         "depth_cue": 0.45, "vignette": 0.22, "ramps": {}, "camera_key": True, "dither": True,
+    },
+    # Fase A.5 · variantes experimentales de identidad pixel art (misma geometría, cámara y luz relativa a la cámara
+    # que atlas_v2). El píxel forma parte del proceso: resolución interna baja (plan.size) con escalado entero por
+    # vecino más próximo (plan.upscale), rampas cortas, contorno de silueta, limpieza de píxeles huérfanos.
+    "atlas_pixel": {
+        "title": "Cinematic Atlas Pixel (experimental)",
+        "desc": "Pixel art claramente visible: rampas de ≤5 tonos, sombreado escalonado sin difusión, contorno de "
+                "silueta azul marino, sombras duras, píxeles huérfanos eliminados.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.3, "rim_i": 0.7,
+        "ambient": 0.2, "fog": 0.0, "shadow_k": 10.0, "contrast": 1.0, "emissive_boost": 1.0,
+        "depth_cue": 0.3, "vignette": 0.1, "ramps": {}, "camera_key": True, "dither": False,
+        "max_levels": 5, "edges": "silueta", "outline_rgb": [6, 8, 26], "clean": True, "halo": False, "detail_scale": 0.0,
+    },
+    "atlas_hd2d": {
+        "title": "Cinematic Atlas HD-2D (experimental)",
+        "desc": "Pixel art con profundidad: rampas completas con difusión ordenada 2×2, contorno selectivo (tono oscuro del propio "
+                "material), halo de contraluz y desenfoque de planos lejanos en pasos cuantizados y reajustados a la paleta.",
+        "key": [-0.55, 0.7, 0.45], "key_i": 1.0, "fill": [0.6, -0.2, 0.5], "fill_i": 0.24, "rim_i": 0.8,
+        "ambient": 0.15, "fog": 0.0018, "shadow_k": 12.0, "contrast": 1.08, "emissive_boost": 1.2,
+        "depth_cue": 0.45, "vignette": 0.12, "ramps": {}, "camera_key": True, "dither": True,
+        "edges": "selectivo", "clean": False, "dof": 0.35, "rim_glow": 0.5, "detail_scale": 0.5,
     },
     "atlas": {
         "title": "Cinematic Atlas",
@@ -118,6 +142,9 @@ def palette(look="atlas"):
     """→ (LUT[mat, i, 3], niveles[mat], props[mat, 3] = translucidez, emisión, contorno)."""
     L = LOOKS[look]
     ramps = [L["ramps"].get(n, BASE[n][0]) for n in NAMES]
+    if L.get("max_levels"):  # Fase A.5: rampas cortas (se conservan los extremos y tonos equiespaciados)
+        k = int(L["max_levels"])
+        ramps = [r if len(r) <= k else [r[int(round(i))] for i in np.linspace(0, len(r) - 1, k)] for r in ramps]
     nmax = max(len(r) for r in ramps)
     lut = np.zeros((len(NAMES), nmax, 3), np.uint8)
     for i, r in enumerate(ramps):

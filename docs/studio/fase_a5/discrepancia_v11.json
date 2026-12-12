@@ -1,0 +1,82 @@
+{
+ "version": "1.1",
+ "mm_por_unidad": 0.2526438095922128,
+ "global": {
+  "media_mm": 0.46052315831184387,
+  "frac_fuera_de_NIH": 0.7277547690763052
+ },
+ "regiones": {
+  "mesencephalon": {
+   "n": 4840,
+   "media_mm": 1.233,
+   "p90_mm": 1.732,
+   "media_u": 4.88
+  },
+  "forebrain": {
+   "n": 5428,
+   "media_mm": 1.669,
+   "p90_mm": 2.153,
+   "media_u": 6.61
+  },
+  "hindbrain": {
+   "n": 8559,
+   "media_mm": 0.141,
+   "p90_mm": 0.521,
+   "media_u": 0.56
+  },
+  "face": {
+   "n": 10056,
+   "media_mm": 1.007,
+   "p90_mm": 2.032,
+   "media_u": 3.98
+  },
+  "heart": {
+   "n": 2950,
+   "media_mm": 0.277,
+   "p90_mm": 0.756,
+   "media_u": 1.1
+  },
+  "liver": {
+   "n": 1298,
+   "media_mm": 0.006,
+   "p90_mm": 0.289,
+   "media_u": 0.02
+  },
+  "hand_plate": {
+   "n": 4899,
+   "media_mm": 0.101,
+   "p90_mm": 0.496,
+   "media_u": 0.4
+  },
+  "foot_plate": {
+   "n": 2045,
+   "media_mm": 0.055,
+   "p90_mm": 0.414,
+   "media_u": 0.22
+  },
+  "tail": {
+   "n": 4151,
+   "media_mm": 0.1,
+   "p90_mm": 0.651,
+   "media_u": 0.39
+  },
+  "dorsum": {
+   "n": 7965,
+   "media_mm": 0.072,
+   "p90_mm": 0.487,
+   "media_u": 0.28
+  },
+  "cord": {
+   "n": 2957,
+   "media_mm": -0.079,
+   "p90_mm": 0.35,
+   "media_u": -0.31
+  },
+  "trunk_dorsal_lumbar": {
+   "n": 8596,
+   "media_mm": 0.096,
+   "p90_mm": 0.32,
+   "media_u": 0.38
+  }
+ }
+}

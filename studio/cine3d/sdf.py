@@ -19,7 +19,8 @@ from .looks import INDEX
 
 MAXI = 160         # instancias máximas por escena (4×160 vec4 uniformes: dentro del mínimo de GL 3.3)
 KINDS = {"pgc": 0, "mesen": 1, "epi": 2, "rbc": 3, "receptor": 4, "ligand": 5, "phosphate": 6, "generic": 7,
-         "pgc_c1": 8}  # Fase A.1: CGP C-1 (primer plano; reposo ↔ migración), opcional
+         "pgc_c1": 8,  # Fase A.1: CGP C-1 (primer plano; reposo ↔ migración), opcional
+         "pgc_c1_v2": 9}  # Fase A.5: C-1 refinada (opt-in; su código sólo se compila si la escena la usa)
 PRIMS = {"sphere", "ellipsoid", "capsule", "cone", "torus", "box", "chain", "lattice", "slab", "volume"}
 MAX_VOLUMES = 4  # Fase A.2: texturas 3D de distancia por escena (prototipo híbrido)
 OPS = {"union", "smooth", "subtract", "intersect", "nest", "displace", "shell", "instances", "group", "beat"}
@@ -137,6 +138,48 @@ vec2 instCell(vec3 p, int i, bool inclT){
 #endif
     float dnu=min(sdSphere(l-nc-vec3(r*0.16,r*0.12,0.05*r), r*0.15), sdSphere(l-nc-vec3(-r*0.18,-r*0.1,-r*0.12), r*0.1));
     res=U(res, vec2(dnu, NUCLEOLUS_C1));
+  } else if(kind==9){ // C-1 v2 (Fase A.5). c.x = estado 0 reposo → 1 migración; c.w = contacto con el tejido (0..1)
+#ifdef C1V2
+    float m=clamp(c.x,0.0,1.0); float cw=clamp(c.w,0.0,1.0);
+    vec3 up=normalize(cross(dir, vec3(0.0,1.0,0.0))+vec3(1e-3)); vec3 sd=cross(dir,up);
+    vec3 l=vec3(dot(q,dir),dot(q,up),dot(q,sd)); vec3 u=normalize(l+vec3(1e-4));
+    // forma: elipsoide con modos de bajo orden ESTABLES por célula (fase ph; amplitud ≤ 4 % del radio): variabilidad
+    // morfológica entre células, no ruido ni movimiento aleatorio. Sin moteado de superficie.
+    float lob=0.035*(sin(2.0*atan(u.y,u.x)+ph)*(1.0-u.z*u.z)+0.6*sin(3.0*u.z+ph*1.7)*u.x);
+    float d=sdEllipsoid(l-vec3(0.12*m*r,0.0,0.0), vec3(r*(1.0+0.32*m), r*(0.94-0.12*m), r*(0.97-0.08*m)))-lob*r;
+    // polarización migratoria: urópodo posterior estrecho; frente con lamelipodio aplanado y pliegues de membrana
+    d=SU(vec2(d,0.0), vec2(sdCapsule(l, vec3(-0.35*r,0.0,0.0), vec3(-r*(0.95+0.45*m),0.0,0.0), r*(0.10+0.18*m)),0.0), r*0.4*m+1e-3).x;
+    vec3 lf=l-vec3(r*(1.0+0.38*m),0.0,0.0);
+    float pp=sdEllipsoid(lf, vec3(r*0.5, r*0.2, r*0.72))+0.05*r*sin(l.z/r*9.0+uTime*1.3+ph)*m;
+    d=mix(d, SU(vec2(d,0.0), vec2(pp,0.0), r*0.32).x, m);
+    for(int j=0;j<2;j++){ float an=float(j)*2.6+ph; vec3 tip=vec3(r*(1.55+0.2*sin(uTime*0.8+an)), r*0.35*cos(an), r*0.6*sin(an));
+      d=min(d, sdCapsule(l, vec3(r*1.0,0.0,0.0), tip, r*0.05)+(1.0-m)*1e3); }
+    // contacto: la célula apoya en el tejido subyacente (−y del mundo) con una cara de contacto aplanada
+    if(cw>0.0){ float fp=-q.y-r*(1.0-0.16*cw); float k2=r*0.25; float hh=clamp(0.5-0.5*(fp-d)/k2,0.0,1.0); d=mix(fp,d,hh)+k2*hh*(1.0-hh); }
+#ifdef MULTICAPA
+    if(inclT&&gPeel<1) res=vec2(d,e.y);   // capa 1: membrana plasmática
+#else
+    if(inclT) res=vec2(d,e.y);
+#endif
+    // núcleo grande, casi esférico (modos de bajo orden ≤ 3 %), posterior y algo alargado en migración
+    vec3 nc=vec3(-r*(0.1+0.16*m)+0.04*r*sin(ph*2.1), r*(0.06+0.03*cos(ph*1.7)), 0.05*r*sin(ph)); vec3 ln=l-nc; vec3 un=normalize(ln+vec3(1e-4));
+    float dn=sdEllipsoid(ln, vec3(r*(0.55+0.06*m), r*(0.53-0.03*m), r*0.54))-0.025*r*sin(2.0*atan(un.z,un.x)+ph*2.3)*(1.0-un.y*un.y);
+#ifdef MULTICAPA
+    if(inclT&&gPeel<2) res=U(res, vec2(dn, e.z));   // capa 2: envoltura nuclear
+#else
+    res=U(res, vec2(dn, e.z));
+#endif
+    // nucléolos: 1 o 2 según la célula (ph), tamaño y posición ilustrativos (NO universales); contorno irregular
+    // (masa con lóbulos fusionados) en lugar de esferas perfectas
+    float nn=fract(ph*0.37)>0.5 ? 2.0 : 1.0; float dnu=1e5;
+    for(int j=0;j<2;j++){ if(float(j)>=nn) break; float a=ph*1.9+float(j)*2.4;
+      vec3 cc=nc+vec3(r*0.2*cos(a), r*0.12*sin(a*1.3), r*0.16*sin(a)); float rr=r*(j==0?0.16:0.11);
+      float dl=sdSphere(l-cc, rr);
+      dl=SU(vec2(dl,0.0), vec2(sdSphere(l-cc-vec3(rr*0.7,rr*0.35,-rr*0.3), rr*0.62),0.0), rr*0.5).x;
+      dl=SU(vec2(dl,0.0), vec2(sdSphere(l-cc-vec3(-rr*0.5,-rr*0.55,rr*0.4), rr*0.55),0.0), rr*0.5).x;
+      dnu=min(dnu, dl); }
+    res=U(res, vec2(dnu, NUCLEOLUS_C1V2));
+#endif
   } else if(kind==1){ // célula mesenquimal estrellada
     float d=sdEllipsoid(q, vec3(r, r*0.7, r*0.8));
     for(int j=0;j<4;j++){ float an=ph+float(j)*1.6; vec3 pd=vec3(cos(an),sin(an*1.3)*0.6,sin(an));
@@ -340,12 +383,14 @@ float sdVol(vec3 p, sampler3D T, vec3 lo, vec3 hi){
 
 
 def _resolve_ifdef(src, defined):
-    """Resuelve en Python los bloques #ifdef MULTICAPA/#else/#endif: sin multicapa el GLSL resultante es idéntico,
-    carácter a carácter, al de versiones anteriores (las escenas existentes no cambian)."""
+    """Resuelve en Python los bloques #ifdef NOMBRE/#else/#endif (MULTICAPA, C1V2): sin ellos el GLSL resultante es
+    idéntico, carácter a carácter, al de versiones anteriores (las escenas existentes no cambian).
+    `defined`: bool (sólo MULTICAPA, compatibilidad) o conjunto de nombres definidos."""
+    if isinstance(defined, bool): defined = {"MULTICAPA"} if defined else set()
     out, keep = [], [True]
     for line in src.split("\n"):
         t = line.strip()
-        if t == "#ifdef MULTICAPA": keep.append(defined); continue
+        if t.startswith("#ifdef "): keep.append(t[7:].strip() in defined); continue
         if t == "#else" and len(keep) > 1: keep[-1] = not keep[-1]; continue
         if t == "#endif" and len(keep) > 1: keep.pop(); continue
         if all(keep): out.append(line)
@@ -362,7 +407,14 @@ def compile_scene_ex(root, translucent, multicapa=False):
     if g.volumes:
         vol = "".join(f"uniform sampler3D uVol{k};\n" for k in range(len(g.volumes))) + VOL_FN
     mc = "#define MULTICAPA\nint gPeel=0;\n" if multicapa else ""  # (las directivas ya se resolvieron en Python)
-    code = mc + PRELUDE + "\nuniform float uTime;\n" + vol + _resolve_ifdef(INSTANCE_FN, multicapa).replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
+    defs = ({"MULTICAPA"} if multicapa else set()) | ({"C1V2"} if any(gr["kind"] == KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
+    inst = _resolve_ifdef(INSTANCE_FN, defs)
+    if "C1V2" not in defs:  # sin C-1 v2 en la escena: el bloque vacío desaparece → GLSL idéntico al anterior
+        inst = inst.replace("  } else if(kind==9){ // C-1 v2 (Fase A.5). c.x = estado 0 reposo → 1 migración; c.w = contacto con el tejido (0..1)\n", "")
+    else:
+        inst = inst.replace("(kind==8 ? 3.2 : 1.3)", "(kind>=8 ? 3.2 : 1.3)")
+    inst = inst.replace("NUCLEOLUS_C1V2", f"{INDEX['c1_nucleolo']}.0")
+    code = mc + PRELUDE + "\nuniform float uTime;\n" + vol + inst.replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
     return code, g.groups, g.nodes, g.volumes
 

@@ -1,0 +1,83 @@
+{
+ "gl": {
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "gpu": false
+ },
+ "ss": 2,
+ "repeticiones": 3,
+ "arte": {
+  "A": {
+   "resolucion_interna": [
+    540,
+    960
+   ],
+   "escalado": 2,
+   "final": [
+    1080,
+    1920
+   ],
+   "s_fotograma": {
+    "1_embrion": 2.193,
+    "2_craneal": 2.76,
+    "3_celula": 0.696,
+    "4_corte": 0.666,
+    "5_migracion": 0.694
+   }
+  },
+  "B": {
+   "resolucion_interna": [
+    180,
+    320
+   ],
+   "escalado": 6,
+   "final": [
+    1080,
+    1920
+   ],
+   "s_fotograma": {
+    "1_embrion": 0.262,
+    "2_craneal": 0.323,
+    "3_celula": 0.086,
+    "4_corte": 0.094,
+    "5_migracion": 0.093
+   }
+  },
+  "C": {
+   "resolucion_interna": [
+    270,
+    480
+   ],
+   "escalado": 4,
+   "final": [
+    1080,
+    1920
+   ],
+   "s_fotograma": {
+    "1_embrion": 1.038,
+    "2_craneal": 0.986,
+    "3_celula": 0.453,
+    "4_corte": 0.41,
+    "5_migracion": 0.52
+   }
+  }
+ },
+ "c1": {
+  "v11_A_frontal": 0.583,
+  "v11_B_frontal": 0.62,
+  "v11_C_frontal": 0.522,
+  "v11_D_frontal": 0.635,
+  "v2_A_frontal": 0.654,
+  "v2_B_frontal": 0.723,
+  "v2_C_frontal": 0.668,
+  "v2_D_frontal": 0.702,
+  "v11_A_nucleo": 0.631,
+  "v11_B_nucleo": 0.717,
+  "v11_C_nucleo": 0.493,
+  "v11_D_nucleo": 0.803,
+  "v2_A_nucleo": 0.681,
+  "v2_B_nucleo": 1.027,
+  "v2_C_nucleo": 0.639,
+  "v2_D_nucleo": 1.002
+ }
+}

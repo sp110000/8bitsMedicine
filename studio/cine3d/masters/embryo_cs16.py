@@ -66,48 +66,97 @@ def _surf_z(c, r, x, y, inset=0.0):
     return c[2] + r[2] * math.sqrt(max(u, 0.0)) - inset
 
 
+V11_IDENT = {"head_scale": 1.0, "head_dx": 0.0, "head_dy": 0.0, "head_rot": 0.0, "trunk_k": 1.0, "R_k": 1.0,
+             "tail_k": 1.0, "mes_k": 1.0, "face_k": 1.0, "sinus_dz": 0.0,
+             "outflow_cover": 0.0}
+# v1.2 candidata: valores del ajuste acotado documentado en docs/studio/fase_a5/CS16_V1_2_CORRECCIONES.md
+# ajuste posterior al ajuste (revisión visual, documentado): con la región cefálica desplazada, la esfera del seno
+# cervical queda sobre una superficie más saliente (+0,78 u) y forma una «copa» circular artificial con reborde. Con
+# +1,8 u queda una depresión suave y somera (profundidad medida 0,42 u frente a 1,22 u en v1.1); en el CS16 el
+# segundo arco cubre los arcos 3–4 y el seno cervical se está cerrando. Pendiente de validación médica.
+# outflow_cover: en v1.2 el arco 1 (que en v1.1 cubría el extremo del tracto de salida) sube con la cara y el tracto
+# de salida asoma por la pared (1,5 % de su superficie, ≤0,03 mm). Sin mover el corazón, se añade pared corporal sólo
+# sobre el tracto de salida (su elipsoide + 0,45 u, unido a la prominencia cardíaca). Pendiente de validación médica.
+V12_POST = {"sinus_dz": 1.8, "outflow_cover": 0.45}
+NECK_F = 1.0  # v1.2: fracción con que el cuello sigue a la región cefálica (fija; ver informe)
+V12 = {"head_scale": 1.014, "head_rot": -1.437, "head_dx": 2.426, "head_dy": 4.586, "trunk_k": 0.979, "R_k": 0.997, "tail_k": 1.001, "mes_k": 1.031, "face_k": 0.976}
+
+
 def build(p):
     s = float(p.get("size", 1.0)); R = 12.0 * s
     beat = bool(p.get("heartbeat", True)); bpm = float(p.get("bpm", 150.0)); ts = float(p.get("time_scale", 1.0))
     amp = float(p.get("beat_amp", 0.12)); window = bool(p.get("heart_window", False))
     S = lambda v: [x * s for x in v]  # noqa: E731
+    # Fase A.5 · v1.2 candidata (opt-in, version="1.2"): corrección mínima de proporciones guiada por la referencia
+    # morfológica NIH 3D (ver V12 y docs/studio/fase_a5). Con version="1.1" (defecto) todo es idéntico a v1.1.
+    cfg = dict(V11_IDENT); cfg.update(dict(V12, **V12_POST) if str(p.get("version", "1.1")) == "1.2" else {})
+    for k in V11_IDENT:
+        if k in p: cfg[k] = float(p[k])
+    hs, hrot = cfg["head_scale"], cfg["head_rot"]
+    piv = np.array([-1.6, 13.2, 0.0]) * s  # pivote: rombencéfalo (la región que mejor coincide con la referencia)
+    _ca, _sa = math.cos(math.radians(hrot)), math.sin(math.radians(hrot))
+
+    def HT(c):  # región cefálica: giro en el plano sagital + escala uniforme alrededor del pivote + traslación
+        d = np.asarray(c, float) - piv
+        d = np.array([_ca * d[0] - _sa * d[1], _sa * d[0] + _ca * d[1], d[2]]) * hs
+        return (piv + d + np.array([cfg["head_dx"], cfg["head_dy"], 0.0]) * s).tolist()
+    SH = lambda v: HT(S(v))  # noqa: E731   vesículas encefálicas, ojo, techo del IV ventrículo
+    SR = lambda v: [x * s * hs for x in v]  # noqa: E731
+    fk = cfg["face_k"]  # cara y arcos faríngeos: siguen la traslación/escala cefálica sólo en la fracción fk (0..1),
+    # para que permanezcan entre el prosencéfalo y la prominencia cardíaca (relación anatómica)
+
+    def FT(c):
+        c = np.asarray(c, float); return (c + (np.asarray(HT(c)) - c) * fk).tolist()
+    SF = lambda v: FT(S(v))  # noqa: E731
+    fs = 1.0 + (hs - 1.0) * fk
+    SRF = lambda v: [x * s * fs for x in v]  # noqa: E731
+    R = R * cfg["R_k"]
     # ------------------------------------------------------------------ tronco (curvatura en C)
     ths = [104, 84, 62, 40, 16, -10, -36, -62, -86, -108]
+    tk_ = cfg["tail_k"]; _tl = lambda t: t if t >= -36 else -36 + (t + 36) * tk_  # noqa: E731  extensión del arco caudal
+    ths = [_tl(t) for t in ths]
     rad = [5.4, 5.6, 5.9, 6.2, 6.3, 6.0, 5.3, 4.1, 2.7, 1.3]
-    rad = [r * s for r in rad]
+    rad = [r * s * cfg["trunk_k"] for r in rad]
     pts = [_arc(t, R).tolist() for t in ths]
-    pts[-1] = (_arc(-112, R * 0.9)).tolist()
+    pts[-1] = (_arc(_tl(-112), R * 0.9)).tolist()
     trunk = {"prim": "chain", "pts": pts, "radii": rad, "k": 2.5 * s}
     # dorsal: relieve suave del tubo neural a lo largo de la línea media (sin somitas en superficie: CS16)
     ridge = {"prim": "chain", "pts": [(_arc(t, R + _interp(list(zip(ths[::-1], rad[::-1])), t) * 0.78)).tolist() for t in range(100, -100, -25)],
              "radii": [2.0 * s] * 8, "k": 1.5 * s}
     # ------------------------------------------------------------------ cabeza (por regiones)
-    mes_c = S([-8.4, 14.6, 0]); mes_r = S([6.4, 6.0, 5.6])          # prominencia mesencefálica (vértice)
-    hind_c = S([-1.6, 13.2, 0]); hind_r = S([5.6, 5.0, 5.0])        # rombencéfalo (dorsal, hacia el cuello)
-    fore_c = S([-13.6, 7.2, 0]); fore_r = S([6.6, 7.0, 6.2])        # prosencéfalo (diencéfalo + telencéfalo)
-    tel_c = S([-15.4, 9.6, 0]); tel_r = S([4.6, 4.8, 4.2])          # vesículas telencefálicas (bilaterales, z ±)
-    head = [_ell(mes_c, mes_r, 10), _ell(hind_c, hind_r, -20), _ell(fore_c, fore_r, -25),
-            _ell([tel_c[0], tel_c[1], 2.4 * s], tel_r, -30), _ell([tel_c[0], tel_c[1], -2.4 * s], tel_r, -30)]
+    mes_c = SH([-8.4, 14.6, 0]); mes_r = [x * cfg["mes_k"] for x in SR([6.4, 6.0, 5.6])]          # prominencia mesencefálica (vértice)
+    hind_c = SH([-1.6, 13.2, 0]); hind_r = SR([5.6, 5.0, 5.0])        # rombencéfalo (dorsal, hacia el cuello)
+    fore_c = SH([-13.6, 7.2, 0]); fore_r = SR([6.6, 7.0, 6.2])        # prosencéfalo (diencéfalo + telencéfalo)
+    tel_c = SH([-15.4, 9.6, 0]); tel_r = SR([4.6, 4.8, 4.2])          # vesículas telencefálicas (bilaterales, z ±)
+    head = [_ell(mes_c, mes_r, 10 + hrot), _ell(hind_c, hind_r, -20 + hrot), _ell(fore_c, fore_r, -25 + hrot),
+            _ell([tel_c[0], tel_c[1], 2.4 * s * hs], tel_r, -30 + hrot), _ell([tel_c[0], tel_c[1], -2.4 * s * hs], tel_r, -30 + hrot)]
     # cara (ventral del prosencéfalo, apoyada sobre la prominencia cardíaca)
-    fn_c = S([-13.4, 1.6, 0]); fn_r = S([3.4, 3.6, 3.0])           # prominencia frontonasal
+    fn_c = SF([-13.4, 1.6, 0]); fn_r = SRF([3.4, 3.6, 3.0])           # prominencia frontonasal
     # arcos faríngeos: bandas de ventral (cerca de la línea media, sobre el corazón) a dorsal (hacia el rombencéfalo)
-    ARCH = {1: (S([-10.2, 0.2, 2.6]), S([-7.2, 5.6, 4.5]), 1.55 * s), 2: (S([-8.0, -1.4, 2.4]), S([-4.9, 5.9, 4.3]), 1.4 * s),
-            3: (S([-6.0, -2.0, 2.2]), S([-3.1, 5.2, 3.8]), 0.85 * s)}
-    max_c = S([-9.6, 4.0, 0]); max_r = S([2.2, 1.4, 4.6])           # proceso maxilar (arco 1, bajo el ojo)
-    man_c = list((np.array(ARCH[1][0]) + np.array(ARCH[1][1])) / 2 * [1, 1, 0]); man_r = S([1.6, 2.8, 4.4])
-    hy_c = list((np.array(ARCH[2][0]) + np.array(ARCH[2][1])) / 2 * [1, 1, 0]); hy_r = S([1.4, 2.8, 4.2])
-    face = [_ell(fn_c, fn_r, -40), _ell(max_c, max_r, 15)]
+    ARCH = {1: (SF([-10.2, 0.2, 2.6]), SF([-7.2, 5.6, 4.5]), 1.55 * s * fs), 2: (SF([-8.0, -1.4, 2.4]), SF([-4.9, 5.9, 4.3]), 1.4 * s * fs),
+            3: (SF([-6.0, -2.0, 2.2]), SF([-3.1, 5.2, 3.8]), 0.85 * s * fs)}
+    max_c = SF([-9.6, 4.0, 0]); max_r = SRF([2.2, 1.4, 4.6])           # proceso maxilar (arco 1, bajo el ojo)
+    man_c = list((np.array(ARCH[1][0]) + np.array(ARCH[1][1])) / 2 * [1, 1, 0]); man_r = SRF([1.6, 2.8, 4.4])
+    hy_c = list((np.array(ARCH[2][0]) + np.array(ARCH[2][1])) / 2 * [1, 1, 0]); hy_r = SRF([1.4, 2.8, 4.2])
+    face = [_ell(fn_c, fn_r, -40 + hrot * fk), _ell(max_c, max_r, 15 + hrot * fk)]
     for k, (v, d, r) in ARCH.items():
         for sg in (1, -1):
             face.append({"prim": "capsule", "a": [v[0], v[1], sg * v[2]], "b": [d[0], d[1], sg * d[2]], "r": r})
-    face.append({"prim": "capsule", "a": S([-10.2, 0.2, 0.0]), "b": S([-10.2, 0.2, 2.6]), "r": 1.55 * s})  # arcos 1 unidos en la línea media
+    face.append({"prim": "capsule", "a": SF([-10.2, 0.2, 0.0]), "b": SF([-10.2, 0.2, 2.6]), "r": 1.55 * s * fs})  # arcos 1 unidos en la línea media
     # cuello / flexura cervical: puente entre rombencéfalo y tronco
-    neck = _ell(S([-2.2, 8.4, 0]), S([5.4, 5.0, 5.0]), -30)
+    # v1.2: el cuello (puente rombencéfalo–tronco) sigue a la región cefálica en la fracción NECK_F (acoplamiento
+    # geométrico fijo, no ajustado): evita que entierre los arcos faríngeos desplazados
+    _nk = np.asarray(S([-2.2, 8.4, 0])); _nk = (_nk + (np.asarray(HT(_nk)) - _nk) * NECK_F).tolist()
+    neck = _ell(_nk, S([5.4, 5.0, 5.0]), -30 + hrot * NECK_F)
     # ------------------------------------------------------------------ prominencias ventrales
     hcen = np.array(S([-1.4, -1.6, 0.0]))  # caudal y ventral a los arcos: la cara descansa sobre la prominencia
     prom_r = S([6.6, 6.0, 6.4])                                      # prominencia cardíaca (pared corporal)
     liver_c = S([3.0, -7.0, 0]); liver_r = S([6.0, 5.0, 5.8])        # prominencia hepática
     prom = _ell(hcen, prom_r, 25, "body_wall" if window else None)
+    if cfg["outflow_cover"] > 0:  # v1.2: pared corporal sobre el tracto de salida (ver V12_POST)
+        oc = cfg["outflow_cover"] * s
+        cover = _ell(hcen + S([-2.4, 2.8, 0.4]), [1.9 * s + oc, 2.8 * s + oc, 1.9 * s + oc], 20)
+        prom = {"op": "smooth", "k": 1.0 * s, "children": [prom, cover], **({"mat": "body_wall"} if window else {})}
     # miembros: base ancha en la pared ventrolateral → placa aplanada, dirigidos ventrocaudalmente
     def limb(th, base_r, plate, fwd, length):
         t = math.radians(th); inward = np.array([-math.cos(t), -math.sin(t), 0.0]); caudal = np.array([math.sin(t), -math.cos(t), 0.0])
@@ -135,26 +184,27 @@ def build(p):
     # depresiones: techo del IV ventrículo, seno cervical, surco faríngeo 1 (entre arcos 1 y 2), fositas nasales
     # surco faríngeo 1 (entre arcos 1 y 2) y seno cervical (caudal al arco 2, donde se hunden 3-4)
     g0, g1 = (np.array(ARCH[1][0]) + ARCH[2][0]) / 2, (np.array(ARCH[1][1]) + ARCH[2][1]) / 2
-    dents = [{"prim": "sphere", "c": S([-0.4, 18.4, 0]), "r": 2.6 * s}]  # techo del IV ventrículo
+    dents = [{"prim": "sphere", "c": SH([-0.4, 18.4, 0]), "r": 2.6 * s * hs}]  # techo del IV ventrículo
     for sg in (1, -1):
-        dents += [{"prim": "capsule", "a": [g0[0], g0[1] + 1.0 * s, sg * (g0[2] + 0.9 * s)], "b": [g1[0], g1[1], sg * (g1[2] + 0.9 * s)], "r": 0.38 * s},
-                  {"prim": "sphere", "c": [-2.0 * s, 4.6 * s, sg * 4.9 * s], "r": 1.35 * s}]
-    nz = _surf_z(fn_c, fn_r, -14.6 * s, 0.6 * s, 0.2 * s)
-    nasal = [S([-14.6, 0.6, nz]), S([-14.6, 0.6, -nz])]
-    dents += [{"prim": "sphere", "c": c, "r": 1.05 * s} for c in nasal]
+        dents += [{"prim": "capsule", "a": [g0[0], g0[1] + 1.0 * s, sg * (g0[2] + 0.9 * s)], "b": [g1[0], g1[1], sg * (g1[2] + 0.9 * s)], "r": 0.38 * s * fs},
+                  {"prim": "sphere", "c": SF([-2.0, 4.6, sg * (4.9 + cfg["sinus_dz"])]), "r": 1.35 * s * fs}]
+    _nxy = SF([-14.6, 0.6, 0]); nz = _surf_z(fn_c, fn_r, _nxy[0], _nxy[1], 0.2 * s * fs)
+    nasal = [[_nxy[0], _nxy[1], nz], [_nxy[0], _nxy[1], -nz]]
+    dents += [{"prim": "sphere", "c": c, "r": 1.05 * s * fs} for c in nasal]
     outer = {"op": "subtract", "k": 0.6 * s, "children": [outer] + dents}
     # rebordes nasales (medial y lateral) y montículos auriculares (3 + 3 alrededor del surco 1)
     rims = []
     for sg in (1, -1):
-        rims += [_ell([-15.6 * s, 0.4 * s, sg * (nz - 0.3 * s)], S([0.7, 1.3, 0.7]), 10),
-                 _ell([-13.5 * s, 0.9 * s, sg * (nz - 0.1 * s)], S([0.7, 1.4, 0.7]), -10)]
+        _a, _b = SF([-15.6, 0.4, 0]), SF([-13.5, 0.9, 0])
+        rims += [_ell([_a[0], _a[1], sg * (nz - 0.3 * s * fs)], SRF([0.7, 1.3, 0.7]), 10 + hrot * fk),
+                 _ell([_b[0], _b[1], sg * (nz - 0.1 * s * fs)], SRF([0.7, 1.4, 0.7]), -10 + hrot * fk)]
     hill = []  # 3 en el borde caudal del arco 1 y 3 en el craneal del arco 2, junto al extremo dorsal del surco 1
     for sg in (1, -1):
         for k, side in ((1, 0.55), (2, -0.55)):
             v, d, r = ARCH[k]
             for f in (0.6, 0.74, 0.88):
                 c = np.array(v) + (np.array(d) - v) * f + (g1 - ARCH[k][1]) * 0.35
-                hill.append({"prim": "sphere", "c": [c[0], c[1], sg * (c[2] + r * 0.55)], "r": 0.5 * s})
+                hill.append({"prim": "sphere", "c": [c[0], c[1], sg * (c[2] + r * 0.55)], "r": 0.5 * s * fs})
     outer = {"op": "smooth", "k": 0.45 * s, "children": [outer] + rims + hill}
     outer = {"op": "displace", "amp": 0.03 * s, "freq": 0.35 / s, "children": [outer]}  # superficie lisa, sin moteado
     # ------------------------------------------------------------------ corazón interno (cavidades con latido)
@@ -204,14 +254,14 @@ def build(p):
         {"prim": "chain", "pts": gr_l, "radii": grr, "mat": "ridge"}, {"prim": "chain", "pts": gr_r, "radii": grr, "mat": "ridge"},
     ]
     # ------------------------------------------------------------------ región óptica (sobre la piel; ligeramente elevada)
-    eye_xy = (-10.6 * s, 6.0 * s)
-    ez = _surf_z(fore_c, fore_r, *eye_xy) + 0.15 * s
+    eye_xy = tuple(SH([-10.6, 6.0, 0])[:2])
+    ez = _surf_z(fore_c, fore_r, *eye_xy) + 0.15 * s * hs
     eyes = []
     for sg in (1, -1):
         c = np.array([eye_xy[0], eye_xy[1], sg * ez])
-        cup = _ell(c, S([1.7, 1.7, 0.5]), 0, "retina_pigment")                       # copa óptica pigmentada
-        lens = _ell(c + [0, 0.1 * s, sg * 0.22 * s], S([0.62, 0.62, 0.38]), 0, "lens")  # vesícula del cristalino
-        fis = {"prim": "capsule", "a": (c + S([0.2, -0.4, 0])).tolist(), "b": (c + S([0.5, -1.9, 0])).tolist(), "r": 0.28 * s}
+        cup = _ell(c, SR([1.7, 1.7, 0.5]), hrot, "retina_pigment")                       # copa óptica pigmentada
+        lens = _ell(c + [0, 0.1 * s * hs, sg * 0.22 * s * hs], SR([0.62, 0.62, 0.38]), hrot, "lens")  # vesícula del cristalino
+        fis = {"prim": "capsule", "a": (c + SR([0.2, -0.4, 0])).tolist(), "b": (c + SR([0.5, -1.9, 0])).tolist(), "r": 0.28 * s * hs}
         eyes.append({"op": "subtract", "k": 0.15 * s, "children": [{"op": "union", "children": [cup, lens]}, fis]})
     skin_mat = "embryo_skin"
     # el corazón es una superficie propia FUERA de `nest` (en `nest` los hijos internos sólo asignan material):
@@ -240,7 +290,7 @@ def build(p):
          "eye": np.array([eye_xy[0], eye_xy[1], ez]), "nasal_pit": np.array(nasal[0]),
          "maxillary": np.array(max_c) + [0, 0, max_r[2] * 0.9], "mandibular": np.array(man_c) + [0, 0, man_r[2] * 0.9],
          "hyoid_arch": np.array(hy_c) + [0, 0, hy_r[2] * 0.9], "auricular_hillocks": np.array([g1[0], g1[1] - 1.2 * s, g1[2] + 1.3 * s]),
-         "cervical_sinus": np.array([-2.0 * s, 4.6 * s, 3.8 * s]),
+         "cervical_sinus": np.array(SF([-2.0, 4.6, 3.8])),
          "heart": hcen + [0, 0, prom_r[2]], "heart_center": hcen, "liver": np.array(liver_c) + [0, 0, liver_r[2]],
          "hand_plate": hand, "foot_plate": foot, "umbilicus": um, "cord": um + S([-4.6, -4.8, 0.6]), "tail": np.array(pts[-1]),
          "dorsum": _arc(20, R + 6 * s), "center": np.array([*(ext.min(0) + ext.max(0)) / 2, 0.0]), "R": R,

@@ -1,0 +1,942 @@
+{
+ "engine": "cine3d",
+ "title": "Fase A5 CS16 v1.2",
+ "look": "neutro",
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "subtitles": false,
+ "evidence_required": true,
+ "scenes": {
+  "S11": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "version": "1.1",
+      "surface_only": true
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "S12": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "version": "1.2",
+      "surface_only": true
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "F12": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "version": "1.2",
+      "heart_window": true
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "F11": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "version": "1.1",
+      "heart_window": true
+     }
+    }
+   ],
+   "detail": 0.0
+  }
+ },
+ "shots": [
+  {
+   "id": "lat_izq_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · lat_izq"
+  },
+  {
+   "id": "lat_izq_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · lat_izq"
+  },
+  {
+   "id": "lat_der_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 180,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · lat_der"
+  },
+  {
+   "id": "lat_der_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 180,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · lat_der"
+  },
+  {
+   "id": "ventral_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": -90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · ventral"
+  },
+  {
+   "id": "ventral_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": -90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · ventral"
+  },
+  {
+   "id": "dorsal_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · dorsal"
+  },
+  {
+   "id": "dorsal_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 90,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · dorsal"
+  },
+  {
+   "id": "oblicua_ant_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": -40,
+    "pitch": 18,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · oblicua_ant"
+  },
+  {
+   "id": "oblicua_ant_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": -40,
+    "pitch": 18,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · oblicua_ant"
+  },
+  {
+   "id": "craneal_lat_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 34,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · craneal_lat"
+  },
+  {
+   "id": "craneal_lat_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 34,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · craneal_lat"
+  },
+  {
+   "id": "craneal_ant_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 30,
+    "yaw": -55,
+    "pitch": 8,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · craneal_ant"
+  },
+  {
+   "id": "craneal_ant_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 30,
+    "yaw": -55,
+    "pitch": 8,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · craneal_ant"
+  },
+  {
+   "id": "mano_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.hand_plate",
+    "dist": 20,
+    "yaw": 20,
+    "pitch": 10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · mano"
+  },
+  {
+   "id": "mano_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.hand_plate",
+    "dist": 20,
+    "yaw": 20,
+    "pitch": 10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · mano"
+  },
+  {
+   "id": "pie_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.foot_plate",
+    "dist": 20,
+    "yaw": 20,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · pie"
+  },
+  {
+   "id": "pie_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.foot_plate",
+    "dist": 20,
+    "yaw": 20,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · pie"
+  },
+  {
+   "id": "cardiaca_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.heart",
+    "dist": 26,
+    "yaw": -25,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · cardiaca"
+  },
+  {
+   "id": "cardiaca_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.heart",
+    "dist": 26,
+    "yaw": -25,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · cardiaca"
+  },
+  {
+   "id": "caudal_v11",
+   "scene": "S11",
+   "dur": 1,
+   "camera": {
+    "target": "e.tail",
+    "dist": 24,
+    "yaw": 20,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v11 · caudal"
+  },
+  {
+   "id": "caudal_v12",
+   "scene": "S12",
+   "dur": 1,
+   "camera": {
+    "target": "e.tail",
+    "dist": 24,
+    "yaw": 20,
+    "pitch": -10,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · superficie externa (comparación de forma)",
+   "intent": "v12 · caudal"
+  },
+  {
+   "id": "lat_izq_v11c",
+   "scene": "F11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v11c completo · lat_izq"
+  },
+  {
+   "id": "lat_izq_v12c",
+   "scene": "F12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v12c completo · lat_izq"
+  },
+  {
+   "id": "oblicua_ant_v11c",
+   "scene": "F11",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": -40,
+    "pitch": 18,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v11c completo · oblicua_ant"
+  },
+  {
+   "id": "oblicua_ant_v12c",
+   "scene": "F12",
+   "dur": 1,
+   "camera": {
+    "target": "e.center",
+    "dist": 95,
+    "yaw": -40,
+    "pitch": 18,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v12c completo · oblicua_ant"
+  },
+  {
+   "id": "craneal_lat_v11c",
+   "scene": "F11",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 34,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v11c completo · craneal_lat"
+  },
+  {
+   "id": "craneal_lat_v12c",
+   "scene": "F12",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 34,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v12c completo · craneal_lat"
+  },
+  {
+   "id": "cardiaca_v11c",
+   "scene": "F11",
+   "dur": 1,
+   "camera": {
+    "target": "e.heart",
+    "dist": 26,
+    "yaw": -25,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v11c completo · cardiaca"
+  },
+  {
+   "id": "cardiaca_v12c",
+   "scene": "F12",
+   "dur": 1,
+   "camera": {
+    "target": "e.heart",
+    "dist": 26,
+    "yaw": -25,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "stills": [
+    0.0
+   ],
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Esquemático · completo (ojos; corazón por ventana translúcida)",
+   "intent": "v12c completo · cardiaca"
+  }
+ ]
+}
