@@ -361,7 +361,6 @@
    "scene": "emb",
    "dur": 3.0,
    "rol": "titulo_academico",
-   "title": "Células germinales primordiales (00/15) — Prólogo",
    "intent": "Apertura narrativa y título académico (no corporativo): oscuridad, sólo el contorno del embrión.",
    "camera": {
     "move": "fijo",

@@ -397,7 +397,8 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
     """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
     H, W = img.shape[0] * k, img.shape[1] * k
-    im = Image.fromarray(img).resize((W, H), Image.NEAREST)
+    im = Image.fromarray(img).resize((W, H), Image.LANCZOS if shot.get("_rotulado") else Image.NEAREST)
+    if shot.get("_limpio") is not None: shot["_limpio"].append(np.asarray(im))  # máster sin texto (misma pasada)
     d = ImageDraw.Draw(im); d.fontmode = "1"
     if subtitle:  # independiente del fundido de rótulos: la voz no se interrumpe en las transiciones
         from studio.engine.render import wrap
@@ -540,6 +541,7 @@ class Director:
             J = json.loads(bl[1].read_text(encoding="utf-8")) if bl[1].exists() else {}
             labels = [(lb["text"], (J[k][0] * W, J[k][1] * H) if (k := lb["anchor"].split(".")[-1]) in J else None,
                        *lb.get("t", [0.0, 1.0])) for lb in s.get("labels", [])]
+            if "scale_bar_mm" in s and J.get("px_por_mm_x"): self._bar_px[s["id"]] = float(s["scale_bar_mm"]) * J["px_por_mm_x"] * W
             return img, labels
         """Fotograma de un plano en su tiempo local ts (puede exceder dur: continuidad para transiciones)."""
         if s.get("placeholder"):  # EP00: recurso inexistente → tarjeta neutra rotulada, nunca una imagen que lo aparente
@@ -638,6 +640,7 @@ class Director:
             sub = cue_at(self.cues, t)
         so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
         if self.plan.get("rotulado"): so = dict(so, _rotulado=self.plan["rotulado"])
+        self.limpio = []; so = dict(so, _limpio=self.limpio) if self.plan.get("rotulado") else so
         k = int(self.plan.get("upscale", 2))  # Fase A.5: escalado entero por vecino más próximo (2 por defecto)
         if self.plan.get("textos_quemados", True) is False:  # BySP · máster biológico sin texto (versiones por idioma)
             self.text_track.append({"t": round(t, 4), "plano": s["id"], "u": round(ts / s["dur"], 4), "alpha": round(fade_lab, 3),
@@ -695,7 +698,10 @@ def _blender_frame(plan, shot, k):
     {"dir": ruta, "planos": [ids]}. Devuelve (png, json de anclas proyectadas) o None (se usa el motor)."""
     b = plan.get("blender") or {}
     if shot["id"] not in b.get("planos", []): return None
-    png = Path(os.path.expandvars(b["dir"])) / shot["id"] / f"{k:05d}.png"
+    dd = Path(os.path.expandvars(b["dir"])) / shot["id"]; png = dd / f"{k:05d}.png"
+    if not png.exists():  # transiciones: más allá del final del plano se usa su último fotograma conservado
+        n = int(round(float(shot["dur"]) * float(plan.get("fps", 24))))
+        png = dd / f"{n - 1:05d}.png" if k >= n else png
     return (png, png.with_suffix(".json")) if png.exists() else None
 
 

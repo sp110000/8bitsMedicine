@@ -22,6 +22,7 @@ def font(px):
 
 def minus(text):
     """Minúsculas salvo siglas (≥2 mayúsculas seguidas: CGP, ADN) y símbolos de unidad."""
+    text = text.replace("≈ ", "≈").replace("≈", "aprox. ")  # la familia aprobada no tiene el glifo ≈
     return " ".join(w if sum(c.isupper() for c in w) >= 2 else w.lower() for w in text.split(" "))
 
 

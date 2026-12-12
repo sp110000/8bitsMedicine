@@ -12,5 +12,7 @@ P = json.loads((ROOT / "plans/ep00/ep00_prologo.json").read_text(encoding="utf-8
 P.update(estado="PRODUCCIÓN ES · pendiente de validación de dirección", rotulado="bysp", subtitles=False, look="naturalista", size=[1080, 1920], upscale=1, fps=24,
          blender={"dir": "$BYSP_BLENDER_DIR", "planos": [s["id"] for s in P["shots"] if s["scene"] == "emb"],
                   "motor": "Blender 4.2.3 Cycles · variante bysp", "geometria": "nih_cs16 (CC BY 4.0)"})
+for s in P["shots"]:  # la jerarquía académica la presenta la apertura cinematográfica aprobada (sin rótulo duplicado)
+    if s.get("rol") == "titulo_academico": s.pop("title", None)
 (ROOT / "plans/ep00/ep00_produccion.json").write_text(json.dumps(P, ensure_ascii=False, indent=1), encoding="utf-8")
 print(P["blender"]["planos"])

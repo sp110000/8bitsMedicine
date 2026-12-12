@@ -48,6 +48,8 @@ for pid in planos:
         bpy.context.view_layer.update(); t1 = time.time()
         sc_.render.filepath = png + ".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(png + ".tmp.png", png)
         J = {"rotulos": F["rotulos"]}
+        rt = (tgt - eye).normalized().cross(Vector((0, 0, 1))).normalized()  # 1 mm en el plano del blanco (calibración NIH)
+        a_, b_ = w2c(sc_, C, tgt), w2c(sc_, C, tgt + rt / SQ["mm_per_unit"]); J["px_por_mm_x"] = abs(b_.x - a_.x)
         for a, p in ANC.items():
             c = w2c(sc_, C, p); J[a] = [c.x, 1 - c.y, c.z]
         json.dump(J, open(png[:-4] + ".json", "w")); n_ok += 1
