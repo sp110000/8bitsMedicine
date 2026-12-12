@@ -14,12 +14,12 @@ src, dst = sys.argv[1], sys.argv[2]; t0 = float(sys.argv[3]) if len(sys.argv) > 
 a = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0; b = sys.argv[5] if len(sys.argv) > 5 else None
 W, H, FPS = 1080, 1920, 24
 TR = 1.2                                   # transición inicial; después la identidad completa queda fija
-fin = vs.watermark_at(W, H, 99.0); cache = {}
+fin = vs.corporate_at(W, H, 99.0); cache = {}
 def capa(t):
     if t < 0: return None
     if t > TR: return fin
     k = int(round(t * FPS))
-    if k not in cache: cache[k] = vs.watermark_at(W, H, k / FPS)
+    if k not in cache: cache[k] = vs.corporate_at(W, H, k / FPS)
     return cache[k]
 rd = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(a), *(["-to", b] if b else []), "-i", src, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",

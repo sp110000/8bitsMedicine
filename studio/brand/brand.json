@@ -74,5 +74,12 @@
    "applies": "embryo_cs16_nih",
    "text": "Referencia morfológica CS16: NIH 3D 3DPX-016953 v3.02 · Carnegie Collection, National Museum of Health and Medicine · CC BY 4.0"
   }
- ]
+ ],
+ "identidad_audiovisual": {
+  "estandar": "studio.brand.videoscope",
+  "episodio": "corporate_at: historiasclinicas.net (logo original + dominio) sup. izq. · BySP | VideoScope FILMS sup. der., completa y permanente",
+  "cierre": "closing_at: identidad conjunta centrada + historiasclinicas.net debajo + copyright",
+  "capas": "independientes del máster limpio",
+  "aprobado": "2026-12-12"
+ }
 }

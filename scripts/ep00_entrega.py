@@ -48,8 +48,7 @@ for k in range(4 * FPS):
 from studio.brand import videoscope as vs          # cierre corporativo con la identidad conjunta definitiva
 fc = an.font(24); cl = brand.copyright_line(brand.config())
 for k in range(4 * FPS):
-    t = k / FPS; im = vs.card_at(1080, 1920, t - 0.2); dd = ImageDraw.Draw(im)
-    dd.text((540, 1600), cl, font=fc, fill=(150, 160, 178, int(255 * min(1, max(0, (t - 1.2) / 0.5)))), anchor="mm")
+    t = k / FPS; im = vs.closing_at(1080, 1920, t, cl)
     p.stdin.write((np.asarray(im.convert("RGB"), np.float32) * min(1, k / 8, (4 * FPS - k) / 10)).astype(np.uint8).tobytes())
 p.stdin.close(); p.wait()
 # montaje: apertura (con su música) + episodio + créditos (cola de la música)

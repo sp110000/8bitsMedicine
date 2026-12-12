@@ -64,3 +64,44 @@ def card(W, H, width=0.62, y=None):
     """Identidad sobre azul marino (cierre corporativo)."""
     c = Image.new("RGBA", (W, H), NAVY + (255,)); L = _scaled(W * width)
     c.alpha_composite(L, ((W - L.width) // 2, int(y if y is not None else (H - L.height) / 2))); return c
+
+
+# ------------------------------------------------------------------ historiasclinicas.net (estándar corporativo)
+def _hc(size):
+    """Logotipo ORIGINAL de historiasclinicas.net + dominio, con el renderizador corporativo existente (brand._domain_line):
+    la placa blanca es la del recurso original (sus trazos azul marino desaparecen sobre fondo oscuro). Sin fondo."""
+    from studio import brand
+    cfg = brand.config(); w = int(brand._domain_width(size, cfg) + 4); h = int(size * 2.2)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); brand._domain_line(im, 2, h * 0.5 - size * 0.62, size, cfg)
+    return im.crop(im.getbbox())
+
+
+def hc_at(W, H, t, size=0.029, margin_x=0.055, margin_y=0.11, width=0.30, opacity=0.85, shadow=True):
+    """Esquina superior izquierda, centrado verticalmente con BySP | VideoScope FILMS; entra con un fundido breve
+    al compás de la transición aprobada (0,3–0,9 s). Capa W×H transparente."""
+    L = _hc(W * size); lh = _scaled(W * width).height
+    x0, y0 = int(W * margin_x), int(H * margin_y + (lh - L.height) / 2)
+    a = _ease((t - 0.3) / 0.6) * opacity; arr = np.asarray(L).astype(np.float32); arr[..., 3] *= a
+    im = Image.fromarray(arr.astype(np.uint8), "RGBA"); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if shadow:
+        from PIL import ImageFilter
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * 0.55)))
+        lay.alpha_composite(sh, (x0 + 1, y0 + 2))
+    lay.alpha_composite(im, (x0, y0)); return lay
+
+
+def corporate_at(W, H, t):
+    """Capa corporativa completa del episodio: historiasclinicas.net (sup. izq.) + BySP | VideoScope FILMS (sup. der.)."""
+    lay = hc_at(W, H, t); lay.alpha_composite(watermark_at(W, H, t)); return lay
+
+
+def closing_at(W, H, t, cl=None):
+    """Cierre corporativo aprobado (misma animación y duración) + historiasclinicas.net centrado debajo."""
+    from PIL import ImageDraw
+    from studio.cine3d import anotaciones as an
+    im = card_at(W, H, t - 0.2); L = _hc(W * 0.036); a = _ease((t - 1.2) / 0.5)
+    arr = np.asarray(L).astype(np.float32); arr[..., 3] *= a; Lw = _scaled(W * 0.62).height
+    im.alpha_composite(Image.fromarray(arr.astype(np.uint8), "RGBA"), ((W - L.width) // 2, int((H + Lw) / 2 + H * 0.045)))
+    if cl:
+        ImageDraw.Draw(im).text((W / 2, H * 0.833), cl, font=an.font(24), fill=(150, 160, 178, int(255 * a)), anchor="mm")
+    return im
