@@ -129,7 +129,7 @@ def E3(t, T):
     aw = tramo(t, tv_, tv_ + 0.8); x0, x1, y = 140, 940, 1420                                     # ventana transitoria
     if aw > 0:
         xs = np.linspace(x0, x1, 80); ys = y - 260 * np.exp(-((xs - 560) / 150) ** 2)
-        L.linea([(x0, y), (x1, y)], TINTA, 3, aw); L.linea(list(zip(xs[: int(80 * aw)], ys[: int(80 * aw)])), ORO, 5, aw)
+        L.linea([(x0, y), (x1, y)], TINTA, 3, aw); L.linea(list(zip(xs[: max(2, int(80 * aw))], ys[: max(2, int(80 * aw))])), ORO, 5, aw)
         texto(T, (x1, y + 40), "tiempo", 28, TINTA, aw, "rm")
     img = L.sobre(img)
     rotulos(T, Vista(), t, [("competencia", (560, 1160), (540, 1700), "mm", tv_ + 0.8)], 0.8, Te - 0.3, an.font(38))
