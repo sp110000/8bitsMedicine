@@ -1,6 +1,7 @@
 # Norma permanente · Objetivos de aprendizaje del Short (dirección, 2026-12-13)
 
 Estándar obligatorio de BySP | VideoScope Films para todas las asignaturas, capítulos, episodios e idiomas.
+**Excepción:** los prólogos de capítulo (p. ej. EP00) no la requieren.
 
 1. **Sección obligatoria.** Cada revisión académica incluye «Objetivos de aprendizaje del Short», redactada desde el rol
    de docente universitario de Medicina y diseñador curricular, con la taxonomía de Bloom revisada.
@@ -21,4 +22,4 @@ Estándar obligatorio de BySP | VideoScope Films para todas las asignaturas, cap
 6. **Puerta de producción.** La aprobación de los objetivos por la dirección es requisito previo para redactar el guion
    y para iniciar la producción audiovisual.
 
-Plantilla y ejemplo: `docs/capitulo01/produccion/ep00/OBJETIVOS_APRENDIZAJE_EP00.md`.
+Primera aplicación: EP01 del capítulo 01, antes de su guion definitivo.
