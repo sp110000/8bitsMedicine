@@ -21,3 +21,8 @@ Fuentes: matriz de evidencia V4.1.1 (tabla de estadios UNSW/Hill; Mamsen 2012; T
 
 ## Scripts
 `scripts/ep02_secciones.py` (cortes) · `studio/cine3d/carnegie.py` (especímenes) · `scripts/ep02_escenas.py` (E1–E9) · `scripts/ep02_entrega.py` (montaje).
+
+## Revisión de dirección científica (2026-12-13)
+- E4, E6, E8: recuadro de referencia anatómica (localización del tejido y plano de corte) y pie con el tipo de corte: disco en vista dorsal con plano transversal; embrión CS15–16 con plano transversal a nivel del mesonefros; ovoides de ovario y testículo con plano y campo mostrado.
+- E5: panel inferior sincronizado con el plegamiento: embrión recreado en 3D (CS10 → CS12, vista lateral, mismo sentido que el corte sagital) con su saco vitelino.
+- E7: narración modificada por dirección: se elimina «y no después» («Al mismo tiempo, su genoma pierde metilación…»); misma voz A.

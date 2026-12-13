@@ -115,6 +115,60 @@ def pegar(img, spr, q, escala=1.0, a=1.0):
     img.paste(spr, (int(q[0] - spr.width / 2), int(q[1] - spr.height / 2)), spr)
 
 
+# ── recuadros de referencia anatómica (orientación del estudiante) ───────────────────────────────────────────
+def panel(img, caja, cont, a=1.0, T=None, nota=None):
+    """Recuadro oscuro translúcido con borde fino; `cont` (RGBA) se ajusta y centra dentro."""
+    if a <= 0.02: return img
+    x0, y0, x1, y1 = caja; b = img.convert("RGBA"); lay = Image.new("RGBA", b.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle(caja, 18, fill=BG + (int(205 * a),), outline=TINTA + (int(110 * a),), width=2); b.alpha_composite(lay)
+    c = cont.copy(); c.thumbnail((x1 - x0 - 24, y1 - y0 - (58 if nota else 24)), Image.LANCZOS)
+    if a < 1: c.putalpha(c.getchannel("A").point(lambda v: int(v * a)))
+    b.alpha_composite(c, (int((x0 + x1 - c.width) / 2), int(y0 + 12 + (y1 - y0 - (58 if nota else 24) - c.height) / 2)))
+    if T is not None and nota: texto(T, ((x0 + x1) / 2, y1 - 26), nota, 24, TINTA, a * 0.9)
+    return b.convert("RGB")
+
+
+def _esfera(w, h, col, luz=(-0.5, -0.6)):
+    """Ovoide sombreado (difusa + especular) RGBA."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); X = (xx - w / 2) / (w / 2); Y = (yy - h / 2) / (h / 2); r2 = X ** 2 + Y ** 2
+    m = r2 < 1; Z = np.sqrt(np.clip(1 - r2, 0, 1)); L = np.array([luz[0], luz[1], 0.62]); L /= np.linalg.norm(L)
+    dif = np.clip(X * L[0] + Y * L[1] + Z * L[2], 0, 1); esp_ = np.clip(dif, 0, 1) ** 24
+    rgb = np.array(col, np.float32)[None, None] * (0.35 + 0.65 * dif)[..., None] + 255 * 0.35 * esp_[..., None]
+    a = (np.clip((1 - r2) * 18, 0, 1) * 255) * m
+    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a]).astype(np.uint8), "RGBA")
+
+
+def plano(im, p0, p1, col=ORO, w=4):
+    """Línea discontinua del plano de corte sobre un recuadro RGBA (coordenadas relativas 0–1)."""
+    im = im.copy(); d = ImageDraw.Draw(im); W_, H_ = im.size; p0 = np.array(p0) * (W_, H_); p1 = np.array(p1) * (W_, H_); n = 16
+    for k in range(0, n, 2): d.line([tuple(p0 + (p1 - p0) * k / n), tuple(p0 + (p1 - p0) * (k + 1) / n)], fill=col + (255,), width=w)
+    return im
+
+
+def loc_disco(u):
+    """Disco embrionario en vista dorsal (ovoide) con estría primitiva (sem. 3) y el plano transversal del corte."""
+    im = Image.new("RGBA", (420, 420), (0, 0, 0, 0)); im.alpha_composite(_esfera(300, 380, (222, 196, 186)), (60, 20))
+    d = ImageDraw.Draw(im)
+    if u > 0: d.line([(210, 230), (210, 380)], fill=(150, 90, 110, int(255 * u)), width=10); d.ellipse((198, 220, 222, 244), fill=(150, 90, 110, int(255 * u)))
+    return plano(im, (0.06, 0.62), (0.94, 0.62))
+
+
+def loc_tronco():
+    """Embrión CS15–16 (~5,5 semanas) con el plano transversal a la altura del mesonefros y las crestas gonadales."""
+    e = esp(15.5, 40).copy(); return plano(e, (0.60, 0.58), (1.0, 0.50))
+
+
+def loc_gonada(sexo):
+    im = Image.new("RGBA", (420, 320), (0, 0, 0, 0)); col = (226, 190, 190) if sexo == "ovario" else (214, 186, 200)
+    im.alpha_composite(_esfera(330, 210, col), (45, 55)); im = plano(im, (0.06, 0.5), (0.94, 0.5))
+    d = ImageDraw.Draw(im); d.rectangle((250, 140, 290, 180), outline=ORO + (255,), width=3); return im
+
+
+PIE = {"E4": "recreación histológica · corte transversal del disco embrionario",
+       "E6": "recreación histológica · corte transversal del tronco (~5,5 semanas)",
+       "E8": "recreación histológica · cortes de ovario y testículo fetales"}
+
+
 # ── E1 · dos relojes ──────────────────────────────────────────────────────────────────────────────────────────
 X0, SEM = 150.0, 68.0                                   # x(semana posfecundación) = X0 + (w + 2)·SEM
 def xs(w_pf): return X0 + (w_pf + 2) * SEM
@@ -311,6 +365,7 @@ def E4(t, T):
             L.linea([(cx + rx * np.cos(th[k]), cy + ry * np.sin(th[k])), (cx + rx * np.cos(th[k + 1]), cy + ry * np.sin(th[k + 1]))], ORO, 3, az * 0.9)
     tira_semanas(L, T, tramo(t, 0.4, 1.0), 2, 3)
     img = L.sobre(img); tf = dur(sid) - 0.3
+    img = panel(img, (700, 400, 1030, 720), loc_disco(u), tramo(t, 0.6, 1.2), T, "vista dorsal")
     rotulos(T, v, t, [("epiblasto", (300, 990), (60, 820), "lm"),
                       ("hipoblasto", (360, 1058), (60, 1180), "lm")], 1.4, t3 + 0.6, an.font(36))
     rotulos(T, v, t, [("epiblasto", (300, 990), (60, 820), "lm"), ("mesodermo", (330, 1080), (60, 1180), "lm"),
@@ -368,7 +423,20 @@ def E5(t, T):
                             ("alantoides", tuple(base + dirA * 110), (1020, 600), "rm")], 0.9, t4 + 0.3, an.font(36))
     rotulos(T, Vista(), t, [("intestino posterior", tuple(off(-26)[np.searchsorted(s, 0.7)]), (1020, 520), "rm")], tp - 0.2, tf, an.font(36))
     rotulos(T, Vista(), t, [("esquema", (1000, 330), (1020, 330), "rm")], 0.5, tf, an.font(30))
+    img = panel(img, (60, 1300, 1020, 1800), emb3d(10 + 2.3 * (f - 0.08) / 0.92), tramo(t, 0.6, 1.2), T, "recreación 3D · CS10 → CS12")
+    texto(T, (540, 1860), "arriba: corte sagital medio (esquema) · abajo: el mismo embrión en 3D", 26, TINTA, 0.85)
     return img
+
+
+def emb3d(s):
+    """Embrión CS10–12 recreado en 3D (vista lateral, cabeza a la izquierda, como el corte sagital) con su saco vitelino."""
+    s = round(s * 20) / 20
+    def f():
+        e = esp(s, 120); w, h = e.size; im = Image.new("RGBA", (max(w, 600) + 40, h + 260), (0, 0, 0, 0))
+        r = int(120 - 45 * (s - 10) / 2.3); sac = _esfera(2 * r, 2 * r, (232, 206, 140)); sac.putalpha(sac.getchannel("A").point(lambda v: int(v * 0.85)))
+        cx = im.width // 2; im.alpha_composite(sac, (cx - r + 10, int(10 + h * 0.55)))              # unido a la cara ventral
+        im.alpha_composite(e, ((im.width - w) // 2, 10)); return im
+    return cache(("emb3d", s), f)
 
 
 # ── E6 · ruta de las CGP (corte transversal H&E) ──────────────────────────────────────────────────────────────
@@ -400,6 +468,7 @@ def E6(t, T):
         L.circ(q, r * 0.45, (90, 50, 120), 0.9)
     tira_semanas(L, T, tramo(t, 0.4, 1.0), 4, 6)
     img = L.sobre(img); tf = Te - 0.3
+    img = panel(img, (730, 420, 1030, 700), cache("loc_tronco", loc_tronco), tramo(t, 0.6, 1.2), T, "CS15–16")
     rotulos(T, v, t, [("mesenterio dorsal", tuple(R2("mesenterio") + (0, 90)), (1020, 760), "rm"),
                       ("4,5 semanas", tuple(R2("mesenterio") + (0, 90)), (1020, 820), "rm")], t45 - 0.1, t55 - 1.2, an.font(36))
     rotulos(T, v, t, [("crestas gonadales", tuple(R2("cresta_d")), (1020, 760), "rm"),
@@ -451,9 +520,12 @@ def E8(t, T):
             gi = Image.composite(Image.new("RGB", gi.size, ORO), gi, borde.point(lambda p: int(min(255, p) * am)))
         img.paste(gi, (0, 960 * k))
     L = Lapiz(); L.linea([(0, 960), (1080, 960)], BG, 6, 1.0); img = L.sobre(img)
+    ap = tramo(t, 0.6, 1.2)
+    img = panel(img, (760, 400, 1010, 640), cache("loc_ov", lambda: loc_gonada("ovario")), ap, T, "ovario")
+    img = panel(img, (760, 1150, 1010, 1390), cache("loc_te", lambda: loc_gonada("testiculo")), ap, T, "testículo")
     ys = np.argwhere(np.asarray(me)[::4, ::4] > 0); q = tuple((ys[len(ys) // 2][::-1] * 4 * z - ((1080 * z - 1080) / 2, (960 * z - 960) / 2)))
     rotulos(T, Vista(), t, [("ovario", (540, 860), (60, 880), "lm"), ("testículo", (540, 1060), (60, 1040), "lm")], 1.4, Te - 0.3, an.font(38))
-    rotulos(T, Vista(), t, [("meiosis", q, (1020, 120 + 300), "rm", tm + 0.2)], 1.4, Te - 0.3, an.font(36))
+    rotulos(T, Vista(), t, [("meiosis", q, (1020, 720), "rm", tm + 0.2)], 1.4, Te - 0.3, an.font(36))
     return img
 
 
@@ -495,10 +567,10 @@ def velo(lim):
     return (lim * (1 - _VELO) + np.array(BG, np.float32) * _VELO).astype(np.uint8)
 
 
-def componer(lim, tx, histo=False):
+def componer(lim, tx, histo=False, sid=None):
     """Rótulos blancos (estilo de la casa); sobre tejido claro se refuerza el halo oscuro difuso para legibilidad."""
     if not histo: return np.asarray(an._composite(lim, tx))
-    ImageDraw.Draw(tx).text((60, 1860), "recreación histológica", font=an.font(26), fill=an.INK + (190,), anchor="lm")
+    ImageDraw.Draw(tx).text((60, 1860), PIE.get(sid, "recreación histológica"), font=an.font(26), fill=an.INK + (190,), anchor="lm")
     base = Image.fromarray(lim).convert("RGBA"); a = tx.split()[3]
     for r, k in ((10, 0.75), (4, 0.85)):
         sh = Image.new("RGBA", tx.size, (12, 14, 30, 0)); sh.putalpha(a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(r)).point(lambda v: int(min(255, v * 1.6) * k)))
@@ -520,7 +592,7 @@ def render(trabajo, ids, prueba=False):
             t = f / FPS; tx = an._layer(W, H); Td = ImageDraw.Draw(tx); im = ESC[sid](t, Td)
             fade = tramo(t, 0, 0.4) * (1 - tramo(t, D - 0.3, D))
             lim = (np.asarray(im, np.float32) * fade + np.array(BG) * (1 - fade)).astype(np.uint8)
-            fe = componer(velo(lim) if sid in HISTO else lim, tx, sid in HISTO)
+            fe = componer(velo(lim) if sid in HISTO else lim, tx, sid in HISTO, sid)
             for _ in range(paso): pl.stdin.write(lim.tobytes()); pe.stdin.write(fe.tobytes())
         pe.stdin.close(); pl.stdin.close(); pe.wait(); pl.wait()
         (out / f"{sid}.json").write_text(json.dumps({"dur": D})); print(sid, n, "fotogramas", round(D, 2), "s", flush=True)
