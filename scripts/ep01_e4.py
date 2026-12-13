@@ -31,7 +31,7 @@ PRE = 11.0
 PAUSAS = {"humano;": 1.6, "membrana;": 2.0, "alcalina.": 1.4}
 
 
-def tiempos(marcas=None, pausado=False):
+def tiempos(marcas=None, pausado=False, cortes=None):
     """Instantes (s desde el inicio de E4) de cada palabra clave; interpolación por caracteres dentro de cada frase."""
     if not marcas:
         dn = len(TXT.split()) / (125 / 60); marcas = [{"text": TXT, "start": 0.0, "end": dn}]
@@ -43,7 +43,8 @@ def tiempos(marcas=None, pausado=False):
             if j >= 0 and k not in T: T[k] = PRE + 0.35 + m["start"] + (m["end"] - m["start"]) * j / len(m["text"])
     T["fin_voz"] = PRE + 0.35 + marcas[-1]["end"]
     if not pausado:
-        cortes = [(PRE + 0.35 + _t_char(marcas, TXT.find(k) + len(k)), g) for k, g in PAUSAS.items()]
+        cortes = [(PRE + 0.35 + c, g) for c, g in cortes] if cortes else \
+                 [(PRE + 0.35 + _t_char(marcas, TXT.find(k) + len(k)), g) for k, g in PAUSAS.items()]
         T = {x: v + sum(g for tk, g in cortes if v > tk) for x, v in T.items()}
     return T
 
@@ -88,8 +89,8 @@ def rotulos(dt, cam, t, grupo, t_reposo, t_fin, fs):
         dt.text((tx, ty), txt, font=fs, fill=an.INK + (int(232 * al),), anchor=anc)
 
 
-def render(trabajo, marcas=None, prueba=False, pausado=False):
-    T = tiempos(marcas, pausado); D = round(T["fin_voz"] + 2.2, 2)
+def render(trabajo, marcas=None, prueba=False, pausado=False, cortes=None):
+    T = tiempos(marcas, pausado, cortes); D = round(T["fin_voz"] + 2.2, 2)
     tk, tn, ts, ta = T["OCT4"], T["NANOG"], T["SOX17"], T["TFAP2C"]; tK, tF, tC = T["KIT"], T["fosfatasa"], T["Ningún"]
     tej = hi.Tejido(seed=11); ox, oy, rc, nuc = tej.objetivo
     esc = RN / nuc[2]                                 # px de esquema por µm: el núcleo histológico coincide con el del esquema
@@ -176,8 +177,8 @@ def render(trabajo, marcas=None, prueba=False, pausado=False):
                 dt.text((W * 0.07, H * 0.115), "corte histológico · H&E", font=fsm, fill=an.INK + (int(225 * al),))
                 dt.text((W * 0.07, H * 0.115 + W * 0.034), "recreación", font=fsm, fill=an.INK + (int(170 * al),))
         L, Rr = 60, 1020
-        partes = [("pseudópodo", membrana(c2.PSEUDO, t, -40), (L, 400), "lm"), ("núcleo", N + (-130, -100), (300, 330), "lm"),
-                  ("nucléolo", c2.NL, (620, 300), "lm"), ("aparato de Golgi", N + (RN + 80) * normal(-0.75), (Rr, 430), "rm"),
+        partes = [("pseudópodo", membrana(c2.PSEUDO, t, -40), (L, 440), "lm"), ("núcleo", N + (-130, -100), (300, 380), "lm"),
+                  ("nucléolo", c2.NL, (620, 380), "lm"), ("aparato de Golgi", N + (RN + 80) * normal(-0.75), (Rr, 470), "rm"),
                   ("membrana plasmática", membrana(0.75, t), (Rr, 1560), "rm"), ("mitocondria", np.array(c2.MITO[2][0], float), (Rr, 1640), "rm"),
                   ("retículo endoplásmico", N + (RN + 60) * normal(2.9), (L, 1600), "lm")]
         rotulos(dt, cam, t, partes, 6.9, PRE - 0.2, fs)
@@ -192,8 +193,8 @@ def render(trabajo, marcas=None, prueba=False, pausado=False):
         mt = membrana(ANG_TNAP, t); ntt = normal(ANG_TNAP)
         rotulos(dt, cam, t, [("fosfatasa alcalina", mt + ntt * 36 + (-22, 0), (540, 1380), "mm", tF), ("Pi", pi_pos(tF + 1.0, tF + 2.2), (900, 1500), "mm", tF + 2.2)],
                 Rp["tn"], tC - 0.4, fs)
-        rotulos(dt, cam, t, [("OCT4", (SITIOS["OCT4"], ADN_Y - 28), (L, 330), "lm"), ("SOX17", (SITIOS["SOX17"], ADN_Y - 28), (L, 410), "lm"),
-                             ("NANOG", (SITIOS["NANOG"], ADN_Y - 28), (560, 330), "lm"), ("TFAP2C", (SITIOS["TFAP2C"], ADN_Y - 28), (Rr, 410), "rm"),
+        rotulos(dt, cam, t, [("OCT4", (SITIOS["OCT4"], ADN_Y - 28), (L, 400), "lm"), ("SOX17", (SITIOS["SOX17"], ADN_Y - 28), (L, 470), "lm"),
+                             ("NANOG", (SITIOS["NANOG"], ADN_Y - 28), (560, 400), "lm"), ("TFAP2C", (SITIOS["TFAP2C"], ADN_Y - 28), (Rr, 470), "rm"),
                              ("KIT", membrana(ANG_KIT, t) + (0, -40), (Rr, 1520), "rm"), ("fosfatasa alcalina", membrana(ANG_TNAP, t) + (0, 40), (540, 1620), "mm")],
                 Rp["fin"], D + 1, fs)
         fe = np.asarray(an._composite(lim, tx))
@@ -203,6 +204,12 @@ def render(trabajo, marcas=None, prueba=False, pausado=False):
 
 
 if __name__ == "__main__":
-    m = None; f = Path(sys.argv[1]) / "marcas_E4.json"
-    if f.exists(): m = json.loads(f.read_text(encoding="utf-8"))
-    print(json.dumps(render(sys.argv[1], m, "--prueba" in sys.argv), ensure_ascii=False))
+    m = c = None; f = Path(sys.argv[1]) / "marcas_E4.json"
+    if f.exists(): j = json.loads(f.read_text(encoding="utf-8")); m, c = j["marcas"], j["cortes"]
+    info = render(sys.argv[1], m, "--prueba" in sys.argv, cortes=c)
+    if m:                                                    # subtítulos de E4 con los mismos desplazamientos
+        sh = lambda v: PRE + 0.35 + v + sum(g for tk, g in c if v > tk)
+        from studio.cine3d.voice import to_srt
+        cues = [{"text": x["text"], "start": round(sh(x["start"]), 3), "end": round(sh(x["end"] - 1e-3), 3)} for x in m]
+        (Path(sys.argv[1]) / "E4.srt").write_text(to_srt(cues), encoding="utf-8")
+    print(json.dumps(info, ensure_ascii=False))
