@@ -393,6 +393,16 @@ def layout_labels(items, W, H, measure, lh, reserved=(), safe=None, gap=10):
 RENDER_KEYS = {"layers", "trans", "focus", "inner", "tau", "ghost", "dim", "band", "envelope", "cut_ao", "cut_l", "lift", "hist"}
 
 
+PAUSA_ROTULOS, PASO_ROTULOS, FUNDIDO_ROTULOS = 0.45, 0.40, 0.30  # s (norma BySP: rótulos sólo con el plano en reposo)
+
+
+def _ventana(s, i, lb):
+    """Ventana [t0, t1] (fracción del plano) de un rótulo. Con `reposo` (fracción en que termina el movimiento de cámara),
+    los rótulos aparecen tras una pausa y de forma secuencial, y permanecen hasta el final del plano."""
+    if not s.get("reposo"): return lb.get("t", [0.0, 1.0])
+    return [s["reposo"] + (PAUSA_ROTULOS + PASO_ROTULOS * i) / s["dur"], 1.0]
+
+
 def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=None):
     """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
@@ -413,7 +423,13 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
         from . import anotaciones as an
         vis = [(t, (p[0] * k, p[1] * k)) for (t, p, t0, t1) in labels_px if p is not None and t0 <= u <= t1] if alpha > 0.02 else []
         bar = (shot["_bar_px"] * k, f"{shot['scale_bar_mm']:g} mm".replace(".", ",")) if shot.get("_bar_px") else None
-        out = an.draw(np.asarray(im), vis, scale=bar, alpha=max(alpha, 0.0)) if (vis or bar) else np.asarray(im)
+        if shot.get("reposo") and alpha > 0.02:  # todos los rótulos dispuestos a la vez (posiciones estables); alfa secuencial
+            todos = [(t_, (p_[0] * k, p_[1] * k), max(0.0, min(1.0, (u - t0_) * shot["dur"] / FUNDIDO_ROTULOS)))
+                     for (t_, p_, t0_, t1_) in labels_px if p_ is not None and u <= t1_]
+            out = an.draw(np.asarray(im), todos if any(x[2] > 0 for x in todos) else [], scale=bar, alpha=max(alpha, 0.0)) \
+                if (todos or bar) else np.asarray(im)
+        else:
+            out = an.draw(np.asarray(im), vis, scale=bar, alpha=max(alpha, 0.0)) if (vis or bar) else np.asarray(im)
         notas = [x for x in (shot.get("caption"), shot.get("time_note")) if x]
         if notas:  # leyenda superior discreta (la evidencia queda en metadatos, no en pantalla)
             lay = an._layer(W, H); dd = ImageDraw.Draw(lay); f = an.font(W * 0.03)
@@ -537,12 +553,14 @@ class Director:
         return out, t
 
     def _shot_frame(self, s, ts, look):
-        bl = _blender_frame(self.plan, s, int(round(ts * self.plan["fps"])))
+        fps = self.plan["fps"]; r = s.get("reposo")
+        kb = int(round(min(ts / (r * s["dur"]), 1.0) * (s["dur"] * fps - 1))) if r else int(round(ts * fps))
+        bl = _blender_frame(self.plan, s, kb)
         if bl:  # Blender Cycles (renderizador complementario): imagen + anclas NIH proyectadas; mismo overlay del motor
             W, H = self.plan["size"]; img = np.asarray(Image.open(bl[0]).convert("RGB").resize((W, H), Image.LANCZOS))
             J = json.loads(bl[1].read_text(encoding="utf-8")) if bl[1].exists() else {}
             labels = [(lb["text"], (J[k][0] * W, J[k][1] * H) if (k := lb["anchor"].split(".")[-1]) in J else None,
-                       *lb.get("t", [0.0, 1.0])) for lb in s.get("labels", [])]
+                       *_ventana(s, i, lb)) for i, lb in enumerate(s.get("labels", []))]
             if "scale_bar_mm" in s and J.get("px_por_mm_x"): self._bar_px[s["id"]] = float(s["scale_bar_mm"]) * J["px_por_mm_x"] * W
             return img, labels
         """Fotograma de un plano en su tiempo local ts (puede exceder dur: continuidad para transiciones)."""
@@ -554,10 +572,10 @@ class Director:
         inst = m["fn"](mech.get("params", {}), ts, set(R.groups))
         for g in R.groups:
             R.set_instances(g, inst.get(g, []))
-        eye, tgt, fov, roll, up = camera_at(s["camera"], min(u, 1.15), A, inst, ts)
+        eye, tgt, fov, roll, up = camera_at(s["camera"], min(u / s["reposo"], 1.0) if s.get("reposo") else min(u, 1.15), A, inst, ts)
         cut = None
         if "cut" in s:
-            c = s["cut"]; off = _track(c.get("offset", 0), _ease(min(u, 1.0), c.get("ease", "suave")))
+            c = s["cut"]; off = _track(c.get("offset", 0), _ease(min(u / s["reposo"] if s.get("reposo") else u, 1.0), c.get("ease", "suave")))
             if "normal" in c:  # corte genérico: se elimina lo que queda del lado de la normal (dot(p,n) > w + offset)
                 nrm = np.asarray(c["normal"], float); nrm /= np.linalg.norm(nrm)
                 cut = [*nrm.tolist(), float(c.get("w", 0.0)) + off]
@@ -576,11 +594,11 @@ class Director:
         img = R.render(ts, eye.tolist(), tgt.tolist(), fov=fov, roll=roll, cut=cut, up=up.tolist(),
                        detail=float(sc.get("detail", 0.5)), fog=sc.get("fog"), key=key)
         W, H = self.plan["size"]; labels = []
-        for lb in s.get("labels", []):
+        for i, lb in enumerate(s.get("labels", [])):
             an = lb.get("anchor")
             P = _resolve(an, A, inst) if an is not None else None
             labels.append((lb["text"], project(P, eye, tgt, fov, roll, up, W, H) if P is not None else None,
-                           *lb.get("t", [0.0, 1.0])))
+                           *_ventana(s, i, lb)))
         mpu = next((v for k, v in A.items() if str(k).endswith("mm_per_unit")), None)
         if "scale_bar_mm" in s and mpu:  # barra calibrada: longitud real proyectada en el blanco
             fw = (tgt - eye) / np.linalg.norm(tgt - eye); rt = np.cross(fw, up / np.linalg.norm(up)); rt /= np.linalg.norm(rt)

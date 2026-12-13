@@ -66,13 +66,17 @@ def draw(img, labels, scale=None, size=None, alpha=1.0):
     W, H = (img.shape[1], img.shape[0]) if isinstance(img, np.ndarray) else img.size
     size = size or W * 0.024; lw = max(1, round(W / 900)); f = font(size)
     lay = _layer(W, H); d = ImageDraw.Draw(lay); a8 = int(235 * alpha); ink = INK + (a8,)
-    for text, (ax, ay), (tx, ty), side in place([(minus(t), a) for t, a in labels], W, H, size):
+    al = [x[2] if len(x) > 2 else 1.0 for x in labels]  # alfa por rótulo (opcional): disposición estable, aparición secuencial
+    for j, (text, (ax, ay), (tx, ty), side) in enumerate(place([(minus(x[0]), x[1]) for x in labels], W, H, size)):
+        if al[j] <= 0.01: continue
+        a8 = int(235 * alpha * al[j]); ink = INK + (a8,)
         tw = f.getlength(text); bb = f.getbbox(text)
         yb = ty + (bb[3] + bb[1]) / 2  # línea a media altura del texto
         x0 = tx + tw + size * 0.5 if side < 0 else tx - size * 0.5
         d.line([(x0, yb), (ax + (-1 if side < 0 else 1) * 0, ay)], fill=INK + (int(a8 * 0.8),), width=lw)
         r = max(2.0, W / 360); d.ellipse([ax - r, ay - r, ax + r, ay + r], fill=ink)
         d.text((tx, ty), text, font=f, fill=ink)
+    a8 = int(235 * alpha); ink = INK + (a8,)
     if scale and scale[0] > 4:
         L, txt = scale; x0 = W * 0.07; y0 = H * 0.86
         d.line([(x0, y0), (x0 + L, y0)], fill=ink, width=lw + 1)

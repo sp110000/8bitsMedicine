@@ -491,7 +491,8 @@
       1.0
      ]
     }
-   ]
+   ],
+   "reposo": 0.4
   },
   {
    "id": "P03",
@@ -604,7 +605,8 @@
      ]
     }
    ],
-   "transition_out_note": "zoom_a_traves"
+   "transition_out_note": "zoom_a_traves",
+   "reposo": 0.42
   },
   {
    "id": "P04",
@@ -905,7 +907,8 @@
    "id": "P05a",
    "narration": "Nacen lejos del lugar donde vivirán. Adquieren su identidad muy temprano, en una etapa que casi nunca ha podido observarse en un embrión humano.",
    "caption": "≈ 2–3 semanas",
-   "time_note": "esquema"
+   "time_note": "esquema",
+   "reposo": 0.4
   },
   {
    "scene": "raton_tejido",
@@ -973,7 +976,8 @@
    "id": "P05b",
    "narration": "Atraviesan el cuerpo en formación; en los modelos animales, orientadas por señales químicas.",
    "caption": "modelo: ratón",
-   "time_note": "tiempo comprimido"
+   "time_note": "tiempo comprimido",
+   "reposo": 0.38
   },
   {
    "scene": "nucleo",
@@ -1153,7 +1157,8 @@
    ],
    "id": "P06b",
    "narration": "células humanas cultivadas en el laboratorio",
-   "caption": "modelo celular humano · in vitro"
+   "caption": "modelo celular humano · in vitro",
+   "reposo": 0.36
   },
   {
    "scene": "raton",
@@ -1196,7 +1201,8 @@
    ],
    "id": "P06c",
    "narration": "y experimentos en otras especies. En este documental diremos siempre de dónde procede cada dato.",
-   "caption": "modelo: ratón · E9,5"
+   "caption": "modelo: ratón · E9,5",
+   "reposo": 0.34
   },
   {
    "scene": "incertidumbre",
@@ -1350,7 +1356,8 @@
    ],
    "id": "P07",
    "narration": "Porque, cuando el viaje falla, algunas de estas células podrían estar en el origen de tumores poco frecuentes.",
-   "caption": "hipótesis"
+   "caption": "hipótesis",
+   "reposo": 0.35
   },
   {
    "id": "P08",

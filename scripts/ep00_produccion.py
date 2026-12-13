@@ -23,6 +23,11 @@ for s in P["shots"]:
         s.pop("caption", None); s.pop("time_note", None); v = LEYENDAS[s["id"]] or [None, None]
         if v[0]: s["caption"] = v[0]
         if v[1]: s["time_note"] = v[1]
+# Norma de rotulado (dirección, 2026-12-13): los rótulos aparecen sólo con el plano en reposo. `reposo` = fracción del plano en
+# que termina el movimiento de cámara; después pausa de 0,45 s y aparición secuencial (0,40 s entre rótulos), hasta el final.
+REPOSO = {"P02": 0.40, "P03": 0.42, "P05a": 0.40, "P05b": 0.38, "P06b": 0.36, "P06c": 0.34, "P07": 0.35}
+for s in P["shots"]:
+    if s["id"] in REPOSO and s.get("labels"): s["reposo"] = REPOSO[s["id"]]
 for s in P["shots"]:  # la jerarquía académica la presenta la apertura cinematográfica aprobada (sin rótulo duplicado)
     if s.get("rol") == "titulo_academico": s.pop("title", None)
 (ROOT / "plans/ep00/ep00_produccion.json").write_text(json.dumps(P, ensure_ascii=False, indent=1), encoding="utf-8")
