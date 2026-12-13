@@ -424,7 +424,6 @@ def E5(t, T):
     rotulos(T, Vista(), t, [("intestino posterior", tuple(off(-26)[np.searchsorted(s, 0.7)]), (1020, 520), "rm")], tp - 0.2, tf, an.font(36))
     rotulos(T, Vista(), t, [("esquema", (1000, 330), (1020, 330), "rm")], 0.5, tf, an.font(30))
     img = panel(img, (60, 1300, 1020, 1800), emb3d(10 + 2.3 * (f - 0.08) / 0.92), tramo(t, 0.6, 1.2), T, "recreación 3D · CS10 → CS12")
-    texto(T, (540, 1860), "arriba: corte sagital medio (esquema) · abajo: el mismo embrión en 3D", 26, TINTA, 0.85)
     return img
 
 
