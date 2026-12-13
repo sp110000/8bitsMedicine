@@ -332,9 +332,16 @@ def _componer(lim, tx, histo=False, sid=None):
     return np.asarray(an._composite(lim, tx))
 
 
-b.componer = _componer; b.velo = lambda lim: lim
+_VELO0 = b.velo
+b.componer = _componer; b.HISTO = set(PIE) | CLAROS
+b.velo = lambda lim: lim                                                                # fondos oscuros: sin velo
+_render0 = b.render
+
+
+def _velo_sel(sid):
+    b.velo = _VELO0 if sid in CLAROS else (lambda lim: lim)
 
 
 if __name__ == "__main__":
     ids = sys.argv[2].split(",") if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else list(ESC)
-    b.render(sys.argv[1], ids, "--prueba" in sys.argv)
+    for sid in ids: _velo_sel(sid); b.render(sys.argv[1], [sid], "--prueba" in sys.argv)
