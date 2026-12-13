@@ -13,6 +13,7 @@ densidad óptica de hematoxilina (núcleos, cromatina) y eosina (citoplasma, col
 from __future__ import annotations
 import numpy as np
 from scipy.spatial import cKDTree
+from scipy.ndimage import gaussian_filter
 
 OD_H = np.array([0.65, 0.70, 0.29], np.float32)      # hematoxilina
 OD_E = np.array([0.10, 0.92, 0.42], np.float32)      # eosina
@@ -100,3 +101,59 @@ class Tejido:
         od = Hd[..., None] * OD_H * 1.05 + Ed[..., None] * OD_E * 0.62
         rgb = 252 * np.exp(-od * 1.15); rgb *= (0.97 + 0.03 * fbm(x / 40, y / 40, s + 11, 2))[..., None]
         return np.clip(rgb, 0, 255).astype(np.uint8)
+
+
+# ───────────────────────── cortes H&E por regiones (embrión, gónadas) ─────────────────────────
+# tipo: (separación media de núcleos en µm, radio nuclear µm, alargamiento, H nuclear, E fondo, E citoplasma, nucléolo)
+TIPOS = {
+    "epitelio_col": (4.2, 2.0, 1.8, 1.25, 0.10, 0.30, 0.0),   # epiblasto / neuroepitelio (seudoestratificado)
+    "epitelio_cub": (4.0, 1.9, 1.0, 1.20, 0.12, 0.40, 0.0),   # hipoblasto / endodermo / mesotelio
+    "mesenquima": (15.0, 1.9, 1.7, 0.95, 0.22, 0.10, 0.0),    # mesénquima laxo
+    "mesodermo": (6.5, 2.1, 1.5, 1.05, 0.22, 0.16, 0.0),      # mesodermo intraembrionario / somitas
+    "notocorda": (9.0, 2.6, 1.0, 0.85, 0.05, 0.15, 0.0),
+    "sangre": (5.0, 0.0, 1.0, 0.00, 0.10, 0.95, 0.0),         # eritrocitos (sin núcleo aparente)
+    "germinal": (14.0, 4.6, 1.0, 0.85, 0.08, 0.10, 0.9),      # CGP / gonocitos: grandes, citoplasma claro
+    "cordon": (4.6, 2.2, 1.3, 1.15, 0.15, 0.45, 0.0),         # cordones sexuales (células de Sertoli)
+    "estroma_gonada": (13.0, 1.9, 2.0, 0.95, 0.30, 0.15, 0.0),
+    "meiosis": (13.0, 4.4, 1.0, 1.10, 0.08, 0.12, 0.0),       # ovocitos en profase I (cromatina en filamentos)
+    "cavidad": (0, 0, 1, 0, 0.02, 0, 0),
+}
+
+
+def pintar(regiones, W, H, um_px, seed=3, fondo=0.015):
+    """regiones: lista ordenada de (máscara bool H×W, tipo). Devuelve RGB uint8 con aspecto H&E (Lambert-Beer)."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); x, y = xx * um_px, yy * um_px
+    Hd = np.zeros((H, W), np.float32); Ed = np.full((H, W), fondo, np.float32)
+    for mask, tipo in regiones:
+        sep, rn, el, hn, ef, ec, nl = TIPOS[tipo]
+        m = mask.astype(np.float32)
+        if tipo == "cavidad":
+            Ed = Ed * (1 - m) + m * (fondo + 0.05 * np.clip((fbm(x / 6, y / 6, seed + 1, 3) - 0.6) * 4, 0, 1)); Hd *= 1 - m; continue
+        ys, xs = np.nonzero(mask)
+        if len(xs) == 0: continue
+        area = len(xs) * um_px ** 2; n = int(area / (sep * sep * 0.9)) + 1
+        k = rng.integers(0, len(xs), n); pts = np.c_[xs[k] + rng.uniform(-0.5, 0.5, n), ys[k] + rng.uniform(-0.5, 0.5, n)] * um_px
+        tex = fbm(x / 1.2, y / 1.2, seed + 2, 3)
+        if tipo == "sangre":
+            t = cKDTree(pts); d, _ = t.query(np.c_[x[mask], y[mask]]); e = np.zeros_like(Ed); e[mask] = np.clip(1 - d / 3.6, 0, 1) * 0.9
+            Ed = Ed * (1 - m) + m * (ef + e); Hd *= 1 - m; continue
+        t = cKDTree(pts); d, i = t.query(np.c_[x[mask], y[mask]], k=2); i1 = i[:, 0]
+        q = np.c_[x[mask], y[mask]] - pts[i1]; ang = np.full(len(i1), np.pi / 2) if tipo == "epitelio_col" else (i1 * 2.39996) % np.pi
+        u = q[:, 0] * np.cos(ang) + q[:, 1] * np.sin(ang); v = -q[:, 0] * np.sin(ang) + q[:, 1] * np.cos(ang)
+        rr = np.sqrt((u / el) ** 2 + v ** 2) / rn * (0.85 + 0.3 * ((i1 * 0.618) % 1))
+        nuc = np.clip((1 - rr) / 0.12, 0, 1)
+        if tipo == "meiosis":                                                  # filamentos de cromatina (paquiteno)
+            fil = np.abs(np.sin(u * 2.2 + 3 * np.sin(v * 0.9 + i1))) < 0.25
+            hh = nuc * (0.25 + 1.2 * fil)
+        else:
+            hh = nuc * (hn * (0.7 + 0.6 * tex[mask]))
+        if nl > 0: hh += nl * np.clip((1 - np.sqrt(u ** 2 + v ** 2) / (rn * 0.22)) / 0.2, 0, 1)
+        memb = np.clip(1 - (d[:, 1] - d[:, 0]) / 0.9, 0, 1) if tipo in ("germinal", "meiosis", "cordon", "epitelio_cub") else 0
+        hfull = np.zeros_like(Hd); efull = np.zeros_like(Ed)
+        hfull[mask] = hh; efull[mask] = ef + ec * (1 - nuc) * (0.6 + 0.8 * tex[mask]) + 0.35 * memb
+        if tipo == "mesenquima": efull[mask] += 0.10 * np.clip((fbm(x[mask] / 2.5, y[mask] / 2.5, seed + 4, 3) - 0.5) * 3, 0, 1)
+        Hd = Hd * (1 - m) + hfull; Ed = Ed * (1 - m) + efull
+    od = Hd[..., None] * OD_H * 1.05 + Ed[..., None] * OD_E * 0.62
+    rgb = 252 * np.exp(-od * 1.15); rgb *= (0.97 + 0.03 * fbm(x / 40, y / 40, seed + 11, 2))[..., None]
+    return np.clip(gaussian_filter(rgb, (0.6, 0.6, 0)), 0, 255).astype(np.uint8)
