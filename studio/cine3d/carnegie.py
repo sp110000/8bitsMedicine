@@ -81,9 +81,9 @@ def especimen(s, px_mm, seed=0, luz=(-0.55, -0.65, 0.52)):
         for k in np.linspace(0, 1, 40):
             q = b + d1 * ln * 0.5 * (k / 0.5) if k < 0.5 else codo + d2 * ln * (k - 0.5)
             disco(*q, rl * (1 - 0.25 * k), z)
-        if s >= 15:                                                            # placa de mano / pie
+        if s >= (15 if brazo else 16):                                         # placa de mano (CS15) / pie (CS16)
             pl = codo + d2 * ln * 0.5; disco(*pl, rl * 1.45, z)
-            if s >= 17:
+            if s >= (17 if brazo else 18):                                     # rayos digitales: mano CS17, pie CS18
                 for j in range(5):
                     a_ = np.arctan2(d2[1], d2[0]) + (j - 2) * 0.32
                     for k in np.linspace(0, 1, 12):

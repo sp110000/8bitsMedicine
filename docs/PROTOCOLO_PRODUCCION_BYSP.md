@@ -52,3 +52,22 @@ f. Producción: pruebas de escena ⟶ aprobación ⟶ montaje ⟶ entrega.
   enzimáticas) y, cuando se usan, deben **partir de un plano realista** y acercarse a él (transición de escala), como en EP01·E4.
 - Las imágenes de terceros sirven como referencia de estilo; se integran sólo con licencia compatible y atribución.
 - Cada propuesta visual (fase 3) debe indicar, plano a plano, el nivel de realismo elegido y por qué.
+
+## 6. Libertad artística y diversidad visual (principio permanente, dirección 2026-12-13)
+
+- La producción no se limita a un único estilo gráfico ni a las capacidades actuales del motor. Según el contenido, se pueden usar y combinar dentro de un mismo episodio:
+  - hiperrealismo anatómico y biológico;
+  - CGI cinematográfico;
+  - microscopía electrónica o de fluorescencia recreada;
+  - histología realista;
+  - visualización molecular 3D;
+  - ilustración médica clásica;
+  - atlas dinámicos;
+  - reconstrucciones volumétricas;
+  - diagramas animados;
+  - macrofotografía recreada;
+  - visualizaciones cuantitativas y temporales.
+- Se prioriza el hiperrealismo cuando aporta valor anatómico, celular o molecular. Hiperrealismo **no** es añadir texturas, reflejos o partículas a geometrías simplificadas.
+- Se exploran recursos gratuitos y modelos científicos con licencia compatible para elevar la calidad. No se usan servicios de pago sin autorización.
+- El rigor prevalece sobre la espectacularidad. Toda recreación se distingue de la observación real (p. ej., rótulo discreto «recreación histológica», «esquema»).
+- La identidad corporativa permanece constante; el lenguaje artístico evoluciona según el tema.

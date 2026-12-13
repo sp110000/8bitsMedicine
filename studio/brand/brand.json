@@ -96,5 +96,9 @@
   "documento": "docs/PROTOCOLO_PRODUCCION_BYSP.md#5",
   "regla": "realismo siempre que sea posible; esquemas sólo para lo no visible y partiendo de un plano realista",
   "obligatorio": true
+ },
+ "principio_libertad_artistica": {
+  "resumen": "Diversidad de lenguajes visuales según el contenido (hiperrealismo, CGI, microscopía EM/fluorescencia recreada, histología, moléculas 3D, ilustración clásica, atlas, volumétrico, diagramas, macrofotografía, datos); hiperrealismo cuando aporte valor, sin confundirlo con texturas sobre geometría simple; rigor sobre espectacularidad; recreaciones siempre identificadas; identidad corporativa constante.",
+  "fuente": "docs/PROTOCOLO_PRODUCCION_BYSP.md §6"
  }
 }

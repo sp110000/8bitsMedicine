@@ -257,7 +257,20 @@ def cache(k, f):
 
 def _discos():
     sec.escala(2); d2 = Image.fromarray(sec.disco(2)); d3 = Image.fromarray(sec.disco(3))
-    epi = Image.fromarray((sec._capa(-23, 23) * 255).astype(np.uint8)); sec.escala(1); return d2, d3, epi
+    m = lambda a, b: Image.fromarray((sec._capa(a, b) * 255).astype(np.uint8))
+    epi, hip, mes, end = m(-23, 23), m(23, 37), m(23, 58), m(58, 72); sec.escala(1); return d2, d3, epi, hip, mes, end
+
+
+CAPAS = {"ecto": (90, 140, 235), "meso": (215, 70, 70), "endo": (235, 195, 60)}     # convención clásica de atlas
+
+
+def teñir(img, v, masc, col, a):
+    """Codificación de capas germinales: velo de color translúcido + contorno fino (sobre la recreación H&E)."""
+    if a <= 0.01: return img
+    mm = vista_img(masc, v, fondo=0).convert("L"); c = Image.new("RGB", (W, H), col)
+    img = Image.composite(c, img, mm.point(lambda p: int(p * 0.30 * a)))
+    b = mm.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3))
+    return Image.composite(c, img, b.point(lambda p: int(min(255, p) * 0.85 * a)))
 
 
 def tira_semanas(L, T, a, w0, w1, parpadeo=1.0):
@@ -272,11 +285,14 @@ def tira_semanas(L, T, a, w0, w1, parpadeo=1.0):
 
 
 def E4(t, T):
-    sid = "E4"; d2, d3, epi = cache("discos", _discos)
+    sid = "E4"; d2, d3, epi, hip, mes, end = cache("discos", _discos)
     t3 = tv(sid, "durante la tercera"); te = tv(sid, "el epiblasto"); tn = tv(sid, "no se ha observado")
     cam = Camara([(0, 0, (540, 1000), 1.0), (0.0, 1.4, (540, 1000), 1.12)]); c, z, mov = cam(t); v = Vista(c, z)
     u = tramo(t, t3, t3 + 1.6); base = Image.blend(d2, d3, u) if 0 < u < 1 else (d3 if u >= 1 else d2)
     img = vista_img(base, v, fondo=(246, 238, 242))
+    k2 = tramo(t, 1.0, 1.8) * (1 - u); k3 = tramo(t, t3 + 0.8, t3 + 1.8)                    # capas: 2 → 3
+    img = teñir(img, v, epi, CAPAS["ecto"], max(k2, k3)); img = teñir(img, v, hip, CAPAS["endo"], k2)
+    img = teñir(img, v, mes, CAPAS["meso"], k3); img = teñir(img, v, end, CAPAS["endo"], k3)
     ah = tramo(t, te - 0.3, te + 0.5) * (1 - 0.5 * tramo(t, tn, tn + 0.8))                     # epiblasto resaltado
     if ah > 0:
         m = vista_img(epi, v, fondo=0).convert("L"); borde = m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(5))
@@ -297,7 +313,8 @@ def E4(t, T):
     img = L.sobre(img); tf = dur(sid) - 0.3
     rotulos(T, v, t, [("epiblasto", (300, 990), (60, 820), "lm"),
                       ("hipoblasto", (360, 1058), (60, 1180), "lm")], 1.4, t3 + 0.6, an.font(36))
-    rotulos(T, v, t, [("epiblasto", (300, 990), (60, 820), "lm")], t3 + 1.6, tf, an.font(36))
+    rotulos(T, v, t, [("epiblasto", (300, 990), (60, 820), "lm"), ("mesodermo", (330, 1080), (60, 1180), "lm"),
+                      ("endodermo", (380, 1130), (60, 1260), "lm")], t3 + 1.6, tf, an.font(36))
     rotulos(T, v, t, [("esquema", (900, 1000), (1020, 820), "rm", tn + 1.0)], 0, tf, an.font(32))
     return img
 
@@ -406,13 +423,13 @@ def E7(t, T):
     if a1 > 0: L.circ((xa(5.5), ya(16)), 12, ORO, a1); texto(T, (xa(5.5) + 26, ya(16) - 34), "16 %", 34, ORO, a1, "lm")
     a2 = tramo(t, t5 - 0.4, t5 + 0.6)
     if a2 > 0:
-        p0, p1 = np.array((xa(5.5), ya(16))), np.array((xa(7), ya(5)))
+        p0, p1 = np.array((xa(5.5), ya(16))), np.array((xa(7), ya(4.5)))
         L.discont(p0, p0 + (p1 - p0) * a2, ORO, 3, 0.85)
-        b = tramo(t, t5, t5 + 0.6); L.rect(xa(7), ya(5) - 6, xa(7) + (xa(9) - xa(7)) * b, ya(5) + 6, ORO, b)
-        texto(T, (xa(8), ya(5) - 40), "~5 %", 34, ORO, b)
+        b = tramo(t, t5, t5 + 0.6); L.rect(xa(7), ya(4.5) - 6, xa(7) + (xa(9) - xa(7)) * b, ya(4.5) + 6, ORO, b)
+        texto(T, (xa(8), ya(4.5) - 40), "4,5 %", 34, ORO, b)
     img = L.sobre(img)
     rotulos(T, Vista(), t, [("metilación CpG (mediana)", (xa(3), ya(20)), (60, 560), "lm", tm),
-                            ("embriones humanos", (xa(9), ya(5)), (1020, 1480), "rm", tm + 0.4)], 1.0, Te - 0.3, an.font(34))
+                            ("embriones humanos", (xa(9), ya(4.5)), (1020, 1480), "rm", tm + 0.4)], 1.0, Te - 0.3, an.font(34))
     return img
 
 
@@ -467,9 +484,21 @@ def E9(t, T):
 HISTO = {"E4", "E6", "E8"}
 
 
+_VELO = None
+
+
+def velo(lim):
+    """Velo oscuro suave en la franja superior (bajo las marcas corporativas) en planos claros; no altera las marcas."""
+    global _VELO
+    if _VELO is None:
+        y = np.arange(H, dtype=np.float32); _VELO = (0.62 * np.clip(1 - y / 300, 0, 1) ** 1.6)[:, None, None]
+    return (lim * (1 - _VELO) + np.array(BG, np.float32) * _VELO).astype(np.uint8)
+
+
 def componer(lim, tx, histo=False):
     """Rótulos blancos (estilo de la casa); sobre tejido claro se refuerza el halo oscuro difuso para legibilidad."""
     if not histo: return np.asarray(an._composite(lim, tx))
+    ImageDraw.Draw(tx).text((60, 1860), "recreación histológica", font=an.font(26), fill=an.INK + (190,), anchor="lm")
     base = Image.fromarray(lim).convert("RGBA"); a = tx.split()[3]
     for r, k in ((10, 0.75), (4, 0.85)):
         sh = Image.new("RGBA", tx.size, (12, 14, 30, 0)); sh.putalpha(a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(r)).point(lambda v: int(min(255, v * 1.6) * k)))
@@ -491,7 +520,7 @@ def render(trabajo, ids, prueba=False):
             t = f / FPS; tx = an._layer(W, H); Td = ImageDraw.Draw(tx); im = ESC[sid](t, Td)
             fade = tramo(t, 0, 0.4) * (1 - tramo(t, D - 0.3, D))
             lim = (np.asarray(im, np.float32) * fade + np.array(BG) * (1 - fade)).astype(np.uint8)
-            fe = componer(lim, tx, sid in HISTO)
+            fe = componer(velo(lim) if sid in HISTO else lim, tx, sid in HISTO)
             for _ in range(paso): pl.stdin.write(lim.tobytes()); pe.stdin.write(fe.tobytes())
         pe.stdin.close(); pl.stdin.close(); pe.wait(); pl.wait()
         (out / f"{sid}.json").write_text(json.dumps({"dur": D})); print(sid, n, "fotogramas", round(D, 2), "s", flush=True)
