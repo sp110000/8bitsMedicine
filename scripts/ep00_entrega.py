@@ -24,6 +24,17 @@ a, _ = sf.read(st / "ambiente_sfx.wav", dtype="float32"); m, _ = sf.read(st / "m
 T = json.loads((st / "episodio.json").read_text(encoding="utf-8"))["duracion_s"]; N = int(round(T * SR)); NC = 8 * SR
 pad = lambda x, k: np.pad(x, ((0, max(0, k - len(x))),) + ((0, 0),) * (x.ndim - 1))[:k]
 v, a, m = pad(v, N + NC), pad(a, N + NC), pad(m, N + NC)
+# Corte editorial (dirección, 2026-12-13): fuera la declaración metodológica «En este documental diremos siempre de dónde
+# procede cada dato. / Y diremos también lo que todavía no sabemos.» y su plano ilustrativo (P06d). Sin sustituto.
+# El episodio salta del final de P06c (tras «…experimentos en otras especies.») al inicio de P07 con un encadenado de X s.
+CORTE = (96.6, 106.7); X = 0.5
+DESPLAZ = CORTE[1] - CORTE[0] + X                  # segundos que se adelanta todo lo posterior al corte
+def cortar(x):
+    i0, i1, k = int((CORTE[0] - X) * SR), int(CORTE[1] * SR), int(X * SR)
+    ph = np.linspace(0, np.pi / 2, k); fo, fi = np.cos(ph), np.sin(ph)
+    sh = (lambda c: c[:, None]) if x.ndim > 1 else (lambda c: c)
+    return np.concatenate([x[:i0], x[i0:i0 + k] * sh(fo) + x[i1:i1 + k] * sh(fi), x[i1 + k:]])
+v, a, m = cortar(v), cortar(a), cortar(m); N = int(round((T - DESPLAZ) * SR))
 w = int(0.05 * SR); on = (np.sqrt(np.convolve(v ** 2, np.ones(w) / w, "same")) > 0.01).astype(float); g = np.empty(len(v)); cur = 0.0
 for i in range(0, len(v), 480):
     cur += (on[i] - cur) * (1 - np.exp(-0.01 / (0.08 if on[i] > cur else 0.6))); g[i:i + 480] = cur
@@ -52,7 +63,10 @@ for k in range(4 * FPS):
     p.stdin.write((np.asarray(im.convert("RGB"), np.float32) * min(1, k / 8, (4 * FPS - k) / 10)).astype(np.uint8).tobytes())
 p.stdin.close(); p.wait()
 # montaje: apertura (con su música) + episodio + créditos (cola de la música)
-ep = W0 / ".episodio_es.mp4"; ff("-i", st / "video_es_marca.mp4", "-i", cr, "-i", st / "mezcla_es.wav", "-filter_complex",
+vc = st / "video_es_corte.mp4"                      # mismo corte en imagen: encadenado (disolución) de X s
+ff("-i", st / "video_es_marca.mp4", "-filter_complex", f"[0:v]trim=0:{CORTE[0]},setpts=PTS-STARTPTS[a];[0:v]trim={CORTE[1]},setpts=PTS-STARTPTS[b];"
+   f"[a][b]xfade=transition=fade:duration={X}:offset={CORTE[0] - X},format=yuv420p[v]", "-map", "[v]", "-c:v", "libx264", "-crf", "12", vc)
+ep = W0 / ".episodio_es.mp4"; ff("-i", vc, "-i", cr, "-i", st / "mezcla_es.wav", "-filter_complex",
      "[0:v][1:v]concat=n=2:v=1[v]", "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-crf", "14", "-preset", "medium",
      "-pix_fmt", "yuv420p", "-c:a", "pcm_s24le", "-shortest", ep)
 out = W0 / "BySP_EP00_es_1080x1920_24fps.mp4"
@@ -62,3 +76,16 @@ ff("-i", APERTURA, "-i", ep, "-filter_complex", "[0:v]fps=24,format=yuv420p[a];[
    "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart",
    "-metadata", "title=Embriología · C01 · EP00 Prólogo (es)", "-metadata", "copyright=© 2026 Santiago Polo Ballesteros. All rights reserved.", out)
 ep.unlink(); print(out, out.stat().st_size // 1024 // 1024, "MB")
+# SRT final: sin la declaración metodológica, adelantado tras el corte y desplazado por la apertura (13 s)
+import re
+APER = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(APERTURA)],
+                            capture_output=True, text=True).stdout)
+ts_ = lambda x: sum(float(p) * f for p, f in zip(x.replace(",", ".").split(":"), (3600, 60, 1)))
+fmt = lambda t: f"{int(t // 3600):02d}:{int(t // 60 % 60):02d}:{int(t % 60):02d},{int(round(t * 1000)) % 1000:03d}"
+out_srt, n = [], 0
+for blk in re.split(r"\n\s*\n", (st / "subtitulos.srt").read_text(encoding="utf-8").strip()):
+    L = blk.splitlines(); a0, a1 = (ts_(x.strip()) for x in L[1].split("-->")); txt = "\n".join(L[2:])
+    if CORTE[0] <= a0 < CORTE[1]: continue                        # cue dentro del tramo eliminado
+    if a0 >= CORTE[1]: a0, a1 = a0 - DESPLAZ, a1 - DESPLAZ
+    n += 1; out_srt.append(f"{n}\n{fmt(a0 + APER)} --> {fmt(a1 + APER)}\n{txt}\n")
+(W0 / "BySP_EP00_es.srt").write_text("\n".join(out_srt), encoding="utf-8"); print("SRT", n, "subtítulos")
