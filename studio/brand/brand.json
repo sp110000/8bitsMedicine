@@ -89,5 +89,6 @@
   "aprobado_definitivo": "2026-12-12",
   "nota": "Estándar obligatorio para todas las producciones (es/en): logotipo original de historiasclinicas.net con su placa blanca; no rediseñar ni alterar posiciones, tamaños ni animaciones."
  },
- "norma_narrativa": "docs/norma_narrativa.md (obligatoria, es/en)"
+ "norma_narrativa": "docs/norma_narrativa.md (obligatoria, es/en)",
+ "norma_objetivos_aprendizaje": "docs/NORMA_OBJETIVOS_APRENDIZAJE.md (obligatoria; puerta previa al guion y a la producción)"
 }
