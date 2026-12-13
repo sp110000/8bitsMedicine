@@ -1,6 +1,6 @@
 # EP04 «Señalización BMP» — nota de producción
 
-Estado: **producción · pendiente de revisión de dirección**. Narración V4.1.1 sin cambios, voz A. Pronunciación de WNT3 («uint tres») ⚑ pendiente de validación (guion).
+Estado: **APROBADO por dirección (2026-12-13)**. Entrega: `output/ep04_final/`. Narración V4.1.1 sin cambios, voz A. Pronunciación de WNT3 («uint tres») ⚑ pendiente de validación (guion).
 
 | Plano | Lenguaje visual | Nivel |
 |---|---|---|
