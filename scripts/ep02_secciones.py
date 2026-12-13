@@ -92,7 +92,7 @@ def transversal():
     return hi.pintar(reg, W * K, H * K, 2.0 / K, seed=33)
 
 
-def gonada(sexo, w=W, h=H // 2, seed=0, k=1):
+def gonada(sexo, w=W, h=H // 2, seed=0, k=1, mascara=False):
     """Gónada fetal (~3.er mes, ≈ 1,2 µm/px). Ovario: nidos de células germinales, algunas en profase I.
     Testículo: cordones testiculares (Sertoli + gonocitos en reposo) separados por intersticio."""
     yy, xx = np.mgrid[0:h * k, 0:w * k].astype(np.float32) / k; rng = np.random.default_rng(7 + seed)
@@ -104,11 +104,12 @@ def gonada(sexo, w=W, h=H // 2, seed=0, k=1):
             e = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1; nidos |= e
             if rng.uniform() < 0.5: meio |= ((xx - cx) / (rx * 0.55)) ** 2 + ((yy - cy) / (ry * 0.55)) ** 2 < 1
         reg = [(todo, "estroma_gonada"), (nidos, "germinal"), (meio, "meiosis")]
+        if mascara: return hi.pintar(reg, w * k, h * k, 1.2 / k, seed=40 + seed), meio
     else:
         cord = np.zeros(xx.shape, bool); luz = np.zeros(xx.shape, bool)
-        for k in range(5):
-            y0 = 50 + k * (h - 100) / 4; t = np.linspace(-40, w + 40, 80)
-            yc = y0 + 28 * np.sin(t / 90 + k * 1.7)
+        for j in range(5):
+            y0 = 50 + j * (h - 100) / 4; t = np.linspace(-40, w + 40, 80)
+            yc = y0 + 28 * np.sin(t / 90 + j * 1.7)
             for x0, y1 in zip(t, yc):
                 cord |= ((xx - x0) / 34) ** 2 + ((yy - y1) / 34) ** 2 < 1; luz |= ((xx - x0) / 14) ** 2 + ((yy - y1) / 14) ** 2 < 1
         reg = [(todo, "estroma_gonada"), (cord, "cordon"), (luz, "germinal")]
