@@ -45,7 +45,10 @@ VOICES["voz_a"] = {"engine": "qwen_a", "voice": "8BM_Voice_V1", "pause": 0.38, "
                    "label": "Voz oficial A · Qwen3-TTS 1.7B (clon de la referencia fija)", "license": "Apache-2.0"}
 VOZ_A_REEMPLAZOS = {"ADN": "a de ene", "OCT4": "oc-tó cuatro", "NANOG": "nánog", "SOX17": "sox diecisiete",
                     "TFAP2C": "te efe a pe dos ce", "KIT": "kit", "DAZL": "dázel", "Carnegie": "cárnegui", "Prdm1": "pe erre de eme uno",
-                    "BMP": "be eme pe", "SMAD": "esmad", "WNT3": "uint tres", "WNT": "uint", "NODAL": "nodal", "ACTIVINA": "activina"}  # capa 2 (texto para síntesis); diccionario fonético, entradas del guion de 2 min
+                    "BMP": "be eme pe", "SMAD": "esmad", "WNT3": "doble uve ene te tres", "WNT": "doble uve ene te", "NODAL": "nodal", "ACTIVINA": "activina",
+                    "Prdm14": "pe erre de eme catorce", "Tfap2c": "te efe a pe dos ce", "PRDM1": "pe erre de eme uno",
+                    "BLIMP1": "blimp uno", "HOX": "hache o equis", "KLF4": "ka ele efe cuatro", "GATA3": "gata tres",
+                    "CD38": "ce de treinta y ocho", "SOX2": "sox dos"}  # capa 2 (texto para síntesis); diccionario fonético, entradas del guion de 2 min
 
 
 def voz_a_clave(frase: str) -> str:

@@ -1,0 +1,51 @@
+{
+ "episodio": {
+  "id": "EP05",
+  "titulo": "Especificación molecular"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración V4.1.1 sin cambios de texto.",
+ "shots": [
+  {
+   "id": "E1",
+   "dur": 6.0,
+   "narration": "En el ratón, el destino germinal depende de tres factores: Prdm1, Prdm14 y Tfap2c. Durante años se asumió que el ser humano usaría el mismo circuito. Los modelos celulares humanos mostraron otra cosa."
+  },
+  {
+   "id": "E2",
+   "dur": 6.0,
+   "narration": "El primer protagonista es SOX17. En el ratón no interviene en la especificación germinal; en las células humanas es indispensable. Sin SOX17 no se forman células germinales, y SOX17 es necesario para que se exprese PRDM1, también llamado BLIMP1."
+  },
+  {
+   "id": "E3",
+   "dur": 6.0,
+   "narration": "BLIMP1 actúa como un guardián: reprime los programas somáticos. Cuando falta, se activan genes de endodermo, de mesodermo y genes HOX que la célula germinal debería mantener apagados. En células humanas sin BLIMP1 se alteran más de novecientos genes, y dos tercios de ellos quedan desreprimidos."
+  },
+  {
+   "id": "E4",
+   "dur": 6.0,
+   "narration": "El tercer protagonista es TFAP2C. En células madre humanas a las que se elimina este gen, la formación de células germinales desaparece por completo, aunque esas mismas células siguen formando otros tejidos. TFAP2C ayuda a abrir regiones reguladoras asociadas a la pluripotencia, entre ellas un potenciador del gen OCT4, y favorece la expresión de KLF4."
+  },
+  {
+   "id": "E5",
+   "dur": 6.0,
+   "narration": "¿En qué orden actúan? Aquí no hay consenso. Algunos estudios sitúan a TFAP2C por encima de SOX17; otros lo describen actuando en paralelo y de forma interdependiente. Lo más prudente es entenderlos como un trío que se sostiene mutuamente, activado por la señal BMP a través de efectores inmediatos como GATA3."
+  },
+  {
+   "id": "E6",
+   "dur": 6.0,
+   "narration": "El resultado es una célula con una identidad singular: expresa OCT4 y NANOG, pierde SOX2, que en el ratón sí se mantiene, y muestra en su superficie la proteína CD38, presente en todas las células germinales humanas analizadas en las semanas seis y siete."
+  },
+  {
+   "id": "E7",
+   "dur": 6.0,
+   "narration": "Recuerda la naturaleza de esta evidencia: casi todo procede de células humanas en cultivo. En el embrión humano solo podemos observar correlaciones."
+  },
+  {
+   "id": "E8",
+   "dur": 6.0,
+   "narration": "Con esa identidad, las células germinales esperan en la región posterior del embrión, junto al saco vitelino. Desde allí comenzará su viaje."
+  }
+ ]
+}
