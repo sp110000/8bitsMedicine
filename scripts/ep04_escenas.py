@@ -233,7 +233,8 @@ def E7(t, T):
 
 ESC = {"E1": E1, "E2": E2, "E3": E3, "E4": E4, "E5": E5, "E6": E6, "E7": E7}
 b.ESC = ESC; b.HISTO = set(); b.PIE = {}
-b.componer = lambda lim, tx, histo=False, sid=None: np.asarray(an._composite(lim, tx)); b.velo = lambda lim: lim
+b.componer = lambda lim, tx, histo=False, sid=None: np.asarray(an._composite(lim, tx))
+b.HISTO = {"E2"}                                                                         # velo superior: la membrana pasa bajo las marcas
 
 if __name__ == "__main__":
     ids = sys.argv[2].split(",") if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else list(ESC)
