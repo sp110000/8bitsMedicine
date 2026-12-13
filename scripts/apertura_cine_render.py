@@ -107,8 +107,13 @@ def sonido(D, path):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--res", default="1080x1920"); ap.add_argument("--fps", type=int, default=24); ap.add_argument("--idioma", default="es")
+    ap.add_argument("--episodio", type=int, default=None); ap.add_argument("--titulo", default=None)
     a = ap.parse_args(); out = Path(a.out); fr = out / "frames"; fr.mkdir(parents=True, exist_ok=True)
-    W, H = map(int, a.res.split("x")); J = TEXTOS[a.idioma]; A = ac.Apertura(J, W=W, H=H); n = int(round(ac.DUR * a.fps))
+    W, H = map(int, a.res.split("x")); J = json.loads(json.dumps(TEXTOS[a.idioma]))
+    global ID
+    if a.episodio is not None:
+        J["episodio"] = {"n": a.episodio, "titulo": a.titulo or J["episodio"]["titulo"]}; ID = f"EMB-C01-E{a.episodio:02d}"
+    A = ac.Apertura(J, W=W, H=H); n = int(round(ac.DUR * a.fps))
     for i in range(n):
         f = fr / f"{i:04d}.png"
         if not f.exists(): Image.fromarray(A.frame(i / a.fps)).save(f)
