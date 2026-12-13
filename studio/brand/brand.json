@@ -91,5 +91,10 @@
  },
  "norma_narrativa": "docs/norma_narrativa.md (obligatoria, es/en)",
  "norma_objetivos_aprendizaje": "docs/NORMA_OBJETIVOS_APRENDIZAJE.md (obligatoria; puerta previa al guion y a la producción)",
- "protocolo_produccion": "docs/PROTOCOLO_PRODUCCION_BYSP.md (obligatorio; idiomas futuros: en, it, fr, pt tras el catálogo en español)"
+ "protocolo_produccion": "docs/PROTOCOLO_PRODUCCION_BYSP.md (obligatorio; idiomas futuros: en, it, fr, pt tras el catálogo en español)",
+ "norma_realismo": {
+  "documento": "docs/PROTOCOLO_PRODUCCION_BYSP.md#5",
+  "regla": "realismo siempre que sea posible; esquemas sólo para lo no visible y partiendo de un plano realista",
+  "obligatorio": true
+ }
 }

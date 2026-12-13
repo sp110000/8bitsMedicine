@@ -43,3 +43,12 @@ f. Producción: pruebas de escena ⟶ aprobación ⟶ montaje ⟶ entrega.
   - Conservación de guiones académicos, referencias y registros de producción.
   - Traducciones futuras con terminología médica y científica propia de cada idioma.
 - La identidad BySP | VideoScope Films + historiasclinicas.net es invariable internacionalmente.
+
+## 5. Realismo visual (norma permanente · dirección, 2026-12-13)
+- **Realismo siempre que sea posible.** Antes de recurrir a un esquema, se busca la representación más realista que permita
+  la fuente: histología (H&E u otras tinciones) recreada con el motor procedimental (`studio/cine3d/histologia.py`),
+  anatomía 3D (cine3d / Blender Cycles) o reconstrucciones con licencia compatible.
+- Los esquemas 2D se reservan para lo que no puede verse de forma realista (unión de proteínas a ADN, señalización, reacciones
+  enzimáticas) y, cuando se usan, deben **partir de un plano realista** y acercarse a él (transición de escala), como en EP01·E4.
+- Las imágenes de terceros sirven como referencia de estilo; se integran sólo con licencia compatible y atribución.
+- Cada propuesta visual (fase 3) debe indicar, plano a plano, el nivel de realismo elegido y por qué.

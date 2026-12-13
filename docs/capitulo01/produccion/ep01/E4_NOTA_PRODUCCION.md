@@ -1,6 +1,6 @@
 # EP01 · E4 «¿Cómo se reconocen?» — nota de producción (prueba de escena)
 
-**Estado:** prueba de escena pendiente de aprobación del director. No es versión definitiva.
+**Estado:** EP01 aprobado por el director (2026-12-13).
 
 ## Estructura
 - **E4a (11 s, sin voz):** campo histológico H&E → acercamiento → disolución al esquema 2D de la CGP → rótulos de partes
