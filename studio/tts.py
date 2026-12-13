@@ -44,7 +44,7 @@ VOICES = {
 VOICES["voz_a"] = {"engine": "qwen_a", "voice": "8BM_Voice_V1", "pause": 0.38, "raw": True,
                    "label": "Voz oficial A · Qwen3-TTS 1.7B (clon de la referencia fija)", "license": "Apache-2.0"}
 VOZ_A_REEMPLAZOS = {"ADN": "a de ene", "OCT4": "oc-tó cuatro", "NANOG": "nánog", "SOX17": "sox diecisiete",
-                    "TFAP2C": "te efe a pe dos ce", "KIT": "kit", "DAZL": "dázel", "Carnegie": "cárnegui"}  # capa 2 (texto para síntesis); diccionario fonético, entradas del guion de 2 min
+                    "TFAP2C": "te efe a pe dos ce", "KIT": "kit", "DAZL": "dázel", "Carnegie": "cárnegui", "Prdm1": "pe erre de eme uno"}  # capa 2 (texto para síntesis); diccionario fonético, entradas del guion de 2 min
 
 
 def voz_a_clave(frase: str) -> str:

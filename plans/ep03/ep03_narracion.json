@@ -1,0 +1,51 @@
+{
+ "episodio": {
+  "id": "EP03",
+  "titulo": "El origen celular"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración V4.1.1 sin cambios de texto.",
+ "shots": [
+  {
+   "id": "E1",
+   "dur": 6.0,
+   "narration": "El lugar exacto en que nace una célula germinal humana todavía no se conoce con certeza."
+  },
+  {
+   "id": "E2",
+   "dur": 6.0,
+   "narration": "En el ratón, el proceso se conoce con detalle. Hacia el sexto día, unas seis células del epiblasto proximal activan el gen Prdm1. Después, un grupo de unos cuarenta y cinco precursores se reúne en la base del alantoides, junto a la región posterior de la estría primitiva. La estría primitiva es el surco por el que, durante la gastrulación, las células del epiblasto forman las tres capas del embrión."
+  },
+  {
+   "id": "E3",
+   "dur": 6.0,
+   "narration": "En el cerdo, cuyo embrión forma, como el nuestro, un disco plano, las células germinales aparecen en el epiblasto posterior, justo antes de que se forme la estría primitiva: primero, alrededor de sesenta; pocos días después, más de trescientas."
+  },
+  {
+   "id": "E4",
+   "dur": 6.0,
+   "narration": "En el macaco, en cambio, las primeras células germinales se han descrito en el amnios naciente, antes de la gastrulación. Y en la frontera entre el amnios y el epiblasto se detectan células con marcadores germinales."
+  },
+  {
+   "id": "E5",
+   "dur": 6.0,
+   "narration": "¿Y en el ser humano? En muchos países, la ley o las directrices éticas limitan el cultivo de embriones humanos a catorce días, y los embriones de la tercera semana son extraordinariamente escasos. En un único embrión humano en gastrulación, las células con firma germinal aparecen asociadas a la región de la estría primitiva."
+  },
+  {
+   "id": "E6",
+   "dur": 6.0,
+   "narration": "Para estudiar lo que no podemos observar, se usan células madre humanas que, con las señales adecuadas, generan células semejantes a las germinales. Son un modelo poderoso, pero no reproducen todo el desarrollo."
+  },
+  {
+   "id": "E7",
+   "dur": 6.0,
+   "narration": "Con estos datos coexisten tres hipótesis: un origen en el epiblasto posterior, que es el que recogen los libros de texto; un origen en el amnios; o un progenitor compartido en la frontera entre ambos. La evidencia actual apunta a la región posterior del embrión, probablemente cerca de esa frontera, pero la cuestión sigue abierta."
+  },
+  {
+   "id": "E8",
+   "dur": 6.0,
+   "narration": "Sea cual sea el lugar exacto, en los mamíferos estudiados la célula necesita recibir señales desde fuera. Y una de ellas destaca."
+  }
+ ]
+}
