@@ -27,7 +27,7 @@ v, a, m = pad(v, N + NC), pad(a, N + NC), pad(m, N + NC)
 # Corte editorial (dirección, 2026-12-13): fuera la declaración metodológica «En este documental diremos siempre de dónde
 # procede cada dato. / Y diremos también lo que todavía no sabemos.» y su plano ilustrativo (P06d). Sin sustituto.
 # El episodio salta del final de P06c (tras «…experimentos en otras especies.») al inicio de P07 con un encadenado de X s.
-CORTE = (96.6, 106.7); X = 0.5
+CORTE = (96.2, 106.7); X = 0.35          # fundido 95,85-96,2 s: entre «…otras especies.» (fin 95,83) y la frase eliminada (96,21)
 DESPLAZ = CORTE[1] - CORTE[0] + X                  # segundos que se adelanta todo lo posterior al corte
 def cortar(x):
     i0, i1, k = int((CORTE[0] - X) * SR), int(CORTE[1] * SR), int(X * SR)
@@ -85,7 +85,7 @@ fmt = lambda t: f"{int(t // 3600):02d}:{int(t // 60 % 60):02d}:{int(t % 60):02d}
 out_srt, n = [], 0
 for blk in re.split(r"\n\s*\n", (st / "subtitulos.srt").read_text(encoding="utf-8").strip()):
     L = blk.splitlines(); a0, a1 = (ts_(x.strip()) for x in L[1].split("-->")); txt = "\n".join(L[2:])
-    if CORTE[0] <= a0 < CORTE[1]: continue                        # cue dentro del tramo eliminado
+    if CORTE[0] - X <= a0 < CORTE[1]: continue                        # cue dentro del tramo eliminado
     if a0 >= CORTE[1]: a0, a1 = a0 - DESPLAZ, a1 - DESPLAZ
     n += 1; out_srt.append(f"{n}\n{fmt(a0 + APER)} --> {fmt(a1 + APER)}\n{txt}\n")
 (W0 / "BySP_EP00_es.srt").write_text("\n".join(out_srt), encoding="utf-8"); print("SRT", n, "subtítulos")
