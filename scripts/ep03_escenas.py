@@ -112,7 +112,7 @@ def E1(t, T):
     sid = "E1"; img = cache("ilus", _ilustracion).copy(); Te = dur(sid)
     img = zona(img, (840, 960), 120, (200, 120, 60), tramo(t, 1.2, 2.2) * (0.85 + 0.15 * np.sin(5 * t)), borde=True)
     rotulos(T, Vista(), t, [("origen no observado", (840, 960), (1020, 1260), "rm")], 2.2, Te - 0.3, an.font(36))
-    rotulos(T, Vista(), t, [("esquema", (1000, 330), (1020, 330), "rm")], 0.5, Te - 0.3, an.font(30))
+    texto(T, (540, 440), "esquema", 34, TINTA, tramo(t, 0.9, 1.2) * (1 - tramo(t, Te - 0.3, Te)))
     return img
 
 
@@ -288,7 +288,7 @@ def E7(t, T):
     for i, (nom, ref, frase) in enumerate(HIP):
         t0 = tv(sid, frase); a = tramo(t, t0, t0 + 0.6) * (1 - 0.6 * tramo(t, tc, tc + 0.8))
         img = zona(img, REF_H[ref], 70, cols[i], a)
-        rotulos(T, Vista(), t, [(nom, REF_H[ref], (60, 420 + 70 * i) if i < 2 else (1020, 1250), "lm" if i < 2 else "rm", t0)], 0.5, tf, an.font(34))
+        rotulos(T, Vista(), t, [(nom, REF_H[ref], (60, 540 + 70 * i) if i < 2 else (1020, 1250), "lm" if i < 2 else "rm", t0)], 0.5, tf, an.font(34))
     ac = tramo(t, tc, tc + 1.0)
     if ac > 0:
         img = zona(img, (850, 950), 140, (210, 110, 50), ac * (0.85 + 0.15 * np.sin(4 * t)), borde=True)
@@ -299,7 +299,7 @@ def E7(t, T):
             dv = (p1 - p0) / np.linalg.norm(p1 - p0); nv = np.array((-dv[1], dv[0]))
             L.poly([tuple(p + dv * 22), tuple(p - nv * 12), tuple(p + nv * 12)], (120, 60, 40), ac)
         img = L.sobre(img)
-    rotulos(T, Vista(), t, [("hipótesis", (540, 330), (1020, 330), "rm")], 0.5, tf, an.font(30))
+    texto(T, (540, 440), "hipótesis", 40, TINTA, tramo(t, 0.9, 1.2) * (1 - tramo(t, tf, tf + 0.3)))      # título, sin línea guía
     return img
 
 
