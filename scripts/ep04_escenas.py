@@ -193,7 +193,7 @@ def E5(t, T):
     img = L.sobre(img); tf = Te - 0.3
     texto(T, (xa(12), ya(1) - 40), "12 h", 34, ORO, a12); texto(T, (xa(18) + 30, ya(0.32) - 20), "18 h", 34, ORO, a18, "lm")
     texto(T, (xa(0) - 10, ya(0) + 100), "competencia germinal (relativa) · horas de inducción", 28, TINTA, ae, "lm")
-    rotulos(T, Vista(), t, [("modelo celular humano · in vitro", (540, 900), (60, 380), "lm")], 0.6, tf, an.font(34))
+    texto(T, (60, 380), "modelo celular humano · in vitro", 34, TINTA, tramo(t, 1.0, 1.3) * (1 - tramo(t, tf, tf + 0.3)), "lm")
     rotulos(T, Vista(), t, [("inhibición de BMP", (xa(12), ya(0.12)), (1020, 1460), "rm", ti + 0.6)], 0.6, tf, an.font(34))
     texto(T, (60, 1860), "curva cualitativa · máximo y pérdida según Kobayashi et al., 2017", 26, TINTA, 0.75, "lm")
     return img
