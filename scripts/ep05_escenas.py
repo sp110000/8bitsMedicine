@@ -23,7 +23,9 @@ from ep03_escenas import celulas_marcadas, zona, VERDE, MAG, AZUL
 
 PLAN = json.loads((ROOT / "plans/ep05/ep05_narracion.json").read_text())
 b.TXT = {s["id"]: s["narration"] for s in PLAN["shots"]}; b._MARCAS.clear()
-tv, dur = b.tv, b.dur
+_dur0 = b.dur
+def dur(sid, cola=0.5): return _dur0(sid, 0.5)                                         # margen final 0,5 s (duración < 3 min)
+b.dur = dur; tv = b.tv
 GRIS = (90, 96, 112); SOXC = (255, 150, 80); BLC = (120, 200, 255); TFC = (200, 130, 255); GAC = (255, 210, 90)
 
 
