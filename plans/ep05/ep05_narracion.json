@@ -5,12 +5,12 @@
  },
  "voice": "voz_a",
  "speed": 1.0,
- "nota": "Narración V4.1.1 sin cambios de texto.",
+ "nota": "Narración V4.1.1 con tres recortes aprobados por dirección (2026-12-14) para cumplir < 3 min.",
  "shots": [
   {
    "id": "E1",
    "dur": 6.0,
-   "narration": "En el ratón, el destino germinal depende de tres factores: Prdm1, Prdm14 y Tfap2c. Durante años se asumió que el ser humano usaría el mismo circuito. Los modelos celulares humanos mostraron otra cosa."
+   "narration": "En el ratón, el destino germinal depende de tres factores: Prdm1, Prdm14 y Tfap2c. Los modelos celulares humanos mostraron otra cosa."
   },
   {
    "id": "E2",
@@ -20,12 +20,12 @@
   {
    "id": "E3",
    "dur": 6.0,
-   "narration": "BLIMP1 actúa como un guardián: reprime los programas somáticos. Cuando falta, se activan genes de endodermo, de mesodermo y genes HOX que la célula germinal debería mantener apagados. En células humanas sin BLIMP1 se alteran más de novecientos genes, y dos tercios de ellos quedan desreprimidos."
+   "narration": "BLIMP1 actúa como un guardián: reprime los programas somáticos. Cuando falta, se activan genes de endodermo, de mesodermo y genes HOX que la célula germinal debería mantener apagados. En células humanas sin BLIMP1 se alteran más de novecientos genes."
   },
   {
    "id": "E4",
    "dur": 6.0,
-   "narration": "El tercer protagonista es TFAP2C. En células madre humanas a las que se elimina este gen, la formación de células germinales desaparece por completo, aunque esas mismas células siguen formando otros tejidos. TFAP2C ayuda a abrir regiones reguladoras asociadas a la pluripotencia, entre ellas un potenciador del gen OCT4, y favorece la expresión de KLF4."
+   "narration": "El tercer protagonista es TFAP2C. En células madre humanas a las que se elimina este gen, la formación de células germinales desaparece por completo. TFAP2C ayuda a abrir regiones reguladoras asociadas a la pluripotencia, entre ellas un potenciador del gen OCT4, y favorece la expresión de KLF4."
   },
   {
    "id": "E5",

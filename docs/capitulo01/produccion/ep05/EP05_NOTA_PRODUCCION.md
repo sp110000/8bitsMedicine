@@ -13,3 +13,8 @@ Norma fonética (dirección, 2026-12-13): las siglas génicas se deletrean (p. e
 | E6 | Célula 3D: OCT4, NANOG, SOX2 que se pierde, CD38 en superficie | Recreación 3D |
 | E7 | Cultivo (in vitro) frente a embrión (correlaciones) | Recreaciones |
 | E8 | Embrión 3D ~4 semanas con CGP junto al saco vitelino (transición a EP06) | Recreación 3D |
+
+## Recortes de narración (dirección, 2026-12-14) — duración < 3 min
+- §1: se elimina «Durante años se asumió que el ser humano usaría el mismo circuito».
+- §3: se elimina «y dos tercios de ellos quedan desreprimidos» (el 68 % permanece en pantalla).
+- §4: se elimina «aunque esas mismas células siguen formando otros tejidos».

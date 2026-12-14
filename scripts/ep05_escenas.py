@@ -47,7 +47,7 @@ def flecha(L, p0, p1, col, a, w=5, r0=62, r1=62, inhibe=False):
 
 # ── E1 · circuito del ratón frente al humano ──────────────────────────────────────────────────────────────────
 def E1(t, T):
-    sid = "E1"; Te = dur(sid); t3 = tv(sid, "Prdm1, Prdm14"); th = tv(sid, "Durante años"); tm = tv(sid, "Los modelos celulares")
+    sid = "E1"; Te = dur(sid); t3 = tv(sid, "Prdm1, Prdm14"); th = tv(sid, "Los modelos celulares") - 0.6; tm = tv(sid, "Los modelos celulares")
     img = fondo(); L = Lapiz(); a = tramo(t, t3, t3 + 0.8)
     tri = [np.array(p) for p in ((300, 760), (180, 980), (420, 980))]
     for (q, nom) in zip(tri, ("Prdm1", "Prdm14", "Tfap2c")): nodo(L, T, tuple(q), nom, VERDE, a)
