@@ -148,3 +148,13 @@ def test_series_manifest_and_identity_env(monkeypatch):
         {"id": "C1", "title": "c", "units": [{"id": "U1", "title": "u", "episodes": [{"id": "KIN-01", "title": "e", "manifest": EP}]}]}]}
     out = compiler.compile_series(se)
     assert out["episodes"][0]["ok"] and out["episodes"][0]["shots"] == 3
+
+
+def test_subtitulos_en_unidades_de_libass():
+    """FontSize de un SRT se mide sobre PlayResY = 288, no en píxeles: el tamaño no debe crecer con el vídeo."""
+    import re
+    from studio.production.runner import _subtitle_style
+    for W, H in ((540, 960), (1080, 1920)):
+        st = _subtitle_style(W, H)[1]
+        fs = float(re.search(r"FontSize=([\d.]+)", st).group(1)); mv = int(re.search(r"MarginV=(\d+)", st).group(1))
+        assert 8 <= fs <= 14 and mv < 288 * 0.2          # ≈ 3–5 % del alto y margen inferior razonable

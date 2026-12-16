@@ -208,7 +208,7 @@ def compile_episode(src, quality="final", lang=None):
     plan["compose_key"] = sha({"shots": [(s["hash"], s["labels_hash"]) for s in plan["shots"]],
                                "audio": [a["key"] for a in plan["audio"]], "music": plan["music"], "brand": plan["brand"],
                                "subs": plan["subtitles"], "scenes": [(s["id"], s["t0"], s["duration"]) for s in plan["scenes"]],
-                               "ep": plan["episode"], "lang": lang, "lead": lead, "v": 1})[:20]
+                               "ep": plan["episode"], "lang": lang, "lead": lead, "v": 2})[:20]   # v2: subtítulos a escala correcta
     plan["budget"] = budget.summarize(plan["shots"])
     plan["ok"] = not plan["errors"] and not plan["missing"]
     return plan

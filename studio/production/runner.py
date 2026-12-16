@@ -86,11 +86,18 @@ def _srt(cues):
     return to_srt(cues)
 
 
+# libass mide FontSize, márgenes y contorno de un SRT sobre una resolución virtual de 384×288 (PlayResX/Y), NO sobre
+# los píxeles del vídeo: hay que expresar los tamaños en esas unidades (fallo del piloto 3: subtítulos ≈ 3× grandes).
+ASS_PLAY_X, ASS_PLAY_Y = 384, 288
+SUB_FONT_FRAC = 0.036      # altura del cuerpo de letra / alto del vídeo (≈ 35 px a 960, ≈ 69 px a 1920)
+
+
 def _subtitle_style(W, H):
     from ..cine3d.anotaciones import FONT
-    size = max(10, int(round(H * 0.026)))
+    size = round(ASS_PLAY_Y * SUB_FONT_FRAC, 1)
     return FONT.parent, (f"FontName=Instrument Sans SemiBold,FontSize={size},PrimaryColour=&H00F2F0EC,OutlineColour=&H80101010,"
-                         f"BorderStyle=1,Outline=1.2,Shadow=0,MarginV={int(H * 0.11)},MarginL={int(W * 0.08)},MarginR={int(W * 0.08)}")
+                         f"BorderStyle=1,Outline=0.6,Shadow=0,MarginV={int(ASS_PLAY_Y * 0.10)},"
+                         f"MarginL={int(ASS_PLAY_X * 0.08)},MarginR={int(ASS_PLAY_X * 0.08)}")
 
 
 def h_compose(p, ctx):

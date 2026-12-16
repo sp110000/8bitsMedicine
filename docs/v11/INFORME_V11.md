@@ -34,7 +34,7 @@ Todas las cifras de este informe salen de ejecuciones reales en esta máquina: 4
 | Bibliografía: ingesta con procedencia, FTS5, recuperación limitada, temario | `studio/biblio/` | `test_v11_biblio` |
 | Paisaje molecular (petición de dirección) | `studio/worlds/cell_landscape.py` | `test_campo_molecular_y_actina`, `test_jaula_de_clatrina` |
 
-Pruebas V11: 35/35 en 4,7 s (`python3 -m pytest tests/test_v11_*.py`).
+Pruebas V11: 35/35 en 4,7 s (`python3 -m pytest tests/test_v11_*.py`). Suite completa: 192/192 (≈ 3,5 min).
 
 ## 3. Bancos de prueba y mediciones
 Render CINEMATIC a 1080×1920 con supermuestreo 2 (2160×3840 internos), CPU.
@@ -43,8 +43,10 @@ Render CINEMATIC a 1080×1920 con supermuestreo 2 (2160×3840 internos), CPU.
 |---|---|---|---|---|---|---|
 | KIN-F kinesina 9:16 | kinesin_transport | 317 | 5,96 | 1,71 GB | 1 916 s | contención (ingesta + pruebas) |
 | EP06-B corte transversal | trunk_cross_section | 192 | 3,62 | 1,76 GB | 696 s | compilación del shader 0,69 s |
-| EP06-A embrión CS16 | cine3d_compose | 192 | 10,5 | 2,14 GB | 2 028 s | contención (fotogramas del paisaje) |
-| EP06-C microentorno CGP | pgc_microenvironment | 192 | ver ESTADO | | | en curso al escribir |
+| EP06-A embrión CS16 (1.ª versión) | cine3d_compose | 192 | 10,5 | 2,14 GB | 2 028 s | contención (fotogramas del paisaje) |
+| EP06-A embrión CS16 (ojo mate) | cine3d_compose | 192 | 9,34 | 2,15 GB | 1 794 s | sin otros renders |
+| EP06-B (2.ª versión: glomérulos, CGP) | trunk_cross_section | 192 | 3,74 | 1,76 GB | 719 s | contención breve (suite de pruebas) |
+| EP06-C microentorno CGP | pgc_microenvironment | 192 | ≈ 7,6–9,3 (log) | 3,32 GB | ≈ 27 min | contención; reanudado tras reinicio del contenedor |
 | KIN-E TIRF (microscopía) | kinesin_motility_assay | 120 | 0,36 | — | 44 s | + quimógrafo 39 s |
 | EST-01 paisaje (fotograma) | cell_landscape | 1 | 39–132 | — | — | según encuadre; primer fotograma incluye compilación JIT |
 
@@ -56,9 +58,49 @@ Render CINEMATIC a 1080×1920 con supermuestreo 2 (2160×3840 internos), CPU.
   episodios, y GPU gratuita en Colab (con sus límites de uso). La cifra real saldrá de los pilotos
   3 → 10 → 30 → 100; no se adelanta ninguna.
 
+### Piloto 3 (KIN-01..03, calidad *draft* 540×960 ss1, cola + trabajador, sin otros procesos)
+| Medida | Valor |
+|---|---|
+| Episodios | 3 (26 + 25 + 26 s), 9 planos, 1 848 fotogramas |
+| Trabajos | 24 (render, rótulos, montaje, QA): 24 correctos, 0 reintentos |
+| Tiempo de pared del lote | 1 493 s (24,9 min) → ≈ 8,3 min por episodio de ≈ 26 s |
+| Render | 1 290 s en total, 0,54–0,91 s/fotograma (media 0,70), RAM pico 501 MB |
+| Montaje + QA | 44–46 s + 4–6 s por episodio |
+| Voz y música | **no incluidas**: se reutilizaron por hash de una ejecución anterior (Kokoro) |
+| QA técnica | 3/3 aprobados: −15,0 a −15,2 LUFS, pico −1,3 a −1,5 dBTP, sin negro ni congelados |
+
+**Fallo que el QA no vio:** los subtítulos salían unas 3 veces más grandes de lo debido, tapaban al sujeto y la
+primera línea quedaba cortada. libass mide los tamaños de un SRT sobre 384×288, no en píxeles. Corregido (unidades
+de libass, versión 2 del montaje, prueba `test_subtitulos_en_unidades_de_libass`). Al volver a encolar, solo se
+repitieron el montaje y el QA (152 s para los 3): los 9 planos se reutilizaron por hash, que es la caché funcionando.
+Lección: el QA necesita una revisión visual (hoja de contactos con subtítulos) además de la técnica.
+
+**Extrapolación (no demostrada; los pilotos 10 → 30 → 100 la confirmarán o la corregirán):**
+- *draft* 540×960: un Short de 60 s ≈ 1 440 fotogramas × 0,70 s + montaje ≈ 18–20 min, sin contar la voz.
+  300 Shorts ≈ 90–100 h ≈ 4 días de esta máquina.
+- *final* 1080×1920 ss2 (3,6–10,5 s/fotograma medidos): 1,5–4,2 h por Short. 300 Shorts ≈ 450–1 260 h ≈ 19–53 días
+  de esta máquina. No cabe en 14 días sin GPU, sin reutilizar planos o sin más máquinas (todas sin coste).
+
 ## 4. Comparativa de motores (mismo sujeto, cámara y resolución)
-`tools/compare_v11_engines.py`: SDF PBR (ss1, ss2) frente a Cycles 32/64/128 spp y EEVEE, con parpadeo entre semillas.
-Resultados: ver `ESTADO.md` § Comparativa. **No** se declara «hiperrealismo» sin la prueba visual lado a lado.
+`tools/compare_v11_engines.py --eevee`, fotograma t = 5 s de KIN-F a 540×960, sin otros procesos
+(`output/v11/comparativa/20261216-1316/lado_a_lado.png`, informe JSON al lado).
+
+| Motor | Tiempo del fotograma | RAM pico | Observación visual |
+|---|---|---|---|
+| SDF PBR ss1 | 0,63 s (+0,41 s compilación) | 374 MB | niebla, profundidad de campo, detalle fino de superficie |
+| SDF PBR ss2 | 1,39 s | 622 MB | igual, bordes más limpios |
+| Cycles 32 spp (+ eliminación de ruido) | 9,6 s | 622 MB | iluminación global creíble; malla más gruesa (52 082 triángulos únicos, 262 instancias); sin niebla ni desenfoque |
+| Cycles 64 spp | 18,3 s | 622 MB | igual |
+| Cycles 128 spp | 32,8 s | 622 MB | igual; el ruido ya no cambia de forma apreciable |
+| EEVEE 64 | 46,2 s | 1,82 GB | plano, sin sombreado útil: en esta máquina sin GPU no sirve |
+
+Parpadeo de Cycles entre dos semillas (64 spp, escena estática): 0,37 niveles de 8 bits de media y p99 = 3,0.
+Escala: Cycles 32 spp cuesta ≈ 15 veces lo que SDF ss1 y ≈ 7 veces lo que SDF ss2 por fotograma.
+
+**Lectura honesta.** Ninguno de los tres es «hiperrealista» todavía. Cycles gana en luz (rebotes, oclusión real) y
+SDF en detalle de superficie, atmósfera y coste. La primera comparativa salió girada 90° por un error de ejes del
+adaptador (Blender usa +Z arriba): corregido en el commit b788812 y repetido. Recomendación: CINEMATIC (SDF) para la
+producción por lotes y MASTER (Cycles) solo para fotogramas clave, cuando haya GPU gratuita o tiempo de CPU.
 
 ## 5. Licencias y recursos gratuitos
 | Recurso | Licencia | Uso | Riesgo |
@@ -95,7 +137,8 @@ Nada de lo anterior requiere suscripción ni pago.
    repositorio y no se ha tocado.
 5. El hash conservador incluye todo `bio_pbr.json`: añadir un material invalida la caché de todos los planos.
    Mejora prevista: hashear solo los materiales que usa cada plano.
-6. EEVEE necesita un contexto GPU/EGL de Blender que esta máquina puede no ofrecer (ver comparativa).
+6. EEVEE sin GPU renderiza sin sombreado útil (ver comparativa).
+7. EP06-B: rótulos claros con poco contraste sobre tejido rosado; EP06-C: la membrana basal muestra anillos de AO y alguna fibra de matriz atraviesa la CGP. Pendiente de corregir.
 
 ## 8. Acciones que necesitan al titular
 - **Renombrar el repositorio** a `BySPStudios`: ver el resultado en `ESTADO.md`.
