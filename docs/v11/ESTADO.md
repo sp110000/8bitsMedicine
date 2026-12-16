@@ -2,6 +2,37 @@
 
 Última actualización: 2026-12-16. Rama: `claude/bysp-studios-v11-bht1rd`. Leer primero `CLAUDE.md`.
 
+## VIGENTE — Capítulo 01 y arquitectura 3D (2026-12-16, tarde)
+**Cambio de arquitectura (orden del director):**
+- Los mecanismos biológicos se representan en mundos 3D reales, con cámara dentro del tejido.
+- Las capas 2D quedan solo para rótulos, subtítulos y gráficos.
+- `scripts/ep06…ep13_escenas.py` (planos fijos + capas 2D animadas) se conservan por compatibilidad. NO son el método
+  principal y no se deben renderizar como episodio final.
+- Diseño, garantías, escalas, referencias y rendimiento: `docs/v11/MICROAMBIENTE_3D.md`.
+
+**Hecho:**
+- Narraciones V5 literales EP06–EP15 en `plans/epNN/`.
+- Biblioteca de tejido (`studio/render/tissue_glsl.py`) y mundo `hindgut_tissue`.
+- Prepaso «cone marching».
+- Planos de validación en `projects/bysp/tejido3d/` (generados con `python3 scripts/tejido3d_specs.py`).
+
+**En curso (procesos autónomos):**
+- Voz A EP06–EP15: `output/voz_a/cap01_gen.log`, caché en `output/voz_a/cache/`.
+- Render de validación 3D: `output/v11/state/tejido3d_render.log`.
+- Apertura EP06: en pausa (SIGSTOP) para liberar CPU. Se reanuda con `kill -CONT <pid de apertura_cine_render.py>`.
+
+**Siguiente:**
+1. Revisión del director de la prueba 3D.
+2. Rediseñar EP06 como planos 3D dinámicos:
+   - trayecto de cámara por `trunk_cross_section`;
+   - migración en `hindgut_tissue`;
+   - ampliar la biblioteca al mesenterio dorsal y la cresta gonadal (`epi_field` bajo = epitelio celómico).
+3. Producción EP06 con `scripts/cap01_episodio.py` adaptado a planos 3D.
+4. EP14–EP15: escenas sin escribir.
+
+**Nota técnica:** el hash de un plano no incluye `sdf_pbr.py` ni `scenegen.py`. Un cambio del renderizador no
+invalida las cachés: borra la carpeta del plano si debe re-renderizarse.
+
 ## Hecho (con commit)
 | Commit | Contenido |
 |---|---|

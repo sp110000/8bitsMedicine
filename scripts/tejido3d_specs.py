@@ -35,6 +35,13 @@ def anim():
                 world={"type": "hindgut_tissue", "params": dict(PARAMS)}, duration=8.0,
                 camera={"up": [0, 1, 0], "follow": "cgp", "keys": keys},
                 lens={"focal_mm": 50, "fstop": 4.0, "subject_mm": 2000, "focus_on": "cgp"}, ss=1)
+    spec["labels"] = [{"anchor": "cgp", "text": "CGP (color convencional)", "t": [0.4, 3.6]},
+                      {"anchor": "membrana_basal", "text": "membrana basal (5× más gruesa)", "t": [1.2, 4.6]},
+                      {"anchor": "epitelio", "text": "epitelio del intestino posterior", "t": [2.2, 5.4]},
+                      {"anchor": "protrusion", "text": "protrusión anterior", "t": [4.8, 7.8]}]
+    spec["captions"] = [{"text": "Prueba de validación 3D · intestino posterior, 4–5 semanas", "t": [0, 8], "pos": [0.06, 0.035], "size": 0.022},
+                        {"text": "Tiempo acelerado aprox. 150× · grosores exagerados", "t": [0, 8], "pos": [0.06, 0.915], "size": 0.02},
+                        {"text": "Locomoción: modelo de ratón (hipótesis en humanos)", "t": [0, 8], "pos": [0.06, 0.945], "size": 0.02}]
     path = []
     for t in np.linspace(0, 8, 9):
         st = w.state(t); eye = w.anchors(st)["cgp"] + _interp_keys(keys, t, "eye"); path.append([round(float(x), 2) for x in eye])
