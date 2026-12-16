@@ -221,7 +221,12 @@ def _bpy_main(scene_json, out_png, samples, device, engine, denoise, seed=0):
     cam = S["camera"]; eye, tgt = Vector(cam["eye"]), Vector(cam["target"])
     cd = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", cd); sc.collection.objects.link(co); sc.camera = co
     co.location = eye; d = (tgt - eye).normalized()
-    co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    # Orientación con el «up» del plano (las escenas V11 usan +Y arriba; Blender tiene +Z): ejes de cámara explícitos
+    upv = Vector(cam.get("up") or [0, 1, 0]).normalized(); r = d.cross(upv)
+    if r.length < 1e-6:
+        r = d.orthogonal()
+    r.normalize(); u = r.cross(d).normalized()
+    co.rotation_euler = Matrix((r, u, -d)).transposed().to_euler()
     cd.sensor_fit = "VERTICAL"; cd.angle_y = math.radians(cam["fov_deg"]); cd.clip_start = 0.5; cd.clip_end = 5000
     lens = S.get("lens") or {}
     env = S["env"]
@@ -231,8 +236,14 @@ def _bpy_main(scene_json, out_png, samples, device, engine, denoise, seed=0):
     so.rotation_euler = (-Vector(env.get("sun", [-0.3, 0.75, -0.55]))).normalized().to_track_quat("-Z", "Y").to_euler()
     sun.angle = math.radians(6)
     world = bpy.data.worlds.new("w"); sc.world = world; world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]; sky = np.array(env.get("sky_top", [0.16, 0.19, 0.25]))
+    # Luz ambiente = cielo del SDF (sky_top); lo que ve la cámara = fondo del SDF (bg). Mezcla por «Is Camera Ray».
+    nt = world.node_tree; bg = nt.nodes["Background"]; out = nt.nodes["World Output"]
+    sky = np.array(env.get("sky_top", [0.16, 0.19, 0.25])); back = np.array(env.get("bg", sky))
     bg.inputs["Color"].default_value = (*sky, 1); bg.inputs["Strength"].default_value = 1.0
+    bg2 = nt.nodes.new("ShaderNodeBackground"); bg2.inputs["Color"].default_value = (*back, 1); bg2.inputs["Strength"].default_value = 1.0
+    lp = nt.nodes.new("ShaderNodeLightPath"); mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); nt.links.new(bg.outputs[0], mix.inputs[1])
+    nt.links.new(bg2.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs["Surface"])
     sc.render.engine = "BLENDER_EEVEE_NEXT" if engine.upper().startswith("EEVEE") and "BLENDER_EEVEE_NEXT" in \
         [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else \
         ("BLENDER_EEVEE" if engine.upper().startswith("EEVEE") else "CYCLES")
