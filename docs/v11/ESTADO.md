@@ -40,3 +40,12 @@ el trabajador de la cola (`python3 -m studio.production work`).
 - Límite de gasto de GitHub Actions en 0 $ antes de activar CI automático.
 - Revisión científica de EP06-B/C y del paisaje molecular (composición y convención de color).
 - Guion aprobado de EP06: no está en el repositorio; no se ha tocado ninguna narración.
+
+## Renombrado del repositorio (intentado al final, 2026-12-16)
+`gh api -X PATCH repos/sp110000/8bitsmedicine -f name=BySPStudios` → **denegado** (HTTP 403: la pasarela de esta sesión
+no permite cambiar ajustes del repositorio). Acción mínima del titular: GitHub → repositorio → Settings → General →
+Repository name → `BySPStudios` → Rename. GitHub redirige las URL antiguas; los clones locales siguen funcionando.
+
+**Aviso de visibilidad:** el repositorio es **público** (ya lo era antes de V11; no se ha cambiado). Todo lo subido en
+esta rama es visible. Si debe ser privado (regla «privado por defecto»), cámbialo en Settings → General → Danger Zone
+→ Change visibility. No se cambia automáticamente porque es una alteración de permisos.
