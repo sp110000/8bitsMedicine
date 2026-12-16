@@ -66,7 +66,10 @@ def test_corte_ampliado_opt_in():
 def test_activos_ep00_componen_y_materiales_nuevos_al_final():
     for k in ("disco_embrionario", "zona_origen", "embrion_raton", "placa_cultivo", "nube_incertidumbre"):
         node, A = compose({"entities": [{"id": "x", "type": k}]})[:2]; compile_scene(node, {})
-    assert NAMES[-2:] == ["c1_membrana_tejido", "cromatina"] and INDEX["c1_nucleolo"] == len(NAMES) - 3
+    # Índices estables: los materiales de EP00 siguen en su sitio; lo añadido después (V11, mol_*) va detrás.
+    k = INDEX["cromatina"]
+    assert NAMES[k - 1] == "c1_membrana_tejido" and INDEX["c1_nucleolo"] == k - 2
+    assert k == 43  # los 44 materiales heredados conservan su índice (V11 añade tubulina, kinesina, mol_*… detrás)
     emb_raton = compose({"entities": [{"id": "r", "type": "embrion_raton"}]})[0]
     assert '"heart"' not in json.dumps(emb_raton)  # prominencia cardíaca cubierta por la pared (no corazón expuesto)
     assert PLAN["scenes"]["campo"]["entities"][-1]["params"]["material"] == "c1_membrana_tejido"
