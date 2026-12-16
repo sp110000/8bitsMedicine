@@ -46,6 +46,7 @@ vec3 nrm(vec3 p, bool inclT, float e){ vec2 k=vec2(1.0,-1.0)*e;
   return normalize(k.xyy*map(p+k.xyy,inclT).x+k.yyx*map(p+k.yyx,inclT).x+k.yxy*map(p+k.yxy,inclT).x+k.xxx*map(p+k.xxx,inclT).x); }
 float gSteps=0.0;   // instrumentación: evaluaciones del SDF por píxel (AOV aux.w)
 float gShE=1.0;     // visibilidad del sol en el último punto sombreado (luz de entrada a la célula volumétrica)
+float gCheap=0.0;   // 1: sombreado sin sombra ni AO (fondo visto a través de un medio casi opaco)
 vec2 march(vec3 ro, vec3 rd, bool inclT, float tmin){ float t=tmin; float m=-1.0;
   // trazado de esferas con sobre-relajación (Keinert et al. 2014): paso ω·d; si las esferas consecutivas no se solapan,
   // se retrocede y se sigue con ω = 1. uOmega = 1 → trazado clásico idéntico al anterior.
@@ -79,13 +80,13 @@ vec3 sky(vec3 d){ return mix(uSkyBot, uSkyTop, clamp(d.y*0.5+0.5,0.0,1.0)); }
 vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
   vec3 V=-rd; vec3 alb=uAlb[m]; float rough=max(uPBR[m].x,0.05); float a=rough*rough; vec3 F0=vec3(uPBR[m].y);
   float sss=uPBR[m].z; float s=uFeat*0.06+uEps*t*4.0;
-  float oc=uAOOn>0.5 ? ao(p,n,s*2.0) : 1.0; aoOut=oc;
+  float oc=(uAOOn>0.5 && gCheap<0.5) ? ao(p,n,s*2.0) : 1.0; aoOut=oc;
   float NdV=max(dot(n,V),1e-3);
   vec3 col=vec3(0.0);
   // luz clave (sol/área lejana) con sombra suave
   vec3 L=normalize(uSun); float NdL=dot(n,L); vec3 H=normalize(L+V);
   vec3 ps=p+n*s; for(int i=0;i<2;i++){ float h0=map(ps,uShadowT>0.5).x; if(h0<s*0.5) ps+=n*(s*0.5-h0); }   // origen fuera de relieves vecinos
-  float sh= uShOn<0.5 ? 1.0 : (NdL>-0.4 ? softsh(ps, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0);
+  float sh= uShOn<0.5 ? 1.0 : gCheap>0.5 ? 0.7 : (NdL>-0.4 ? softsh(ps, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0);
   gShE=sh;
   vec3 F=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
   float w=sss*0.6; float dif=max((NdL+w)/(1.0+w),0.0)*(1.0-sss*0.35);
@@ -173,17 +174,22 @@ void main(){
     int m=int(h.y+0.5); vec3 p=uEye+rd*t; vec3 n=nrm(p,true,max(max(uEps*t,uFeat*0.002),uNrmE)); n=bumpN(p,n);
     col=shade(p,n,rd,m,t,oc); mat=h.y; N=n; hit=1.0; float shP=gShE;
     float tr=uTrans[m];
-    if(tr>0.0){ vec2 h2=march(uEye,rd,false,t); vec3 b=uBg; float o2;
-      if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(max(uEps*h2.x,uFeat*0.002),uNrmE)));
-        b=medium(shade(p2,n2,rd,m2,h2.x,o2),rd,h2.x-t); }
-      bool done=false;
+    if(tr>0.0){ bool done=false; vec2 h2=vec2(0.0,-1.0); vec3 b=uBg; float o2;
 #ifdef HAS_CELLVOL
       if(m==CV_MAT && CV_BASE(p)>0.03){ done=true; }      // microvellosidad (fuera del cuerpo): membrana opaca y fina
-      else if(m==CV_MAT){ vec4 v=cellVolume(uEye,rd,t,h2.y>=0.0?h2.x:t+60.0,shP);
+      else if(m==CV_MAT){ vec4 v=cellVolume(uEye,rd,t,t+60.0,shP);
+        // lo que hay DETRÁS de la célula solo se traza si se ve (transmitancia > 2 %); con poca transmitancia se sombrea
+        // sin sombra ni AO (aporta < 35 % del color): mismo aspecto, mucho menos coste en los píxeles del núcleo
+        if(v.a>CV_TMIN){ h2=march(uEye,rd,false,t);
+          if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(max(uEps*h2.x,uFeat*0.002),uNrmE)));
+            gCheap=v.a<CV_CHEAP?1.0:0.0; b=medium(shade(p2,n2,rd,m2,h2.x,o2),rd,h2.x-t); gCheap=0.0; } }
         float fr=pow(1.0-max(dot(n,-rd),0.0),CV_FRP); float memb=clamp(CV_MEMB+(1.0-CV_MEMB)*fr,0.0,1.0);   // membrana: brillo húmedo + borde
         col=col*memb+(v.rgb+b*v.a)*(1.0-memb); done=true;
         if(v.a>0.7 && h2.y>=0.0){ t=h2.x; mat=h2.y; } }
 #endif
+      if(!done){ h2=march(uEye,rd,false,t);
+        if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(max(uEps*h2.x,uFeat*0.002),uNrmE)));
+          b=medium(shade(p2,n2,rd,m2,h2.x,o2),rd,h2.x-t); } }
       if(!done){
       float fr=pow(1.0-max(dot(n,-rd),0.0),2.0); float al=clamp((1.0-tr)+tr*fr*1.1,0.0,1.0);
       col=mix(b*mix(vec3(1.0),uAlb[m]*1.6,0.3), col, al);
@@ -258,13 +264,13 @@ class PBRRenderer:
         src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("STEPS", str(int(steps)))
         if g.cellvol:                                    # célula protagonista con interior volumétrico
             from ..cine3d.looks import INDEX as _IX
-            cv = dict({"n": 26, "gain": 4.0, "memb": 0.28, "amb": 1.0, "ls": 0.12, "frp": 3.0}, **(self.env.get("cell_vol") or {}))
+            cv = dict({"n": 26, "gain": 4.0, "memb": 0.28, "amb": 1.0, "ls": 0.12, "frp": 3.0, "tmin": 0.02, "cheap": 0.35}, **(self.env.get("cell_vol") or {}))
             k = g.cellvol["k"]
             src = src.replace("#version 330\n", "#version 330\n#define HAS_CELLVOL 1\n"
                               f"#define CV_MAT {_IX[g.cellvol['mat']]}\n#define CV_BASE ocBase{k}\n#define CV_MED ocMed{k}\n"
                               f"#define CV_N {int(cv['n'])}\n#define CV_GAIN {float(cv['gain']):.4f}\n#define CV_MEMB {float(cv['memb']):.4f}\n"
                               f"#define CV_AMB {float(cv['amb']):.4f}\n#define CV_LS {float(cv['ls']):.4f}\n#define CV_FRP {float(cv['frp']):.4f}\n"
-                              f"#define CV_NUC {int(g.cellvol['nuc'])}\n#define CV_SN {float(g.cellvol['sn']):.4f}\n", 1)
+                              f"#define CV_NUC {int(g.cellvol['nuc'])}\n#define CV_SN {float(g.cellvol['sn']):.4f}\n#define CV_TMIN {float(cv['tmin']):.4f}\n#define CV_CHEAP {float(cv['cheap']):.4f}\n", 1)
         gel = self.env.get("gel")
         if gel:                                          # gel intersticial heterogéneo (sustituye a la niebla uniforme)
             gel = dict({"density": 0.01, "contrast": 0.9, "scale": 0.16, "ceil": 0.0, "rgb": self.env["fog_rgb"], "n": 10,

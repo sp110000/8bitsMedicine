@@ -334,6 +334,16 @@
        "type": "number",
        "minimum": 0.5,
        "maximum": 8
+      },
+      "tmin": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "cheap": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
       }
      }
     }
@@ -365,6 +375,20 @@
      },
      "t": {
       "$ref": "#/$defs/interval"
+     },
+     "mat": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]{1,48}$"
+      },
+      "description": "materiales esperados en el píxel del ancla (control de oclusión)"
+     },
+     "r": {
+      "type": "number",
+      "minimum": 0,
+      "description": "radio de la entidad para el control de oclusión por profundidad"
      }
     }
    }
