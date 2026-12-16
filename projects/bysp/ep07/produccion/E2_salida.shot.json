@@ -1,0 +1,135 @@
+{
+ "id": "EP07-E2",
+ "title": "EP07 · E2: una CGP atraviesa la membrana basal",
+ "profile": "cinematic",
+ "world": {
+  "type": "pgc_microenvironment",
+  "params": {
+   "seed": 5,
+   "fase": "salida",
+   "epi_h": 11.0,
+   "x0": -6.0,
+   "t_salida": [
+    1.0,
+    7.0
+   ]
+  }
+ },
+ "duration": 8.0,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 2,
+ "steps": 200,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     -28,
+     14,
+     88
+    ],
+    "target": [
+     -6,
+     2,
+     0
+    ],
+    "fov": 40
+   },
+   {
+    "t": 8.0,
+    "eye": [
+     -32,
+     0,
+     90
+    ],
+    "target": [
+     -6,
+     -5,
+     0
+    ],
+    "fov": 40
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 85,
+  "fstop": 4.0,
+  "subject_mm": 1500,
+  "focus_on": "cgp"
+ },
+ "env": {
+  "fog_density": 0.012,
+  "fog_rgb": [
+   0.1,
+   0.06,
+   0.07
+  ],
+  "bg": [
+   0.035,
+   0.02,
+   0.025
+  ],
+  "sun": [
+   0.35,
+   0.45,
+   0.82
+  ],
+  "sun_rgb": [
+   4.0,
+   3.7,
+   3.4
+  ],
+  "sky_top": [
+   0.25,
+   0.2,
+   0.22
+  ],
+  "sky_bot": [
+   0.08,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.55,
+   0.45,
+   0.5
+  ],
+  "rim": [
+   -0.5,
+   0.5,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.8,
+   0.65,
+   0.7
+  ],
+  "bump": 0.03,
+  "bump_freq": 0.9,
+  "shadow_k": 40.0
+ },
+ "grade": {
+  "exposure": 1.25,
+  "saturation": 1.05
+ },
+ "notes": {
+  "science": "Salida del epitelio del intestino posterior hacia el mesénquima del mesenterio dorsal (4–5 semanas). Mecanismo tipo transición epitelio-mesénquima: hipótesis (guion EP07 E2).",
+  "limits": "Trayectoria, forma y tiempos ilustrativos; membrana basal engrosada y semitransparente; un cuarto de la CGP recortado.",
+  "render": "shadow_k 40: con penumbras más blandas aparecían bandas de sombra en la CGP (cajas envolventes en las sombras suaves)"
+ },
+ "t0": 0.0,
+ "transparency": {
+  "pgc_peach": 0.0,
+  "pgc_peach_membrane": 0.0,
+  "ecm": 0.0
+ }
+}

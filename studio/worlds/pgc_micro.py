@@ -29,6 +29,8 @@ CLASSIFICATION = {
 DEFAULTS = {"seed": 5, "speed": 1.6, "x0": -13.0, "n_mesen": 16, "n_fibers": 26, "z_cut": 10.5, "fase": "mesenquima", "epi_h": 3.85}
 # fase "mesenquima": la CGP avanza bajo la membrana basal (cresta gonadal, 5–6 semanas; prueba C de EP06).
 # fase "epitelio": la CGP está en la base del epitelio del intestino posterior, aún sin salir (EP06 E8; ≈ 4–4,5 semanas).
+# fase "salida": parte de la posición de «epitelio» y atraviesa la membrana basal hacia el mesénquima entre t_salida[0]
+#   y t_salida[1] (EP07 E2; mecanismo tipo transición epitelio-mesénquima = hipótesis; trayectoria ilustrativa).
 #   El epitelio se dibuja seudoestratificado (núcleos a alturas distintas) y más alto (epi_h); altura ilustrativa.
 SLOT_PGC, SEG_FRONT, SEG_BACK = 0, 0, 1
 PGC_R, PGC_Y = 6.5, -8.2
@@ -119,7 +121,7 @@ class PGCMicroWorld:
             {"prim": "sphere", "c": [0.9, 0.0, 1.4], "r": 0.75, "mat": "nucleolus_peach"}]}]}    # sobre la cara y = 0
 
     def scene(self):
-        p = self.p; zc = float(p["z_cut"]); eh = float(p["epi_h"]); top = 0.35 + 2 * eh; en_epi = p["fase"] == "epitelio"
+        p = self.p; zc = float(p["z_cut"]); eh = float(p["epi_h"]); top = 0.35 + 2 * eh; en_epi = p["fase"] in ("epitelio", "salida")
         rng = np.random.default_rng(int(p["seed"]) + 7)
         ny = {(x, z): (4.0 if not en_epi else float(rng.uniform(3.0, top - 3.0))) for x, z in self.epi}   # seudoestratificado
         pocket = {"prim": "sphere", "c": self._c0().tolist(), "r": PGC_R * 1.1, "mat": "epithelium"}
@@ -171,6 +173,13 @@ class PGCMicroWorld:
 
     def state(self, t):
         p = self.p
+        if p["fase"] == "salida":                                    # descenso a través de la membrana basal
+            a, b_ = p.get("t_salida", [1.0, 7.0]); u = min(1.0, max(0.0, (t - a) / (b_ - a))); u = u * u * (3 - 2 * u)
+            c = self._c0() + np.array([0.0, (PGC_Y - 1.5 - self._c0()[1]) * u, 0.0]); ph = t * 2 * math.pi / 3.2
+            L = 2.0 + 3.0 * math.sin(math.pi * u)                       # protrusión basal que abre camino (ilustrativa)
+            return {"t": t, "events": [], "c": c, "ang": 0.0,
+                    "front": (c + [0.3, -PGC_R * 0.7, 0.0], 2.4, c + [0.6, -PGC_R - L, 0.3 * math.sin(ph)], 1.0 + 0.3 * math.sin(ph)),
+                    "back": (c + [0.0, PGC_R * 0.6, 0.0], 2.0, c + [0.0, PGC_R * 0.9, 0.2], 1.2)}
         if p["fase"] == "epitelio":                                  # inmóvil; leves cambios de forma (sin protrusión dirigida)
             c = self._c0(); ph = t * 2 * math.pi / 4.0
             return {"t": t, "events": [], "c": c, "ang": 0.0,
