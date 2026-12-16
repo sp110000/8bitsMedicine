@@ -134,7 +134,8 @@ def render_shot(spec, out_root, frames=None, log=print, labels=True, should_stop
         t0 = time.time()
         R = PBRRenderer(world.scene(), w=W, h=H, ss=ss, steps=int(spec.get("steps", 180)), feature=world.FEATURE,
                         meters_per_unit=world.METERS_PER_UNIT, env=spec.get("env"), far=spec.get("far"),
-                        trans_override=spec.get("transparency"))
+                        trans_override=spec.get("transparency"), prepass=int(spec.get("prepass", 0)),
+                        material_override=spec.get("material_override"))
         report["compile_s"] = round(time.time() - t0, 2)
         report["classification"] = wdef["classification"]
         for i in todo:

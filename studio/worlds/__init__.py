@@ -100,6 +100,14 @@ def _register_defaults():
              anchors=["cgp", "nucleo", "nucleolo", "membrana_plasmatica", "protrusion", "membrana_basal", "epitelio_celomico",
                       "celula_mesenquimatosa", "matriz_extracelular", "centro"],
              sources=["worlds/pgc_micro.py"])
+    from .tissue_micro import CLASSIFICATION as TMC, TissueMicroWorld
+    register("hindgut_tissue", lambda **p: TissueMicroWorld(**p), "tisular 3D (microambiente)",
+             "Microambiente 3D del intestino posterior: epitelio, membrana basal, mesénquima, matriz y CGP migratoria "
+             "deformable; cámara dentro del tejido (directiva 9)",
+             TMC, feature=3.0, meters_per_unit=1e-6, params={"speed": "µm/s de pantalla (acelerado)", "seed": "",
+                                                              "clear_path": "puntos del camino de cámara (sin células)"},
+             anchors=["cgp", "nucleo", "protrusion", "membrana_basal", "epitelio", "mesenquima", "matriz_extracelular", "centro"],
+             sources=["worlds/tissue_micro.py", "render/tissue_glsl.py"])
     from .cell_landscape import CLASSIFICATION as CLC, CellLandscapeWorld
     register("cell_landscape", lambda **p: CellLandscapeWorld(**p), "mesoescala (molecular-celular)",
              "Paisaje molecular de una región de célula eucariota: membrana, actina, clatrina, mitocondria, RE rugoso, "

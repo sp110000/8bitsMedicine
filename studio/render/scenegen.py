@@ -27,6 +27,7 @@ import math
 
 from ..cine3d import sdf as S
 from ..cine3d.looks import INDEX
+from . import tissue_glsl as TIS
 
 MAX_MVOL = 6
 MAX_RIG = 24
@@ -148,6 +149,7 @@ class GenV11(S.Gen):
         self.mvols = []          # [(name, lo, hi)]
         self.rig = set(); self.seg = set(); self.coil = False; self.mt = False; self.crowd = False
         self.mol = False; self.molfields = []     # funciones GLSL generadas (una por campo molecular)
+        self.tissue = []                           # funciones GLSL de tejido (studio/render/tissue_glsl.py)
 
     def _mv(self, name):
         from ..molecular.surface import card
@@ -203,6 +205,14 @@ class GenV11(S.Gen):
             return self.var(f"sdMT({q},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{','.join(S._f(x) for x in prm)},{m0},{m1})")
         if t == "molfield":
             return self._molfield(node, p)
+        if t in TIS.PRIMS:
+            self.nodes += 1
+            try:
+                call = TIS.emit(self, node, p, self._mat, self.trans)
+            except TIS.TissueError as e:
+                raise S.SceneError(str(e))
+            self.mol = True
+            return self.var(call)
         if t == "actin":
             mid = self._mat(mat); self.mol = True; self.crowd = True
             return self.var(f"vec2(sdActin({p},{S._v3(node['a'])},{S._v3(node['b'])},2.75,-2.9077,{S._f(node.get('R', 2.6))},"
@@ -375,7 +385,8 @@ def compile_v11(root, translucent, organico=False):
     if g.mvols:
         mv = "".join(f"uniform sampler3D uMV{k};\n" for k in range(len(g.mvols))) + MV_FN + (MT_FN if g.mt else "")
     extra = (RIG_UNI.replace("NRIG", str(MAX_RIG)) if g.rig else "") + (SEG_FN.replace("NSEG", str(MAX_SEG)) if g.seg else "") + \
-        (CROWD_FN if g.crowd else "") + (MOL_FN + "".join(g.molfields) if g.mol else "")
+        (CROWD_FN if g.crowd else "") + (MOL_FN + "".join(g.molfields) if g.mol else "") + \
+        (TIS.TIS_COMMON + "".join(g.tissue) if g.tissue else "")
     defs = ({"ORGANICO"} if organico else set()) | ({"C1V2"} if any(gr["kind"] == S.KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
     inst = S._resolve_ifdef(S.INSTANCE_FN, defs)
     if "C1V2" not in defs:

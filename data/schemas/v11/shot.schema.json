@@ -377,6 +377,37 @@
     "minimum": 0,
     "maximum": 0.95
    }
+  },
+  "prepass": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 16,
+   "description": "prepaso «cone marching» a 1/k de la resolución interna (0 = desactivado)"
+  },
+  "material_override": {
+   "type": "object",
+   "description": "ajuste PBR por plano (rugosidad, especular, sss en [0, 1])",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "roughness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "specular": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "sss": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   }
   }
  }
 }
