@@ -82,7 +82,7 @@ def E3(t, T):
     if len(vis) > 1: L.linea(vis, METIL, 5, 0.95)
     for w, p, tt, et in pts:
         al = tramo(t, tt, tt + 0.5); L.circ((X(w), Y(p)), 14, METIL, al, (255, 246, 210), 2)
-        texto(T, (X(w) + (20 if w < 9 else 0), Y(p) - 44), et, 32 if w < 9 else 26, METIL, al, "lm" if w < 9 else "rm")
+        texto(T, (X(w) + (20 if w < 9 else 0), Y(p) - (44 if w < 9 else -60)), et, 32 if w < 9 else 26, METIL, al, "lm" if w < 9 else "rm")
     img = L.sobre(img)
     texto(T, (X(9), Y(79) - 30), "referencia somática > 79 %", 24, TINTA, 0.8 * a, "rm")
     texto(T, (540, 1640), "semanas de desarrollo", 28, TINTA, a)
