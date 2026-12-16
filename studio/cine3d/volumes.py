@@ -63,7 +63,7 @@ def refine_mesh(v, f, taubin=(8, 0.5, -0.53), enhance=0.0, enhance_sigma=3):
 
 def save_obj(path, v, f, header=""):
     with open(path, "w") as fh:
-        fh.write(f"# 8bitsMedicine BioVisual · {header}\n")
+        fh.write(f"# BySP Studios BioVisual · {header}\n")
         np.savetxt(fh, v, fmt="v %.5f %.5f %.5f"); np.savetxt(fh, f + 1, fmt="f %d %d %d")
 
 

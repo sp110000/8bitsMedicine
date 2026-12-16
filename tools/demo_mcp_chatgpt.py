@@ -17,7 +17,7 @@ print("sin token:", rpc("initialize", url="http://127.0.0.1:8766/mcp"))
 print("init:", rpc("initialize", {"protocolVersion": "2025-06-18"})["result"]["serverInfo"])
 print("tools:", [t["name"] for t in rpc("tools/list")["result"]["tools"]])
 print("voices:", tool("list_voices")["default"])
-pv = tool("preview_voice", text="Hola, soy la voz de 8bitsMedicine.")
+pv = tool("preview_voice", text="Hola, esta es una prueba de voz del estudio.")
 print("preview_voice:", pv["seconds"], "s")
 jobs = {}
 for key, proj in (("ep01_remaster", "projects/remaster/embriologia_ep01_remaster.json"),

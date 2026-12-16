@@ -25,7 +25,8 @@ MIME = {".mp4": "video/mp4", ".mp3": "audio/mpeg", ".srt": "application/x-subrip
 
 
 def _secret():
-    env = os.environ.get("BITS_DOWNLOAD_SECRET")
+    from .config import env as _env
+    env = _env("DOWNLOAD_SECRET")
     if env:
         return env.encode()
     if not SECRET_FILE.exists():
@@ -35,7 +36,8 @@ def _secret():
 
 
 def public_base():
-    b = os.environ.get("BITS_PUBLIC_URL") or REQUEST_BASE.get()
+    from .config import env as _env
+    b = _env("PUBLIC_URL") or REQUEST_BASE.get()
     return b.rstrip("/") if b else None
 
 

@@ -1,4 +1,4 @@
-"""Grafo de conocimiento biológico de 8bitsMedicine.
+"""Grafo de conocimiento biológico de BySP Studios (IDs persistentes `8bm:` conservados por compatibilidad).
 
 Entidades con identificadores persistentes `8bm:<nombre>` reutilizables entre
 asignaturas (una estructura creada en Embriología se reutiliza en Anatomía o

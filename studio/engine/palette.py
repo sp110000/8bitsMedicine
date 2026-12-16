@@ -1,4 +1,4 @@
-"""Paletas 8bitsMedicine.
+"""Paletas del perfil LEGACY (8bitsMedicine).
 
 Cada «rampa» va de la sombra más profunda a la luz más alta. Las sombras se
 desplazan hacia azul/violeta y las luces hacia amarillo (hue-shifting clásico

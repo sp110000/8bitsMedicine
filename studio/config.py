@@ -2,8 +2,24 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODELS = Path(os.environ.get("BITS_MODELS", ROOT / "models"))
-OUTPUT = Path(os.environ.get("BITS_OUTPUT", ROOT / "output"))
+
+# Identidad (V11). El nombre técnico del paquete Python sigue siendo `studio`.
+STUDIO_NAME = "BySP Studios"          # identidad institucional
+DIGITAL_ID = "BySPStudios"            # identidad digital (repositorio, carpeta de Drive, cuentas)
+TECH_ID = "bysp-studios"              # identificador técnico (servidor MCP, paquetes, etiquetas)
+LEGACY_NAMES = ("8bitsMedicine", "8BitsMedicine", "8bitsmedicine", "8BM", "8bitsMedicine Studio")
+
+
+def env(name, default=None):
+    """Variable de entorno con prefijo BYSP_ y, por compatibilidad, el histórico BITS_ (BYSP_ tiene prioridad)."""
+    v = os.environ.get("BYSP_" + name)
+    if v is None:
+        v = os.environ.get("BITS_" + name)
+    return default if v is None else v
+
+
+MODELS = Path(env("MODELS", ROOT / "models"))
+OUTPUT = Path(env("OUTPUT", ROOT / "output"))
 
 # Modelos abiertos con licencia apta para uso comercial.
 MODEL_FILES = {

@@ -1,4 +1,4 @@
-"""Trazado de rayos SDF con ModernGL + pipeline de píxel 8bitsMedicine.
+"""Trazado de rayos SDF con ModernGL + pipeline de píxel heredado (8bitsMedicine).
 
 GPU si existe (EGL); en CPU con Mesa llvmpipe. La salida del shader NO es color: es, por píxel,
 (nivel de luz, material, profundidad, borde). El color sale de las rampas de paleta del «look» elegido:
@@ -494,7 +494,7 @@ def export_obj(scene_root, path, lo, hi, n=160):
     vm = M[idx[:, 2], idx[:, 1], idx[:, 0]]
     fm = vm[f[:, 0]]
     with open(path, "w") as fh:
-        fh.write("# 8bitsMedicine cine3d SDF export\n")
+        fh.write("# BySP Studios cine3d SDF export\n")
         for p in v: fh.write(f"v {p[0]:.4f} {p[1]:.4f} {p[2]:.4f}\n")
         for m in np.unique(fm):
             name = NAMES[m] if 0 <= m < len(NAMES) else "skin"

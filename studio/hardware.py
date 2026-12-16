@@ -8,6 +8,8 @@ Selección: argumento `profile` → variable BITS_RENDER_PROFILE → «auto» (G
 """
 from __future__ import annotations
 import os
+
+from .config import env as _env
 import shutil
 import subprocess
 
@@ -57,13 +59,13 @@ def detect():
     gl = gl_thread(gl_info)
     env = "colab" if os.path.isdir("/content") and os.environ.get("COLAB_RELEASE_TAG") else "local"
     return {"environment": env, "gl": gl, "nvidia": _nvidia(), "cpus": os.cpu_count(), "ram_gb": _meminfo_gb(),
-            "env_profile": os.environ.get("BITS_RENDER_PROFILE") or None}
+            "env_profile": _env("RENDER_PROFILE") or None}
 
 
 def resolve(profile=None, caps=None):
     """Nombre de perfil (o «auto»/None) → (nombre, parámetros, motivo). Un perfil GPU pedido sin GPU real
     se degrada al equivalente CPU con aviso (nunca falla: producir no exige GPU)."""
-    p = profile or os.environ.get("BITS_RENDER_PROFILE") or "auto"
+    p = profile or _env("RENDER_PROFILE") or "auto"
     if p != "auto" and p not in PROFILES:
         raise ValueError(f"perfil desconocido: {p} (auto|{'|'.join(PROFILES)})")
     gpu = None

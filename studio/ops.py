@@ -911,7 +911,7 @@ OPS = {
                      "persist": "boolean", "public_links": "boolean"}),
     "export_mesh": (export_mesh, "Exporta una escena del plan como malla OBJ (Blender/visores web).",
                     {"plan": "object|string*", "scene": "string*", "resolution": "number"}),
-    "get_brand": (get_brand, "Identidad corporativa 8bitsMedicine Studios: textos, colores, tipografías, marca de agua y cierre; "
+    "get_brand": (get_brand, "Identidad corporativa BySP Studios: textos, colores, tipografías, marca de agua y cierre; "
                   "qué parámetros se pueden cambiar y con qué límites.", {}),
     "set_brand": (set_brand, "Cambia la marca de agua (enabled, position top_left|top_right|bottom_left|bottom_right, width, "
                   "max_height, opacity, márgenes, shadow, logo_plate) o el cierre (enabled, duration 1,5–2 s) para las "

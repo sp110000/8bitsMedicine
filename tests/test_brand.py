@@ -1,4 +1,4 @@
-"""Identidad corporativa 8bitsMedicine Studios: capa de composición independiente de los motores."""
+"""Identidad corporativa BySP Studios (antes 8bitsMedicine Studios): capa de composición independiente de los motores."""
 import hashlib, json, subprocess, sys
 from pathlib import Path
 import numpy as np

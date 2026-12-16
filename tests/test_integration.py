@@ -56,7 +56,7 @@ def test_http_auth_and_mcp_over_http():
     assert e.value.code == 401
     r = json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/mcp", body,
                    {"Content-Type": "application/json", "Authorization": f"Bearer {server.TOKEN}"})).read())
-    assert r["result"]["serverInfo"]["name"] == "8bitsmedicine-studio"
+    assert r["result"]["serverInfo"]["name"] == "bysp-studios"
     srv.shutdown()
 
 

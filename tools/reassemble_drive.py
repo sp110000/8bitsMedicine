@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-BASE = Path("/content/drive/MyDrive/8bitsMedicine/demos_v81")
+BASE = next((p for p in (Path("/content/drive/MyDrive/BySPStudios/demos_v81"), Path("/content/drive/MyDrive/8bitsMedicine/demos_v81"))
+             if p.exists()), Path("/content/drive/MyDrive/8bitsMedicine/demos_v81"))   # carpeta histórica como respaldo
 
 
 def sha(p, buf=1 << 20):
