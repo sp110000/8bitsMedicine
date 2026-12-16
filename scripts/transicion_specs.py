@@ -2,7 +2,7 @@
 interior celular → núcleo → cromatina → ADN. Cada tramo es un plano 3D con su propio mundo y su cámara 3D; los
 cambios de representación (nivel de detalle) ocurren en el punto de foco y se rotulan con el campo de visión real.
 
-  T1  hindgut_tissue_v2   la cámara desciende por el gel hacia la membrana dorsal de la CGP (≈ 14 µm → 1,2 µm de campo)
+  T1  hindgut_tissue_v2   la cámara cruza el gel hasta la membrana del frente de avance de la CGP (≈ 30 µm → 4 µm de campo)
   T2  cell_landscape      membrana plasmática → citosol abarrotado → envoltura nuclear (≈ 1 µm → 0,18 µm)
   M4  chromatin_nucleus   fibra de 10 nm → nucleosoma → doble hélice que se despega (≈ 22 nm → 8 nm; ya renderizado)
 
@@ -25,15 +25,19 @@ SIZE = [720, 1280]          # render interno; el montaje escala a 1080×1920 (de
 
 def t1():
     w = TissueOrganicWorld(seed=3); t0 = 4.0
-    keys = [{"t": 0.0, "eye": [-14, 16, 22], "target": [1, 2, 0], "fov": 46},
-            {"t": 1.2, "eye": [-3, 12, 10], "target": [2, 4.5, 0.3], "fov": 42},
-            {"t": 2.5, "eye": [3.7, 8.6, 1.35], "target": [2.3, 5.9, 0.4], "fov": 40}]
+    # cámara relativa a la CGP (follow): el techo del mesénquima está ≈ 1,4 µm bajo la membrana basal (y = 0) y la CGP
+    # en y ≈ −15. Plano general con epitelio, membrana basal, mesénquima y CGP → descenso por el gel hasta su membrana.
+    keys = [{"t": 0.0, "eye": [-22, 6, 18], "target": [1, 3, 0], "fov": 50},
+            {"t": 1.2, "eye": [2, 5, 12], "target": [6, 0, 0], "fov": 44},
+            # final: frente de avance de la CGP, dentro de su camino de migración (la membrana queda expuesta; por encima
+            # y a los lados la envuelven células mesenquimatosas en contacto estrecho), ≈ 5,6 µm del objetivo
+            {"t": 2.5, "eye": [13.09, -2.15, 3.37], "target": [8.1, -0.5, 1.46], "fov": 40}]
     path = []
     for t in np.linspace(0, 2.5, 6):
         st = w.state(t0 + t); path.append([round(float(x), 2) for x in w.anchors(st)["cgp"] + _interp_keys(keys, t, "eye")])
     s = {"id": "TR-1-tejido-membrana", "title": "Transición · tejido → espacio intercelular → membrana de la CGP",
          "profile": "cinematic", "fps": 24, "size": SIZE, "ss": 1, "steps": 220, "far": 220, "prepass": 4, "t0": t0,
-         "world": {"type": "hindgut_tissue_v2", "params": {"seed": 3, "clear_path": path, "clear_r": 2.2}},
+         "world": {"type": "hindgut_tissue_v2", "params": {"seed": 3, "clear_path": path, "clear_r": 3.0}},
          "duration": 2.5, "camera": {"up": [0, 1, 0], "follow": "cgp", "keys": keys},
          "lens": {"focal_mm": 50, "fstop": 2.8, "subject_mm": 2000, "focus_on": "target"},
          "env": ENV2, "grade": {"exposure": 1.05, "saturation": 1.0, "contrast": 1.12},

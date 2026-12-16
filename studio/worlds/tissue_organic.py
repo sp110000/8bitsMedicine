@@ -23,6 +23,7 @@ SEG_REAR, SEG_FRONT, SEG_RUFFLE, ENV_BODY, ENV_FRONT, SEG_NUC = 0, 1, 2, 3, 4, 5
 FILO = (6, 7, 8, 9)
 BLEB = (10, 11)
 ENV_FILO = (12, 13)
+ENV_PAD = 0.45                                          # holgura de la envolvente de contacto sobre el soma (µm)
 
 CLASSIFICATION = {
     "geometry": "célula orgánica v2 y matriz en red (tamaños del orden real: CGP ≈ 13 µm, núcleo ≈ 8 µm)",
@@ -46,11 +47,13 @@ class TissueOrganicWorld(TissueMicroWorld):
         mes.update(push=env, push_r=3.0, env_gap=0.3)
         mes["fiber"] = {"kind": "mesh", "dir": list(self.p["fiber_dir"]), "density": float(self.p.get("mesh_density", 0.32)),
                         "anisotropy": 1.3, "contact": 1.2, "seed": float(self.p["seed"]) + 9, "warp": 1.2, "mat": "ecm_hidratada",
+                        "anchor": ENV_PAD - 0.05,           # las fibrillas llegan a la membrana real (no a la envolvente)
                         "preset": str(self.p.get("mesh_preset", "haces_ralos")),
                         "box": [0, -22, 0, 55, 22, 40]}
         cell = {"prim": "organic_cell", "segs": [SEG_REAR, SEG_FRONT, SEG_RUFFLE], "k": 2.6, "filo": list(FILO),
                 "blebs": list(BLEB), "nuc": SEG_NUC, "mat": "pgc_peach", "lobe": 0.55, "seed": float(self.p["seed"]) + 2,
-                "mv": {"spacing": 0.55, "density": float(self.p.get("mv_density", 0.3)), "r": 0.05, "len": [0.12, 0.42]}}
+                "mv": {"spacing": 0.55, "density": float(self.p.get("mv_density", 0.3)), "r": 0.05, "len": [0.12, 0.42]},
+                "medium": dict(self.p.get("medium") or {})}     # σ_t/albedo por compartimento (cell_glsl.MEDIUM; validado)
         return {"op": "union", "children": [epi, bm, mes, cell]}
 
     def state(self, t):
@@ -85,8 +88,8 @@ class TissueOrganicWorld(TissueMicroWorld):
     def apply(self, R, st):
         for slot, key in ((SEG_REAR, "rear"), (SEG_FRONT, "front"), (SEG_RUFFLE, "ruffle")):
             a, ra, b, rb = st[key]; R.set_seg(slot, a, ra, b, rb)
-        a, ra, b, rb = st["rear"]; R.set_seg(ENV_BODY, a, ra + 0.45, b, rb + 0.45)        # envolvente ajustada (contacto estrecho)
-        a, ra, b, rb = st["front"]; R.set_seg(ENV_FRONT, a, ra + 0.45, b, rb + 0.45)
+        a, ra, b, rb = st["rear"]; R.set_seg(ENV_BODY, a, ra + ENV_PAD, b, rb + ENV_PAD)        # envolvente ajustada (contacto estrecho)
+        a, ra, b, rb = st["front"]; R.set_seg(ENV_FRONT, a, ra + ENV_PAD, b, rb + ENV_PAD)
         R.set_seg(SEG_NUC, st["nuc"], st["nuc_r"], st["nuc"] + self.D * 0.1, 0.0)
         for j, (a, ra, b, rb) in enumerate(st["filo"]):
             R.set_seg(FILO[j], a, ra, b, rb)

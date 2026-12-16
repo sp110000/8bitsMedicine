@@ -66,7 +66,11 @@ def views():
 ENV2 = dict(ENV, bg=[0.06, 0.035, 0.042], sky_top=[0.17, 0.12, 0.13], sky_bot=[0.045, 0.026, 0.03], fog_rgb=[0.42, 0.26, 0.27],
             rim_rgb=[1.1, 0.8, 0.85], fill_rgb=[0.26, 0.2, 0.26], omega=1.4,
             gel={"density": 0.012, "contrast": 1.2, "scale": 0.14, "ceil": 0.0, "n": 10, "max": 50.0, "rgb": [0.5, 0.3, 0.3]},
-            cell_vol={"n": 26, "gain": 2.5, "memb": 0.28, "amb": 0.5, "ls": 0.06, "frp": 2.5})
+            cell_vol={"n": 26, "gain": 2.5, "memb": 0.28, "amb": 0.5, "ls": 0.06, "frp": 2.5, "shx": 0.4},
+            # luz difusa del tejido: penumbras amplias (el gel dispersa la luz) y la sombra de las vecinas sólo atenúa
+            # en parte el interior translúcido de la CGP (antes dejaba «manchas» oscuras de borde duro). shadow_step:
+            # paso de sombra denso cerca → sin bandas de penumbra («vetas»); comprobado con variantes del fotograma 0
+            shadow_k=6.0, shadow_step=0.1)
 
 
 def organica():
@@ -97,8 +101,14 @@ def organica():
     path = []
     for t in np.linspace(0, 8, 9):
         st = w.state(t); eye = w.anchors(st)["cgp"] + _interp_keys(keys, t, "eye"); path.append([round(float(x), 2) for x in eye])
-    spec["world"]["params"]["clear_path"] = path
+    # corredor de visión: una célula mesenquimatosa abrazaba la cara de la CGP que mira a la cámara (contacto estrecho,
+    # plausible) y tapaba a la protagonista en los primeros 4 s. Se despeja la línea de visión de t ≈ 2 s hasta 8,5 µm
+    # del centro de la CGP (mismo mecanismo declarado que el camino de cámara; las fibras sólo se apartan 2 µm del eje).
+    st = w.state(2.0); c = w.anchors(st)["cgp"]; e = c + _interp_keys(keys, 2.0, "eye")
+    v = c + (e - c) / np.linalg.norm(e - c) * 8.5
+    spec["world"]["params"]["clear_path"] = [[round(float(x), 2) for x in v]] + path
     spec["world"]["params"]["clear_r"] = 4.5
+    spec["world"]["params"]["medium"] = {"cyto": [0.1, 0.88, 0.62, 0.46]}   # citoplasma algo más denso: el núcleo se insinúa
     return spec
 
 

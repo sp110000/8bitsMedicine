@@ -121,7 +121,7 @@ vec4 cellVolume(vec3 ro, vec3 rd, float t0, float tmax, float shE){
     float tl=exp(-CV_LS*(-db+d2+0.4));                        // luz que llega por dentro de la célula (σ medio)
     { vec3 oc=p-uSeg[CV_NUC].xyz; float nr=uSeg[CV_NUC].w; float bq=dot(oc,Ls); float hq=bq*bq-dot(oc,oc)+nr*nr;
       if(hq>0.0){ float sq=sqrt(hq); tl*=exp(-CV_SN*max(-bq+sq-max(-bq-sq,0.0),0.0)); } }   // sombra del núcleo (analítica)
-    vec3 Li=uSunCol*shE*tl*ph*CV_GAIN+amb*CV_AMB;
+    vec3 Li=uSunCol*mix(1.0,shE,CV_SHX)*tl*ph*CV_GAIN+amb*CV_AMB;   // CV_SHX: parte de la sombra externa (tomada en la entrada) que llega al interior
     float a=1.0-exp(-s*dt);
     acc+=T*md.yzw*Li*a; T*=1.0-a; if(T<0.02) break; }
   return vec4(acc,T); }
@@ -264,13 +264,13 @@ class PBRRenderer:
         src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("STEPS", str(int(steps)))
         if g.cellvol:                                    # célula protagonista con interior volumétrico
             from ..cine3d.looks import INDEX as _IX
-            cv = dict({"n": 26, "gain": 4.0, "memb": 0.28, "amb": 1.0, "ls": 0.12, "frp": 3.0, "tmin": 0.02, "cheap": 0.35}, **(self.env.get("cell_vol") or {}))
+            cv = dict({"n": 26, "gain": 4.0, "memb": 0.28, "amb": 1.0, "ls": 0.12, "frp": 3.0, "tmin": 0.02, "cheap": 0.35, "shx": 1.0}, **(self.env.get("cell_vol") or {}))
             k = g.cellvol["k"]
             src = src.replace("#version 330\n", "#version 330\n#define HAS_CELLVOL 1\n"
                               f"#define CV_MAT {_IX[g.cellvol['mat']]}\n#define CV_BASE ocBase{k}\n#define CV_MED ocMed{k}\n"
                               f"#define CV_N {int(cv['n'])}\n#define CV_GAIN {float(cv['gain']):.4f}\n#define CV_MEMB {float(cv['memb']):.4f}\n"
                               f"#define CV_AMB {float(cv['amb']):.4f}\n#define CV_LS {float(cv['ls']):.4f}\n#define CV_FRP {float(cv['frp']):.4f}\n"
-                              f"#define CV_NUC {int(g.cellvol['nuc'])}\n#define CV_SN {float(g.cellvol['sn']):.4f}\n#define CV_TMIN {float(cv['tmin']):.4f}\n#define CV_CHEAP {float(cv['cheap']):.4f}\n", 1)
+                              f"#define CV_NUC {int(g.cellvol['nuc'])}\n#define CV_SN {float(g.cellvol['sn']):.4f}\n#define CV_TMIN {float(cv['tmin']):.4f}\n#define CV_CHEAP {float(cv['cheap']):.4f}\n#define CV_SHX {float(cv['shx']):.4f}\n", 1)
         gel = self.env.get("gel")
         if gel:                                          # gel intersticial heterogéneo (sustituye a la niebla uniforme)
             gel = dict({"density": 0.01, "contrast": 0.9, "scale": 0.16, "ceil": 0.0, "rgb": self.env["fog_rgb"], "n": 10,

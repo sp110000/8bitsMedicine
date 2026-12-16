@@ -57,7 +57,27 @@ Recorrido: tejido → espacio intercelular → membrana celular → interior cel
   aspecto, y la mezcla se hace por nivel de detalle a lo largo de unos fotogramas.
 - La escala (aumento) se rotula en pantalla durante todo el recorrido.
 
-## 5. Fuentes
+## 5. Estado de implementación por criterio (iteración 2, 2026-12-16)
+
+Detalle y mediciones: `ITERACION2_ORGANICA.md`. **Pendiente de aprobación del director**; nada de esto desbloquea EP07+.
+
+| Criterio | Estado | Evidencia o limitación |
+|---|---|---|
+| Sin primitivas genéricas | Parcial | La CGP ya no es una esfera (`organic_cell`) y la matriz es una red ramificada. Las células mesenquimatosas siguen siendo celdas de Voronoi suavizadas, sin microestructura |
+| Sin interpenetraciones injustificadas | Hecho en el tejido | Envolventes de contacto; las fibrillas terminan en la membrana real (corregido: antes quedaban a ≈ 0,5 µm) |
+| Superficie celular fundamentada | Hecho en la CGP | Cada rasgo citado en § 3; sin ruido decorativo. Las ampollas y las microvellosidades son por homología (pollo), declaradas |
+| Matriz jerárquica e hidratada | Hecho | Haces y filamentos finos pericelulares con gel participativo. Las fibrillas finas se afinan hasta 0 (sin caras de corte) |
+| Translucidez con núcleo visible | Parcial | Volumen interior con núcleo, nucléolos y orgánulos. A distancia media el núcleo apenas se insinúa; se subió σ del citoplasma (0,05 → 0,10 µm⁻¹, declarado en la spec) |
+| Colores convencionales declarados | Hecho | Rótulos en pantalla y `basis` en `bio_pbr.json`. Los perfiles moleculares separan convención (CPK, paleta) de simulación física (crio-ME) |
+| Densidad declarada | Parcial | Paisaje molecular ≈ 20 % (medida); la CGP no modela densidad molecular (escala µm) |
+| Movimiento | Hecho en la CGP | Filopodios, ampollas y lobulación animados; gel con deriva. Factor temporal rotulado |
+| Luz coherente | Parcial | Clave, relleno y borde comunes. El volumen de la CGP recibe luz sin sombras de la escena (solo la autosombra del núcleo): puede verse más iluminada que sus vecinas |
+| Cámara 3D | Hecho | Travellings con splines y enfoque al objetivo. Corredores de visión despejados y declarados en la spec (`clear_path`) |
+| Escalas | Parcial | Transición en 3 tramos con campo de visión real rotulado; los tramos son mundos distintos unidos por fundidos (declarado) |
+| Rendimiento | Medido, no resuelto | El coste por fotograma sube con el contenido nuevo; ver `ITERACION2_ORGANICA.md` § 7–8 |
+| Rótulos sin ocultación | Hecho | Prueba de visibilidad del ancla por profundidad y material (`layers._visible`, `qa_oclusion.jsonl`) |
+
+## 6. Fuentes
 
 Lansky Z. et al. 2019, J Struct Biol X 1:100002 (PMC7001979) · Fujimoto T., Miyayama Y., Fuyuta M. 1977, Anat Rec 188:315 ·
 Gomperts M. et al. 1994, Development 120:135 · García-Castro M.I. et al. 1997, J Cell Biol 138:471 ·

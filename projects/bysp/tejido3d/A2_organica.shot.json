@@ -64,7 +64,7 @@
   ],
   "bump": 0.05,
   "bump_freq": 1.3,
-  "shadow_k": 40.0,
+  "shadow_k": 6.0,
   "shadow_far": 10.0,
   "shadow_translucent": 0.0,
   "omega": 1.4,
@@ -87,8 +87,10 @@
    "memb": 0.28,
    "amb": 0.5,
    "ls": 0.06,
-   "frp": 2.5
-  }
+   "frp": 2.5,
+   "shx": 0.4
+  },
+  "shadow_step": 0.1
  },
  "grade": {
   "exposure": 1.05,
@@ -121,6 +123,11 @@
   "params": {
    "seed": 3,
    "clear_path": [
+    [
+     -16.72,
+     -12.24,
+     6.59
+    ],
     [
      -36.0,
      -8.0,
@@ -167,7 +174,15 @@
      11.66
     ]
    ],
-   "clear_r": 4.5
+   "clear_r": 4.5,
+   "medium": {
+    "cyto": [
+     0.1,
+     0.88,
+     0.62,
+     0.46
+    ]
+   }
   }
  },
  "duration": 8.0,

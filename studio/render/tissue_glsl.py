@@ -163,10 +163,12 @@ FIBER_MESH_TPL = r"""
       float fp=length(pw-uEye)*2.0*tan(radians(uFov)*0.5)/uRes.y;      // huella del píxel (µm)
       float fl=smoothstep(0.075,0.03,fp);
       if(fl>0.0){ vec3 qb={RB}*pw; vec2 b=texture({TXB}, qb*(1.0/{TB})).rg;
-        float db=sqrt(max(b.x,0.0))-b.y*fl*clamp(pc,0.0,1.0); df=tisSmin(df, db, 0.035); }
+        float db=sqrt(max(b.x,0.0))-b.y*fl*clamp(pc,0.0,1.0)*smoothstep(0.5,0.2,df); df=tisSmin(df, db, 0.035); }   // se afinan hasta 0 en el borde de la región (sin caras de corte)
     }
     df*=0.9;
-    df=max(df, -(dcell-0.02)); df=max(df, -(denv-0.08));       // terminan en la membrana (anclaje), no la cruzan
+    float dm=denv+{FCUT};                                              // ≈ distancia a la membrana de la CGP (envolvente − holgura)
+    df+=a.y*0.6*(1.0-smoothstep(0.0,0.35,dm));                         // se afinan al llegar a la membrana: sin franjas planas de corte
+    df=max(df, -(dcell-0.02)); df=max(df, -dm);                        // terminan en la membrana (anclaje), no la cruzan
     df=max(df, (p.y-ceil0)*0.9); df=max(df, -dtun);
     if(df<res.x) res=vec2(df,{FMAT});
   }
@@ -287,7 +289,7 @@ def emit(gen, node, p, mat_of, trans):
                    .replace("{TXA}", gen.tex("ecm", fd.get("preset", "haces"))).replace("{TXB}", gen.tex("ecm", "fina"))
                    .replace("{TA}", _f(PRESETS[fd.get("preset", "haces")]["tile"])).replace("{TB}", _f(PRESETS["fina"]["tile"]))
                    .replace("{FINE}", "true" if fd.get("fine", True) else "false").replace("{FSH}", _f(0.5 if fd.get("no_shadow", True) else 2.0))
-                   .replace("{PCE}", _f(_rng("fiber.contact", fd.get("contact", 0.0), 0.0, 3.0))).replace("{FDLO}", _f(lo)).replace("{FDHI}", _f(lo + 0.28)).replace("{FSEED}", _f(fd.get("seed", 3.0)))
+                   .replace("{PCE}", _f(_rng("fiber.contact", fd.get("contact", 0.0), 0.0, 3.0))).replace("{FCUT}", _f(_rng("fiber.anchor", fd.get("anchor", -0.08), -0.5, 1.0))).replace("{FDLO}", _f(lo)).replace("{FDHI}", _f(lo + 0.28)).replace("{FSEED}", _f(fd.get("seed", 3.0)))
                    .replace("{FMAT}", mat_of(fd.get("mat", "ecm"))).replace("{FW}", _f(_rng("fiber.warp", fd.get("warp", 3.0), 0.0, 10.0)))
                    .replace("{FBC}", _v3(fd.get("box", box)[:3])).replace("{FBB}", _v3(fd.get("box", box)[3:6])))
         elif fd:

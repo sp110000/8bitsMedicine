@@ -22,13 +22,25 @@
   del nucleosoma), plano M4 más tres vistas del mismo instante.
 - Demostración de 9,5 s: `python3 scripts/motor3d_entrega.py` → `output/v11/motor3d/<fecha>/`.
 
+**Iteración 2 (revisión del director, 16-12-2026: aprueba la arquitectura, NO el estándar visual):**
+- Detalle completo: `docs/v11/ITERACION2_ORGANICA.md`. Estado por criterio: `ESTANDAR_VISUAL_BYSP.md` § 5.
+- Célula orgánica: `organic_cell` (`studio/render/cell_glsl.py`). Lobulación, filopodios, ampollas, microvellosidades,
+  interior volumétrico y translucidez declarada.
+- Matriz en red horneada (`studio/render/ecm_bake.py`) y gel intersticial (`env.gel`). Mundo `hindgut_tissue_v2`.
+- Perfiles moleculares: 4 perfiles más crio-ME simulada (`scripts/molecular_perfiles.py`). Verificación PDB frente a
+  UniProt: `data/molecular/verificacion_estructuras.json`.
+- Transición multiescala en 3 tramos: `scripts/transicion_specs.py` + `transicion_entrega.py`.
+- Entregas: `scripts/organica_entrega.py` (A2 más antes/después con la misma cámara).
+- Rótulos con control de oclusión del ancla.
+
 **Siguiente (sin producir episodios):**
-1. Revisión del director de la demostración.
-2. Bicapa lipídica molecular e integrina–fibronectina.
-3. Orgánulos dinámicos: mitocondria con crestas reales, RE, Golgi.
-4. Superficie de la CGP.
-5. Plano continuo tejido → núcleo → cromatina.
-6. QA de rótulos: prueba de oclusión del ancla con un pase de profundidad (hoy no existe).
+1. Revisión del director de la entrega de la iteración 2.
+2. Bicapa lipídica molecular instanciada e integrina–fibronectina, enlazadas con la membrana de la CGP.
+3. Mitocondria con crestas tubulolamelares geométricas, RE y Golgi dinámicos.
+4. Un único mundo continuo con LOD anidado para la transición (hoy: 3 mundos unidos por fundidos).
+5. Rendimiento: caché de distancia de la geometría estática (SDF del mesénquima en textura 3D), iluminación a
+   media resolución. Medir siempre antes y después (`scripts/motor3d_bench.py`).
+6. Superficie de las células mesenquimatosas (hoy celdas suavizadas, sin microestructura).
 
 **Nota técnica:** el hash de un plano no incluye `sdf_pbr.py` ni `scenegen.py`. Un cambio del renderizador no
 invalida las cachés: borra la carpeta del plano si debe re-renderizarse.
