@@ -100,6 +100,15 @@ def _register_defaults():
              anchors=["cgp", "nucleo", "nucleolo", "membrana_plasmatica", "protrusion", "membrana_basal", "epitelio_celomico",
                       "celula_mesenquimatosa", "matriz_extracelular", "centro"],
              sources=["worlds/pgc_micro.py"])
+    from .cell_landscape import CLASSIFICATION as CLC, CellLandscapeWorld
+    register("cell_landscape", lambda **p: CellLandscapeWorld(**p), "mesoescala (molecular-celular)",
+             "Paisaje molecular de una región de célula eucariota: membrana, actina, clatrina, mitocondria, RE rugoso, "
+             "microtúbulos, envoltura nuclear y citosol abarrotado (colores convencionales)",
+             CLC, feature=6.0, meters_per_unit=1e-9, params={"seed": "", "slab": "grosor de la lámina (nm)", "density": "factor 0–1"},
+             anchors=["membrana_plasmatica", "actina", "clatrina", "mitocondria", "crestas", "microtubulo", "reticulo_endoplasmatico",
+                      "ribosoma_re", "envoltura_nuclear", "poro_nuclear", "cromatina", "vesicula", "citosol", "centro"],
+             assets=["tubulin_ab_4hna"],
+             sources=["worlds/cell_landscape.py", "molecular/surface.py", "molecular/assets.py", "../data/molecular/*.json"])
     register("cine3d_compose", _static, "cualquiera",
              "Escenario compuesto con entidades de la biblioteca cine3d (embrión CS16, saco vitelino, tejidos…)",
              {"structures": "según la ficha de cada entidad (library.catalog())"}, feature=1.0, meters_per_unit=None,

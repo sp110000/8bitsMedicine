@@ -12,6 +12,14 @@ Nodos nuevos (sólo datos; números validados; materiales de tablas fijas):
   {"op": "xform", "c": [x,y,z], "rot": [rx,ry,rz], "scale": s, "children": [...]}   transformación estática.
   {"prim": "seg", "slot": j}            cono redondeado con extremos animados (uniformes).
   {"prim": "coil", "slot": j, "pitch": 14.0, "rh": 0.5}   hélice superenrollada de dos hélices α (modelo).
+  {"prim": "molfield", "cell": 30, "rmin": 4, "rmax": 9, "density": 0.8, "seed": 1, "jitter": 1,
+   "kinds": {"globular": 0.6, "complex": 0.3, "fibrous": 0.0, "ribosome": 0.1}, "palette": [mat…], "ribosome_mat": mat,
+   "masks": [{"shape": "ellipsoid"|"box", "c": [..], "r"|"b": [..], "keep": "inside"|"outside"|"band",
+              "margin": m, "offset": o, "width": w}]}
+        campo de macromoléculas (paisaje molecular mesoescalar): una molécula por celda de una rejilla con
+        hash; la máscara decide sobre el CENTRO de cada molécula, así que ninguna queda cortada.
+  {"prim": "actin", "a": [x,y,z], "b": [x,y,z], "mat": m}   filamento de actina: hélice de subunidades
+        (subida 2,75 nm, giro −166,6°, radio 2,6 nm; unidades nm).
 """
 from __future__ import annotations
 
@@ -79,6 +87,50 @@ float sdCrowd(vec3 p, float cell, float rmin, float rmax, float dens, float seed
 """
 
 
+MOL_FN = r"""
+float mfSmin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
+vec3 mfDir(vec3 id, float s){ return normalize(vec3(hash13(id+s),hash13(id+s+17.0),hash13(id+s+29.0))-0.5+1e-3); }
+float sdActin(vec3 p, vec3 a, vec3 b, float rise, float tw, float R, float rb){
+  vec3 ba=b-a; float L=max(length(ba),1e-4); vec3 ax=ba/L; vec3 pa=p-a; float s=dot(pa,ax);
+  float db=length(pa-ax*clamp(s,0.0,L))-(R+rb); if(db>1.0) return db;
+  vec3 u=normalize(cross(ax, abs(ax.y)<0.9?vec3(0.0,1.0,0.0):vec3(1.0,0.0,0.0))); vec3 v=cross(ax,u);
+  float n0=floor(s/rise+0.5); float d=1e5; float nmax=floor(L/rise);
+  for(int i=-2;i<=2;i++){ float n=n0+float(i); if(n<0.0||n>nmax) continue; float an=n*tw;
+    d=min(d, length(pa-ax*(n*rise)-R*(cos(an)*u+sin(an)*v))-rb); }
+  return d; }
+"""
+
+MOLFIELD_TPL = r"""
+vec2 sdMF{K}(vec3 p){
+  float cell={CELL}; float gap=cell*0.1;
+{PRE}
+  vec3 pl={XF}; vec3 id=floor(pl/cell); vec3 l=pl-(id+0.5)*cell;
+  // cota: cada molécula ocupa su celda con un margen «gap» → ninguna vecina está a menos de (distancia a la cara + gap)
+  float dcell=max(-sdBox(l, vec3(cell*0.5), 0.0), 0.0)+gap;
+  if(hash13(id+{SEED})>{DENS}) return vec2(dcell,{M0});
+  vec3 cc={XFI};   // centro de la molécula en coordenadas del mundo (las máscaras son del mundo)
+{MASKS}
+  if(length(cc-uCamClear.xyz)<uCamClear.w+{RMAX}*1.6) return vec2(dcell,{M0});
+  float r=mix({RMIN},{RMAX},hash13(id*1.7+{SEED}+3.1)); float j=max(cell*0.5-gap-r*1.55,0.0)*{JIT};
+  vec3 o=(vec3(hash13(id+{SEED}+11.0),hash13(id+{SEED}+23.0),hash13(id+{SEED}+37.0))-0.5)*2.0*j;
+  vec3 q=l-o; vec3 ax=mfDir(id,{SEED}+5.0);
+  float k=hash13(id+{SEED}+61.0); float d; float m;
+  if(k<{WRIB}){
+    d=sdEllipsoid(q+ax*r*0.18, vec3(r*0.95,r*0.8,r*0.88));
+    d=mfSmin(d, sdEllipsoid(q-ax*r*0.7, vec3(r*0.66,r*0.45,r*0.72)), r*0.1); m={MRIB};
+  } else if(k<{WRIB}+{WFIB}){
+    d=sdCapsule(q, -ax*r*0.95, ax*r*0.95, r*0.4)+sin(dot(q,ax)/r*7.0)*r*0.06; m={PAL};
+  } else if(k<{WRIB}+{WFIB}+{WCPX}){
+    d=1e5; for(int i=0;i<4;i++){ vec3 dd=mfDir(id,{SEED}+71.0+float(i)*13.0); d=mfSmin(d, sdSphere(q-dd*r*0.55, r*0.5), r*0.16); }
+    m={PAL};
+  } else {
+    d=sdEllipsoid(q, vec3(r, r*0.8, r*0.9)); d=mfSmin(d, sdSphere(q-ax*r*0.68, r*0.52), r*0.2); m={PAL};
+  }
+  d+=(vnoise(q/r*3.2+id)-0.5)*r*0.24;
+  return vec2(min(d,dcell), m); }
+"""
+
+
 def _label_expr(lab, mats):
     """[m0] → m0 · [m0, m1, m2] → (lab<0.5?m0:(lab<1.5?m1:m2))"""
     return _nest(lab, mats, 0)
@@ -95,6 +147,7 @@ class GenV11(S.Gen):
         super().__init__(translucent)
         self.mvols = []          # [(name, lo, hi)]
         self.rig = set(); self.seg = set(); self.coil = False; self.mt = False; self.crowd = False
+        self.mol = False; self.molfields = []     # funciones GLSL generadas (una por campo molecular)
 
     def _mv(self, name):
         from ..molecular.surface import card
@@ -148,6 +201,12 @@ class GenV11(S.Gen):
                 if R:
                     q = f"({R}*{q})"
             return self.var(f"sdMT({q},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{','.join(S._f(x) for x in prm)},{m0},{m1})")
+        if t == "molfield":
+            return self._molfield(node, p)
+        if t == "actin":
+            mid = self._mat(mat); self.mol = True; self.crowd = True
+            return self.var(f"vec2(sdActin({p},{S._v3(node['a'])},{S._v3(node['b'])},2.75,-2.9077,{S._f(node.get('R', 2.6))},"
+                            f"{S._f(node.get('rb', 2.7))}),{mid})")
         if t == "crowd":
             cell, rmin, rmax = float(node.get("cell", 30.0)), float(node.get("rmin", 2.0)), float(node.get("rmax", 6.0))
             dens, seed = float(node.get("density", 0.5)), float(node.get("seed", 1.0))
@@ -235,6 +294,69 @@ class GenV11(S.Gen):
             return out
         return super().emit(node, mat, p)
 
+    def _molfield(self, node, p):
+        cell, rmin, rmax = float(node.get("cell", 30.0)), float(node.get("rmin", 4.0)), float(node.get("rmax", 9.0))
+        dens, seed, jit = float(node.get("density", 0.8)), float(node.get("seed", 1.0)), float(node.get("jitter", 1.0))
+        if not (0 < rmin <= rmax <= cell * 0.26 and 0 <= dens <= 1 and 0 <= jit <= 1):
+            raise S.SceneError("molfield: se requiere 0 < rmin ≤ rmax ≤ 0,26·cell (la molécula cabe en su celda con margen), "
+                               "densidad y jitter en [0, 1]")
+        if len(self.molfields) >= 20:
+            raise S.SceneError("máximo 20 campos moleculares por escena")
+        kinds = dict({"globular": 0.6, "complex": 0.3, "ribosome": 0.1}, **(node.get("kinds") or {}))
+        tot = sum(max(0.0, float(v)) for v in kinds.values()) or 1.0
+        wrib, wcpx = float(kinds.get("ribosome", 0)) / tot, float(kinds.get("complex", 0)) / tot
+        wfib = float(kinds.get("fibrous", 0)) / tot
+        pal = [self._mat(m) for m in (node.get("palette") or ["cytosol_crowder"])[:8]]
+        mrib = self._mat(node.get("ribosome_mat", "mol_ribosome" if "mol_ribosome" in INDEX else "cytosol_crowder"))
+        hp = f"hash13(id+{S._f(seed)}+91.0)*{len(pal)}.0"
+        palx = pal[-1]
+        for i in range(len(pal) - 2, -1, -1):
+            palx = f"({hp}<{i + 1}.0?{pal[i]}:{palx})"
+        masks, pre = [], []
+        pad = cell        # cada molécula queda dentro de su celda: a ≤ 0,87·celda de su centro
+        for mk in (node.get("masks") or [])[:16]:
+            c = S._v3(mk.get("c", [0, 0, 0]))
+            box = mk.get("shape", "ellipsoid") == "box"
+            if box:
+                d = f"sdBox(cc-{c},{S._v3(mk['b'])},0.0)"
+            else:
+                d = f"sdEllipsoid(cc-{c},{S._v3(mk['r'])})"
+            # salida temprana sobre p (el campo es infinito: sin esto el trazador avanza media celda por paso)
+            if mk.get("keep") == "inside":
+                e = (f"sdBox(p-{c},{S._v3([x + pad for x in mk['b']])},0.0)" if box else
+                     f"sdEllipsoid(p-{c},{S._v3([x + pad for x in mk['r']])})*0.8")
+                pre.append(f"  {{ float e={e}; if(e>0.0) return vec2(e+gap,{{M0}}); }}")
+            elif mk.get("keep", "outside") == "outside":
+                dp = f"sdBox(p-{c},{S._v3(mk['b'])},0.0)" if box else f"sdEllipsoid(p-{c},{S._v3(mk['r'])})*0.8"
+                pre.append(f"  {{ float e=-({dp})-{S._f(pad)}; if(e>0.0) return vec2(e+gap,{{M0}}); }}")
+            elif mk.get("keep") == "band":
+                dp = f"sdBox(p-{c},{S._v3(mk['b'])},0.0)" if box else f"sdEllipsoid(p-{c},{S._v3(mk['r'])})"
+                w = float(mk.get("width", cell * 0.5)) + pad
+                pre.append(f"  {{ float e=(abs({dp}-{S._f(mk.get('offset', 0.0))})-{S._f(w)})*0.8; if(e>0.0) return vec2(e+gap,{{M0}}); }}")
+            keep, mg = mk.get("keep", "outside"), S._f(mk.get("margin", 0.0))
+            if keep == "inside":
+                cond = f"{d}>-{mg}"
+            elif keep == "outside":
+                cond = f"{d}<{mg}"
+            elif keep == "band":
+                cond = f"abs({d}-{S._f(mk.get('offset', 0.0))})>{S._f(mk.get('width', cell * 0.5))}"
+            else:
+                raise S.SceneError("molfield: keep debe ser inside | outside | band")
+            masks.append(f"  if({cond}) return vec2(dcell,{pal[0]});")
+        k = len(self.molfields)
+        # rejilla girada (por defecto, ángulos derivados de la semilla): las filas de la repetición no se alinean
+        # con la cámara ni con los ejes de la escena
+        rot = node.get("rot") or [(37.0 * seed + 11.0) % 360.0, (53.0 * seed + 23.0) % 360.0, (71.0 * seed + 41.0) % 360.0]
+        R = S._rot(rot); c0 = S._v3(node.get("c", [0, 0, 0]))
+        xf = f"({R}*(p-{c0}))" if R else f"(p-{c0})"
+        xfi = f"(transpose({R})*((id+0.5)*cell)+{c0})" if R else f"((id+0.5)*cell+{c0})"
+        fn = (MOLFIELD_TPL.replace("{XFI}", xfi).replace("{XF}", xf).replace("{K}", str(k)).replace("{CELL}", S._f(cell)).replace("{SEED}", S._f(seed))
+              .replace("{PRE}", "\n".join(pre)).replace("{DENS}", S._f(dens)).replace("{M0}", pal[0]).replace("{MASKS}", "\n".join(masks))
+              .replace("{RMIN}", S._f(rmin)).replace("{RMAX}", S._f(rmax)).replace("{JIT}", S._f(jit))
+              .replace("{WRIB}", S._f(wrib)).replace("{WFIB}", S._f(wfib)).replace("{WCPX}", S._f(wcpx)).replace("{MRIB}", mrib).replace("{PAL}", palx))
+        self.molfields.append(fn); self.mol = True; self.crowd = True
+        return self.var(f"sdMF{k}({p})")
+
     @staticmethod
     def _slot(j, mx, what):
         if not (0 <= j < mx):
@@ -253,7 +375,7 @@ def compile_v11(root, translucent, organico=False):
     if g.mvols:
         mv = "".join(f"uniform sampler3D uMV{k};\n" for k in range(len(g.mvols))) + MV_FN + (MT_FN if g.mt else "")
     extra = (RIG_UNI.replace("NRIG", str(MAX_RIG)) if g.rig else "") + (SEG_FN.replace("NSEG", str(MAX_SEG)) if g.seg else "") + \
-        (CROWD_FN if g.crowd else "")
+        (CROWD_FN if g.crowd else "") + (MOL_FN + "".join(g.molfields) if g.mol else "")
     defs = ({"ORGANICO"} if organico else set()) | ({"C1V2"} if any(gr["kind"] == S.KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
     inst = S._resolve_ifdef(S.INSTANCE_FN, defs)
     if "C1V2" not in defs:

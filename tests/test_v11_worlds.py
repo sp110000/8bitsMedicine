@@ -12,7 +12,7 @@ from studio.render.scenegen import compile_v11
 from studio.render.shot import shot_hash
 
 ROOT = Path(__file__).resolve().parents[1]
-GL_WORLDS = ["kinesin_transport", "trunk_cross_section", "pgc_microenvironment"]
+GL_WORLDS = ["kinesin_transport", "trunk_cross_section", "pgc_microenvironment", "cell_landscape"]
 
 
 @pytest.mark.parametrize("name", GL_WORLDS)
@@ -103,3 +103,25 @@ def test_hash_por_mundo(tmp_path):
         assert shot.code_version("kinesin_transport") == k0
     finally:
         worlds._REGISTRY.pop("_prueba_hash", None)
+
+
+def test_campo_molecular_y_actina():
+    sph = {"prim": "molfield", "cell": 20, "rmin": 2.0, "rmax": 5.0, "palette": ["mol_teal", "mol_gold"],
+           "masks": [{"shape": "box", "c": [0, 0, -50], "b": [500, 500, 50], "keep": "inside"},
+                     {"shape": "ellipsoid", "c": [0, 0, 0], "r": [80, 80, 80], "keep": "outside"},
+                     {"shape": "ellipsoid", "c": [0, 0, 0], "r": [200, 200, 200], "keep": "band", "offset": 0, "width": 5}]}
+    code, _ = compile_v11({"op": "union", "children": [sph, {"prim": "actin", "a": [0, 0, 0], "b": [100, 0, 0], "mat": "mol_actin"}]}, [])
+    fn = code[code.index("vec2 sdMF0"):]
+    assert "transpose(" in fn                                   # rejilla girada, máscaras en coordenadas del mundo
+    assert fn.count("if(e>0.0) return vec2(e+gap") == 3          # salidas tempranas: dentro, fuera y banda
+    assert "sdActin(" in code
+    with pytest.raises(Exception):                              # la molécula debe caber en su celda con margen
+        compile_v11(dict(sph, rmax=6.0), [])
+
+
+def test_jaula_de_clatrina():
+    from studio.worlds.cell_landscape import truncated_icosahedron
+    V, E = truncated_icosahedron(46.0)
+    assert len(V) == 60 and len(E) == 90
+    L = np.linalg.norm(V[E[0][0]] - V[E[0][1]])
+    assert 17.0 < L < 19.5                                       # pata proximal de la clatrina ≈ 18 nm

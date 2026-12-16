@@ -443,6 +443,146 @@
    "sss_color": "#ffc0a0",
    "sss_radius_m": 0.0003,
    "basis": "illustrative"
+  },
+  "mol_ribosome": {
+   "albedo": "#b8457e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: ribosomas (ARNr + proteínas). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_teal": {
+   "albedo": "#3c9e98",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo A). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_green": {
+   "albedo": "#78ad44",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo B). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_orange": {
+   "albedo": "#d9843a",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo C). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_gold": {
+   "albedo": "#d2aa48",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo D). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_blue": {
+   "albedo": "#4a74c2",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo E). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_pink": {
+   "albedo": "#d4688a",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo F). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_lipid": {
+   "albedo": "#cbb38e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: bicapa lipídica (cabezas polares). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_membrane_protein": {
+   "albedo": "#8458b4",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas integrales de membrana. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_actin": {
+   "albedo": "#d7a23e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: filamentos de actina. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_clathrin": {
+   "albedo": "#e3c24c",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: jaula de clatrina. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_chromatin": {
+   "albedo": "#3a68a6",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: cromatina (ADN + histonas). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_mito_matrix": {
+   "albedo": "#a84a8e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas de la matriz mitocondrial. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_glyco": {
+   "albedo": "#a99ac4",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: glicoproteínas extracelulares. A esta escala las moléculas no tienen color propio"
   }
  }
 }
