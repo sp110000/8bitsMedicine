@@ -27,6 +27,7 @@ import math
 
 from ..cine3d import sdf as S
 from ..cine3d.looks import INDEX
+from . import dna_glsl as DNA
 from . import tissue_glsl as TIS
 
 MAX_MVOL = 6
@@ -38,6 +39,13 @@ vec2 sdMV(vec3 p, sampler3D T, vec3 lo, vec3 hi, float pad){
   vec3 q=(p-lo)/(hi-lo); vec3 c=clamp(q,0.0,1.0); float de=length((q-c)*(hi-lo));
   if(de>pad) return vec2(de+0.5*pad, 0.0);           // lejos de la caja: cota barata (no muestrea la textura)
   vec4 s=texture(T,c); return vec2(s.r+de, s.g); }
+// etiqueta de material junto a la superficie: argmax de indicadores suavizados por etiqueta (interpolación lineal sin
+// franjas de etiquetas intermedias ni escalones de vóxel). A: etiquetas 0–3, B: 4–7.
+float mvLab(vec3 p, sampler3D A, vec3 lo, vec3 hi){ vec3 c=clamp((p-lo)/(hi-lo),0.0,1.0); vec4 a=texture(A,c);
+  float l=0.0, m=a.r; if(a.g>m){m=a.g;l=1.0;} if(a.b>m){m=a.b;l=2.0;} if(a.a>m){m=a.a;l=3.0;} return l; }
+float mvLab8(vec3 p, sampler3D A, sampler3D B, vec3 lo, vec3 hi){ vec3 c=clamp((p-lo)/(hi-lo),0.0,1.0); vec4 a=texture(A,c); vec4 b=texture(B,c);
+  float l=0.0, m=a.r; if(a.g>m){m=a.g;l=1.0;} if(a.b>m){m=a.b;l=2.0;} if(a.a>m){m=a.a;l=3.0;}
+  if(b.r>m){m=b.r;l=4.0;} if(b.g>m){m=b.g;l=5.0;} if(b.b>m){m=b.b;l=6.0;} if(b.a>m){m=b.a;l=7.0;} return l; }
 """
 
 MT_FN = r"""
@@ -147,9 +155,11 @@ class GenV11(S.Gen):
     def __init__(self, translucent):
         super().__init__(translucent)
         self.mvols = []          # [(name, lo, hi)]
+        self.mv_labels = {}      # nombre → nº de etiquetas usadas (> 1: texturas de etiqueta suavizada)
         self.rig = set(); self.seg = set(); self.coil = False; self.mt = False; self.crowd = False
         self.mol = False; self.molfields = []     # funciones GLSL generadas (una por campo molecular)
         self.tissue = []                           # funciones GLSL de tejido (studio/render/tissue_glsl.py)
+        self.dna = []; self.dna_slots = {}         # ADN B por polilínea animada (studio/render/dna_glsl.py)
 
     def _mv(self, name):
         from ..molecular.surface import card
@@ -186,6 +196,11 @@ class GenV11(S.Gen):
             mats = [self._mat(m) for m in node.get("mats", [mat])]
             v = f"mv{self.n}"; self.n += 1
             self.lines.append(f"  vec2 {v}=sdMV({p},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{S._f(node.get('pad', 0.6))});")
+            if len(mats) > 1:
+                nl = min(8, len(mats)); self.mv_labels[str(node["name"])] = max(nl, self.mv_labels.get(str(node["name"]), 0))
+                lab = (f"mvLab8({p},uML{k}a,uML{k}b,{S._v3(c['lo'])},{S._v3(c['hi'])})" if nl > 4 else
+                       f"mvLab({p},uML{k}a,{S._v3(c['lo'])},{S._v3(c['hi'])})")
+                self.lines.append(f"  if({v}.x<0.35) {v}.y={lab};")
             return self.var(f"vec2({v}.x, {_label_expr(v + '.y', mats)})")
         if t == "mt_lattice":
             k, c = self._mv(str(node.get("name", "tubulin_ab_4hna")))
@@ -205,6 +220,14 @@ class GenV11(S.Gen):
             return self.var(f"sdMT({q},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{','.join(S._f(x) for x in prm)},{m0},{m1})")
         if t == "molfield":
             return self._molfield(node, p)
+        if t == "dna_path":
+            self.nodes += 1
+            try:
+                call = DNA.emit(self, node, self._mat)
+            except ValueError as e:
+                raise S.SceneError(str(e))
+            self.mol = True
+            return self.var(call)
         if t in TIS.PRIMS:
             self.nodes += 1
             try:
@@ -383,10 +406,15 @@ def compile_v11(root, translucent, organico=False):
         vol = "".join(f"uniform sampler3D uVol{k};\n" for k in range(len(g.volumes))) + S.VOL_FN
     mv = ""
     if g.mvols:
-        mv = "".join(f"uniform sampler3D uMV{k};\n" for k in range(len(g.mvols))) + MV_FN + (MT_FN if g.mt else "")
+        mv = "".join(f"uniform sampler3D uMV{k};\n" for k in range(len(g.mvols)))
+        for k, (name, _lo, _hi) in enumerate(g.mvols):
+            nl = g.mv_labels.get(name, 0)
+            if nl > 1:
+                mv += f"uniform sampler3D uML{k}a;\n" + (f"uniform sampler3D uML{k}b;\n" if nl > 4 else "")
+        mv += MV_FN + (MT_FN if g.mt else "")
     extra = (RIG_UNI.replace("NRIG", str(MAX_RIG)) if g.rig else "") + (SEG_FN.replace("NSEG", str(MAX_SEG)) if g.seg else "") + \
         (CROWD_FN if g.crowd else "") + (MOL_FN + "".join(g.molfields) if g.mol else "") + \
-        (TIS.TIS_COMMON + "".join(g.tissue) if g.tissue else "")
+        (TIS.TIS_COMMON + "".join(g.tissue) if g.tissue else "") + ((DNA.COMMON + "".join(g.dna)) if g.dna else "")
     defs = ({"ORGANICO"} if organico else set()) | ({"C1V2"} if any(gr["kind"] == S.KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
     inst = S._resolve_ifdef(S.INSTANCE_FN, defs)
     if "C1V2" not in defs:

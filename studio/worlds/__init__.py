@@ -100,6 +100,12 @@ def _register_defaults():
              anchors=["cgp", "nucleo", "nucleolo", "membrana_plasmatica", "protrusion", "membrana_basal", "epitelio_celomico",
                       "celula_mesenquimatosa", "matriz_extracelular", "centro"],
              sources=["worlds/pgc_micro.py"])
+    from .chromatin_world import CLASSIFICATION as CHC, ChromatinWorld
+    register("chromatin_nucleus", lambda **p: ChromatinWorld(**p), "molecular (cromatina)",
+             "Fibra de cromatina con nucleosomas de PDB 1KX5 y ADN B continuo; fluctuación y respiración del nucleosoma",
+             CHC, feature=1.5, meters_per_unit=1e-9, params={"seed": "", "n": "nucleosomas", "breathe": "índice del que respira"},
+             anchors=["nucleosoma", "adn_respiracion", "octamero", "fibra", "adn_conector", "centro"], assets=["nucleosome_1kx5"],
+             sources=["worlds/chromatin_world.py", "molecular/chromatin.py", "render/dna_glsl.py", "../data/molecular/nucleosome_1kx5.json"])
     from .tissue_micro import CLASSIFICATION as TMC, TissueMicroWorld
     register("hindgut_tissue", lambda **p: TissueMicroWorld(**p), "tisular 3D (microambiente)",
              "Microambiente 3D del intestino posterior: epitelio, membrana basal, mesénquima, matriz y CGP migratoria "

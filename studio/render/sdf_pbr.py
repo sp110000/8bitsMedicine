@@ -33,7 +33,7 @@ uniform vec2 uJit;
 uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFill; uniform vec3 uFillCol; uniform vec3 uRim; uniform vec3 uRimCol;
 uniform vec3 uSkyTop; uniform vec3 uSkyBot; uniform vec3 uBg;
 uniform vec3 uFogCol; uniform float uFogDen; uniform float uFogG;
-uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT;
+uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE;
 uniform vec4 uCut; uniform float uCutOn;
 uniform float uPre; uniform float uCone; uniform float uUsePre; uniform vec2 uPreRes; uniform sampler2D uPreTex;
 uniform vec3 uAlb[NMAT]; uniform vec4 uPBR[NMAT]; uniform vec3 uSSSC[NMAT]; uniform float uSSSR[NMAT]; uniform float uEmit[NMAT];
@@ -107,11 +107,11 @@ void main(){
   if(h.y<0.0){ col=uBg; t=uFar; }
   else {
     t+=map(uEye+rd*t,true).x; t+=map(uEye+rd*t,true).x;                       // refinado del impacto: sin bandas por convergencia
-    int m=int(h.y+0.5); vec3 p=uEye+rd*t; vec3 n=nrm(p,true,max(uEps*t,uFeat*0.002)); n=bumpN(p,n);
+    int m=int(h.y+0.5); vec3 p=uEye+rd*t; vec3 n=nrm(p,true,max(max(uEps*t,uFeat*0.002),uNrmE)); n=bumpN(p,n);
     col=shade(p,n,rd,m,t,oc); mat=h.y; N=n; hit=1.0;
     float tr=uTrans[m];
     if(tr>0.0){ vec2 h2=march(uEye,rd,false,t); vec3 b=uBg; float o2;
-      if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(uEps*h2.x,uFeat*0.002)));
+      if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(max(uEps*h2.x,uFeat*0.002),uNrmE)));
         b=medium(shade(p2,n2,rd,m2,h2.x,o2),rd,h2.x-t); }
       float fr=pow(1.0-max(dot(n,-rd),0.0),2.0); float al=clamp((1.0-tr)+tr*fr*1.1,0.0,1.0);
       col=mix(b*mix(vec3(1.0),uAlb[m]*1.6,0.3), col, al);
@@ -127,7 +127,26 @@ ENV_DEFAULT = {
     "rim": [0.2, 0.3, -1.0], "rim_rgb": [0.55, 0.6, 0.75], "sky_top": [0.10, 0.12, 0.16], "sky_bot": [0.03, 0.025, 0.03],
     "bg": [0.012, 0.016, 0.03], "fog_rgb": [0.06, 0.08, 0.12], "fog_density": 0.0, "fog_g": 0.55,
     "bump": 0.0, "bump_freq": 1.0, "shadow_k": 10.0, "shadow_far": 0.0, "eps": 0.0004, "shadow_translucent": 1.0,
+    "normal_eps": 0.0,      # suelo del épsilon de la normal (unidades de mundo): ≈ ½ vóxel en activos PDB → sin facetas
 }
+
+
+_LABEL_CACHE = {}
+
+
+def _label_soft(name, G, half):
+    """Indicadores por etiqueta (etiquetas 4·half … 4·half+3) suavizados con una gaussiana de 0,8 vóxel → uint8 [z,y,x,4].
+    El argmax de su interpolación trilineal da fronteras de material suaves y sin etiquetas intermedias espurias."""
+    key = (name, half, G.shape)
+    if key not in _LABEL_CACHE:
+        from scipy.ndimage import gaussian_filter
+        lab = np.rint(G[..., 1]).astype(np.int16); out = np.zeros(G.shape[:3] + (4,), np.uint8)
+        for j in range(4):
+            ind = (lab == 4 * half + j).astype(np.float32)
+            if ind.any():
+                out[..., j] = np.clip(gaussian_filter(ind, 0.8) * 255.0 + 0.5, 0, 255).astype(np.uint8)
+        _LABEL_CACHE[key] = np.ascontiguousarray(out)
+    return _LABEL_CACHE[key]
 
 
 class PBRRenderer:
@@ -186,6 +205,15 @@ class PBRRenderer:
                 t3 = ctx.texture3d((nx, ny, nz), 2, np.ascontiguousarray(G, np.float32).tobytes(), dtype="f4")
                 t3.filter = (0x2601, 0x2601); t3.repeat_x = t3.repeat_y = t3.repeat_z = False
                 self._tex_units.append((t3, k)); self._set(f"uMV{i}", k); k += 1
+                nl = g.mv_labels.get(name, 0)
+                if nl > 1:                      # indicadores suavizados por etiqueta (RGBA8 lineal): bordes de material limpios
+                    for half, sfx in ((0, "a"), (1, "b")):
+                        if half and nl <= 4:
+                            break
+                        L = _label_soft(name, G, half)
+                        tl = ctx.texture3d((nx, ny, nz), 4, L.tobytes(), dtype="f1")
+                        tl.filter = (0x2601, 0x2601); tl.repeat_x = tl.repeat_y = tl.repeat_z = False
+                        self._tex_units.append((tl, k)); self._set(f"uML{i}{sfx}", k); k += 1
         self.inst = np.zeros((4, 160, 4), np.float32); self.inst[3, :, 3] = 1.0
         self.rig = np.tile(np.eye(4, dtype=np.float32), (MAX_RIG, 1, 1)); self.rigv = np.zeros(MAX_RIG, np.float32)
         self.seg = np.zeros((2 * MAX_SEG, 4), np.float32)
@@ -207,6 +235,16 @@ class PBRRenderer:
         if M_local_to_world is not None:
             self.rig[slot] = np.linalg.inv(np.asarray(M_local_to_world, np.float64)).astype(np.float32)
         self.rigv[slot] = 1.0 if visible else 0.0
+
+    def set_array(self, name, arr):
+        """Uniforme vec4[] declarado por una primitiva (p. ej. uDNAP0): se recorta o rellena a su longitud."""
+        if name not in self.prog:
+            return
+        a = np.ascontiguousarray(np.asarray(arr, np.float32).reshape(-1, 4))
+        n = max(1, getattr(self.prog[name], "array_length", len(a)) or len(a))
+        if len(a) < n:
+            a = np.concatenate([a, np.full((n - len(a), 4), 1e4, np.float32)])
+        self.prog[name].write(a[:n].tobytes())
 
     def set_seg(self, slot, a, ra, b, rb):
         self.seg[2 * slot] = [*a, ra]; self.seg[2 * slot + 1] = [*b, rb]
@@ -231,7 +269,7 @@ class PBRRenderer:
         self._set("uFillCol", tuple(E["fill_rgb"])); self._set("uRim", tuple(E["rim"])); self._set("uRimCol", tuple(E["rim_rgb"]))
         self._set("uSkyTop", tuple(E["sky_top"])); self._set("uSkyBot", tuple(E["sky_bot"])); self._set("uBg", tuple(E["bg"]))
         self._set("uFogCol", tuple(E["fog_rgb"])); self._set("uFogDen", float(E["fog_density"])); self._set("uFogG", float(E["fog_g"]))
-        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"]))
+        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"]))
         self._set("uEps", float(E["eps"])); self._set("uFar", self.far); self._set("uFeat", self.feature)
         self._set("uCamClear", (*map(float, eye), float((env or {}).get("cam_clear", self.env.get("cam_clear", 4.5 * self.feature)))))
         if cut is not None:

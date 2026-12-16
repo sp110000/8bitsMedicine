@@ -49,6 +49,9 @@ KINESIN = {
 }
 
 RECIPES = {
+    "nucleosome_1kx5": {"kind": "ncp", "pdb": "1KX5", "spacing": 0.13, "sigma": 0.18,
+                        "label_names": ["H3", "H4", "H2A", "H2B", "ADN esqueleto", "ADN bases"],
+                        "fidelity": "estructura experimental (rayos X, 1,9 Å), superficie a ~4 Å; ADN |n| ≤ 62 pb"},
     "tubulin_ab_4hna": {"kind": "pdb", "pdb": "4HNA", "chains": "AB", "labels": {"A": 0, "B": 1},
                         "label_names": ["alfa-tubulina", "beta-tubulina"], "spacing": 0.15, "sigma": 0.2,
                         "fidelity": "estructura experimental (cristalografía de rayos X, 3,19 Å), superficie a ~5 Å",
@@ -90,6 +93,9 @@ def _pubchem_sdf(cid):
 
 def build(name):
     r = RECIPES[name]
+    if r["kind"] == "ncp":                       # nucleosoma (PDB 1KX5): receta propia en chromatin.py
+        from .chromatin import build_asset
+        return build_asset(name, spacing=r["spacing"], sigma=r["sigma"])
     if r["kind"] == "pdb":
         f = P.fetch(r["pdb"])
         A = P.atoms(f, chains="ABK")
