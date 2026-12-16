@@ -315,3 +315,51 @@ def cryoem_micrograph(out_png, size=(1080, 1920), **kw):
             "limits": "Proyección de coordenadas atómicas con dispersión ∝ Z; contraste no calibrado en voltios; sin hielo "
                       "explícito, deriva, daño por radiación ni MTF de detector; la red es 13-3 con costura sin modelar en detalle.",
             "sources": ["PDB 4HNA (Gigant et al. 2013)", "Erickson & Klug 1971 (CTF)", "Vulović et al. 2013, J Struct Biol 183:19"]}
+
+
+def cryoem_particles(out_png, size=(540, 960), pdb_id="1KX5", n=16, px_A=1.1, defocus_um=1.6, dose_e_A2=40.0, seed=5,
+                     scale_bar_nm=10, **kw):
+    """Perfil «microscopía simulada» de una estructura cualquiera: campo de partículas aisladas en hielo vítreo con
+    orientaciones aleatorias (como en una micrografía de análisis de partícula única). Mismo modelo físico que
+    `cryoem_micrograph`: proyección ∝ Z, objeto de fase débil, CTF (300 kV) y ruido de Poisson."""
+    from scipy.ndimage import gaussian_filter
+    from scipy.spatial.transform import Rotation
+    from ..molecular import pdb as P
+    p = dict(CRYOEM_DEFAULTS, defocus_um=defocus_um, dose_e_A2=dose_e_A2, **kw); rng = np.random.default_rng(int(seed))
+    A = P.atoms(P.fetch(pdb_id)); D = A["xyz"] - A["xyz"].mean(0)
+    Z = {"C": 6, "N": 7, "O": 8, "S": 16, "P": 15, "MG": 12}
+    w = np.array([Z.get(e, 6) for e in A["element"]], float)
+    W, H = size; img = np.zeros((H, W)); px = float(px_A)
+    rad = float(np.linalg.norm(D, axis=1).max()) / px; centers = []
+    for _ in range(4000):
+        if len(centers) >= n:
+            break
+        c = rng.uniform([rad, rad], [W - rad, H - rad])
+        if all(np.hypot(*(c - q)) > 2.05 * rad for q in centers):
+            centers.append(c)
+    for c in centers:
+        X = Rotation.random(random_state=int(rng.integers(1 << 30))).apply(D) / px
+        col = (X[:, 0] + c[0]).astype(int); row = (X[:, 1] + c[1]).astype(int)
+        ok = (row >= 0) & (row < H) & (col >= 0) & (col < W)
+        np.add.at(img, (row[ok], col[ok]), w[ok])
+    phi = gaussian_filter(img, 1.2 / px); phi = phi / (phi.max() + 1e-9)
+    lam = electron_wavelength_A(p["kv"]); df = p["defocus_um"] * 1e4; cs = p["cs_mm"] * 1e7; A_ = p["amp_contrast"]
+    ky = np.fft.fftfreq(H, d=px); kx = np.fft.fftfreq(W, d=px); K2 = ky[:, None] ** 2 + kx[None, :] ** 2
+    chi = np.pi * lam * df * K2 - 0.5 * np.pi * cs * lam ** 3 * K2 ** 2
+    ctf = -(math.sqrt(1 - A_ ** 2) * np.sin(chi) + A_ * np.cos(chi)) * np.exp(-p["b_factor"] * K2 / 4)
+    contrast = 0.35 * np.real(np.fft.ifft2(np.fft.fft2(phi) * ctf))
+    I = np.clip(1.0 + contrast, 0.05, None)
+    e = rng.poisson(I * p["dose_e_A2"] * px * px).astype(float)
+    view = gaussian_filter(e, p["lowpass_A"] / px / 2.355)
+    lo, hi = np.percentile(view, [0.5, 99.5])
+    g = (np.clip((view - lo) / (hi - lo), 0, 1) * 255).astype(np.uint8)
+    im = Image.fromarray(g).convert("RGB"); d = ImageDraw.Draw(im)
+    Lb = int(round(scale_bar_nm * 10 / px)); x1 = int(W * 0.92); yb = int(H * 0.94)
+    d.rectangle([x1 - Lb, yb, x1, yb + max(3, H // 200)], fill=(250, 250, 250))
+    im.save(out_png)
+    return {"png": str(out_png), "technique": "crio-ME de transmisión, partículas aisladas (simulación)", "pdb": pdb_id,
+            "particulas": len(centers), "kV": p["kv"], "defocus_um": p["defocus_um"], "dose_e_A2": p["dose_e_A2"],
+            "pixel_A": px, "scale_bar_nm": scale_bar_nm,
+            "limits": "Proyección de coordenadas atómicas (∝ Z) sin hielo explícito, deriva, daño por radiación ni MTF del "
+                      "detector; contraste no calibrado. Las orientaciones son aleatorias uniformes.",
+            "sources": [f"PDB {pdb_id}", "Erickson & Klug 1971 (CTF)", "Vulović et al. 2013, J Struct Biol 183:19"]}

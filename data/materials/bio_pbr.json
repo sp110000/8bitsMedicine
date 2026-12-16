@@ -583,6 +583,116 @@
    "sss_radius_rel": 0.04,
    "basis": "convention",
    "notes": "color convencional de ilustración molecular: glicoproteínas extracelulares. A esta escala las moléculas no tienen color propio"
+  },
+  "ecm_hidratada": {
+   "albedo": "#8c7870",
+   "roughness": 0.3,
+   "specular": 0.55,
+   "sss": 0.7,
+   "sss_color": "#ffe6d8",
+   "sss_radius_rel": 0.12,
+   "basis": "illustrative",
+   "notes": "haces y fibrillas de matriz hidratados (fibronectina/colágeno embebidos en gel): brillo húmedo y translucidez; color no real (convención)"
+  },
+  "cpk_c": {
+   "albedo": "#8c8c8c",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "carbono: convención CPK/Jmol"
+  },
+  "cpk_n": {
+   "albedo": "#3050f8",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "nitrógeno: CPK/Jmol"
+  },
+  "cpk_o": {
+   "albedo": "#ff0d0d",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "oxígeno: CPK/Jmol"
+  },
+  "cpk_s": {
+   "albedo": "#ffff30",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "azufre: CPK/Jmol"
+  },
+  "cpk_p": {
+   "albedo": "#ff8000",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "fósforo: CPK/Jmol"
+  },
+  "conv_h3": {
+   "albedo": "#4a80e8",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H3: convención habitual de figuras del nucleosoma (azul)"
+  },
+  "conv_h4": {
+   "albedo": "#46c86c",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H4 (verde)"
+  },
+  "conv_h2a": {
+   "albedo": "#f0d636",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H2A (amarillo)"
+  },
+  "conv_h2b": {
+   "albedo": "#e84848",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H2B (rojo)"
+  },
+  "conv_adn": {
+   "albedo": "#d8d8e2",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "ADN (gris claro)"
+  },
+  "org_proteina": {
+   "albedo": "#d2b29a",
+   "roughness": 0.42,
+   "specular": 0.4,
+   "sss": 0.75,
+   "sss_color": "#ffd2b4",
+   "sss_radius_rel": 0.25,
+   "basis": "illustrative",
+   "notes": "perfil orgánico cinematográfico: color artístico; a escala nm no hay color (estructuras < λ)"
+  },
+  "org_adn": {
+   "albedo": "#8a9ad0",
+   "roughness": 0.38,
+   "specular": 0.42,
+   "sss": 0.7,
+   "sss_color": "#b8c8ff",
+   "sss_radius_rel": 0.25,
+   "basis": "illustrative",
+   "notes": "perfil orgánico: ADN en color artístico"
   }
  }
 }

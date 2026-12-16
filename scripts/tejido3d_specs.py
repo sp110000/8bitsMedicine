@@ -63,9 +63,49 @@ def views():
     return out
 
 
+ENV2 = dict(ENV, bg=[0.06, 0.035, 0.042], sky_top=[0.17, 0.12, 0.13], sky_bot=[0.045, 0.026, 0.03], fog_rgb=[0.42, 0.26, 0.27],
+            rim_rgb=[1.1, 0.8, 0.85], fill_rgb=[0.26, 0.2, 0.26], omega=1.4,
+            gel={"density": 0.012, "contrast": 1.2, "scale": 0.14, "ceil": 0.0, "n": 10, "max": 50.0, "rgb": [0.5, 0.3, 0.3]},
+            cell_vol={"n": 26, "gain": 2.5, "memb": 0.28, "amb": 0.5, "ls": 0.06, "frp": 2.5})
+
+
+def organica():
+    """Escena orgánica v2 (decisión del director, 16-12-2026): la cámara se acerca por el gel intersticial al frente
+    de la CGP; foco que sigue al objetivo. Misma semilla y trayectoria de la CGP que T3D-A (comparación antes/después)."""
+    from studio.worlds.tissue_organic import TissueOrganicWorld
+    w = TissueOrganicWorld(**PARAMS)
+    keys = [{"t": 0.0, "eye": [-22, 5, 18], "target": [2, 0, 0], "fov": 48},
+            {"t": 3.0, "eye": [-10, 4.5, 15], "target": [3, 0, 0], "fov": 44},
+            {"t": 6.0, "eye": [2, 5, 12], "target": [6, 0, 0], "fov": 38},
+            {"t": 8.0, "eye": [8, 4, 9.5], "target": [8.5, 0, 0], "fov": 34}]
+    spec = dict(BASE, id="T3D-A2", title="Escena orgánica v2: CGP migrando en el mesénquima del intestino posterior (célula y matriz v2)",
+                world={"type": "hindgut_tissue_v2", "params": dict(PARAMS)}, duration=8.0, env=ENV2, ss=1,
+                grade={"exposure": 1.05, "saturation": 1.0, "contrast": 1.12},
+                camera={"up": [0, 1, 0], "follow": "cgp", "keys": keys},
+                lens={"focal_mm": 50, "fstop": 2.8, "subject_mm": 2000, "focus_on": "target"},
+                material_override={"pgc_peach": {"roughness": 0.5, "specular": 0.4}, "mesen_cell": {"roughness": 0.72, "specular": 0.22}},
+                transparency={"ecm": 0.0, "ecm_hidratada": 0.0, "basement_membrane": 0.35})
+    spec["notes"] = dict(BASE["notes"], limits="Ver CLASSIFICATION del mundo hindgut_tissue_v2: escalas exageradas, contraste "
+                         "óptico realzado (célula y gel) y tiempo acelerado declarados.")
+    spec["labels"] = [{"anchor": "cgp", "text": "CGP (color convencional)", "t": [0.4, 3.2]},
+                      {"anchor": "matriz_extracelular", "text": "matriz hidratada (contraste realzado)", "t": [1.4, 4.4]},
+                      {"anchor": "nucleo", "text": "núcleo con nucléolos", "t": [3.6, 6.0]},
+                      {"anchor": "filopodio", "text": "filopodios (modelo animal)", "t": [5.6, 7.9]}]
+    spec["captions"] = [{"text": "Escena orgánica v2 · intestino posterior, 4–5 semanas", "t": [0, 8], "pos": [0.06, 0.035], "size": 0.022},
+                        {"text": "Tiempo acelerado aprox. 150× · contraste óptico realzado", "t": [0, 8], "pos": [0.06, 0.915], "size": 0.02},
+                        {"text": "Prolongaciones y ampollas: modelos animales (hipótesis en humanos)", "t": [0, 8], "pos": [0.06, 0.945], "size": 0.02}]
+    path = []
+    for t in np.linspace(0, 8, 9):
+        st = w.state(t); eye = w.anchors(st)["cgp"] + _interp_keys(keys, t, "eye"); path.append([round(float(x), 2) for x in eye])
+    spec["world"]["params"]["clear_path"] = path
+    spec["world"]["params"]["clear_r"] = 4.5
+    return spec
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "A_migracion.shot.json").write_text(json.dumps(anim(), ensure_ascii=False, indent=1))
+    (OUT / "A2_organica.shot.json").write_text(json.dumps(organica(), ensure_ascii=False, indent=1))
     for n, s in views():
         (OUT / f"{n}.shot.json").write_text(json.dumps(s, ensure_ascii=False, indent=1))
     print(sorted(p.name for p in OUT.glob("*.json")))

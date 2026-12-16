@@ -62,6 +62,29 @@ def _halo(lay, W):
     return Image.fromarray(np.dstack([rgb.clip(0, 255), out_a]).astype(np.uint8), "RGBA")
 
 
+def _visible(lb, p, W, H, aux_f, dist):
+    """Control de oclusión: el rótulo solo se dibuja si su entidad se ve en el píxel del ancla (o en su entorno).
+    `mat`: materiales esperados (nombres); si no se declaran, basta con que nada esté claramente delante del ancla
+    (profundidad < distancia − `r`, con `r` = radio declarado de la entidad o 25 % de la distancia)."""
+    if not aux_f.exists():
+        return True                                   # sin AOV guardados (planos antiguos): no se puede comprobar
+    from ..cine3d.looks import INDEX
+    z = np.load(aux_f); dep, mat = z["depth"].astype(np.float32), z["mat"].astype(np.float32)
+    h, w = dep.shape; x, y = int(p[0] * w / W), int(p[1] * h / H)
+    win = (slice(max(0, y - 2), y + 3), slice(max(0, x - 2), x + 3))
+    if lb.get("mat"):
+        ids = [INDEX[m] for m in lb["mat"] if m in INDEX]
+        return bool(np.isin(np.rint(mat[win]), ids).any())
+    r = float(lb.get("r", 0.25 * dist))
+    return bool((dep[win] >= dist - r).any())
+
+
+def _qa_log(l_dir, i, lb):
+    with (Path(l_dir) / "qa_oclusion.jsonl").open("a") as f:
+        f.write(json.dumps({"fotograma": i, "ancla": lb["anchor"], "texto": lb["text"], "resultado": "oculto: rótulo omitido"},
+                           ensure_ascii=False) + "\n")
+
+
 def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, project, lang="es"):
     """Una imagen RGBA de rótulos (anclados a entidades) y leyendas fijas para el fotograma i."""
     from ..cine3d import anotaciones as an
@@ -73,6 +96,10 @@ def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, pro
         k = min(1.0, (t - a) / 0.4, (b - t) / 0.4)
         p = project(np.asarray(A[lb["anchor"]], float), eye, tgt, fov, roll, np.asarray(up, float), W, H)
         if p is not None and 0 <= p[0] < W and 0 <= p[1] < H:
+            if not _visible(lb, p, W, H, Path(l_dir).parent / "master" / "aux" / f"a{i:05d}.npz",
+                            float(np.linalg.norm(np.asarray(A[lb["anchor"]], float) - np.asarray(eye, float)))):
+                _qa_log(l_dir, i, lb)
+                continue
             items.append((_text(lb["text"], lang), p, max(0.0, k)))
     Path(l_dir).mkdir(parents=True, exist_ok=True)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))

@@ -76,13 +76,21 @@ def measure():
     return {"R": R, "c": c, "axis": L, "t": t, "U": U, "phase": ph, "file": f}
 
 
-def build_asset(name="nucleosome_1kx5", spacing=0.13, sigma=0.18):
-    """Bake del nucleosoma con etiquetas por átomo → data/molecular/<name>.json + caché .npz."""
+ELEMENTS = {"C": 0, "N": 1, "O": 2, "S": 3, "P": 4}
+ELEMENT_LABELS = ["carbono", "nitrógeno", "oxígeno", "azufre", "fósforo"]
+
+
+def build_asset(name="nucleosome_1kx5", spacing=0.13, sigma=0.18, labels="histonas"):
+    """Bake del nucleosoma con etiquetas por átomo → data/molecular/<name>.json + caché .npz.
+    labels: «histonas» (H3, H4, H2A, H2B, esqueleto, bases) o «elementos» (C, N, O, S, P: perfil atómico)."""
     g = measure(); f, A = _atoms(); xyz = A["xyz"] / 10.0
     dna = np.isin(A["chain"], ["I", "J"])
     keep = ~dna | (np.abs(A["resseq"]) <= CORE_BP)
-    lab = np.where(dna, np.where(np.isin(A["name"], list(BACKBONE)), 4, 5),
-                   np.array([HISTONES.get(ch, 0) for ch in A["chain"]]))
+    if labels == "elementos":
+        lab = np.array([ELEMENTS.get(e, 0) for e in A["element"]])
+    else:
+        lab = np.where(dna, np.where(np.isin(A["name"], list(BACKBONE)), 4, 5),
+                       np.array([HISTONES.get(ch, 0) for ch in A["chain"]]))
     loc = (xyz - g["c"]) @ g["R"].T
     el = A["element"][keep]
     w = np.array([S.MASS.get(e, 12.0) for e in el]); isd = dna[keep]
@@ -97,8 +105,9 @@ def build_asset(name="nucleosome_1kx5", spacing=0.13, sigma=0.18):
                           "phosphate_radius_nm": R_P, "groove_deg": round(math.degrees(GROOVE), 1)},
             "dna_axis_local_nm": g["axis"].round(4).tolist(), "dna_U_local": g["U"].round(5).tolist(),
             "dna_phase_rad": g["phase"].round(5).tolist(),
-            "recipe": {"kind": "ncp", "pdb": PDB_ID, "spacing": spacing, "sigma": sigma, "vbar_mix_A3_per_Da": round(vbar, 4)},
-            "bake": info, "label_names": LABELS,
+            "recipe": {"kind": "ncp", "pdb": PDB_ID, "spacing": spacing, "sigma": sigma, "vbar_mix_A3_per_Da": round(vbar, 4),
+                       "labels": labels},
+            "bake": info, "label_names": ELEMENT_LABELS if labels == "elementos" else LABELS,
             "surface_samples_nm": surface_samples(G, lo, hi).round(2).tolist(),
             "fidelity": "estructura experimental (rayos X, 1,9 Å), superficie a ~4 Å; ADN de la partícula hasta ±62 pb",
             "entity": "partícula núcleo del nucleosoma (octámero H3-H4-H2A-H2B de Xenopus laevis + 147 pb)",

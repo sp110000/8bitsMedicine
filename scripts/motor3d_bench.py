@@ -41,11 +41,14 @@ def bench(spec, frame, scale, reps, var):
     times, la = [], []
     for k in range(reps + 2):                       # 2 primeras: compilación JIT de las dos variantes del sombreador
         a = time.time(); aov = R.render(tw, eye, tgt, fov=fov, roll=roll, up=up, cut=spec.get("cut")); d = time.time() - a
-        if k >= 2:
+        if k >= 2 or reps <= 0:                     # reps 0: vista previa (tiempo con JIT incluido, no comparable)
             times.append(d); la.append(os.getloadavg()[0])
+        if reps <= 0:
+            break
     lens = dict(spec.get("lens") or {})
     if lens.get("focus_on"):
-        lens["focus"] = float(np.linalg.norm(world.anchors(st)[lens.pop("focus_on")] - eye))
+        fo = lens.pop("focus_on")
+        lens["focus"] = float(np.linalg.norm((np.asarray(tgt, float) if fo == "target" else world.anchors(st)[fo]) - eye))
     img, _ = post.finish(aov, ss=int(var.get("ss", spec.get("ss", 1))), lens=lens if lens.get("fstop") else None,
                          grade=spec.get("grade"), frame=frame)
     return {"spec": spec["id"], "variante": var.get("name", "base"), "fotograma": frame, "tam": [W, H],

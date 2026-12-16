@@ -29,6 +29,7 @@ from ..cine3d import sdf as S
 from ..cine3d.looks import INDEX
 from . import dna_glsl as DNA
 from . import tissue_glsl as TIS
+from . import cell_glsl as CELL
 
 MAX_MVOL = 6
 MAX_RIG = 24
@@ -160,6 +161,17 @@ class GenV11(S.Gen):
         self.mol = False; self.molfields = []     # funciones GLSL generadas (una por campo molecular)
         self.tissue = []                           # funciones GLSL de tejido (studio/render/tissue_glsl.py)
         self.dna = []; self.dna_slots = {}         # ADN B por polilínea animada (studio/render/dna_glsl.py)
+        self.tex3d = []                            # cachés de geometría horneadas: [(uniforme, (fuente, preajuste))]
+        self.cellfns = []                          # células orgánicas v2 (studio/render/cell_glsl.py)
+        self.cellvol = None                        # célula volumétrica protagonista: {"mat", "k"}
+
+    def tex(self, source, preset):
+        """Registra una textura 3D horneada (p. ej. ('ecm', 'haces')) → nombre del uniforme sampler3D."""
+        for u, sp in self.tex3d:
+            if sp == (source, preset):
+                return u
+        u = f"uTX{len(self.tex3d)}"; self.tex3d.append((u, (source, preset)))
+        return u
 
     def _mv(self, name):
         from ..molecular.surface import card
@@ -227,6 +239,13 @@ class GenV11(S.Gen):
             except ValueError as e:
                 raise S.SceneError(str(e))
             self.mol = True
+            return self.var(call)
+        if t in CELL.PRIMS:
+            self.nodes += 1
+            try:
+                call = CELL.emit(self, node, p, self._mat, self.trans)
+            except TIS.TissueError as e:
+                raise S.SceneError(str(e))
             return self.var(call)
         if t in TIS.PRIMS:
             self.nodes += 1
@@ -422,6 +441,8 @@ def compile_v11(root, translucent, organico=False):
     else:
         inst = inst.replace("(kind==8 ? 3.2 : 1.3)", "(kind>=8 ? 3.2 : 1.3)")
     inst = inst.replace("NUCLEOLUS_C1V2", f"{INDEX['c1_nucleolo']}.0")
+    tx = "".join(f"uniform sampler3D {u};\n" for u, _ in g.tex3d)
+    extra = tx + extra + ((TIS.TIS_COMMON if not g.tissue else "") + "".join(g.cellfns) if g.cellfns else "")
     code = S.PRELUDE + "\nuniform float uTime;\n" + vol + mv + extra + \
         inst.replace("MAXI", str(S.MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"

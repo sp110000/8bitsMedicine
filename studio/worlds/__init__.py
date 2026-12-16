@@ -106,6 +106,15 @@ def _register_defaults():
              CHC, feature=1.5, meters_per_unit=1e-9, params={"seed": "", "n": "nucleosomas", "breathe": "índice del que respira"},
              anchors=["nucleosoma", "adn_respiracion", "octamero", "fibra", "adn_conector", "centro"], assets=["nucleosome_1kx5"],
              sources=["worlds/chromatin_world.py", "molecular/chromatin.py", "render/dna_glsl.py", "../data/molecular/nucleosome_1kx5.json"])
+    from .molecular_profiles import CLASSIFICATION as MPC, MolecularProfileWorld
+    register("perfiles_moleculares", lambda **p: MolecularProfileWorld(**p), "molecular (perfiles de representación)",
+             "La misma estructura experimental (nucleosoma 1KX5) en perfiles convencional, superficie, atómico y orgánico",
+             MPC, feature=1.0, meters_per_unit=1e-9, params={"perfil": "convencional|superficie|atomico|organico",
+                                                             "spin_deg_s": "giro de presentación", "tilt_deg": "", "phase_deg": ""},
+             anchors=["centro", "adn", "octamero"],
+             assets=["nucleosome_1kx5", "nucleosome_1kx5_atomico", "nucleosome_1kx5_organico"],
+             sources=["worlds/molecular_profiles.py", "molecular/chromatin.py", "../data/molecular/nucleosome_1kx5.json",
+                      "../data/molecular/nucleosome_1kx5_atomico.json", "../data/molecular/nucleosome_1kx5_organico.json"])
     from .tissue_micro import CLASSIFICATION as TMC, TissueMicroWorld
     register("hindgut_tissue", lambda **p: TissueMicroWorld(**p), "tisular 3D (microambiente)",
              "Microambiente 3D del intestino posterior: epitelio, membrana basal, mesénquima, matriz y CGP migratoria "
@@ -114,6 +123,15 @@ def _register_defaults():
                                                               "clear_path": "puntos del camino de cámara (sin células)"},
              anchors=["cgp", "nucleo", "protrusion", "membrana_basal", "epitelio", "mesenquima", "matriz_extracelular", "centro"],
              sources=["worlds/tissue_micro.py", "render/tissue_glsl.py"])
+    from .tissue_organic import CLASSIFICATION as TOC, TissueOrganicWorld
+    register("hindgut_tissue_v2", lambda **p: TissueOrganicWorld(**p), "tisular 3D orgánico (v2)",
+             "Microambiente del intestino posterior con célula orgánica v2 (microestructura, interior volumétrico) y "
+             "matriz en red horneada; conserva v1 para comparativas",
+             TOC, feature=3.0, meters_per_unit=1e-6, params={"speed": "µm/s de pantalla (acelerado)", "seed": "",
+                                                              "clear_path": "puntos del camino de cámara (sin células)"},
+             anchors=["cgp", "nucleo", "protrusion", "membrana_basal", "epitelio", "mesenquima", "matriz_extracelular", "centro"],
+             sources=["worlds/tissue_organic.py", "worlds/tissue_micro.py", "render/tissue_glsl.py", "render/cell_glsl.py",
+                      "render/ecm_bake.py"])
     from .cell_landscape import CLASSIFICATION as CLC, CellLandscapeWorld
     register("cell_landscape", lambda **p: CellLandscapeWorld(**p), "mesoescala (molecular-celular)",
              "Paisaje molecular de una región de célula eucariota: membrana, actina, clatrina, mitocondria, RE rugoso, "

@@ -61,6 +61,16 @@ RECIPES = {
                           "fidelity": "estructura experimental (4HNA, estado ADP·AlFx ≈ transición de la hidrólisis); "
                                       "el conector del cuello se modela aparte para poder animar su acoplamiento",
                           "entity": "dominio motor de kinesina-1 humana (KIF5B 5–323)"},
+    # Perfiles de representación del MISMO nucleosoma (decisión del director, 16-12-2026): cambia el suavizado de la
+    # superficie y el etiquetado, nunca las coordenadas. Atómico ≈ esferas de van der Waals (σ pequeño, volumen físico).
+    "nucleosome_1kx5_atomico": {"kind": "ncp", "pdb": "1KX5", "spacing": 0.05, "sigma": 0.055, "labels": "elementos",
+                                "label_names": ["carbono", "nitrógeno", "oxígeno", "azufre", "fósforo"],
+                                "fidelity": "estructura experimental (1,9 Å); superficie de volumen físico con σ = 0,055 nm "
+                                            "(aprox. esferas de van der Waals; sin hidrógenos)"},
+    "nucleosome_1kx5_organico": {"kind": "ncp", "pdb": "1KX5", "spacing": 0.15, "sigma": 0.34,
+                                 "label_names": ["histona H3", "histona H4", "histona H2A", "histona H2B",
+                                                 "ADN: esqueleto azúcar-fosfato", "ADN: bases"],
+                                 "fidelity": "estructura experimental (1,9 Å) suavizada a ~7 Å (forma global; sin detalle atómico)"},
     "atp_pubchem_5957": {"kind": "pubchem", "cid": 5957, "spacing": 0.05, "sigma": 0.08, "label_names": ["ATP"],
                          "fidelity": "conformación 3D calculada por PubChem (no experimental)", "entity": "ATP"},
 }
@@ -95,7 +105,7 @@ def build(name):
     r = RECIPES[name]
     if r["kind"] == "ncp":                       # nucleosoma (PDB 1KX5): receta propia en chromatin.py
         from .chromatin import build_asset
-        return build_asset(name, spacing=r["spacing"], sigma=r["sigma"])
+        return build_asset(name, spacing=r["spacing"], sigma=r["sigma"], labels=r.get("labels", "histonas"))
     if r["kind"] == "pdb":
         f = P.fetch(r["pdb"])
         A = P.atoms(f, chains="ABK")

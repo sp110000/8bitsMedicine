@@ -263,6 +263,80 @@
    "type": "object",
    "additionalProperties": {
     "$ref": "#/$defs/num_or_vec"
+   },
+   "properties": {
+    "gel": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "gel intersticial heterogéneo (sdf_pbr: HAS_GEL)",
+     "properties": {
+      "density": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 0.5
+      },
+      "contrast": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 2
+      },
+      "scale": {
+       "type": "number"
+      },
+      "ceil": {
+       "type": "number"
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 32
+      },
+      "max": {
+       "type": "number",
+       "minimum": 1
+      },
+      "rgb": {
+       "$ref": "#/$defs/num_or_vec"
+      }
+     }
+    },
+    "cell_vol": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "interior volumétrico de la célula protagonista (cell_glsl)",
+     "properties": {
+      "n": {
+       "type": "integer",
+       "minimum": 4,
+       "maximum": 64
+      },
+      "gain": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10
+      },
+      "memb": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "amb": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 4
+      },
+      "ls": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 2
+      },
+      "frp": {
+       "type": "number",
+       "minimum": 0.5,
+       "maximum": 8
+      }
+     }
+    }
    }
   },
   "grade": {

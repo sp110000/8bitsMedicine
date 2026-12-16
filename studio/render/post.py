@@ -77,6 +77,23 @@ def linear_to_srgb(c):
     return np.where(c <= 0.0031308, 12.92 * c, 1.055 * np.power(c, 1 / 2.4) - 0.055)
 
 
+def _outline(a, strength):
+    """→ factor [0,1] por píxel: 0 en los bordes (cambio de material o salto de profundidad relativo)."""
+    mat, dep, hit = a["mat"], a["depth"], a.get("hit", np.ones_like(a["depth"]))
+    m = np.where(hit > 0.5, np.rint(mat), -1.0); d = np.where(hit > 0.5, dep, 1e4)
+    e = np.zeros(m.shape, bool)
+    for ax in (0, 1):
+        dm = np.diff(m, axis=ax) != 0; dd = np.abs(np.diff(d, axis=ax)) > 0.04 * np.minimum(np.delete(d, -1, ax), np.delete(d, 0, ax))
+        k = dm | dd
+        if ax == 0:
+            e[:-1] |= k; e[1:] |= k
+        else:
+            e[:, :-1] |= k; e[:, 1:] |= k
+    w = max(1.0, a["rgb"].shape[1] / 540.0)
+    soft = cv2.GaussianBlur(e.astype(np.float32), (0, 0), 0.6 * w)
+    return 1.0 - strength * np.clip(soft * 2.2, 0, 1)
+
+
 def finish(aov, ss=1, lens=None, grade=None, frame=0):
     """AOV del renderer → (imagen sRGB uint8, datos de diagnóstico)."""
     g = dict(GRADE_DEFAULT, **(grade or {}))
@@ -99,6 +116,8 @@ def finish(aov, ss=1, lens=None, grade=None, frame=0):
     col = col * np.array(g["gain"]) + np.array(g["lift"]) * (1 - col)
     col = linear_to_srgb(col)
     H, W = col.shape[:2]
+    if g.get("outline"):                          # contorno ilustrativo (perfil «convencional», estilo de lámina científica):
+        col = col * _outline(a, float(g["outline"]))[..., None]   # bordes de material y de profundidad, en negro
     if g["vignette"]:
         yy, xx = np.mgrid[0:H, 0:W]
         r = np.hypot((xx + 0.5) / W - 0.5, ((yy + 0.5) / H - 0.5) * H / W * 0.6) * 2

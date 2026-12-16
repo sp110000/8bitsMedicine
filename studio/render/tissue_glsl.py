@@ -151,6 +151,37 @@ FIBER_TPL = r"""
   }
 """
 
+FIBER_MESH_TPL = r"""
+  if(gShadowRay<{FSH} && sdBox(p-{FBC},{FBB},0.0)<res.x) { // RED fibrilar horneada (ecm_bake): haces + filamentos finos, conectada y ramificada
+    vec3 pw=p; if(denv<{FW}) { vec3 gq=vec3(tisEnv{K}(p+vec3(0.05,0,0))-denv, tisEnv{K}(p+vec3(0,0.05,0))-denv, tisEnv{K}(p+vec3(0,0,0.05))-denv);
+      pw=p-normalize(gq+1e-5)*max(0.0,{FW}-max(denv,0.0))*0.55; }          // la red se aparta de la envolvente migratoria
+    float pc=exp(-max(dcell,0.0)/1.5)+0.8*exp(-max(ceil0-p.y,0.0)/1.2)+{PCE}*exp(-max(denv,0.0)/1.0);   // pericelular, bajo la MB y en contactos de la CGP
+    vec3 qa={RA}*pw; qa.x*={ANI};
+    vec2 a=texture({TXA}, qa*(1.0/{TA})).rg;
+    float df=sqrt(max(a.x,0.0))-a.y*(0.8+0.35*clamp(pc,0.0,1.0));     // haces enteros (sin máscara que los trocee)
+    if({FINE} && df<0.5 && pc>0.05){                                   // filamentos finos: matriz PERICELULAR, con nivel de detalle
+      float fp=length(pw-uEye)*2.0*tan(radians(uFov)*0.5)/uRes.y;      // huella del píxel (µm)
+      float fl=smoothstep(0.075,0.03,fp);
+      if(fl>0.0){ vec3 qb={RB}*pw; vec2 b=texture({TXB}, qb*(1.0/{TB})).rg;
+        float db=sqrt(max(b.x,0.0))-b.y*fl*clamp(pc,0.0,1.0); df=tisSmin(df, db, 0.035); }
+    }
+    df*=0.9;
+    df=max(df, -(dcell-0.02)); df=max(df, -(denv-0.08));       // terminan en la membrana (anclaje), no la cruzan
+    df=max(df, (p.y-ceil0)*0.9); df=max(df, -dtun);
+    if(df<res.x) res=vec2(df,{FMAT});
+  }
+"""
+
+
+def _rot_any(seed):
+    """Rotación fija «genérica» (oculta los ejes de la tesela periódica) → literal mat3 de GLSL."""
+    import numpy as np
+    q = np.random.default_rng(int(seed)).normal(size=4); q /= np.linalg.norm(q); w, x, y, z = q
+    R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                  [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                  [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    return "mat3(" + ",".join(_f(v) for v in R.T.reshape(-1)) + ")"
+
 
 def _f(x):
     """Literal GLSL de coma flotante (siempre con punto; negativos entre paréntesis)."""
@@ -190,7 +221,7 @@ def _rng(name, v, lo, hi):
 
 def _env(gen, node, sp):
     """Funciones GLSL de la envolvente animada (ranuras de segmentos) → (código, reemplazos)."""
-    slots = [int(s) for s in node.get("push", [])][:4]
+    slots = [int(s) for s in node.get("push", [])][:8]
     for s in slots:
         gen._slot(s, 24, "push"); gen.seg.add(s)
     pr = _rng("push_r", node.get("push_r", 3.5), 0.0, 20.0)
@@ -248,7 +279,18 @@ def emit(gen, node, p, mat_of, trans):
         ftun = [x.replace("c1,", "cw,").replace("alive", "ok").split(" dtun")[0] for x in tun]
         fib = ""
         fd = node.get("fiber")
-        if fd:
+        if fd and fd.get("kind") == "mesh":
+            from .ecm_bake import PRESETS
+            dens = _rng("fiber.density", fd.get("density", 0.6), 0.0, 1.0); lo = 0.62 - 0.5 * dens
+            fib = (FIBER_MESH_TPL.replace("{RA}", _rot_to(fd.get("dir", [1, 0, 0]))).replace("{RB}", _rot_any(fd.get("seed", 3) + 17))
+                   .replace("{ANI}", _f(1.0 / _rng("fiber.anisotropy", fd.get("anisotropy", 1.3), 1.0, 3.0)))
+                   .replace("{TXA}", gen.tex("ecm", fd.get("preset", "haces"))).replace("{TXB}", gen.tex("ecm", "fina"))
+                   .replace("{TA}", _f(PRESETS[fd.get("preset", "haces")]["tile"])).replace("{TB}", _f(PRESETS["fina"]["tile"]))
+                   .replace("{FINE}", "true" if fd.get("fine", True) else "false").replace("{FSH}", _f(0.5 if fd.get("no_shadow", True) else 2.0))
+                   .replace("{PCE}", _f(_rng("fiber.contact", fd.get("contact", 0.0), 0.0, 3.0))).replace("{FDLO}", _f(lo)).replace("{FDHI}", _f(lo + 0.28)).replace("{FSEED}", _f(fd.get("seed", 3.0)))
+                   .replace("{FMAT}", mat_of(fd.get("mat", "ecm"))).replace("{FW}", _f(_rng("fiber.warp", fd.get("warp", 3.0), 0.0, 10.0)))
+                   .replace("{FBC}", _v3(fd.get("box", box)[:3])).replace("{FBB}", _v3(fd.get("box", box)[3:6])))
+        elif fd:
             fl, fs = _rng("fiber.length_cell", fd.get("cell_len", 9.0), 1.0, 60.0), _rng("fiber.cell", fd.get("cell", 4.0), 0.5, 20.0)
             frmin, frmax = [float(x) for x in fd.get("r", [0.1, 0.18])]
             if not (0 < frmin <= frmax <= fs * 0.12):

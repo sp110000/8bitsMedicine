@@ -33,21 +33,30 @@ uniform vec2 uJit;
 uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFill; uniform vec3 uFillCol; uniform vec3 uRim; uniform vec3 uRimCol;
 uniform vec3 uSkyTop; uniform vec3 uSkyBot; uniform vec3 uBg;
 uniform vec3 uFogCol; uniform float uFogDen; uniform float uFogG;
-uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE; uniform float uShadowB; uniform float uShadowStep; uniform float uAOOn; uniform float uShOn;
+uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE; uniform float uShadowB; uniform float uShadowStep; uniform float uAOOn; uniform float uShOn; uniform float uOmega;
 uniform vec4 uCut; uniform float uCutOn;
 uniform float uPre; uniform float uCone; uniform float uUsePre; uniform vec2 uPreRes; uniform sampler2D uPreTex;
 uniform vec3 uAlb[NMAT]; uniform vec4 uPBR[NMAT]; uniform vec3 uSSSC[NMAT]; uniform float uSSSR[NMAT]; uniform float uEmit[NMAT];
 uniform float uTrans[NMAT];
+float gShadowRay=0.0;   // 1 durante los rayos de sombra (geometría que no proyecta sombra: fibrillas finas y translúcidas)
 SCENE
 vec2 map(vec3 p, bool inclT){ vec2 r=mapS(p,inclT);
   if(uCutOn>0.5){ float c=dot(p,uCut.xyz)-uCut.w; if(c>r.x) r=vec2(c,r.y); } return r; }
 vec3 nrm(vec3 p, bool inclT, float e){ vec2 k=vec2(1.0,-1.0)*e;
   return normalize(k.xyy*map(p+k.xyy,inclT).x+k.yyx*map(p+k.yyx,inclT).x+k.yxy*map(p+k.yxy,inclT).x+k.xxx*map(p+k.xxx,inclT).x); }
 float gSteps=0.0;   // instrumentación: evaluaciones del SDF por píxel (AOV aux.w)
+float gShE=1.0;     // visibilidad del sol en el último punto sombreado (luz de entrada a la célula volumétrica)
 vec2 march(vec3 ro, vec3 rd, bool inclT, float tmin){ float t=tmin; float m=-1.0;
-  for(int i=0;i<STEPS;i++){ vec2 h=map(ro+rd*t,inclT); gSteps+=1.0; if(abs(h.x)<uEps*t){ m=h.y; break; } t+=h.x*0.9; if(t>uFar) break; }
+  // trazado de esferas con sobre-relajación (Keinert et al. 2014): paso ω·d; si las esferas consecutivas no se solapan,
+  // se retrocede y se sigue con ω = 1. uOmega = 1 → trazado clásico idéntico al anterior.
+  float om=uOmega; float pr=0.0; float st=0.0;
+  for(int i=0;i<STEPS;i++){ vec2 h=map(ro+rd*t,inclT); gSteps+=1.0; float r=abs(h.x);
+    bool fail=om>1.0 && (r+pr)<st;
+    if(fail){ st-=om*st; om=1.0; }
+    else { if(r<uEps*t){ m=h.y; break; } st=h.x*0.9*om; }
+    pr=r; t+=st; if(t>uFar) break; }
   return vec2(t,m); }
-float softsh(vec3 ro, vec3 rd, float tmin, float tmax){ float res=1.0; float t=tmin; float ph=1e10;
+float softsh(vec3 ro, vec3 rd, float tmin, float tmax){ float res=1.0; float t=tmin; float ph=1e10; gShadowRay=1.0;
 #ifdef HAS_DNA
   gShadowPass=1.0;
 #endif
@@ -56,7 +65,7 @@ float softsh(vec3 ro, vec3 rd, float tmin, float tmax){ float res=1.0; float t=t
 #ifdef HAS_DNA
   gShadowPass=0.0;
 #endif
-  res=clamp(res,0.0,1.0); return res*res*(3.0-2.0*res); }
+  gShadowRay=0.0; res=clamp(res,0.0,1.0); return res*res*(3.0-2.0*res); }
 float ao(vec3 p, vec3 n, float s){ float o=0.0; float w=1.0; for(int i=1;i<=5;i++){ float h=s*float(i); o+=w*(h-map(p+n*h,true).x); w*=0.7; }
   return clamp(1.0-o*0.6/s,0.25,1.0); }
 float thick(vec3 p, vec3 n, float r){ float th=0.0; for(int i=1;i<=4;i++){ float h=r*float(i)*0.6; th+=max(-map(p-n*h,true).x,0.0); }
@@ -77,6 +86,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
   vec3 L=normalize(uSun); float NdL=dot(n,L); vec3 H=normalize(L+V);
   vec3 ps=p+n*s; for(int i=0;i<2;i++){ float h0=map(ps,uShadowT>0.5).x; if(h0<s*0.5) ps+=n*(s*0.5-h0); }   // origen fuera de relieves vecinos
   float sh= uShOn<0.5 ? 1.0 : (NdL>-0.4 ? softsh(ps, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0);
+  gShE=sh;
   vec3 F=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
   float w=sss*0.6; float dif=max((NdL+w)/(1.0+w),0.0)*(1.0-sss*0.35);
   vec3 spec= NdL>0.0 ? D_GGX(max(dot(n,H),0.0),a)*G_SmithS(NdV,NdL,a)*F/(4.0*NdV*max(NdL,1e-3)) : vec3(0.0);
@@ -92,6 +102,48 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
   vec3 Fa=F0+(max(vec3(1.0-rough),F0)-F0)*pow(1.0-NdV,5.0); col+=sky(reflect(rd,n))*Fa*oc*0.6;
   col+=alb*uEmit[m];
   return col; }
+#ifdef HAS_CELLVOL
+float cvHash(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); }
+vec4 cellVolume(vec3 ro, vec3 rd, float t0, float tmax, float shE){
+  // interior de la célula protagonista: medio participativo (núcleo, nucléolos, glucógeno, gotas lipídicas, mitocondrias)
+  float t=t0+0.02; float tex=tmax;
+  for(int i=0;i<48;i++){ float d=CV_BASE(ro+rd*t); if(d>0.0){ tex=t; break; } t+=max(-d,0.08); if(t>=tmax){ tex=tmax; break; } }
+  tex=min(tex,tmax); float L=max(tex-t0,0.0); float dt=L/float(CV_N);
+  vec3 Ls=normalize(uSun); float c=dot(rd,Ls);
+  float ph=(1.0-0.36)/pow(1.0+0.36-1.2*c,1.5)/12.566+0.5*(1.0-0.04)/pow(1.0+0.04+0.4*c,1.5)/12.566;   // HG g=0,6 + lóbulo trasero
+  vec3 amb=mix(uSkyBot,uSkyTop,0.6)+uFillCol*0.3;
+  vec3 acc=vec3(0.0); float T=1.0; float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy+vec2(5.588238,5.588238)*floor(mod(uTime*24.0,64.0)),vec2(0.06711056,0.00583715))));   // ruido de gradiente entrelazado
+  for(int i=0;i<CV_N;i++){ vec3 p=ro+rd*(t0+dt*(float(i)+jit));
+    float db=CV_BASE(p); if(db>0.0) continue;
+    vec4 md=CV_MED(p); float s=md.x;
+    float d2=max(-CV_BASE(p+Ls*(-db+0.4)),0.0);
+    float tl=exp(-CV_LS*(-db+d2+0.4));                        // luz que llega por dentro de la célula (σ medio)
+    { vec3 oc=p-uSeg[CV_NUC].xyz; float nr=uSeg[CV_NUC].w; float bq=dot(oc,Ls); float hq=bq*bq-dot(oc,oc)+nr*nr;
+      if(hq>0.0){ float sq=sqrt(hq); tl*=exp(-CV_SN*max(-bq+sq-max(-bq-sq,0.0),0.0)); } }   // sombra del núcleo (analítica)
+    vec3 Li=uSunCol*shE*tl*ph*CV_GAIN+amb*CV_AMB;
+    float a=1.0-exp(-s*dt);
+    acc+=T*md.yzw*Li*a; T*=1.0-a; if(T<0.02) break; }
+  return vec4(acc,T); }
+#endif
+#ifdef HAS_GEL
+uniform vec4 uGel; uniform vec3 uGelCol;   // x σ base (µm⁻¹) · y contraste · z escala espacial (µm⁻¹) · w techo (y de la MB)
+vec3 gelMedium(vec3 col, vec3 ro, vec3 rd, float t){
+  // gel intersticial hidratado (ácido hialurónico/proteoglicanos): medio participativo HETEROGÉNEO bajo la membrana
+  // basal; deriva lenta. Densidad óptica REALZADA (el gel real es casi transparente): convención declarada.
+  float tm=min(t,GEL_MAX); float dt=tm/float(GEL_N);
+  float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy+vec2(5.588238)*floor(mod(uTime*24.0,64.0)),vec2(0.06711056,0.00583715))));
+  vec3 Ls=normalize(uSun); float c=dot(rd,Ls); float g=uFogG; float hg=(1.0-g*g)/pow(1.0+g*g-2.0*g*c,1.5)/12.566;
+  vec3 Lin=uGelCol*(mix(uSkyBot,uSkyTop,0.5)+uSunCol*hg*2.0);
+  float T=1.0; vec3 acc=vec3(0.0);
+  for(int i=0;i<GEL_N;i++){ vec3 p=ro+rd*(dt*(float(i)+jit));
+    float mk=smoothstep(uGel.w+0.6,uGel.w-1.2,p.y);
+    vec3 q=p*uGel.z+vec3(0.0,uTime*0.015,uTime*0.01);
+    float n=vnoise(q)*0.62+vnoise(q*2.63+7.1)*0.38;
+    float sg=uGel.x*mk*max(0.0,1.0+uGel.y*(n-0.5)*2.4);
+    float a=1.0-exp(-sg*dt); acc+=T*Lin*a; T*=1.0-a; }
+  float rest=max(t-tm,0.0); float tr=exp(-rest*uGel.x*0.6);           // más allá: gel medio uniforme
+  return (col*tr+Lin*(1.0-tr))*T+acc; }
+#endif
 vec3 medium(vec3 col, vec3 rd, float t){
   if(uFogDen<=0.0) return col; float tr=exp(-t*uFogDen);
   float g=uFogG; float c=dot(rd,normalize(uSun)); float hg=(1.0-g*g)/pow(1.0+g*g-2.0*g*c,1.5)/12.566;
@@ -111,19 +163,36 @@ void main(){
     for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++) mn=min(mn, texelFetch(uPreTex, clamp(b+ivec2(i,j), ivec2(0), ivec2(uPreRes)-1), 0).r);
     tmin=max(tmin, mn*0.97); }
   vec2 h=march(uEye,rd,true,tmin); float t=h.x; vec3 col; float mat=-1.0; vec3 N=vec3(0.0); float oc=1.0; float hit=0.0;
-  if(h.y<0.0){ col=uBg; t=uFar; }
+  if(h.y<0.0){ col=uBg; t=uFar;
+#ifdef HAS_GEL
+    col=gelMedium(col,uEye,rd,GEL_MAX);
+#endif
+  }
   else {
     t+=map(uEye+rd*t,true).x; t+=map(uEye+rd*t,true).x;                       // refinado del impacto: sin bandas por convergencia
     int m=int(h.y+0.5); vec3 p=uEye+rd*t; vec3 n=nrm(p,true,max(max(uEps*t,uFeat*0.002),uNrmE)); n=bumpN(p,n);
-    col=shade(p,n,rd,m,t,oc); mat=h.y; N=n; hit=1.0;
+    col=shade(p,n,rd,m,t,oc); mat=h.y; N=n; hit=1.0; float shP=gShE;
     float tr=uTrans[m];
     if(tr>0.0){ vec2 h2=march(uEye,rd,false,t); vec3 b=uBg; float o2;
       if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(max(uEps*h2.x,uFeat*0.002),uNrmE)));
         b=medium(shade(p2,n2,rd,m2,h2.x,o2),rd,h2.x-t); }
+      bool done=false;
+#ifdef HAS_CELLVOL
+      if(m==CV_MAT && CV_BASE(p)>0.03){ done=true; }      // microvellosidad (fuera del cuerpo): membrana opaca y fina
+      else if(m==CV_MAT){ vec4 v=cellVolume(uEye,rd,t,h2.y>=0.0?h2.x:t+60.0,shP);
+        float fr=pow(1.0-max(dot(n,-rd),0.0),CV_FRP); float memb=clamp(CV_MEMB+(1.0-CV_MEMB)*fr,0.0,1.0);   // membrana: brillo húmedo + borde
+        col=col*memb+(v.rgb+b*v.a)*(1.0-memb); done=true;
+        if(v.a>0.7 && h2.y>=0.0){ t=h2.x; mat=h2.y; } }
+#endif
+      if(!done){
       float fr=pow(1.0-max(dot(n,-rd),0.0),2.0); float al=clamp((1.0-tr)+tr*fr*1.1,0.0,1.0);
       col=mix(b*mix(vec3(1.0),uAlb[m]*1.6,0.3), col, al);
-      if(al<0.5 && h2.y>=0.0){ t=h2.x; mat=h2.y; } }
+      if(al<0.5 && h2.y>=0.0){ t=h2.x; mat=h2.y; } } }
+#ifdef HAS_GEL
+    col=gelMedium(col,uEye,rd,t);
+#else
     col=medium(col,rd,t);
+#endif
   }
   oCol=vec4(col,hit); oAux=vec4(t,mat,oc,gSteps); oNrm=vec4(N,0.0);
 }
@@ -139,6 +208,7 @@ ENV_DEFAULT = {
     "shadow_step": 0.0,     # > 0: paso máximo de la sombra = shadow_step·feature + 0,25·t (denso cerca, sin bandas)
     "normal_eps": 0.0,      # suelo del épsilon de la normal (unidades de mundo): ≈ ½ vóxel en activos PDB → sin facetas
     "ao": 1.0, "shadows": 1.0,   # 0 = desactivados (solo para ablaciones de rendimiento; nunca en un máster)
+    "omega": 1.0,           # sobre-relajación del trazado (1 = clásico; 1,2–1,6 menos pasos, con retroceso seguro)
 }
 
 
@@ -172,11 +242,37 @@ class PBRRenderer:
         for n, m in MAT.library().items():
             if m.get("transmission", 0) > 0 and n not in self.see:
                 self.see[n] = float(m["transmission"])
+        def _cells(n):                                             # la célula volumétrica es translúcida por definición
+            if isinstance(n, dict):
+                if n.get("prim") == "organic_cell":
+                    yield n.get("mat", "pgc_peach")
+                for c in n.get("children", []):
+                    yield from _cells(c)
+        for m in _cells(scene_root):
+            if m not in (trans_override or {}):
+                self.see[m] = max(self.see.get(m, 0.0), 0.7)
         self.see = {k: v for k, v in self.see.items() if v > 0}       # 0 = opaco (anulación declarada en el plano)
         t0 = time.time()
         code, g = compile_v11(scene_root, sorted(self.see), organico=True)
         self.groups, self.gen = g.groups, g
         src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("STEPS", str(int(steps)))
+        if g.cellvol:                                    # célula protagonista con interior volumétrico
+            from ..cine3d.looks import INDEX as _IX
+            cv = dict({"n": 26, "gain": 4.0, "memb": 0.28, "amb": 1.0, "ls": 0.12, "frp": 3.0}, **(self.env.get("cell_vol") or {}))
+            k = g.cellvol["k"]
+            src = src.replace("#version 330\n", "#version 330\n#define HAS_CELLVOL 1\n"
+                              f"#define CV_MAT {_IX[g.cellvol['mat']]}\n#define CV_BASE ocBase{k}\n#define CV_MED ocMed{k}\n"
+                              f"#define CV_N {int(cv['n'])}\n#define CV_GAIN {float(cv['gain']):.4f}\n#define CV_MEMB {float(cv['memb']):.4f}\n"
+                              f"#define CV_AMB {float(cv['amb']):.4f}\n#define CV_LS {float(cv['ls']):.4f}\n#define CV_FRP {float(cv['frp']):.4f}\n"
+                              f"#define CV_NUC {int(g.cellvol['nuc'])}\n#define CV_SN {float(g.cellvol['sn']):.4f}\n", 1)
+        gel = self.env.get("gel")
+        if gel:                                          # gel intersticial heterogéneo (sustituye a la niebla uniforme)
+            gel = dict({"density": 0.01, "contrast": 0.9, "scale": 0.16, "ceil": 0.0, "rgb": self.env["fog_rgb"], "n": 10,
+                        "max": 60.0}, **gel)
+            if not (0 <= float(gel["density"]) <= 0.5 and 0 <= float(gel["contrast"]) <= 2 and 2 <= int(gel["n"]) <= 32):
+                raise ValueError("gel fuera de rango")
+            src = src.replace("#version 330\n", f"#version 330\n#define HAS_GEL 1\n#define GEL_N {int(gel['n'])}\n"
+                              f"#define GEL_MAX {float(gel['max']):.3f}\n", 1)
         ctx = context(); self.ctx = ctx
         self.prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
         self.compile_s = time.time() - t0
@@ -200,6 +296,9 @@ class PBRRenderer:
         for k, v in U.items():
             self._set(k, v)
         self._set("uTrans", [float(self.see.get(n, 0.0)) for n in NAMES])
+        if gel:
+            self._set("uGel", (float(gel["density"]), float(gel["contrast"]), float(gel["scale"]), float(gel["ceil"])))
+            self._set("uGelCol", tuple(float(x) for x in gel["rgb"]))
         self._tex_units = []
         k = 0
         if g.volumes:
@@ -225,6 +324,14 @@ class PBRRenderer:
                         tl = ctx.texture3d((nx, ny, nz), 4, L.tobytes(), dtype="f1")
                         tl.filter = (0x2601, 0x2601); tl.repeat_x = tl.repeat_y = tl.repeat_z = False
                         self._tex_units.append((tl, k)); self._set(f"uML{i}{sfx}", k); k += 1
+        for uname, (src, preset) in g.tex3d:         # cachés de geometría horneadas (periódicas: repetición activada)
+            if src != "ecm":
+                raise ValueError(f"textura horneada '{src}' desconocida")
+            from . import ecm_bake
+            G, _meta = ecm_bake.load(**ecm_bake.PRESETS[preset]); nz, ny, nx, _c = G.shape
+            t3 = ctx.texture3d((nx, ny, nz), 2, np.ascontiguousarray(G, np.float16).tobytes(), dtype="f2")
+            t3.filter = (0x2601, 0x2601); t3.repeat_x = t3.repeat_y = t3.repeat_z = True
+            self._tex_units.append((t3, k)); self._set(uname, k); k += 1
         self.inst = np.zeros((4, 160, 4), np.float32); self.inst[3, :, 3] = 1.0
         self.rig = np.tile(np.eye(4, dtype=np.float32), (MAX_RIG, 1, 1)); self.rigv = np.zeros(MAX_RIG, np.float32)
         self.seg = np.zeros((2 * MAX_SEG, 4), np.float32)
@@ -283,7 +390,7 @@ class PBRRenderer:
         self._set("uFillCol", tuple(E["fill_rgb"])); self._set("uRim", tuple(E["rim"])); self._set("uRimCol", tuple(E["rim_rgb"]))
         self._set("uSkyTop", tuple(E["sky_top"])); self._set("uSkyBot", tuple(E["sky_bot"])); self._set("uBg", tuple(E["bg"]))
         self._set("uFogCol", tuple(E["fog_rgb"])); self._set("uFogDen", float(E["fog_density"])); self._set("uFogG", float(E["fog_g"]))
-        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"])); self._set("uShadowB", float(E["shadow_bias"])); self._set("uShadowStep", float(E["shadow_step"])); self._set("uAOOn", float(E["ao"])); self._set("uShOn", float(E["shadows"]))
+        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"])); self._set("uShadowB", float(E["shadow_bias"])); self._set("uShadowStep", float(E["shadow_step"])); self._set("uAOOn", float(E["ao"])); self._set("uShOn", float(E["shadows"])); self._set("uOmega", float(E["omega"]))
         self._set("uEps", float(E["eps"])); self._set("uFar", self.far); self._set("uFeat", self.feature)
         self._set("uCamClear", (*map(float, eye), float((env or {}).get("cam_clear", self.env.get("cam_clear", 4.5 * self.feature)))))
         if cut is not None:

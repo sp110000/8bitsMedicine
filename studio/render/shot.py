@@ -144,12 +144,17 @@ def render_shot(spec, out_root, frames=None, log=print, labels=True, should_stop
             t = i / fps; tw = float(spec.get("t0", 0.0)) + t; st = world.state(tw); world.apply(R, st)
             eye, tgt, fov, roll, up = camera_at(spec, world, st, t)
             lens = dict(spec.get("lens") or {})
-            if lens.get("focus_on"):
-                lens["focus"] = float(np.linalg.norm(world.anchors(st)[lens.pop("focus_on")] - eye))
+            if lens.get("focus_on"):                  # «target»: el foco sigue al objetivo de la cámara (tirón de foco)
+                fo = lens.pop("focus_on")
+                lens["focus"] = float(np.linalg.norm((np.asarray(tgt, float) if fo == "target" else world.anchors(st)[fo]) - eye))
             t1 = time.time()
             aov = R.render(tw, eye, tgt, fov=fov, roll=roll, up=up, cut=spec.get("cut"))
             img, info = post.finish(aov, ss=ss, lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i)
             tmp = m_dir / f".f{i:05d}.tmp.png"; Image.fromarray(img).save(tmp); os.replace(tmp, m_dir / f"f{i:05d}.png")
+            if spec.get("labels"):                    # profundidad y material (¼) para el control de oclusión de rótulos
+                (m_dir / "aux").mkdir(exist_ok=True); q = max(1, ss * 4)
+                np.savez_compressed(m_dir / "aux" / f"a{i:05d}.npz", depth=aov["depth"][::q, ::q].astype(np.float16),
+                                    mat=aov["mat"][::q, ::q].astype(np.float16))
             report["times_s"][str(i)] = round(time.time() - t1, 3)
             if labels and (spec.get("labels") or spec.get("captions")):
                 _label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, project)
