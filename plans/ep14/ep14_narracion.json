@@ -1,0 +1,75 @@
+{
+ "episodio": {
+  "id": "EP14",
+  "titulo": "Marcadores y pluripotencia"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP14_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Las células germinales primordiales y algunos tumores germinales comparten un lenguaje molecular. Conocerlo ayuda a entender su parentesco, pero exige no confundir semejanza con origen.",
+   "visual": "Vocabulario molecular compartido CGP / tumores.",
+   "labels": [
+    "semejanza ≠ origen"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E2",
+   "narration": "En el diagnóstico patológico ya se usan algunos de estos marcadores: SOX17 ayuda a reconocer el seminoma, mientras que SOX2 y CD30 se expresan en el carcinoma embrionario, siempre interpretados junto con la morfología y otros marcadores. CD38 es distinto: una línea celular de seminoma, TCam-2, lo expresa junto con SOX17, igual que las células humanas semejantes a las germinales; pero su utilidad diagnóstica es, por ahora, un hallazgo experimental.",
+   "visual": "Tabla: SOX17 (seminoma), SOX2/CD30 (carcinoma embrionario), CD38 (TCam-2, experimental).",
+   "labels": [
+    "SOX17",
+    "SOX2",
+    "CD30",
+    "CD38",
+    "TCam-2"
+   ],
+   "camera": "Tabla animada."
+  },
+  {
+   "id": "E3",
+   "narration": "Otro dato clave: en el testículo, la lesión precursora GCNIS no presenta el isocromosoma del brazo corto del cromosoma doce, la alteración característica de los tumores invasivos pospuberales. Se piensa que esta alteración aparece durante la progresión hacia el tumor invasivo. Los teratomas y los tumores del saco vitelino prepuberales, en cambio, no se asocian a GCNIS.",
+   "visual": "GCNIS sin i(12p); i(12p) en tumores invasivos pospuberales.",
+   "labels": [
+    "GCNIS",
+    "i(12p)"
+   ],
+   "camera": "Cariotipo estilizado."
+  },
+  {
+   "id": "E4",
+   "narration": "Y volvemos a una distinción del comienzo: expresión no es función. Que una célula germinal exprese OCT4 y NANOG no demuestra que sea pluripotente. La pluripotencia se comprueba con pruebas funcionales, como la capacidad de diferenciarse en las tres capas germinales. Las células germinales primordiales están comprometidas con un destino. Sin embargo, en cultivo pueden reprogramarse: a partir de células humanas semejantes a las germinales se han obtenido líneas que sí se diferencian en las tres capas. Esa capacidad latente es una de las razones por las que se propone que una célula germinal extraviada podría originar un tumor con tejidos muy diversos.",
+   "visual": "Expresión ≠ función: prueba de tres capas; reprogramación de hPGCLC a hEGCLC.",
+   "labels": [
+    "OCT4",
+    "NANOG",
+    "tres capas",
+    "hEGCLC",
+    "modelo celular humano",
+    "in vitro"
+   ],
+   "camera": "Comparación lado a lado."
+  },
+  {
+   "id": "E5",
+   "narration": "Sabemos que la ruta existe y que los tumores extragonadales siguen la línea media. Sospechamos que muchos derivan de células germinales extraviadas. Y todavía no sabemos por qué unas pocas escapan a la apoptosis.",
+   "visual": "Sabemos / sospechamos / no sabemos (como composición visual, sin texto narrado en pantalla).",
+   "labels": [
+    "sabemos",
+    "sospechamos",
+    "no sabemos"
+   ],
+   "camera": "Tres planos."
+  },
+  {
+   "id": "E6",
+   "narration": "Con estas piezas podemos, por fin, recorrer el viaje completo.",
+   "visual": "Inicio del recorrido completo.",
+   "labels": [],
+   "camera": "Transición."
+  }
+ ]
+}

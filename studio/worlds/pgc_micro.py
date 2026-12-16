@@ -19,7 +19,7 @@ import numpy as np
 CLASSIFICATION = {
     "geometry": "esquemática celular (tamaños del orden real: CGP ≈ 13 µm, núcleo ≈ 8 µm, epitelio ≈ 7 µm de alto)",
     "motion": "ilustrativo; locomoción ameboide con protrusión anterior descrita en ratón (Gomperts 1994; Molyneaux 2001)",
-    "exaggerated": ["membrana basal ≈ 5× más gruesa que la real"],
+    "exaggerated": ["membrana basal ≈ 12× más gruesa que la real (bm_half 0.6: por debajo, el ε de normales producía anillos)"],
     "cutaway": "un cuarto de la CGP recortado para mostrar el núcleo",
     "human_evidence": "posición en la cresta gonadal a 5–6 semanas documentada (Mamsen 2012); la dinámica no",
     "sources": ["Gomperts M et al. 1994, Development 120:135", "Molyneaux KA et al. 2001, Dev Biol 240:488",
@@ -61,12 +61,39 @@ class PGCMicroWorld:
                 L = rng.uniform(6, 11); procs.append((d, L))
             self.cells.append({"c": c, "ax": ax, "procs": procs, "r": rng.uniform(2.2, 2.8)})
         self.fibers = []
-        for _ in range(int(self.p["n_fibers"])):
+        tries = 0
+        while len(self.fibers) < int(self.p["n_fibers"]) and tries < 4000:
+            tries += 1
             a = rng.uniform([-38, -28, -24], [38, -1.5, 8]); d = rng.normal(size=3); d[1] *= 0.5; d /= np.linalg.norm(d)
             L = rng.uniform(12, 30); ph = rng.uniform(0, 6.28)
             pts = [(a + d * L * u + np.array([0, 0.6 * math.sin(u * 5 + ph), 0.6 * math.cos(u * 4 + ph)])).tolist() for u in np.linspace(0, 1, 5)]
+            if self._crosses_corridor(pts) or self._crosses_cells(pts):
+                continue                                         # sin fibras que atraviesen la CGP en su recorrido
             self.fibers.append(pts)
         self.epi = [(x + (3.5 if (k % 2) else 0.0), z) for k, z in enumerate(np.arange(-26.0, 12.0, 6.2)) for x in np.arange(-40.0, 42.0, 7.0)]
+
+    def _crosses_cells(self, pts):
+        """¿Atraviesa la fibra el cuerpo de alguna célula mesenquimatosa?"""
+        P = np.array(pts)
+        for a, b in zip(P[:-1], P[1:]):
+            for u in np.linspace(0, 1, 10):
+                q = a + (b - a) * u
+                for c in self.cells:
+                    v = q - c["c"]; along = float(np.clip(v @ c["ax"], -3.2, 3.2))
+                    if np.linalg.norm(v - c["ax"] * along) < c["r"] + 0.5:
+                        return True
+        return False
+
+    def _crosses_corridor(self, pts, t_max=16.0):
+        """¿Pasa la fibra por el volumen que barre la CGP (cuerpo + protrusión) durante t ∈ [0, t_max]?"""
+        x0 = float(self.p["x0"]) - PGC_R * 1.6; x1 = float(self.p["x0"]) + float(self.p["speed"]) * t_max + PGC_R + 6.5
+        P = np.array(pts)
+        for a, b in zip(P[:-1], P[1:]):
+            for u in np.linspace(0, 1, 12):
+                q = a + (b - a) * u
+                if x0 < q[0] < x1 and math.hypot(q[1] - PGC_Y, q[2]) < PGC_R + 2.2:
+                    return True
+        return False
 
     # ------------------------------------------------------------------------------------------------ geometría
     def _pgc(self):
@@ -103,7 +130,8 @@ class PGCMicroWorld:
                     {"prim": "box", "c": [0, 4.2, -9], "b": [44, 3.85, 21], "mat": "epithelium"}]},
                 *[{"prim": "ellipsoid", "c": [x, 4.0, z], "r": [2.0, 2.4, 2.0], "mat": "c1_nucleoplasma"} for x, z in cells]]}
             epi.append({"op": "bound", "c": [x0 + 7.5, 4.2, -9], "b": [15.0, 4.6, 22.0], "margin": 2.5, "children": [tile]})
-        bm = {"prim": "box", "c": [0, 0.1, -9], "b": [44, 0.25, 21], "round": 0.1, "mat": "basement_membrane"}
+        bt = float(p.get("bm_half", 0.6))
+        bm = {"prim": "box", "c": [0, 0.35 - bt, -9], "b": [44, bt, 21], "round": 0.1, "mat": "basement_membrane"}
         mesen = []
         for c in self.cells:
             a = c["c"] - c["ax"] * 3.2; b = c["c"] + c["ax"] * 3.2

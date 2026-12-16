@@ -1,0 +1,71 @@
+{
+ "episodio": {
+  "id": "EP07",
+  "titulo": "Motilidad celular"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP07_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Para llegar hasta ese epitelio, las células germinales no tuvieron que moverse por sí mismas. Durante el plegamiento fueron transportadas pasivamente, como pasajeras de los movimientos del propio embrión.",
+   "visual": "Transporte pasivo de CGP durante el plegamiento.",
+   "labels": [
+    "transporte pasivo"
+   ],
+   "camera": "Animación global del plegamiento."
+  },
+  {
+   "id": "E2",
+   "narration": "Para salir, en cambio, deben atravesar la membrana basal y pasar al mesénquima del mesenterio dorsal. En embriones humanos de cuatro a cinco semanas se ha propuesto que lo hagan mediante un proceso semejante a la transición epitelio-mesénquima, el mismo tipo de cambio que permite a otras células abandonar un epitelio y volverse móviles. Es una hipótesis: los propios autores advierten que las células germinales quizá no sean células epiteliales típicas, y que podrían usar otro mecanismo.",
+   "visual": "CGP atravesando la membrana basal (tipo EMT, semitransparente).",
+   "labels": [
+    "membrana basal",
+    "hipótesis"
+   ],
+   "camera": "Escala celular; reposo antes de rotular."
+  },
+  {
+   "id": "E3",
+   "narration": "Ya en el mesénquima, la migración se vuelve activa: las células emiten prolongaciones y avanzan con un movimiento ameboide. Se adhieren a la matriz extracelular, la red de proteínas que ocupa el espacio entre las células, y la usan como soporte. Las integrinas son los receptores que conectan la célula con esa matriz. En el ratón, las células germinales sin integrinas beta uno se incorporan a la línea germinal, pero colonizan la gónada con mucha menor eficacia. Otras moléculas de la matriz, como la laminina o la tenascina, se han propuesto como sustratos del desplazamiento.",
+   "visual": "Migración ameboide: pseudópodos, integrinas β1 sobre la matriz; laminina y tenascina.",
+   "labels": [
+    "pseudópodos",
+    "integrina β1",
+    "matriz extracelular",
+    "laminina",
+    "tenascina",
+    "modelo: ratón"
+   ],
+   "camera": "Seguimiento de una célula; ciclos de adhesión."
+  },
+  {
+   "id": "E4",
+   "narration": "En el laboratorio, las células humanas semejantes a las germinales se desplazan activamente sobre matrices de membrana basal, lo que muestra su capacidad intrínseca de moverse.",
+   "visual": "hPGCLC desplazándose sobre matriz de membrana basal; trayectorias.",
+   "labels": [
+    "modelo celular humano",
+    "in vitro"
+   ],
+   "camera": "Vista cenital de cultivo."
+  },
+  {
+   "id": "E5",
+   "narration": "Durante décadas se discutió si esta migración era activa o pasiva. Hoy se entiende como una combinación: primero, transporte pasivo; después, desplazamiento activo.",
+   "visual": "Línea temporal pasivo → activo.",
+   "labels": [
+    "pasivo",
+    "activo"
+   ],
+   "camera": "Esquema temporal."
+  },
+  {
+   "id": "E6",
+   "narration": "Moverse, sin embargo, no basta. Para llegar al destino correcto, la célula necesita orientarse.",
+   "visual": "La célula se detiene ante una bifurcación.",
+   "labels": [],
+   "camera": "Transición."
+  }
+ ]
+}

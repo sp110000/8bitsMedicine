@@ -1,0 +1,82 @@
+{
+ "episodio": {
+  "id": "EP09",
+  "titulo": "Supervivencia y apoptosis"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP09_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Durante el viaje, cada célula germinal depende de su entorno para seguir viva.",
+   "visual": "Población de CGP en la ruta con su entorno.",
+   "labels": [
+    "nicho"
+   ],
+   "camera": "Plano general."
+  },
+  {
+   "id": "E2",
+   "narration": "La señal de supervivencia mejor conocida es, de nuevo, KITLG. En el ratón existe en dos formas: una soluble y otra anclada en la membrana de las células vecinas. Ambas son necesarias, y la forma de membrana se ha descrito como un nicho que acompaña a las células germinales durante su desplazamiento.",
+   "visual": "KITLG soluble y de membrana; nicho móvil que acompaña a las CGP.",
+   "labels": [
+    "modelo: ratón",
+    "KITLG soluble",
+    "KITLG de membrana"
+   ],
+   "camera": "Seguimiento del nicho."
+  },
+  {
+   "id": "E3",
+   "narration": "En el ratón, cuando una célula se aleja de la ruta y pierde el contacto con KITLG, activa la apoptosis, la muerte celular programada, a través de la proteína Bax. Allí, las células germinales de la línea media presentan casi cuatro veces más apoptosis que las situadas lateralmente. Si se elimina Bax específicamente en las células germinales, aumenta el número de células ectópicas, aunque con el tiempo también desaparecen, por mecanismos aún desconocidos. Otras proteínas, como NANOS3, protegen a las que migran correctamente.",
+   "visual": "Célula que se desvía hacia la línea media, pierde KITLG y entra en apoptosis (Bax); NANOS3 en las que migran bien.",
+   "labels": [
+    "modelo: ratón",
+    "apoptosis",
+    "BAX",
+    "NANOS3",
+    "línea media"
+   ],
+   "camera": "Comparación lateral / media."
+  },
+  {
+   "id": "E4",
+   "narration": "En las células humanas semejantes a las germinales, CXCL12 induce genes antiapoptóticos, lo que sugiere que orientación y supervivencia también están conectadas en nuestra especie.",
+   "visual": "hPGCLC con CXCL12 → genes antiapoptóticos.",
+   "labels": [
+    "modelo celular humano",
+    "in vitro"
+   ],
+   "camera": "Acercamiento."
+  },
+  {
+   "id": "E5",
+   "narration": "Mientras migran, las células germinales se dividen, pero a ritmos muy distintos según la especie. En el ser humano, una célula germinal tarda unos seis días en duplicarse; en el ratón, unas doce horas. Esta lentitud será decisiva cuando veamos cómo se borra su memoria epigenética.",
+   "visual": "Ciclos de división: humano ≈6 días / ratón ≈12 h.",
+   "labels": [
+    "humano: ≈6 días",
+    "ratón: ≈12 h"
+   ],
+   "camera": "Relojes paralelos."
+  },
+  {
+   "id": "E6",
+   "narration": "El balance entre proliferación y apoptosis determina cuántas células llegan a la gónada. En el ratón, casi todas las células extraviadas mueren; en el ser humano se supone algo semejante, aunque no se ha observado directamente.",
+   "visual": "Balanza proliferación / apoptosis; en humanos, supuesto.",
+   "labels": [
+    "proliferación",
+    "apoptosis",
+    "supuesto en humanos"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E7",
+   "narration": "Las que permanecen en la ruta, en cambio, alcanzan su destino.",
+   "visual": "Las que siguen la ruta llegan a la cresta.",
+   "labels": [],
+   "camera": "Transición."
+  }
+ ]
+}

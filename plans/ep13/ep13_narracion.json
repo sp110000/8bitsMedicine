@@ -1,0 +1,71 @@
+{
+ "episodio": {
+  "id": "EP13",
+  "titulo": "Tumores extragonadales"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP13_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Normalmente, las células germinales que se extravían mueren. Pero si alguna sobrevive en el lugar equivocado, podría originar un tumor de células germinales fuera de la gónada.",
+   "visual": "CGP extraviada que sobrevive (semitransparente).",
+   "labels": [
+    "hipótesis"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E2",
+   "narration": "Estos tumores extragonadales no aparecen al azar: se concentran en la línea media del cuerpo, el mismo eje que recorren las células germinales durante su viaje. En niños predominan en la región sacrococcígea y en el cráneo; en adultos, en el mediastino, el retroperitoneo y el cráneo.",
+   "visual": "Figura corporal translúcida: línea media; sitios por edad.",
+   "labels": [
+    "línea media",
+    "sacrococcígeo",
+    "intracraneal",
+    "mediastino",
+    "retroperitoneo"
+   ],
+   "camera": "Revelación de puntos."
+  },
+  {
+   "id": "E3",
+   "narration": "La patología distingue tipos según la edad y el origen. Los de tipo uno aparecen en la primera infancia: son los teratomas y los tumores del saco vitelino prepuberales. Aquí se incluye el teratoma sacrococcígeo, el tumor más frecuente del recién nacido: su frecuencia se estima en torno a uno de cada treinta y cinco mil nacimientos, con diferencias entre poblaciones, y es unas tres a cuatro veces más común en niñas. Los de tipo dos aparecen desde la adolescencia; incluyen seminomas y carcinomas embrionarios, y en el testículo derivan de una lesión precursora llamada neoplasia de células germinales in situ, o GCNIS. Los tumores germinales mediastínicos de adolescentes y adultos se clasifican en este segundo tipo.",
+   "visual": "Tabla tipo I / tipo II por edad; GCNIS como precursora testicular.",
+   "labels": [
+    "tipo I",
+    "tipo II",
+    "GCNIS",
+    "teratoma sacrococcígeo"
+   ],
+   "camera": "Esquema comparativo."
+  },
+  {
+   "id": "E4",
+   "narration": "La explicación más aceptada para su localización en la línea media es la teoría de la célula germinal: células germinales primordiales que no alcanzaron la gónada, no fueron eliminadas y quedaron detenidas en su maduración. Pero incluso los libros de texto discrepan: para el teratoma sacrococcígeo, uno propone su origen en células germinales extraviadas, y otro, en restos de la estría primitiva.",
+   "visual": "Teoría de la célula germinal; discrepancia entre libros sobre el teratoma sacrococcígeo.",
+   "labels": [
+    "teoría germinal",
+    "estría primitiva"
+   ],
+   "camera": "Pantalla dividida."
+  },
+  {
+   "id": "E5",
+   "narration": "Existen además otras alternativas: células madre embrionarias desplazadas durante la gastrulación, células madre neurales o, para los tumores intracraneales, poblaciones residentes en la hipófisis. Y hay una objeción importante: no se han demostrado células germinales primordiales en el cerebro fetal humano.",
+   "visual": "Alternativas: células madre embrionarias desplazadas, neurales, hipofisarias; sin CGP demostradas en cerebro fetal humano.",
+   "labels": [
+    "alternativas"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E6",
+   "narration": "La teoría germinal es plausible y predominante, pero sigue siendo una hipótesis. Para ponerla a prueba, necesitamos un puente entre la biología del desarrollo y la patología: los marcadores moleculares.",
+   "visual": "Puente a marcadores.",
+   "labels": [],
+   "camera": "Transición."
+  }
+ ]
+}

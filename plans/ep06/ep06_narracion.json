@@ -1,0 +1,89 @@
+{
+ "episodio": {
+  "id": "EP06",
+  "titulo": "Anatomía de la migración"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP06_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Para seguir ese viaje necesitamos ver el embrión en tres dimensiones, entre la tercera y la sexta semana.",
+   "visual": "Embrión 3D de 3 a 6 semanas.",
+   "labels": [
+    "3-6 semanas"
+   ],
+   "camera": "Órbita que se detiene."
+  },
+  {
+   "id": "E2",
+   "narration": "Comencemos por el saco vitelino. Hacia la tercera y cuarta semana, las células germinales se reconocen en su pared, cerca de la base del alantoides, una pequeña evaginación del extremo caudal.",
+   "visual": "Saco vitelino con CGP cerca de la base del alantoides.",
+   "labels": [
+    "saco vitelino",
+    "alantoides"
+   ],
+   "camera": "Revelación con transparencia."
+  },
+  {
+   "id": "E3",
+   "narration": "En la cuarta semana, el embrión se pliega en dos direcciones: de la cabeza a la cola y de lado a lado. Este plegamiento incorpora la porción dorsal del saco vitelino al interior del cuerpo y forma el intestino primitivo. Su parte caudal es el intestino posterior, y las células germinales quedan dentro de su epitelio.",
+   "visual": "Plegamiento craneocaudal y lateral; formación del intestino primitivo; CGP en el epitelio del intestino posterior.",
+   "labels": [
+    "intestino primitivo",
+    "intestino posterior"
+   ],
+   "camera": "Animación del plegamiento; reposo final."
+  },
+  {
+   "id": "E4",
+   "narration": "Ahora hagamos un corte transversal del tronco. En el centro, el tubo intestinal. Por encima, el mesenterio dorsal, una lámina que suspende el intestino de la pared posterior del cuerpo. Más arriba, en la línea media, la aorta dorsal. Lateralmente se sitúan los mesonefros, y en su cara medial, bajo el epitelio que reviste la cavidad corporal, se engrosan las crestas gonadales, aproximadamente a la altura del décimo segmento torácico. Junto a la aorta se desarrollan también fibras nerviosas del sistema autónomo; volveremos a ellas.",
+   "visual": "Corte transversal: intestino, mesenterio dorsal, aorta dorsal, mesonefros, crestas gonadales (~T10), epitelio celómico.",
+   "labels": [
+    "intestino",
+    "mesenterio dorsal",
+    "aorta dorsal",
+    "mesonefros",
+    "cresta gonadal",
+    "epitelio celómico"
+   ],
+   "camera": "Corte progresivo; rótulos secuenciales."
+  },
+  {
+   "id": "E5",
+   "narration": "En un embrión de cuatro semanas y media, las células germinales se observan en el epitelio del intestino posterior y en el mesénquima del mesenterio dorsal. Una semana después, se encuentran ya en la región de las crestas.",
+   "visual": "Distribución observada a 4,5 y 5,5 semanas.",
+   "labels": [
+    "4,5 semanas",
+    "5,5 semanas"
+   ],
+   "camera": "Dos cortes comparados."
+  },
+  {
+   "id": "E6",
+   "narration": "La ruta, por tanto, va del saco vitelino al intestino posterior; del intestino, al mesenterio dorsal; de ahí, a la pared dorsal del cuerpo; y finalmente, a las crestas gonadales, a ambos lados de la línea media.",
+   "visual": "Ruta completa como línea de luz.",
+   "labels": [
+    "ruta migratoria"
+   ],
+   "camera": "Seguimiento continuo."
+  },
+  {
+   "id": "E7",
+   "narration": "Recuerda esa línea media: volveremos a ella cuando hablemos de tumores.",
+   "visual": "Línea media resaltada.",
+   "labels": [
+    "línea media"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E8",
+   "narration": "Ahora acerquémonos a una sola célula, en el momento en que debe abandonar el epitelio del intestino.",
+   "visual": "Acercamiento a una célula en el epitelio intestinal.",
+   "labels": [],
+   "camera": "Transición de escala."
+  }
+ ]
+}

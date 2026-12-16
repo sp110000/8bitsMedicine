@@ -25,7 +25,17 @@ CLASSIFICATION = {
                 "Mamsen LS et al. 2012, Int J Dev Biol 56:771 (CGP a 4,5 y 5,5 semanas)"],
 }
 
-DEFAULTS = {"thickness": 500.0, "ventral_cut": -640.0, "body_rx": 900.0, "body_ry": 1000.0, "pgc": True, "seed": 6}
+DEFAULTS = {"thickness": 500.0, "ventral_cut": -640.0, "body_rx": 900.0, "body_ry": 1000.0, "pgc": True, "seed": 6,
+            "pgc_stage": "ruta"}
+# Distribución de las CGP en la cara de corte (matriz de evidencia de EP06, Mamsen 2012):
+#   "4.5" → ≈ 4,5 semanas (CRL ≈ 5 mm): epitelio del intestino posterior y mesénquima del mesenterio dorsal;
+#           la cresta gonadal apenas es un engrosamiento del epitelio celómico (escala 0,45, aproximación declarada).
+#   "5.5" → ≈ 5,5 semanas (CRL ≈ 9 mm): región de las crestas gonadales.
+#   "ruta" → ambas poblaciones a la vez (ilustración de la ruta; no es un único instante).
+PGC_SITES = {
+    "4.5": [(-44, -110), (40, -142), (10, -76), (-22, -168), (0, 40), (8, 150), (-12, 90), (14, 210)],
+    "5.5": [(-170, -20), (-185, 60), (-160, -95), (-192, -60), (172, -40), (182, 70), (158, 10), (190, -100)],
+    "ruta": [(-170, -20), (-185, 60), (-160, -95), (172, -40), (182, 70), (0, 40), (8, 150), (-12, 90), (-44, -110)]}
 
 
 def _ecyl(cx, cy, rx, ry, mat, zr=6000.0):
@@ -51,14 +61,15 @@ class TrunkSectionWorld:
             "mesonefros": [-400, 230, h], "mesonefros_der": [400, 230, h], "conducto_mesonefrico": [-470, 70, h], "cresta_gonadal": [-175, 10, h],
             "cresta_gonadal_der": [175, 10, h], "epitelio_celomico": [-520, -330, h], "celoma": [330, -430, h],
             "ganglio_espinal": [-230, 610, h], "pared_corporal": [-800, -500, h], "linea_media": [0, 0, h],
-            "cgp_cresta": [-170, -20, h], "centro": [0, 50, 0]}
+            "cgp_cresta": [-170, -20, h], "cgp_intestino": [-44, -110, h], "cgp_mesenterio": [-12, 90, h], "centro": [0, 50, 0]}
 
     # ------------------------------------------------------------------------------------------------ geometría
     def scene(self):
         p = self.p; h = self.h; BX, BY = p["body_rx"], p["body_ry"]
         body = _ecyl(0, 0, BX, BY, "mesenchyme")
         meso_l, meso_r = _ecyl(-345, 150, 205, 255, "mesonephros"), _ecyl(345, 150, 205, 255, "mesonephros")
-        ridge_l, ridge_r = _ecyl(-175, 10, 58, 150, "ridge"), _ecyl(175, 10, 58, 150, "ridge")
+        rk = 0.45 if str(p["pgc_stage"]) == "4.5" else 1.0                                   # cresta incipiente a 4,5 sem
+        ridge_l, ridge_r = _ecyl(-175 - 40 * (1 - rk), 10, 58 * rk, 150 * rk, "ridge"), _ecyl(175 + 40 * (1 - rk), 10, 58 * rk, 150 * rk, "ridge")
         gut_out = _cyl(0, -120, 118, "mesenchyme")
         mesentery = {"prim": "box", "c": [0, 95, 0], "b": [36, 150, 6000], "mat": "mesenchyme"}
         coelom_space = _ecyl(0, -260, 735, 600, "coelom")
@@ -101,7 +112,7 @@ class TrunkSectionWorld:
         # intestino y mesenterio; la cresta gonadal (engrosamiento del epitelio celómico) va encima.
         regions += [gut_out, _cyl(0, -120, 64, "gut"), lining, ridge_l, ridge_r]
         if p["pgc"]:
-            for (cx, cy) in [(-170, -20), (-185, 60), (-160, -95), (172, -40), (182, 70), (0, 40), (8, 150), (-12, 90)]:
+            for (cx, cy) in PGC_SITES[str(p["pgc_stage"])]:
                 regions.append({"prim": "sphere", "c": [cx, cy, h], "r": 8.0, "mat": "pgc_peach"})   # ≈ 16 µm en la cara de corte
         return {"op": "nest", "children": [shape, *regions]}
 

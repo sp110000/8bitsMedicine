@@ -1,0 +1,82 @@
+{
+ "episodio": {
+  "id": "EP11",
+  "titulo": "Reprogramación epigenética"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP11_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Cada célula del cuerpo guarda una memoria química sobre su ADN. Una de sus formas principales es la metilación: la adición de grupos metilo a las citosinas, que contribuye a mantener genes silenciados. En el estudio que seguiremos, las poblaciones de comparación, células somáticas de una gónada femenina de siete semanas y una línea de células madre embrionarias humanas, superan el setenta y nueve por ciento.",
+   "visual": "Doble hélice con grupos metilo en citosinas (5mC); referencia somática >79 %.",
+   "labels": [
+    "ADN",
+    "citosina",
+    "grupo metilo",
+    "5mC"
+   ],
+   "camera": "Escala molecular."
+  },
+  {
+   "id": "E2",
+   "narration": "La línea germinal no puede transmitir esa memoria tal cual. Debe borrarla, y lo hace durante el mismo periodo en que migra y coloniza la gónada.",
+   "visual": "Borrado durante migración y colonización.",
+   "labels": [
+    "reprogramación epigenética"
+   ],
+   "camera": "Encadenado escala embrionaria → molecular."
+  },
+  {
+   "id": "E3",
+   "narration": "En células germinales humanas de embriones de cinco a nueve semanas, la metilación cae de forma drástica. Tomando la mediana de pequeños tramos del genoma, en células femeninas de cinco semanas y media es del dieciséis por ciento. A las siete semanas desciende al cuatro coma cinco por ciento, y se mantiene así de baja a las nueve, en ambos sexos. Para sus autores, es la ola de desmetilación más completa conocida en el ser humano.",
+   "visual": "Curva de metilación 16 % → 4,5 % (5,5-9 semanas).",
+   "labels": [
+    "mediana CpG",
+    "embriones humanos"
+   ],
+   "camera": "Gráfico sobre eje temporal."
+  },
+  {
+   "id": "E4",
+   "narration": "¿Cómo ocurre? Las células germinales apagan la maquinaria que copia la metilación en cada división: la proteína UHRF1 se vuelve indetectable, y las metiltransferasas DNMT3A y DNMT3B se reprimen. Al mismo tiempo aumentan las enzimas TET1 y TET2, que oxidan los grupos metilo. Los autores proponen que la metilación se diluye división tras división. Y como cada división humana tarda unos seis días, el proceso se prolonga unas cuatro semanas, frente a unos cinco días en el ratón.",
+   "visual": "UHRF1 apagado, DNMT3A/3B reprimidas, TET1/TET2 activas; dilución por división (≈6 días por ciclo).",
+   "labels": [
+    "UHRF1",
+    "DNMT3A",
+    "DNMT3B",
+    "TET1",
+    "TET2",
+    "dilución pasiva"
+   ],
+   "camera": "Replicación animada."
+  },
+  {
+   "id": "E5",
+   "narration": "En las células femeninas, el cromosoma X inactivo pierde una marca represiva característica, lo que indica su reactivación.",
+   "visual": "Cromosoma X inactivo que pierde la marca represiva.",
+   "labels": [
+    "cromosoma X"
+   ],
+   "camera": "Acercamiento al X."
+  },
+  {
+   "id": "E6",
+   "narration": "Pero el borrado no es total. Más de cien mil regiones resisten, la mayoría ricas en secuencias repetidas, quizá para impedir que estos elementos se movilicen. Que algunas transmitan información entre generaciones es, por ahora, una hipótesis.",
+   "visual": "Regiones resistentes (repetidas) que permanecen metiladas; transmisión transgeneracional = hipótesis.",
+   "labels": [
+    "regiones resistentes",
+    "hipótesis"
+   ],
+   "camera": "Islas brillantes."
+  },
+  {
+   "id": "E7",
+   "narration": "Esta evidencia procede de pocos embriones. Y entre las memorias que se borran, una exige un tratamiento especial: la impronta genómica.",
+   "visual": "Paso a la impronta.",
+   "labels": [],
+   "camera": "Transición."
+  }
+ ]
+}

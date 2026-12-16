@@ -40,8 +40,26 @@ def missing_glyphs(text):
 def label_hash(spec, lang="es"):
     from .shot import shot_hash
     keep = {"labels": spec.get("labels", []), "captions": spec.get("captions", []), "lang": lang,
-            "master": shot_hash(spec), "v": 2}
+            "master": shot_hash(spec), "v": 3}
     return hashlib.sha256(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+HALO_ALPHA = 0.62     # velo oscuro bajo el texto: legible sobre fondos claros (EP06-B, rosa pálido)
+
+
+def _halo(lay, W):
+    """Contorno oscuro difuso alrededor de trazos y textos claros (contraste ≥ 4.5:1 sobre fondos pálidos)."""
+    from PIL import ImageFilter
+    a = lay.getchannel("A")
+    if a.getbbox() is None:
+        return lay
+    k = max(3, int(W * 0.005) | 1)
+    halo = a.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.GaussianBlur(k * 0.6))
+    ha = np.asarray(halo, np.float32) * HALO_ALPHA
+    ta = np.asarray(a, np.float32) / 255.0
+    rgb = np.asarray(lay.convert("RGB"), np.float32) * ta[..., None] + np.full(3, 12.0) * (1 - ta[..., None])
+    out_a = np.clip(ta * 255 + ha * (1 - ta), 0, 255)
+    return Image.fromarray(np.dstack([rgb.clip(0, 255), out_a]).astype(np.uint8), "RGBA")
 
 
 def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, project, lang="es"):
@@ -70,6 +88,7 @@ def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, pro
             x, y = cp.get("pos", [0.07, 0.94])
             d.text((x * W, y * H), _text(cp["text"], lang), font=f,
                    fill=(236, 238, 242, int(200 * max(0.0, min(1.0, (t - a) / 0.4, (b - t) / 0.4)))))
+    lay = _halo(lay, W)
     tmp = Path(l_dir) / f".f{i:05d}.tmp.png"; lay.save(tmp); tmp.replace(Path(l_dir) / f"f{i:05d}.png")
 
 
