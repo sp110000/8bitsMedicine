@@ -33,12 +33,23 @@ a una ilustración científica conocida (no verificado); por eso no se copia nad
 | `actin` | ídem | Filamento de actina como hélice de subunidades (subida 2,75 nm, giro −166,6°). |
 | Mundo `cell_landscape` | `studio/worlds/cell_landscape.py` | Lámina de ≈ 150 nm a través de una región de célula eucariota: membrana plasmática con proteínas integrales y glicocáliz, corteza de actina (filamentos colocados sin atravesar orgánulos), vesícula con jaula de clatrina de 60 vértices (arista ≈ 18 nm), mitocondria (doble membrana, crestas, proteínas de la membrana interna y matriz), RE rugoso (cisternas con ribosomas en la cara citosólica y contenido luminal), dos microtúbulos con la red 13-PF desde PDB 4HNA, vesículas, envoltura nuclear doble con poros y cromatina, citosol en tres escalas. |
 | Materiales `mol_*` | `data/materials/bio_pbr.json` y `studio/cine3d/looks.py` | 14 materiales con `basis: "convention"` y nota «color convencional». |
-| Prueba EST-01 | `projects/bysp/estilo/paisaje_molecular_celula.shot.json` | Tres fotogramas a 1080×1920 ss2 (`output/v11/estilo/`): vista general (≈ 1,3 µm de ancho), primer plano de mitocondria y microtúbulo, y membrana plasmática con corteza de actina y vesícula recubierta de clatrina. Cada uno en versión con rótulos y `_limpio`. |
+| Prueba EST-01 | `projects/bysp/estilo/paisaje_molecular_celula.shot.json` | Tres fotogramas a 1080×1920 ss2 (`output/v11/estilo/`): vista general (≈ 0,9 × 1,6 µm), primer plano de mitocondria y microtúbulo, y membrana plasmática con corteza de actina y vesícula recubierta de clatrina. Cada uno en versión con rótulos y `_limpio`. |
 
 Tamaños usados (del orden real): bicapa ≈ 4,6 nm; ribosoma ≈ 25–30 nm; proteínas solubles 4–18 nm;
 microtúbulo 25 nm; actina ≈ 7 nm; espacio perinuclear ≈ 35 nm; poro nuclear ≈ 100–120 nm; lumen del RE ≈ 30 nm.
 Fuentes: Goodsell, *The Machinery of Life* (convención de paisaje molecular); Milo y Phillips, *Cell Biology by the
 Numbers* (tamaños y concentraciones); Fotin *et al.* 2004 (clatrina); Holmes *et al.* 1990 (actina).
+
+## Mediciones (fotogramas finales, 1080×1920 ss2, CPU sin GPU, con otro render a la vez)
+
+| Encuadre | Anchura visible | s/fotograma | Compilación del shader |
+|---|---|---|---|
+| Vista general | ≈ 0,9 µm × 1,6 µm | 134 | 53 s (primera compilación del proceso, llvmpipe) |
+| Primer plano (mitocondria + microtúbulo) | ≈ 270 nm × 490 nm | 43 | ≈ 3 s (caché) |
+| Membrana (corteza de actina + clatrina) | ≈ 250 nm × 450 nm | 46 | ≈ 4 s (caché) |
+
+Un plano animado de 8 s a 24 fps costaría en esta máquina ≈ 2,3–7 h según el encuadre: sirve para fotogramas
+clave y planos cortos; para series hace falta GPU (Colab gratuito) o calidad *draft*.
 
 ## Límites honestos
 
