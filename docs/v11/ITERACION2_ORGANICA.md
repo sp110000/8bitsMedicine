@@ -109,10 +109,40 @@ Los tramos se unen con fundidos de 12 fotogramas, declarados. **Limitación decl
 En la unión, la entidad es del mismo tipo (membrana, envoltura) pero no la misma instancia geométrica, y el campo salta
 ≈ 2–3× durante el fundido. Un único mundo continuo con LOD anidado es trabajo pendiente.
 
-## 7. Rendimiento (medido)
+## 7. Rendimiento (medido) y qué se hizo
 
-Ver § 8 (tabla con las mediciones de esta entrega).
+Optimizaciones aplicadas en esta iteración, cada una medida en el mismo fotograma:
 
-## 8. Mediciones
+| Técnica | Efecto medido |
+|---|---|
+| Trazado con sobrerrelajación (ω = 1,4) | −11 % de pasos de SDF y −4 % de tiempo |
+| Geometría fina (fibras, microvellosidades) excluida de los rayos de sombra | Elimina manchas y bandas; menos evaluaciones por sombra |
+| Microvellosidades con nivel de detalle por huella de píxel | Cuestan ≈ 6 % del fotograma |
+| Red fibrilar horneada en textura 3D (caché en `~/bysp_cache/ecm`, 45 s una vez) | Sustituye a la búsqueda Voronoi por píxel |
+| Volumen de la célula primero: no se traza lo de detrás si la transmitancia es < 2 %, y se sombrea barato si es < 35 % | Implementado (`cell_vol.tmin`/`cheap`); comparación aislada pendiente |
+| Tramos de la transición a 720×1280 con escalado Lanczos | 2,25× menos píxeles (declarado en `medidas.json`) |
 
-(se completa con `medidas.json` de cada entrega)
+**Resultado honesto:** a igual resolución (1080×1920), el fotograma v2 cuesta **≈ 2×** el v1. La geometría y el
+volumen nuevos (célula volumétrica, red, gel) superan lo que ahorran las optimizaciones. **No se ha cumplido todavía
+«menos tiempo por fotograma».** Siguiente palanca, por orden de impacto previsto:
+1. Caché de distancia del mesénquima estático en textura 3D (el mayor coste por evaluación).
+2. Iluminación del volumen celular a media resolución.
+3. GPU gratuita legítima, sin coste ni cuenta de pago: requiere la decisión del director.
+
+## 8. Mediciones (ejecuciones reales, 4 CPU sin GPU)
+
+| Plano | Resolución | Fotogramas | s/fotograma | Contención |
+|---|---|---|---|---|
+| T3D-A2 escena orgánica v2 | 1080×1920 | 192 | mediana 24,0 · media 25,5 | Sí: compartió CPU con T1 y hubo un reinicio de la máquina (se reanudó por caché de fotogramas) |
+| T3D-A v1 (referencia) | 1080×1920 | 192 | mediana 11,4 | Sí (iteración 1) |
+| Misma cámara que v1, fotograma 96, mundo v2 | 1080×1920 | 1 | 15,5 (v1 en ese fotograma: 13,2) | Carga 2,3 |
+| TR-1 tejido → membrana | 720×1280 | 60 | mediana 18,2 | Sí (con A2) |
+| TR-2 membrana → núcleo | 720×1280 | 84 | mediana 4,4 | Parcial |
+| Perfiles moleculares | 1080×1920 | 60 cada uno | 0,83–2,4 | Parcial |
+
+Comparación con la misma cámara: `output/v11/organica/<fecha>/antes_despues_misma_camara.png`. En ese encuadre, v2
+cuesta +17 % (15,5 frente a 13,2 s) con mucho más contenido.
+
+**Defectos conocidos que quedan:** vetas residuales de sombra en algunas células mesenquimatosas; superficie de la
+CGP a menos de 2 µm sin resolver (envuelta por mesénquima; la transición termina en el frente de avance); orgánulos del
+paisaje molecular diagramáticos; histona con un fragmento de cola suelto en el perfil «orgánico».
