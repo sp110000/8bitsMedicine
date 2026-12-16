@@ -33,7 +33,7 @@ uniform vec2 uJit;
 uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFill; uniform vec3 uFillCol; uniform vec3 uRim; uniform vec3 uRimCol;
 uniform vec3 uSkyTop; uniform vec3 uSkyBot; uniform vec3 uBg;
 uniform vec3 uFogCol; uniform float uFogDen; uniform float uFogG;
-uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE;
+uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE; uniform float uShadowB; uniform float uShadowStep;
 uniform vec4 uCut; uniform float uCutOn;
 uniform float uPre; uniform float uCone; uniform float uUsePre; uniform vec2 uPreRes; uniform sampler2D uPreTex;
 uniform vec3 uAlb[NMAT]; uniform vec4 uPBR[NMAT]; uniform vec3 uSSSC[NMAT]; uniform float uSSSR[NMAT]; uniform float uEmit[NMAT];
@@ -48,8 +48,14 @@ vec2 march(vec3 ro, vec3 rd, bool inclT, float tmin){ float t=tmin; float m=-1.0
   for(int i=0;i<STEPS;i++){ vec2 h=map(ro+rd*t,inclT); gSteps+=1.0; if(abs(h.x)<uEps*t){ m=h.y; break; } t+=h.x*0.9; if(t>uFar) break; }
   return vec2(t,m); }
 float softsh(vec3 ro, vec3 rd, float tmin, float tmax){ float res=1.0; float t=tmin; float ph=1e10;
-  for(int i=0;i<48;i++){ float h=map(ro+rd*t,uShadowT>0.5).x; if(h<1e-4){ res=0.0; break; } float y=h*h/(2.0*ph); float d=sqrt(max(h*h-y*y,0.0));
-    res=min(res, uShadowK*d/max(1e-4,t-y)); ph=max(h,1e-4); t+=clamp(h,0.02*uFeat,0.5*uFeat*4.0); if(res<0.003||t>tmax) break; }
+#ifdef HAS_DNA
+  gShadowPass=1.0;
+#endif
+  for(int i=0;i<48;i++){ float h=map(ro+rd*t,uShadowT>0.5).x; if(h<1e-4 && t>uShadowB){ res=0.0; break; } float y=h*h/(2.0*ph); float d=sqrt(max(h*h-y*y,0.0));
+    if(t>uShadowB) res=min(res, uShadowStep>0.0 ? uShadowK*h/t : uShadowK*d/max(1e-4,t-y)); ph=max(h,1e-4); t+=clamp(h,0.02*uFeat,uShadowStep>0.0?uShadowStep*uFeat+0.25*t:2.0*uFeat); if(res<0.003||t>tmax) break; }
+#ifdef HAS_DNA
+  gShadowPass=0.0;
+#endif
   res=clamp(res,0.0,1.0); return res*res*(3.0-2.0*res); }
 float ao(vec3 p, vec3 n, float s){ float o=0.0; float w=1.0; for(int i=1;i<=5;i++){ float h=s*float(i); o+=w*(h-map(p+n*h,true).x); w*=0.7; }
   return clamp(1.0-o*0.6/s,0.25,1.0); }
@@ -69,7 +75,8 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
   vec3 col=vec3(0.0);
   // luz clave (sol/área lejana) con sombra suave
   vec3 L=normalize(uSun); float NdL=dot(n,L); vec3 H=normalize(L+V);
-  float sh= NdL>-0.4 ? softsh(p+n*s*1.0, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0;
+  vec3 ps=p+n*s; for(int i=0;i<2;i++){ float h0=map(ps,uShadowT>0.5).x; if(h0<s*0.5) ps+=n*(s*0.5-h0); }   // origen fuera de relieves vecinos
+  float sh= NdL>-0.4 ? softsh(ps, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0;
   vec3 F=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
   float w=sss*0.6; float dif=max((NdL+w)/(1.0+w),0.0)*(1.0-sss*0.35);
   vec3 spec= NdL>0.0 ? D_GGX(max(dot(n,H),0.0),a)*G_SmithS(NdV,NdL,a)*F/(4.0*NdV*max(NdL,1e-3)) : vec3(0.0);
@@ -127,6 +134,9 @@ ENV_DEFAULT = {
     "rim": [0.2, 0.3, -1.0], "rim_rgb": [0.55, 0.6, 0.75], "sky_top": [0.10, 0.12, 0.16], "sky_bot": [0.03, 0.025, 0.03],
     "bg": [0.012, 0.016, 0.03], "fog_rgb": [0.06, 0.08, 0.12], "fog_density": 0.0, "fog_g": 0.55,
     "bump": 0.0, "bump_freq": 1.0, "shadow_k": 10.0, "shadow_far": 0.0, "eps": 0.0004, "shadow_translucent": 1.0,
+    "shadow_bias": 0.0,     # la penumbra se acumula desde esta distancia (unidades de mundo; las oclusiones duras cuentan
+                            # siempre): sin bandas de autosombra en superficies de vóxel
+    "shadow_step": 0.0,     # > 0: paso máximo de la sombra = shadow_step·feature + 0,25·t (denso cerca, sin bandas)
     "normal_eps": 0.0,      # suelo del épsilon de la normal (unidades de mundo): ≈ ½ vóxel en activos PDB → sin facetas
 }
 
@@ -269,7 +279,7 @@ class PBRRenderer:
         self._set("uFillCol", tuple(E["fill_rgb"])); self._set("uRim", tuple(E["rim"])); self._set("uRimCol", tuple(E["rim_rgb"]))
         self._set("uSkyTop", tuple(E["sky_top"])); self._set("uSkyBot", tuple(E["sky_bot"])); self._set("uBg", tuple(E["bg"]))
         self._set("uFogCol", tuple(E["fog_rgb"])); self._set("uFogDen", float(E["fog_density"])); self._set("uFogG", float(E["fog_g"]))
-        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"]))
+        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"])); self._set("uShadowB", float(E["shadow_bias"])); self._set("uShadowStep", float(E["shadow_step"]))
         self._set("uEps", float(E["eps"])); self._set("uFar", self.far); self._set("uFeat", self.feature)
         self._set("uCamClear", (*map(float, eye), float((env or {}).get("cam_clear", self.env.get("cam_clear", 4.5 * self.feature)))))
         if cut is not None:

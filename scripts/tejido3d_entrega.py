@@ -24,7 +24,12 @@ def _dir_of(spec_id):
     """Carpeta del plano según el registro de render (el hash puede venir de una versión anterior del código)."""
     rec = [json.loads(x) for x in LOG.read_text().splitlines() if x.strip()]
     rec = [r for r in rec if r["id"] == spec_id]
-    return SHOTS / rec[-1]["hash"], rec[-1]
+    d = SHOTS / rec[-1]["hash"]
+    if not any((d / "master").glob("f*.png")):   # registro con hash recalculado tras cambiar el código: buscar por id
+        cands = [x for x in SHOTS.iterdir() if (x / "shot.json").exists() and any((x / "master").glob("f*.png"))
+                 and json.loads((x / "shot.json").read_text()).get("id") == spec_id]
+        d = max(cands, key=lambda x: (len(list((x / "master").glob("f*.png"))), x.stat().st_mtime))
+    return d, rec[-1]
 
 
 def _rot(im, text, W):

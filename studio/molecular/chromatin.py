@@ -99,10 +99,28 @@ def build_asset(name="nucleosome_1kx5", spacing=0.13, sigma=0.18):
             "dna_phase_rad": g["phase"].round(5).tolist(),
             "recipe": {"kind": "ncp", "pdb": PDB_ID, "spacing": spacing, "sigma": sigma, "vbar_mix_A3_per_Da": round(vbar, 4)},
             "bake": info, "label_names": LABELS,
+            "surface_samples_nm": surface_samples(G, lo, hi).round(2).tolist(),
             "fidelity": "estructura experimental (rayos X, 1,9 Å), superficie a ~4 Å; ADN de la partícula hasta ±62 pb",
             "entity": "partícula núcleo del nucleosoma (octámero H3-H4-H2A-H2B de Xenopus laevis + 147 pb)",
             "classification": "estructura experimental", "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     return S.save(name, G, lo, hi, card)
+
+
+def surface_samples(G, lo, hi, cell=0.7):
+    """Muestra de la superficie del activo (vóxeles de la capa −0,25 < d < 0, uno por celda de `cell` nm) en el marco
+    local: sirve para comprobar choques en la disposición y para el radio envolvente (las colas de histonas llegan a
+    ≈ 10,5 nm del centro, mucho más allá del disco de 11 nm de diámetro)."""
+    nz, ny, nx, _ = G.shape
+    sp = (np.asarray(hi) - np.asarray(lo)) / (np.array([nx, ny, nz]) - 1)
+    z, y, x = np.nonzero((G[..., 0] < 0) & (G[..., 0] > -0.25))
+    P = np.stack([x, y, z], 1) * sp + lo
+    _, keep = np.unique(np.floor(P / cell).astype(np.int32), axis=0, return_index=True)
+    return P[np.sort(keep)]
+
+
+def _clouds(card, poses):
+    S = np.asarray(card.get("surface_samples_nm") or [[0.0, 0.0, 0.0]])
+    return [c + S @ R.T for R, c in poses]
 
 
 # ------------------------------------------------------------------------------------------------ fibra
@@ -118,14 +136,82 @@ def _bezier(p0, t0, p1, t1, n):
     return (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u ** 2 * b + u ** 3 * p1
 
 
-def layout(card, n=12, seed=1, linker_bp=(25, 50), start=(0.0, 0.0, 0.0), heading=(1.0, 0.0, 0.0), spread=0.55, tries=4000):
-    """Disposición irregular de n nucleosomas unidos por conectores. → [(Rw (3×3: local→mundo), cw)], conectores (bp)."""
+def axis_smooth(card, span=26, deg=3):
+    """Eje medido con los extremos (≈ 13 pb a cada lado) sustituidos por un ajuste polinómico de grado 3 sobre los
+    `span` pb terminales: el suavizado del eje tiene efecto de borde en los extremos del cristal (codos de ≈ 18° cada
+    2 pb, el doble de la curvatura nucleosómica). Los pb interiores no cambian."""
+    ax = np.asarray(card["dna_axis_local_nm"], float).copy(); n = len(ax)
+    for idx in (np.arange(n - span, n), np.arange(0, span)):
+        x = (idx - idx.mean()) / span
+        fit = np.stack([np.polyval(np.polyfit(x, ax[idx, j], deg), x) for j in range(3)], 1)
+        end = idx[-13:] if idx[0] > 0 else idx[:13]
+        ax[end] = fit[np.isin(idx, end)]
+    return ax
+
+
+def exit_end(ax, i_out, w):
+    """Extremo de salida (pb +CORE_BP−2…+73, marco local) con la respiración w ∈ [0, 1]: los pb se despegan del
+    octámero y siguen la tangente en +CORE_BP."""
+    loc = ax[i_out].copy()
+    if w > 0:
+        t62 = ax[i_out[1]] - ax[i_out[0]]; t62 /= np.linalg.norm(t62)
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(loc, axis=0), axis=1))])
+        straight = loc[0] + t62[None] * s[:, None]
+        loc = loc + (straight - loc) * (w * np.clip(s / max(s[-1], 1e-6) * 1.6, 0, 1))[:, None]
+    return loc
+
+
+def min_radius(curve):
+    """Radio de curvatura mínimo (nm) de una polilínea densa."""
+    d = np.diff(curve, axis=0); L = np.linalg.norm(d, axis=1); t = d / L[:, None]
+    ang = np.arccos(np.clip(np.einsum("ij,ij->i", t[:-1], t[1:]), -1, 1))
+    return float(np.min(0.5 * (L[:-1] + L[1:]) / np.maximum(ang, 1e-9)))
+
+
+R_MIN = 3.0        # nm: radio de curvatura mínimo de un conector (el ADN nucleosómico se curva con R ≈ 4,2 nm)
+
+
+def _resample(curve, step):
+    """Puntos a longitud de arco uniforme (≈ step) a lo largo de una curva densa, extremos incluidos."""
+    s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(curve, axis=0), axis=1))])
+    m = max(2, int(round(s[-1] / step)) + 1)
+    q = np.linspace(0.0, s[-1], m)
+    return np.stack([np.interp(q, s, curve[:, j]) for j in range(3)], 1)
+
+
+GAP_NUC = 2.2      # nm entre superficies de nucleosomas vecinos (margen para la fluctuación térmica animada)
+GAP_DNA = 2.4      # nm del eje de un conector a la superficie de otra partícula (radio del ADN ≈ 1,3 nm + margen)
+
+
+def layout(card, n=12, seed=1, linker_bp=(25, 50), start=(0.0, 0.0, 0.0), heading=(1.0, 0.0, 0.0), spread=0.55, tries=1500,
+           restarts=40):
+    """Como _layout, con reinicios deterministas (semilla, intento) si la colocación voraz se queda sin salida."""
+    for attempt in range(restarts):
+        try:
+            return _layout(card, n, seed if attempt == 0 else (seed, attempt), linker_bp, start, heading, spread, tries)
+        except RuntimeError:
+            continue
+    raise RuntimeError("fibra: no se encontró una disposición sin choques")
+
+
+def _layout(card, n=12, seed=1, linker_bp=(25, 50), start=(0.0, 0.0, 0.0), heading=(1.0, 0.0, 0.0), spread=0.55, tries=1500):
+    """Disposición irregular de n nucleosomas unidos por conectores. → [(Rw (3×3: local→mundo), cw)], conectores (bp).
+    Sin penetraciones: superficies separadas ≥ GAP_NUC y conectores a ≥ GAP_DNA de cualquier otra partícula (con la
+    muestra de superficie de la tarjeta, colas de histonas incluidas)."""
+    from scipy.spatial import cKDTree
+    S = np.asarray(card.get("surface_samples_nm") or [[0.0, 0.0, 0.0]])
     rng = np.random.default_rng(seed)
-    ax = np.asarray(card["dna_axis_local_nm"]); tl = np.gradient(ax, axis=0); tl /= np.linalg.norm(tl, axis=1)[:, None]
-    e_in, t_in, e_out, t_out = ax[0], tl[0], ax[-1], tl[-1]
+    trees, curves = [], []
+    ax = axis_smooth(card)
+    i_out = np.arange(73 + CORE_BP - 2, 147, 2); i_out[-1] = 146
+    ends = []
+    for w in (0.0, 1.0):                                   # extremo de salida en reposo y despegado (respiración)
+        lo_ = exit_end(ax, i_out, w); t_ = lo_[-1] - lo_[-2]; ends.append((lo_[-1], t_ / np.linalg.norm(t_)))
+    e_out, t_out = ends[0]
+    e_in = ax[0]; t_in = (ax[2] - ax[0]) / np.linalg.norm(ax[2] - ax[0])
     poses = []; links = []
     R0 = _rot(rng); h = np.asarray(heading, float); h /= np.linalg.norm(h)
-    poses.append((R0, np.asarray(start, float)))
+    poses.append((R0, np.asarray(start, float))); trees.append(cKDTree(np.asarray(start, float) + S @ R0.T))
     for k in range(1, n):
         Rk, ck = poses[-1]; pout = ck + Rk @ e_out; tout = Rk @ t_out
         for _ in range(tries):
@@ -140,7 +226,17 @@ def layout(card, n=12, seed=1, linker_bp=(25, 50), start=(0.0, 0.0, 0.0), headin
             curve = _bezier(pout, tout, pin, tin, 24)
             if any(np.min(np.linalg.norm(curve[3:-3] - c, axis=1)) < 6.2 for _, c in poses + [(Rn, cn)]):
                 continue
-            poses.append((Rn, cn)); links.append(lb); break
+            if min(min_radius(_bezier(ck + Rk @ e, Rk @ tt, pin, tin, 160)) for e, tt in ends) < R_MIN:
+                continue                                    # sin codos imposibles para el ADN (en reposo y despegado)
+            cloud = cn + S @ Rn.T
+            if any(t.query(cloud)[0].min() < GAP_NUC for t in trees):
+                continue
+            if any(t.query(curve)[0].min() < GAP_DNA for t in trees[:-1]):
+                continue                                    # el conector no roza partículas que no son las suyas
+            tc = cKDTree(cloud)
+            if any(tc.query(cv)[0].min() < GAP_DNA for cv in curves):
+                continue                                    # la nueva partícula no pisa conectores anteriores
+            poses.append((Rn, cn)); links.append(lb); trees.append(tc); curves.append(curve); break
         else:
             raise RuntimeError("fibra: no se encontró una posición sin choques")
     return poses, links
@@ -152,21 +248,16 @@ def dna_path(card, poses, links, step_bp=2, peel=None):
     transporta con giro B y se corrige en el conector para coincidir con la fase medida en la llegada.
     peel = {k: w}: «respiración» del nucleosoma k (exposición de sitio, Li & Widom 2004): con w ∈ [0, 1] los pb
     +CORE_BP…+73 de su extremo de salida se despegan del octámero y siguen la tangente en +CORE_BP."""
-    ax = np.asarray(card["dna_axis_local_nm"]); Ul = np.asarray(card["dna_U_local"]); ph = np.asarray(card["dna_phase_rad"])
+    ax = axis_smooth(card); Ul = np.asarray(card["dna_U_local"]); ph = np.asarray(card["dna_phase_rad"])
     i_out = np.arange(73 + CORE_BP - 2, 147, step_bp); i_out[-1] = 146
     i_in = np.arange(0, 73 - CORE_BP + 3, step_bp)
     Pts, Us = [], []
     for k, lb in enumerate(links):
         (Ra, ca), (Rb, cb) = poses[k], poses[k + 1]
-        loc_out = ax[i_out].copy(); w = float((peel or {}).get(k, 0.0))
-        t62 = ax[i_out[1]] - ax[i_out[0]]; t62 /= np.linalg.norm(t62)
-        s_out = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(loc_out, axis=0), axis=1))])
-        if w > 0:
-            straight = loc_out[0] + t62[None] * s_out[:, None]
-            loc_out = loc_out + (straight - loc_out) * (w * np.clip(s_out / max(s_out[-1], 1e-6) * 1.6, 0, 1))[:, None]
+        loc_out = exit_end(ax, i_out, float((peel or {}).get(k, 0.0)))
         A_pts = ca + loc_out @ Ra.T; B_pts = cb + ax[i_in] @ Rb.T
         ta = Ra @ (loc_out[-1] - loc_out[-2]); ta /= np.linalg.norm(ta); tb = Rb @ (ax[2] - ax[0]); tb /= np.linalg.norm(tb)
-        mid = _bezier(A_pts[-1], ta, B_pts[0], tb, max(6, int(lb * RISE / 1.6)))[1:-1]
+        mid = _resample(_bezier(A_pts[-1], ta, B_pts[0], tb, 240), step_bp * RISE)[1:-1]   # paso uniforme: sin codos
         pts = np.concatenate([A_pts, mid, B_pts])
         # marco transportado desde el U medido en la salida; fase acumulada por longitud de arco
         U0 = Ra @ Ul[i_out[0]]

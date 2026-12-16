@@ -6,7 +6,8 @@ Entidades:
   · ADN B continuo entre partículas: dos esqueletos, surcos mayor y menor, pares de bases apilados (dna_glsl);
   · nucleoplasma: proteínas difusas al fondo (campo molecular) y medio participativo.
 Dinámica (escala de tiempo ralentizada, declarada):
-  · fluctuación térmica de cada nucleosoma (giro ≤ 5°, traslación ≤ 0,6 nm) con los conectores recalculados;
+  · fluctuación térmica de cada nucleosoma (giro ≤ 3°, traslación ≤ 0,4 nm) con los conectores recalculados;
+    la disposición deja ≥ 2,2 nm entre superficies, así que la fluctuación nunca produce interpenetración;
   · «respiración» del nucleosoma marcado: los ≈ 10 pb del extremo se despegan y se vuelven a enrollar
     (exposición espontánea de sitios: Polach & Widom 1995, J Mol Biol 254:130; Li et al. 2005, NSMB 12:46).
     In vitro, el desenrollado dura ms y se repite cada ≈ 250 ms. Aquí se muestra a cámara lenta.
@@ -31,7 +32,7 @@ CLASSIFICATION = {
     "sources": ["Davey CA et al. 2002, J Mol Biol 319:1097 (PDB 1KX5)", "Ou HD et al. 2017, Science 357:eaag0025",
                 "Polach KJ & Widom J 1995, J Mol Biol 254:130", "Li G et al. 2005, Nat Struct Mol Biol 12:46"],
 }
-DEFAULTS = {"seed": 4, "n": 12, "breathe": 5, "amp_deg": 5.0, "amp_nm": 0.6, "crowd_density": 0.42, "clear_path": [], "clear_r": 9.0}
+DEFAULTS = {"seed": 4, "n": 12, "breathe": 5, "amp_deg": 3.0, "amp_nm": 0.4, "crowd_density": 0.42, "clear_path": [], "clear_r": 9.0}
 MATS = ["mol_blue", "mol_membrane_protein", "mol_teal", "mol_chromatin", "mol_orange", "mol_lipid"]
 
 
@@ -56,7 +57,8 @@ class ChromatinWorld:
         self.n_pts = int(math.ceil((len(P) + 8) / 8.0) * 8)
 
     def scene(self):
-        nuc = [{"op": "rigid", "slot": k, "bound": 7.6, "children": [{"prim": "mvol", "name": "nucleosome_1kx5", "mats": MATS}]}
+        rb = float(np.max(np.linalg.norm(np.asarray(self.card["surface_samples_nm"]), axis=1))) + 0.5   # colas incluidas
+        nuc = [{"op": "rigid", "slot": k, "bound": round(rb, 2), "children": [{"prim": "mvol", "name": "nucleosome_1kx5", "mats": MATS}]}
                for k in range(len(self.poses))]
         dna = {"prim": "dna_path", "slot": 0, "n": self.n_pts, "chunk": 8, "mat": "mol_orange", "base_mat": "mol_lipid"}
         P = np.array([c for _, c in self.poses]); lo, hi = P.min(0) - 12, P.max(0) + 12

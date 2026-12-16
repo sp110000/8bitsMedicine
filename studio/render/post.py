@@ -50,7 +50,15 @@ def dof(rgb, depth, focus, lens, max_px=None):
     if coc.max() < 0.6:
         return rgb, coc
     levels = [0.0, mx * 0.15, mx * 0.35, mx * 0.65, mx]
-    stack = [rgb] + [cv2.GaussianBlur(rgb, (0, 0), max(r / 2.0, 0.5)) for r in levels[1:]]
+    # cada nivel promedia solo píxeles que también están desenfocados a ese nivel (peso por CoC normalizado): un sujeto
+    # enfocado no se derrama sobre el fondo desenfocado (sin aureolas); un primer plano desenfocado sí se extiende
+    stack = [rgb]
+    for r in levels[1:]:
+        sg = max(r / 2.0, 0.5)
+        w = np.clip((coc - 0.3 * r) / max(0.4 * r, 1e-3), 0.0, 1.0).astype(np.float32)[..., None]
+        num = cv2.GaussianBlur(rgb * w, (0, 0), sg); den = cv2.GaussianBlur(w[..., 0], (0, 0), sg)[..., None]
+        plain = cv2.GaussianBlur(rgb, (0, 0), sg)
+        stack.append(np.where(den > 0.02, num / np.maximum(den, 1e-6), plain))
     out = np.zeros_like(rgb)
     idx = np.interp(coc, levels, np.arange(len(levels)))
     i0 = np.floor(idx).astype(int); f = (idx - i0)[..., None]; i1 = np.minimum(i0 + 1, len(levels) - 1)

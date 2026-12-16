@@ -15,25 +15,28 @@ from ..molecular import chromatin as C
 
 T_BACK = 0.30            # radio del tubo del esqueleto (nm)
 BUMP = 0.22              # relieve de los grupos fosfato (fracción de T_BACK)
-LOD_NEAR, LOD_SPAN = 28.0, 30.0   # nm: a partir de LOD_NEAR de la cámara se simplifica, del todo a LOD_NEAR + LOD_SPAN
+LOD_NEAR, LOD_SPAN = 16.0, 22.0   # nm: a partir de LOD_NEAR de la cámara se simplifica, del todo a LOD_NEAR + LOD_SPAN
 R_BASE = 0.58            # radio de los C1' (extremos de cada par de bases)
 SIN_G = math.sin(math.atan((1 / C.OMEGA) / C.R_P))     # inclinación de la hélice en el cilindro desenrollado
 
-COMMON = "float dnaWrap(float x){ return x-6.2831853*floor((x+3.1415927)/6.2831853); }\n"
+COMMON = ("#define HAS_DNA 1\nfloat gShadowPass=0.0;   // 1 durante los rayos de sombra: ADN sin microrrelieve (sin moteado)\n"
+          "float dnaWrap(float x){ return x-6.2831853*floor((x+3.1415927)/6.2831853); }\n")
 
 DNA_TPL = r"""
 uniform vec4 uDNAP{K}[{N}]; uniform vec4 uDNAU{K}[{N}]; uniform vec4 uDNAC{K}[{NC}];
 // hélice de un tramo i→i+1 del eje: esqueletos (con relieve de fosfatos) y los pares de bases más cercanos
 vec2 dnaSeg{K}(vec3 p, int i){
   vec4 A=uDNAP{K}[i]; vec4 B=uDNAP{K}[i+1]; vec3 ab=B.xyz-A.xyz; float L=length(ab); vec3 t=ab/L;
-  float s=clamp(dot(p-A.xyz,t),0.0,L); vec3 q=p-(A.xyz+t*s); float r=length(q);
+  // el tramo se extiende un 30 % por cada lado: las hélices de tramos vecinos se solapan y el lado exterior de una
+  // curva no muestra grietas (la fase y el marco son continuos en el vértice)
+  float s=clamp(dot(p-A.xyz,t),-0.3*L,1.3*L); vec3 q=p-(A.xyz+t*s); float r=length(q);
   float h=s/L; vec3 u=mix(uDNAU{K}[i].xyz,uDNAU{K}[i+1].xyz,h); u=normalize(u-t*dot(u,t)); vec3 v=cross(t,u);
   float th=atan(dot(q,v),dot(q,u)); float ph=mix(A.w,B.w,h);
   float wI=dnaWrap(th-ph), wJ=dnaWrap(th-ph-{GROOVE}); float eI=wI*{RP}*{SING}, eJ=wJ*{RP}*{SING};
   float wn=abs(eI)<abs(eJ)?wI:wJ+0.5*{TW};
   // LOD continuo por distancia a la cámara: lejos, el relieve de fosfatos se alisa y los pares de bases se funden en
   // una columna maciza (detalles menores que un píxel → sin centelleo); cerca, geometría completa
-  float lod=clamp((length(p-uCamClear.xyz)-{LOD0})/{LOD1},0.0,1.0);
+  float lod=max(clamp((length(p-uCamClear.xyz)-{LOD0})/{LOD1},0.0,1.0), gShadowPass);
   float tb={TB}*(1.0+{BUMP}*(1.0-lod)*cos(6.2831853*(ph+wn)/{TW}));      // un fosfato por nucleótido
   vec2 res=vec2(sqrt((r-{RP})*(r-{RP})+min(eI*eI,eJ*eJ))-tb, {MB});
   float n0=floor(ph/{TW}+0.5);                     // par más cercano y sus dos vecinos
@@ -54,7 +57,9 @@ vec2 sdDNA{K}(vec3 p){
     if(dc>0.4){ best=min(best,dc); continue; }
     for(int j=0;j<{CH};j++){ int i=c*{CH}+j; if(i>={N}-1) break; if(uDNAU{K}[i].w<0.5) continue;
       float da=dnaAx{K}(p,i)-{ROUT}; if(da>0.3){ best=min(best,da); continue; }
-      vec2 r=dnaSeg{K}(p,i); if(r.x<best){ best=r.x; mat=r.y; } } }
+      // unión suave entre tramos (k = 0,1 nm): sin pliegues en las juntas → normales continuas, sin líneas oscuras
+      vec2 r=dnaSeg{K}(p,i); if(r.x<best) mat=r.y; float hk=clamp(0.5+0.5*(best-r.x)/0.1,0.0,1.0);
+      best=mix(best,r.x,hk)-0.1*hk*(1.0-hk); } }
   return vec2(best*0.85, mat); }
 """
 

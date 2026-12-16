@@ -59,15 +59,46 @@ def test_adn_continuo_y_fase_coherente(card):
     assert np.allclose(np.linalg.norm(u, axis=1), 1.0, atol=1e-3)
 
 
+def _linkers(P, U):
+    brk = list(np.where(U[:, 3] < 0.5)[0]); out, a = [], 0
+    for b in brk:
+        out.append(P[a:b + 1, :3]); a = b + 1
+    return out
+
+
 def test_respiracion_solo_mueve_el_extremo_del_nucleosoma_marcado(card):
     poses, links = C.layout(card, n=12, seed=4)
-    P0, _ = C.dna_path(card, poses, links)
-    P1, _ = C.dna_path(card, poses, links, peel={5: 1.0})
-    moved = np.where(np.linalg.norm(P1[:, :3] - P0[:, :3], axis=1) > 1e-6)[0]
-    assert len(moved) > 0
-    assert np.linalg.norm(P1[moved, :3] - P0[moved, :3], axis=1).max() > 1.0   # despegue visible (> 1 nm)
-    # los puntos que se mueven pertenecen a un único conector (el que sale del nucleosoma 5)
-    assert moved.max() - moved.min() < 40
+    L0 = _linkers(*C.dna_path(card, poses, links)); L1 = _linkers(*C.dna_path(card, poses, links, peel={5: 1.0}))
+    for k, (a, b) in enumerate(zip(L0, L1)):
+        if k != 5:
+            assert a.shape == b.shape and np.allclose(a, b)
+    # el extremo de salida del nucleosoma 5 se despega más de 1 nm y el conector sigue llegando al mismo sitio
+    assert np.linalg.norm(L1[5][:8] - L0[5][:8], axis=1).max() > 1.0      # pb 60…73 del extremo de salida
+    assert np.allclose(L1[5][-1], L0[5][-1])
+
+
+def test_conectores_sin_codos_imposibles(card):
+    """Radio de curvatura del eje ≥ R_MIN en reposo y con el extremo despegado (el ADN no se dobla en ángulo)."""
+    poses, links = C.layout(card, n=12, seed=4)
+    for w in (0.0, 1.0):
+        for seg in _linkers(*C.dna_path(card, poses, links, peel={k: w for k in range(11)})):
+            assert C.min_radius(seg) > 0.85 * C.R_MIN
+
+
+def test_sin_interpenetracion_durante_la_animacion():
+    """Superficies de nucleosomas (colas incluidas) separadas y ADN conector fuera de otras partículas en todo el
+    intervalo animado (fluctuación térmica + respiración)."""
+    from scipy.spatial import cKDTree
+    w = worlds.build("chromatin_nucleus", {})
+    S = np.asarray(w.card["surface_samples_nm"])
+    for t in np.linspace(0.0, 6.0, 7):
+        st = w.state(t); clouds = [c + S @ R.T for R, c in st["poses"]]; trees = [cKDTree(x) for x in clouds]
+        nn = min(trees[i].query(clouds[j])[0].min() for i in range(12) for j in range(i + 1, 12))
+        assert nn > 1.0
+        for k, seg in enumerate(_linkers(*C.dna_path(w.card, st["poses"], w.links, peel=st["peel"]))):
+            for j in range(12):
+                if j not in (k, k + 1):
+                    assert trees[j].query(seg)[0].min() > 1.6      # radio del ADN ≈ 1,3 nm + margen
 
 
 def test_mundo_registrado_compila_con_etiquetas_suavizadas():
