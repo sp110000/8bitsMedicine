@@ -33,7 +33,7 @@ uniform vec2 uJit;
 uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFill; uniform vec3 uFillCol; uniform vec3 uRim; uniform vec3 uRimCol;
 uniform vec3 uSkyTop; uniform vec3 uSkyBot; uniform vec3 uBg;
 uniform vec3 uFogCol; uniform float uFogDen; uniform float uFogG;
-uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE; uniform float uShadowB; uniform float uShadowStep;
+uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK; uniform float uShadowFar; uniform float uShadowT; uniform float uNrmE; uniform float uShadowB; uniform float uShadowStep; uniform float uAOOn; uniform float uShOn;
 uniform vec4 uCut; uniform float uCutOn;
 uniform float uPre; uniform float uCone; uniform float uUsePre; uniform vec2 uPreRes; uniform sampler2D uPreTex;
 uniform vec3 uAlb[NMAT]; uniform vec4 uPBR[NMAT]; uniform vec3 uSSSC[NMAT]; uniform float uSSSR[NMAT]; uniform float uEmit[NMAT];
@@ -70,13 +70,13 @@ vec3 sky(vec3 d){ return mix(uSkyBot, uSkyTop, clamp(d.y*0.5+0.5,0.0,1.0)); }
 vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
   vec3 V=-rd; vec3 alb=uAlb[m]; float rough=max(uPBR[m].x,0.05); float a=rough*rough; vec3 F0=vec3(uPBR[m].y);
   float sss=uPBR[m].z; float s=uFeat*0.06+uEps*t*4.0;
-  float oc=ao(p,n,s*2.0); aoOut=oc;
+  float oc=uAOOn>0.5 ? ao(p,n,s*2.0) : 1.0; aoOut=oc;
   float NdV=max(dot(n,V),1e-3);
   vec3 col=vec3(0.0);
   // luz clave (sol/área lejana) con sombra suave
   vec3 L=normalize(uSun); float NdL=dot(n,L); vec3 H=normalize(L+V);
   vec3 ps=p+n*s; for(int i=0;i<2;i++){ float h0=map(ps,uShadowT>0.5).x; if(h0<s*0.5) ps+=n*(s*0.5-h0); }   // origen fuera de relieves vecinos
-  float sh= NdL>-0.4 ? softsh(ps, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0;
+  float sh= uShOn<0.5 ? 1.0 : (NdL>-0.4 ? softsh(ps, L, s*1.5, uShadowFar>0.0?uShadowFar:uFeat*60.0) : 0.0);
   vec3 F=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
   float w=sss*0.6; float dif=max((NdL+w)/(1.0+w),0.0)*(1.0-sss*0.35);
   vec3 spec= NdL>0.0 ? D_GGX(max(dot(n,H),0.0),a)*G_SmithS(NdV,NdL,a)*F/(4.0*NdV*max(NdL,1e-3)) : vec3(0.0);
@@ -138,6 +138,7 @@ ENV_DEFAULT = {
                             # siempre): sin bandas de autosombra en superficies de vóxel
     "shadow_step": 0.0,     # > 0: paso máximo de la sombra = shadow_step·feature + 0,25·t (denso cerca, sin bandas)
     "normal_eps": 0.0,      # suelo del épsilon de la normal (unidades de mundo): ≈ ½ vóxel en activos PDB → sin facetas
+    "ao": 1.0, "shadows": 1.0,   # 0 = desactivados (solo para ablaciones de rendimiento; nunca en un máster)
 }
 
 
@@ -234,6 +235,9 @@ class PBRRenderer:
             self.pre_tex = ctx.texture((self.Wc, self.Hc), 4, dtype="f4"); self.pre_tex.filter = (0x2600, 0x2600)
             self.pre_fbo = ctx.framebuffer(color_attachments=[self.pre_tex]); self.pre_unit = k
             self._set("uPreTex", k)
+        else:                                     # sampler 2D siempre ligado a una textura 2D (si no, en llvmpipe la unidad 0
+            self.pre_tex = ctx.texture((1, 1), 4, dtype="f4"); self.pre_unit = k     # puede tener una 3D → negro)
+            self._set("uPreTex", k)
 
     # -------------------------------------------------------------------------------------------- estado
     def _set(self, name, v):
@@ -279,7 +283,7 @@ class PBRRenderer:
         self._set("uFillCol", tuple(E["fill_rgb"])); self._set("uRim", tuple(E["rim"])); self._set("uRimCol", tuple(E["rim_rgb"]))
         self._set("uSkyTop", tuple(E["sky_top"])); self._set("uSkyBot", tuple(E["sky_bot"])); self._set("uBg", tuple(E["bg"]))
         self._set("uFogCol", tuple(E["fog_rgb"])); self._set("uFogDen", float(E["fog_density"])); self._set("uFogG", float(E["fog_g"]))
-        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"])); self._set("uShadowB", float(E["shadow_bias"])); self._set("uShadowStep", float(E["shadow_step"]))
+        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"])); self._set("uShadowFar", float(E["shadow_far"])); self._set("uShadowT", float(E["shadow_translucent"])); self._set("uNrmE", float(E["normal_eps"])); self._set("uShadowB", float(E["shadow_bias"])); self._set("uShadowStep", float(E["shadow_step"])); self._set("uAOOn", float(E["ao"])); self._set("uShOn", float(E["shadows"]))
         self._set("uEps", float(E["eps"])); self._set("uFar", self.far); self._set("uFeat", self.feature)
         self._set("uCamClear", (*map(float, eye), float((env or {}).get("cam_clear", self.env.get("cam_clear", 4.5 * self.feature)))))
         if cut is not None:
@@ -308,7 +312,7 @@ class PBRRenderer:
             self._set("uPreRes", (float(self.Wc), float(self.Hc))); self._set("uJit", tuple(map(float, jitter)))
             self.pre_tex.use(location=self.pre_unit)
         else:
-            self._set("uPre", 0.0); self._set("uUsePre", 0.0)
+            self._set("uPre", 0.0); self._set("uUsePre", 0.0); self.pre_tex.use(location=self.pre_unit)
         self.fbo.use(); self.vao.render(mode=0x0005)
         rd = lambda i: np.frombuffer(self.fbo.read(components=4, dtype="f4", attachment=i), np.float32).reshape(self.H, self.W, 4)[::-1]
         c, a, n = (np.nan_to_num(rd(i), nan=0.0, posinf=0.0, neginf=0.0) for i in range(3))

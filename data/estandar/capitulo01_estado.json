@@ -3,7 +3,7 @@
  "estandar_requerido": "CGI médico 3D dinámico: mundos biológicos tridimensionales, geometría orgánica, materiales PBR, cámara dentro del tejido; capas 2D solo para rótulos, subtítulos y gráficos",
  "estandar_aprobado": false,
  "banco_de_pruebas": "EP06",
- "produccion_bloqueada": "EP07 y siguientes hasta que el director apruebe el estándar visual 3D",
+ "produccion_bloqueada": "EP07 y siguientes hasta que el director apruebe el estándar cinematográfico (la arquitectura 3D ya está aprobada; el estándar visual no)",
  "episodios": {
   "EP00": "aprobado_previo (producción anterior; no se toca sin autorización)",
   "EP01": "aprobado_previo (producción anterior; no se toca sin autorización)",
@@ -22,5 +22,21 @@
   "EP14": "sin_escenas",
   "EP15": "sin_escenas"
  },
- "conservado": "guiones (plans/epNN/), scripts epNN_escenas.py, voz A en caché, planos 3D renderizados: se conservan como material experimental, no aprobado para publicación"
+ "conservado": "guiones (plans/epNN/), scripts epNN_escenas.py, voz A en caché, planos 3D renderizados: se conservan como material experimental, no aprobado para publicación",
+ "arquitectura_3d_aprobada": true,
+ "decisiones_director": [
+  {
+   "fecha": "2026-12-16",
+   "decision": "Aprueba el avance arquitectónico del motor 3D multiescala (demostración de 9,5 s) como base del desarrollo; NO aprueba todavía el estándar visual definitivo para publicación.",
+   "pide": [
+    "realismo celular orgánico fundamentado (sin irregularidades decorativas)",
+    "espacio intercelular con matriz real (no cables ni vacío)",
+    "perfiles de representación molecular y verificación de estructuras",
+    "bicapa, proteínas transmembrana y orgánulos prioritarios para Embriología",
+    "dirección cinematográfica (materiales, luz, sombras, DOF, composición, cámara)",
+    "prueba de continuidad tejido → … → ADN",
+    "optimización: más calidad y menos s/fotograma, sin 2D ni gasto"
+   ]
+  }
+ ]
 }
