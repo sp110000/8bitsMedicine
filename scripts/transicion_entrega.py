@@ -59,7 +59,7 @@ def _campo(spec, world, st, t, w, h):
 
 
 def _fmt(m):
-    return f"{m * 1e6:.1f} µm".replace(".", ",") if m >= 1e-6 else f"{m * 1e9:.0f} nm"
+    return f"{m * 1e6:.1f} micras".replace(".", ",") if m >= 1e-6 else f"{m * 1e9:.0f} nm"
 
 
 def _hud(lay, campo, nivel):
