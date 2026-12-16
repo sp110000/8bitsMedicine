@@ -203,7 +203,7 @@
  ],
  "captions": [
   {
-   "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado ≈ 220×",
+   "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
    "t": [
     0.3,
     13.0
@@ -219,5 +219,6 @@
   "science": "Estructuras: PDB 4HNA (CC0). Paso 8,2 nm/ATP (Svoboda 1993; Yildiz 2004; Asbury 2003); conector del cuello (Rice 1999); cadena KIF5–TRAK–Miro (Glater 2006; van Spronsen 2013).",
   "time_scale": "kinesina in vitro ≈ 100 pasos/s; aquí 1 paso cada 2,2 s (≈ 220× más lento)",
   "limits": "Sin cadenas ligeras; colas C-terminales de tubulina no representadas; trayectorias de nucleótidos ilustrativas; profundidad de campo convencional."
- }
+ },
+ "t0": 0.0
 }

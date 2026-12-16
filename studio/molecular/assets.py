@@ -25,6 +25,7 @@ MT = {
     "rise_per_pf_nm": -0.946,   # signo negativo = hélice levógira en nuestro marco (ángulo +y→+z, eje +x = extremo +)
     "radius_nm": 11.2,          # ajustado (fit_lattice): 3 pares < 3 Å, 291 pares < 6 Å, luz ≈ 16,8 nm de diámetro
     "roll_deg": -16.0,          # giro del dímero alrededor del eje del protofilamento (ajustado)
+    "ab_centroid_sep_nm": 4.18, # distancia entre centroides de α y β (PDB 4HNA, cadenas A y B; medida)
     "sources": ["PDB 4HNA (Gigant et al. 2013, Nat Struct Mol Biol 20:1001)",
                 "Kikkawa et al. 1994, Nature 368:869", "Nogales et al. 1999, Cell 96:79",
                 "ajuste estérico propio (studio/molecular/assets.py: fit_lattice)"],

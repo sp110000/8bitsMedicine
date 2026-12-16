@@ -231,4 +231,13 @@ class KinesinWorld:
         return {"cabeza_unida": st["poses"][X][0], "cabeza_libre": st["poses"][Y][0], "conector_cuello": st["J"],
                 "tallo": 0.5 * (st["J"] + st["C1"]), "trak_miro": st["M"], "atp": st["atp"][1],
                 "microtubulo": np.array([st["com_nm"] - 30, 0, self.R + 2]),
-                "membrana_mitocondrial": st["M"] + np.array([-40, 8, 0])}
+                "membrana_mitocondrial": st["M"] + np.array([-40, 8, 0]), **self._lattice_anchors()}
+
+    def _lattice_anchors(self):
+        """Anclas fijas de la red (protofilamento superior, por delante del motor): monómeros α y β de un mismo
+        dímero (centroides separados 4,18 nm en PDB 4HNA; β hacia el extremo +) y los dos extremos del segmento."""
+        n = self.p["start_site"] + int(self.p.get("label_dimer_ahead", 10))
+        xc = n * self.per + self.shift0; d = MT.get("ab_centroid_sep_nm", 4.18) / 2; top = self.R + 2.2
+        return {"tubulina_alfa": np.array([xc - d, top, 0.0]), "tubulina_beta": np.array([xc + d, top, 0.0]),
+                "extremo_mas": np.array([self.p["mt_x1"], self.R + 1.0, 0.0]),
+                "extremo_menos": np.array([self.p["mt_x0"], self.R + 1.0, 0.0])}

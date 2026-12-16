@@ -198,20 +198,21 @@
    "basis": "illustrative"
   },
   "retina_pigment": {
-   "albedo": "#1a1214",
-   "roughness": 0.35,
-   "specular": 0.4,
+   "albedo": "#2a1a18",
+   "roughness": 0.55,
+   "specular": 0.3,
    "basis": "natural",
-   "notes": "melanina del epitelio pigmentario"
+   "notes": "melanina del epitelio pigmentario; visto a través del ectodermo superficial (mate, sin brillo especular de ojo maduro)"
   },
   "lens": {
-   "albedo": "#e8e2dc",
-   "roughness": 0.2,
-   "specular": 0.45,
+   "albedo": "#dcc0b2",
+   "roughness": 0.5,
+   "specular": 0.3,
    "sss": 0.6,
-   "sss_color": "#ffffff",
+   "sss_color": "#ffd8c8",
    "sss_radius_m": 0.0003,
-   "basis": "illustrative"
+   "basis": "illustrative",
+   "notes": "vesícula del cristalino bajo el ectodermo: más clara que la piel, no blanca ni vítrea"
   },
   "pgc_peach": {
    "albedo": "#f2b48c",

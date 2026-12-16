@@ -64,12 +64,14 @@ float sdCoil(vec3 p, vec4 A, vec4 B, float pitch, float rh){
 RIG_UNI = "uniform mat4 uRig[NRIG]; uniform float uRigV[NRIG];\n"
 
 CROWD_FN = r"""
+uniform vec4 uCamClear;   // burbuja sin macromoléculas alrededor de la cámara (xyz, radio): nunca dentro de un objeto
 float sdCrowd(vec3 p, float cell, float rmin, float rmax, float dens, float seed){
   vec3 id=floor(p/cell); vec3 l=p-(id+0.5)*cell;
   float h=hash13(id+seed); float dcell=-sdBox(l, vec3(cell*0.5), 0.0);   // distancia al borde de la celda (cota)
   if(h>dens) return max(dcell, cell*0.05)+0.0;
   float r=mix(rmin,rmax,hash13(id*1.7+seed+3.1)); float j=cell*0.5-r*1.4;
   vec3 o=(vec3(hash13(id+seed+11.0),hash13(id+seed+23.0),hash13(id+seed+37.0))-0.5)*2.0*max(j,0.0);
+  if(length((id+0.5)*cell+o-uCamClear.xyz)<uCamClear.w+r) return max(dcell, cell*0.05);
   vec3 q=l-o; vec3 ax=normalize(vec3(hash13(id+5.0),hash13(id+9.0),hash13(id+13.0))-0.5+1e-3);
   float d=sdEllipsoid(q, vec3(r, r*0.78, r*0.9))+(vnoise(q/r*2.2+id)-0.5)*r*0.35;
   d=min(d, sdSphere(q-ax*r*0.75, r*0.55)+(vnoise(q/r*3.0+id*2.0)-0.5)*r*0.2);
@@ -202,6 +204,35 @@ class GenV11(S.Gen):
             child = kids[0] if len(kids) == 1 else {"op": "union", "children": kids}
             v = self.emit(child, mat, q)
             return self.var(f"vec2({v}.x*{S._f(s)},{v}.y)")
+        if op == "bound":
+            # V11: volumen envolvente (caja c ± b): fuera de él se devuelve la distancia a la caja (cota inferior
+            # conservadora, válida para el trazado); dentro se evalúan los hijos. Acelera escenas con muchas
+            # primitivas pequeñas (células, fibras) sin cambiar la forma.
+            kids = node.get("children") or []
+            if not kids:
+                raise S.SceneError("bound sin hijos")
+            child = kids[0] if len(kids) == 1 else {"op": "union", "children": kids}
+            c, bb = node.get("c", [0, 0, 0]), node.get("b")
+            if not bb or min(bb) <= 0:
+                raise S.SceneError("bound necesita b > 0")
+            margin = float(node.get("margin", 0.5))
+            body, v = self._block(child, mat, p)
+            acc = f"bv{self.n}"; self.n += 1
+            self.lines.append(f"  vec2 {acc}=vec2(sdBox({p}-{S._v3(c)},{S._v3(bb)},0.0),{self._mat(mat)}); if({acc}.x<{S._f(margin)}){{")
+            self.lines.extend(body); self.lines.append(f"  {acc}={v}; }}")
+            return acc
+        if op == "nest":
+            # V11: material por región sin exigir que el punto esté DENTRO de la forma: el trazador se detiene a
+            # |d| < eps·t, a veces fuera por una fracción de eps, y el `nest` heredado (cine3d) caía entonces al
+            # material de la forma. Las regiones internas deciden; la forma (primer hijo) sólo da la distancia.
+            kids = node.get("children") or []
+            if not kids:
+                raise S.SceneError("nest sin hijos")
+            vs = [self.emit(k, mat, p) for k in kids]
+            out = self.var(f"{vs[0]}")
+            for x in vs[1:]:
+                self.lines.append(f"  if({x}.x<0.0) {out}.y={x}.y;")
+            return out
         return super().emit(node, mat, p)
 
     @staticmethod

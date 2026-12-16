@@ -131,6 +131,7 @@ class PBRRenderer:
         for n, m in MAT.library().items():
             if m.get("transmission", 0) > 0 and n not in self.see:
                 self.see[n] = float(m["transmission"])
+        self.see = {k: v for k, v in self.see.items() if v > 0}       # 0 = opaco (anulación declarada en el plano)
         t0 = time.time()
         code, g = compile_v11(scene_root, sorted(self.see), organico=True)
         self.groups, self.gen = g.groups, g
@@ -205,6 +206,7 @@ class PBRRenderer:
         self._set("uFogCol", tuple(E["fog_rgb"])); self._set("uFogDen", float(E["fog_density"])); self._set("uFogG", float(E["fog_g"]))
         self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"]))
         self._set("uEps", 0.0004); self._set("uFar", self.far); self._set("uFeat", self.feature)
+        self._set("uCamClear", (*map(float, eye), float((env or {}).get("cam_clear", self.env.get("cam_clear", 4.5 * self.feature)))))
         if cut is not None:
             self._set("uCut", tuple(map(float, cut[:4]))); self._set("uCutOn", 1.0)
         else:

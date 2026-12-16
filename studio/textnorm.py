@@ -21,6 +21,9 @@ BASE_LEXICON = {
     "TC": "tomografía computarizada", "i.v.": "intravenoso", "IV": "intravenoso",
     "8bitsMedicine": "ocho bits medicine", "aprox.": "aproximadamente", "Fig.": "figura", "p. ej.": "por ejemplo", "vs.": "versus",
     "Dr.": "doctor", "Dra.": "doctora", "sem.": "semana",
+    # V11 · biología celular y molecular
+    "kinesina-1": "kinesina uno", "dineína-1": "dineína uno", "ATP": "a te pe", "ADP": "a de pe", "GTP": "ge te pe",
+    "GDP": "ge de pe", "TRAK": "trak", "KIF5": "kif cinco", "KIF5B": "kif cinco be",
 }
 UNITS = {
     "µm": "micras", "μm": "micras", "mm": "milímetros", "cm": "centímetros", "mg": "miligramos",
