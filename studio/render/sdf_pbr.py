@@ -1,0 +1,243 @@
+"""BySP Studios · backend CINEMATIC: trazado de esferas SDF con sombreado físicamente basado (ModernGL/GLSL).
+
+Diferencias con los looks de paleta de cine3d (que se conservan intactos):
+  · materiales de data/materials/bio_pbr.json (albedo lineal, rugosidad, F0, subsuperficie, transmisión);
+  · especular GGX + Smith + Fresnel de Schlick; difuso con conservación de energía;
+  · subsuperficie: envoltura + transmisión por espesor (muestreo del SDF hacia el interior) con radio físico;
+  · sombras suaves por SDF, oclusión ambiental, cielo hemisférico, relleno y contraluz;
+  · medio participativo opcional (citosol, líquido amniótico) con dispersión hacia delante;
+  · una capa de translucidez (membranas) como en cine3d;
+  · salidas AOV: color HDR lineal, profundidad, material, oclusión, normal → microscopía y composición.
+Escena = mismo árbol de nodos de cine3d + nodos V11 (studio/render/scenegen.py). Animación por uniformes
+(sólidos rígidos, segmentos, instancias): el shader se compila una sola vez por escena.
+"""
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+
+from ..cine3d.looks import INDEX, NAMES
+from ..cine3d.renderer import MULTI_INNER, SEE_THROUGH, VERT, context  # noqa: F401  (contexto GL compartido)
+from . import materials as MAT
+from .scenegen import MAX_RIG, MAX_SEG, compile_v11
+
+FRAG = r"""#version 330
+in vec2 uv;
+layout(location=0) out vec4 oCol;
+layout(location=1) out vec4 oAux;
+layout(location=2) out vec4 oNrm;
+uniform vec2 uRes; uniform vec3 uEye; uniform vec3 uTarget; uniform float uFov; uniform float uRoll; uniform vec3 uUp;
+uniform vec2 uJit;
+uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFill; uniform vec3 uFillCol; uniform vec3 uRim; uniform vec3 uRimCol;
+uniform vec3 uSkyTop; uniform vec3 uSkyBot; uniform vec3 uBg;
+uniform vec3 uFogCol; uniform float uFogDen; uniform float uFogG;
+uniform float uEps; uniform float uFar; uniform float uFeat; uniform float uBump; uniform float uBumpF; uniform float uShadowK;
+uniform vec4 uCut; uniform float uCutOn;
+uniform vec3 uAlb[NMAT]; uniform vec4 uPBR[NMAT]; uniform vec3 uSSSC[NMAT]; uniform float uSSSR[NMAT]; uniform float uEmit[NMAT];
+uniform float uTrans[NMAT];
+SCENE
+vec2 map(vec3 p, bool inclT){ vec2 r=mapS(p,inclT);
+  if(uCutOn>0.5){ float c=dot(p,uCut.xyz)-uCut.w; if(c>r.x) r=vec2(c,r.y); } return r; }
+vec3 nrm(vec3 p, bool inclT, float e){ vec2 k=vec2(1.0,-1.0)*e;
+  return normalize(k.xyy*map(p+k.xyy,inclT).x+k.yyx*map(p+k.yyx,inclT).x+k.yxy*map(p+k.yxy,inclT).x+k.xxx*map(p+k.xxx,inclT).x); }
+vec2 march(vec3 ro, vec3 rd, bool inclT, float tmin){ float t=tmin; float m=-1.0;
+  for(int i=0;i<STEPS;i++){ vec2 h=map(ro+rd*t,inclT); if(abs(h.x)<uEps*t){ m=h.y; break; } t+=h.x*0.9; if(t>uFar) break; }
+  return vec2(t,m); }
+float softsh(vec3 ro, vec3 rd, float tmin, float tmax){ float res=1.0; float t=tmin; float ph=1e10;
+  for(int i=0;i<48;i++){ float h=map(ro+rd*t,true).x; float y=h*h/(2.0*ph); float d=sqrt(max(h*h-y*y,0.0));
+    res=min(res, uShadowK*d/max(1e-4,t-y)); ph=max(h,1e-4); t+=clamp(h,0.02*uFeat,0.5*uFeat*4.0); if(res<0.003||t>tmax) break; }
+  res=clamp(res,0.0,1.0); return res*res*(3.0-2.0*res); }
+float ao(vec3 p, vec3 n, float s){ float o=0.0; float w=1.0; for(int i=1;i<=5;i++){ float h=s*float(i); o+=w*(h-map(p+n*h,true).x); w*=0.7; }
+  return clamp(1.0-o*0.6/s,0.25,1.0); }
+float thick(vec3 p, vec3 n, float r){ float th=0.0; for(int i=1;i<=4;i++){ float h=r*float(i)*0.6; th+=max(-map(p-n*h,true).x,0.0); }
+  return th/(r*1.2); }
+float D_GGX(float NdH, float a){ float a2=a*a; float d=NdH*NdH*(a2-1.0)+1.0; return a2/(3.14159*d*d); }
+float G_SmithS(float NdV, float NdL, float a){ float k=(a+1.0)*(a+1.0)/8.0; return NdV/(NdV*(1.0-k)+k)*NdL/(NdL*(1.0-k)+k); }
+vec3 bumpN(vec3 p, vec3 n){ if(uBump<=0.0) return n; float e=0.3/uBumpF; vec3 q=p*uBumpF;
+  float b0=fbm3(q); vec3 g=vec3(fbm3(q+vec3(e*uBumpF,0,0))-b0, fbm3(q+vec3(0,e*uBumpF,0))-b0, fbm3(q+vec3(0,0,e*uBumpF))-b0)/e;
+  return normalize(n-uBump*(g-n*dot(g,n))); }
+vec3 sky(vec3 d){ return mix(uSkyBot, uSkyTop, clamp(d.y*0.5+0.5,0.0,1.0)); }
+vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
+  vec3 V=-rd; vec3 alb=uAlb[m]; float rough=max(uPBR[m].x,0.05); float a=rough*rough; vec3 F0=vec3(uPBR[m].y);
+  float sss=uPBR[m].z; float s=uFeat*0.06+uEps*t*4.0;
+  float oc=ao(p,n,s*2.0); aoOut=oc;
+  float NdV=max(dot(n,V),1e-3);
+  vec3 col=vec3(0.0);
+  // luz clave (sol/área lejana) con sombra suave
+  vec3 L=normalize(uSun); float NdL=dot(n,L); vec3 H=normalize(L+V);
+  float sh= NdL>-0.4 ? softsh(p+n*s*0.5, L, s*0.6, uFeat*60.0) : 0.0;
+  vec3 F=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
+  float w=sss*0.6; float dif=max((NdL+w)/(1.0+w),0.0)*(1.0-sss*0.35);
+  vec3 spec= NdL>0.0 ? D_GGX(max(dot(n,H),0.0),a)*G_SmithS(NdV,NdL,a)*F/(4.0*NdV*max(NdL,1e-3)) : vec3(0.0);
+  col+=(alb*(1.0-F)*dif/3.14159 + spec*max(NdL,0.0))*uSunCol*sh;
+  // transmisión subsuperficial por espesor (luz que atraviesa zonas finas)
+  if(sss>0.0){ float r=uSSSR[m]; float th=thick(p,n,r); vec3 tr=exp(-th*(1.0/max(uSSSC[m],vec3(0.02))));
+    float back=pow(clamp(dot(V,-L)*0.5+0.5,0.0,1.0),2.0);
+    col+=alb*uSSSC[m]*tr*uSunCol*sss*(0.25+0.75*back)*0.35*(0.35+0.65*sh); }
+  // relleno y contraluz (sin sombra), cielo hemisférico, reflejo ambiental
+  float fl=max(dot(n,normalize(uFill)),0.0); col+=alb*uFillCol*fl/3.14159*(0.6+0.4*oc);
+  float rimF=pow(1.0-NdV,3.0); col+=uRimCol*rimF*max(dot(n,normalize(uRim))*0.5+0.5,0.0)*(0.3+0.7*oc)*(1.0-rough*0.5);
+  vec3 amb=mix(uSkyBot,uSkyTop,n.y*0.5+0.5); col+=alb*amb*oc*(1.0-F0.x);
+  vec3 Fa=F0+(max(vec3(1.0-rough),F0)-F0)*pow(1.0-NdV,5.0); col+=sky(reflect(rd,n))*Fa*oc*0.6;
+  col+=alb*uEmit[m];
+  return col; }
+vec3 medium(vec3 col, vec3 rd, float t){
+  if(uFogDen<=0.0) return col; float tr=exp(-t*uFogDen);
+  float g=uFogG; float c=dot(rd,normalize(uSun)); float hg=(1.0-g*g)/pow(1.0+g*g-2.0*g*c,1.5)/12.566;
+  vec3 ins=uFogCol*(mix(uSkyBot,uSkyTop,0.5)+uSunCol*hg*2.0);
+  return col*tr+ins*(1.0-tr); }
+void main(){
+  vec2 q=((uv*uRes+uJit)-0.5*uRes)/(0.5*uRes.y);
+  vec3 fw=normalize(uTarget-uEye); vec3 r0=normalize(cross(fw,normalize(uUp))); vec3 u0=cross(r0,fw);
+  vec3 rt=cos(uRoll)*r0+sin(uRoll)*u0; vec3 u2=cos(uRoll)*u0-sin(uRoll)*r0;
+  vec3 rd=normalize(q.x*rt+q.y*u2+fw/tan(radians(uFov)*0.5));
+  vec2 h=march(uEye,rd,true,uEps*10.0); float t=h.x; vec3 col; float mat=-1.0; vec3 N=vec3(0.0); float oc=1.0; float hit=0.0;
+  if(h.y<0.0){ col=uBg; t=uFar; }
+  else {
+    int m=int(h.y+0.5); vec3 p=uEye+rd*t; vec3 n=nrm(p,true,max(uEps*t,uFeat*0.002)); n=bumpN(p,n);
+    col=shade(p,n,rd,m,t,oc); mat=h.y; N=n; hit=1.0;
+    float tr=uTrans[m];
+    if(tr>0.0){ vec2 h2=march(uEye,rd,false,t); vec3 b=uBg; float o2;
+      if(h2.y>=0.0){ int m2=int(h2.y+0.5); vec3 p2=uEye+rd*h2.x; vec3 n2=bumpN(p2,nrm(p2,false,max(uEps*h2.x,uFeat*0.002)));
+        b=medium(shade(p2,n2,rd,m2,h2.x,o2),rd,h2.x-t); }
+      float fr=pow(1.0-max(dot(n,-rd),0.0),2.0); float al=clamp((1.0-tr)+tr*fr*1.1,0.0,1.0);
+      col=mix(b*mix(vec3(1.0),uAlb[m]*1.6,0.3), col, al);
+      if(al<0.5 && h2.y>=0.0){ t=h2.x; mat=h2.y; } }
+    col=medium(col,rd,t);
+  }
+  oCol=vec4(col,hit); oAux=vec4(t,mat,oc,0.0); oNrm=vec4(N,0.0);
+}
+"""
+
+ENV_DEFAULT = {
+    "sun": [-0.45, 0.75, 0.5], "sun_rgb": [3.2, 3.0, 2.8], "fill": [0.7, -0.1, 0.6], "fill_rgb": [0.35, 0.42, 0.55],
+    "rim": [0.2, 0.3, -1.0], "rim_rgb": [0.55, 0.6, 0.75], "sky_top": [0.10, 0.12, 0.16], "sky_bot": [0.03, 0.025, 0.03],
+    "bg": [0.012, 0.016, 0.03], "fog_rgb": [0.06, 0.08, 0.12], "fog_density": 0.0, "fog_g": 0.55,
+    "bump": 0.0, "bump_freq": 1.0, "shadow_k": 10.0,
+}
+
+
+class PBRRenderer:
+    """Compila una escena una vez y la dibuja por fotograma. `feature` = tamaño característico de la escena en
+    unidades de mundo (escala de los épsilon, AO y sombras); `meters_per_unit` = escala física (radio SSS en metros)."""
+
+    def __init__(self, scene_root, w=540, h=960, ss=2, steps=160, feature=1.0, meters_per_unit=None, env=None,
+                 trans_override=None, far=None):
+        self.w, self.h, self.ss = int(w), int(h), int(ss)
+        self.env = dict(ENV_DEFAULT, **(env or {}))
+        self.see = dict(SEE_THROUGH, **(trans_override or {}))
+        for n, m in MAT.library().items():
+            if m.get("transmission", 0) > 0 and n not in self.see:
+                self.see[n] = float(m["transmission"])
+        t0 = time.time()
+        code, g = compile_v11(scene_root, sorted(self.see), organico=True)
+        self.groups, self.gen = g.groups, g
+        src = FRAG.replace("SCENE", code).replace("NMAT", str(len(NAMES))).replace("STEPS", str(int(steps)))
+        ctx = context(); self.ctx = ctx
+        self.prog = ctx.program(vertex_shader=VERT, fragment_shader=src)
+        self.compile_s = time.time() - t0
+        vbo = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
+        self.vao = ctx.vertex_array(self.prog, [(vbo, "2f", "in_pos")])
+        self.W, self.H = self.w * self.ss, self.h * self.ss
+        self.tex = [ctx.texture((self.W, self.H), 4, dtype="f4") for _ in range(3)]
+        self.fbo = ctx.framebuffer(color_attachments=self.tex)
+        self.feature = float(feature); self.far = float(far or feature * 400.0)
+        self._set("uRes", (float(self.W), float(self.H)))
+        for k, v in MAT.uniforms(meters_per_unit, feature).items():
+            self._set(k, v)
+        self._set("uTrans", [float(self.see.get(n, 0.0)) for n in NAMES])
+        self._tex_units = []
+        k = 0
+        if g.volumes:
+            from ..cine3d.volumes import load
+            for i, (name, lo, hi) in enumerate(g.volumes):
+                D, _ = load(name); n = D.shape[0]
+                t3 = ctx.texture3d((n, n, n), 1, np.ascontiguousarray(D, np.float32).tobytes(), dtype="f4")
+                t3.filter = (0x2601, 0x2601); t3.repeat_x = t3.repeat_y = t3.repeat_z = False
+                self._tex_units.append((t3, k)); self._set(f"uVol{i}", k); k += 1
+        if g.mvols:
+            from ..molecular.surface import load as mload
+            for i, (name, lo, hi) in enumerate(g.mvols):
+                G, _, _ = mload(name); nz, ny, nx, _c = G.shape
+                t3 = ctx.texture3d((nx, ny, nz), 2, np.ascontiguousarray(G, np.float32).tobytes(), dtype="f4")
+                t3.filter = (0x2601, 0x2601); t3.repeat_x = t3.repeat_y = t3.repeat_z = False
+                self._tex_units.append((t3, k)); self._set(f"uMV{i}", k); k += 1
+        self.inst = np.zeros((4, 160, 4), np.float32); self.inst[3, :, 3] = 1.0
+        self.rig = np.tile(np.eye(4, dtype=np.float32), (MAX_RIG, 1, 1)); self.rigv = np.zeros(MAX_RIG, np.float32)
+        self.seg = np.zeros((2 * MAX_SEG, 4), np.float32)
+        self.cut = None
+
+    # -------------------------------------------------------------------------------------------- estado
+    def _set(self, name, v):
+        if name in self.prog:
+            self.prog[name].value = v
+
+    def set_rigid(self, slot, M_local_to_world=None, visible=True):
+        """Pose de un sólido rígido (matriz 4×4 local→mundo); el shader recibe la inversa."""
+        if M_local_to_world is not None:
+            self.rig[slot] = np.linalg.inv(np.asarray(M_local_to_world, np.float64)).astype(np.float32)
+        self.rigv[slot] = 1.0 if visible else 0.0
+
+    def set_seg(self, slot, a, ra, b, rb):
+        self.seg[2 * slot] = [*a, ra]; self.seg[2 * slot + 1] = [*b, rb]
+
+    def set_instances(self, group, items):
+        g = self.groups[group]; s0, mx = g["start"], g["max"]
+        self.inst[3, s0:s0 + mx, 3] = 1.0
+        for j, it in enumerate(items[:mx]):
+            i = s0 + j
+            self.inst[0, i] = [*it["pos"], it.get("r", 1.0)]
+            self.inst[1, i] = [*it.get("dir", (1, 0, 0)), it.get("phase", j * 1.7)]
+            self.inst[2, i] = [it.get("mot", 0.3), it.get("div", 0.0), it.get("apo", 0.0), it.get("state", 0.0)]
+            self.inst[3, i] = [g["kind"], it.get("mat", g["mat"]), it.get("mat2", g["mat2"]), 0.0]
+
+    # -------------------------------------------------------------------------------------------- dibujo
+    def render(self, t, eye, target, fov=35.0, roll=0.0, up=(0, 1, 0), cut=None, jitter=(0.0, 0.0), env=None):
+        E = dict(self.env, **(env or {}))
+        self._set("uTime", float(t)); self._set("uEye", tuple(map(float, eye))); self._set("uTarget", tuple(map(float, target)))
+        self._set("uFov", float(fov)); self._set("uRoll", float(roll)); self._set("uUp", tuple(map(float, up)))
+        self._set("uJit", tuple(map(float, jitter)))
+        self._set("uSun", tuple(E["sun"])); self._set("uSunCol", tuple(E["sun_rgb"])); self._set("uFill", tuple(E["fill"]))
+        self._set("uFillCol", tuple(E["fill_rgb"])); self._set("uRim", tuple(E["rim"])); self._set("uRimCol", tuple(E["rim_rgb"]))
+        self._set("uSkyTop", tuple(E["sky_top"])); self._set("uSkyBot", tuple(E["sky_bot"])); self._set("uBg", tuple(E["bg"]))
+        self._set("uFogCol", tuple(E["fog_rgb"])); self._set("uFogDen", float(E["fog_density"])); self._set("uFogG", float(E["fog_g"]))
+        self._set("uBump", float(E["bump"])); self._set("uBumpF", float(E["bump_freq"])); self._set("uShadowK", float(E["shadow_k"]))
+        self._set("uEps", 0.0004); self._set("uFar", self.far); self._set("uFeat", self.feature)
+        if cut is not None:
+            self._set("uCut", tuple(map(float, cut[:4]))); self._set("uCutOn", 1.0)
+        else:
+            self._set("uCutOn", 0.0)
+        for k, nm in enumerate(("uI0", "uI1", "uI2", "uI3")):
+            if nm in self.prog:
+                n = max(1, getattr(self.prog[nm], "array_length", 160) or 160)
+                self.prog[nm].write(self.inst[k][:n].tobytes())
+        n_of = lambda nm, dflt: max(1, getattr(self.prog[nm], "array_length", dflt) or dflt)  # el compilador recorta arrays
+        if "uRig" in self.prog:
+            self.prog["uRig"].write(np.ascontiguousarray(self.rig.transpose(0, 2, 1))[:n_of("uRig", MAX_RIG)].tobytes())  # GLSL: columnas
+        if "uRigV" in self.prog:
+            self.prog["uRigV"].write(self.rigv[:n_of("uRigV", MAX_RIG)].tobytes())
+        if "uSeg" in self.prog:
+            self.prog["uSeg"].write(self.seg[:n_of("uSeg", 2 * MAX_SEG)].tobytes())
+        for t3, unit in self._tex_units:
+            t3.use(location=unit)
+        self.fbo.use(); self.vao.render(mode=0x0005)
+        rd = lambda i: np.frombuffer(self.fbo.read(components=4, dtype="f4", attachment=i), np.float32).reshape(self.H, self.W, 4)[::-1]
+        c, a, n = (np.nan_to_num(rd(i), nan=0.0, posinf=0.0, neginf=0.0) for i in range(3))
+        self.nan_px = int(np.isnan(rd(0)[..., 0]).sum())
+        return {"rgb": c[..., :3], "hit": c[..., 3], "depth": a[..., 0], "mat": a[..., 1], "ao": a[..., 2], "normal": n[..., :3],
+                "focus": float(np.linalg.norm(np.subtract(eye, target))), "fov": float(fov)}
+
+
+def look_at(eye, target, up=(0, 1, 0)):
+    """Matriz local→mundo con -z hacia el objetivo (convención de cámara) — útil para sólidos orientados."""
+    f = np.subtract(target, eye); f = f / np.linalg.norm(f)
+    r = np.cross(f, up); r /= np.linalg.norm(r); u = np.cross(r, f)
+    M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = r, u, -f, eye
+    return M
+
+
+def fov_from_lens(focal_mm, sensor_mm=24.0):
+    """Campo de visión vertical (grados) a partir de una lente física (sensor = lado vertical del cuadro)."""
+    return math.degrees(2 * math.atan(sensor_mm / (2 * focal_mm)))

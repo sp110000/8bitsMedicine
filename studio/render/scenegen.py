@@ -1,0 +1,236 @@
+"""Generador de escena V11: amplía el compilador SDF de cine3d (misma lista blanca, mismos nodos) con primitivas
+generales que necesitan los mundos moleculares y animados. Las escenas existentes compilan igual.
+
+Nodos nuevos (sólo datos; números validados; materiales de tablas fijas):
+  {"prim": "mvol", "name": <activo molecular>, "mats": [mat_etiqueta0, mat_etiqueta1, …]}
+        superficie molecular etiquetada (data/molecular/<name>.json → caché .npz); el material sale de la etiqueta.
+  {"prim": "mt_lattice", "name": "tubulin_ab_4hna", "mats": ["tubulin_alpha", "tubulin_beta"], "x0": a, "x1": b,
+   "radius": 11.2, "rise": -0.946, "period": 8.2, "n_pf": 13, "seam_pf": 6}
+        microtúbulo: repetición helicoidal del dímero (eje local +x = extremo +). Red B con costura.
+  {"op": "rigid", "slot": k, "bound": r, "children": [...]}
+        sólido rígido animado: el renderer fija por fotograma la transformación mundo→local de la ranura k.
+  {"op": "xform", "c": [x,y,z], "rot": [rx,ry,rz], "scale": s, "children": [...]}   transformación estática.
+  {"prim": "seg", "slot": j}            cono redondeado con extremos animados (uniformes).
+  {"prim": "coil", "slot": j, "pitch": 14.0, "rh": 0.5}   hélice superenrollada de dos hélices α (modelo).
+"""
+from __future__ import annotations
+
+import math
+
+from ..cine3d import sdf as S
+from ..cine3d.looks import INDEX
+
+MAX_MVOL = 6
+MAX_RIG = 24
+MAX_SEG = 24
+
+MV_FN = r"""
+vec2 sdMV(vec3 p, sampler3D T, vec3 lo, vec3 hi, float pad){
+  vec3 q=(p-lo)/(hi-lo); vec3 c=clamp(q,0.0,1.0); float de=length((q-c)*(hi-lo));
+  if(de>pad) return vec2(de+0.5*pad, 0.0);           // lejos de la caja: cota barata (no muestrea la textura)
+  vec4 s=texture(T,c); return vec2(s.r+de, s.g); }
+"""
+
+MT_FN = r"""
+vec2 sdMT(vec3 p, sampler3D T, vec3 lo, vec3 hi, float R, float rise, float per, float x0, float x1, float npf, float seam, float m0, float m1){
+  float rho=length(p.yz);
+  float db=max(abs(rho-R)-4.5, max(x0-p.x, p.x-x1)-1.0);
+  if(db>0.8) return vec2(db, m0);
+  float dA=6.2831853/npf; float k0=floor(atan(p.z,p.y)/dA);
+  vec2 best=vec2(1e5,m0);
+  for(int j=0;j<2;j++){
+    float k=k0+float(j); float kk=mod(k+seam, npf); float a=k*dA; float c=cos(a), s=sin(a);
+    vec3 q=vec3(p.x-kk*rise, c*p.y+s*p.z-R, -s*p.y+c*p.z);
+    float n=floor(q.x/per+0.5); float n2=n+(q.x-n*per>0.0?1.0:-1.0);
+    for(int i=0;i<2;i++){ float nn=i==0?n:n2; float xc=nn*per+kk*rise;
+      if(xc<x0||xc>x1) continue;
+      vec2 v=sdMV(vec3(q.x-nn*per,q.y,q.z), T, lo, hi, 0.6);
+      best=U(best, vec2(v.x, v.y<0.5?m0:m1)); } }
+  return best; }
+"""
+
+SEG_FN = r"""
+uniform vec4 uSeg[2*NSEG];
+float sdCoil(vec3 p, vec4 A, vec4 B, float pitch, float rh){
+  vec3 a=A.xyz; vec3 ba=B.xyz-a; float L=max(length(ba),1e-4); vec3 ax=ba/L;
+  vec3 pa=p-a; float s0=dot(pa,ax); float s=clamp(s0,0.0,L);
+  float db=length(pa-ax*s)-(rh+A.w); if(db>0.6) return db;
+  vec3 u=normalize(cross(ax, abs(ax.y)<0.9?vec3(0.0,1.0,0.0):vec3(1.0,0.0,0.0))); vec3 v=cross(ax,u);
+  vec3 c=a+ax*s; float ph=-6.2831853*s/pitch+B.w; float d=1e5;
+  for(int k=0;k<2;k++){ float hp=ph+float(k)*3.1415927; d=min(d, length(p-(c+rh*(cos(hp)*u+sin(hp)*v)))-A.w); }
+  return d; }
+"""
+
+RIG_UNI = "uniform mat4 uRig[NRIG]; uniform float uRigV[NRIG];\n"
+
+CROWD_FN = r"""
+float sdCrowd(vec3 p, float cell, float rmin, float rmax, float dens, float seed){
+  vec3 id=floor(p/cell); vec3 l=p-(id+0.5)*cell;
+  float h=hash13(id+seed); float dcell=-sdBox(l, vec3(cell*0.5), 0.0);   // distancia al borde de la celda (cota)
+  if(h>dens) return max(dcell, cell*0.05)+0.0;
+  float r=mix(rmin,rmax,hash13(id*1.7+seed+3.1)); float j=cell*0.5-r*1.4;
+  vec3 o=(vec3(hash13(id+seed+11.0),hash13(id+seed+23.0),hash13(id+seed+37.0))-0.5)*2.0*max(j,0.0);
+  vec3 q=l-o; vec3 ax=normalize(vec3(hash13(id+5.0),hash13(id+9.0),hash13(id+13.0))-0.5+1e-3);
+  float d=sdEllipsoid(q, vec3(r, r*0.78, r*0.9))+(vnoise(q/r*2.2+id)-0.5)*r*0.35;
+  d=min(d, sdSphere(q-ax*r*0.75, r*0.55)+(vnoise(q/r*3.0+id*2.0)-0.5)*r*0.2);
+  return min(d, max(dcell, cell*0.05)); }
+"""
+
+
+def _label_expr(lab, mats):
+    """[m0] → m0 · [m0, m1, m2] → (lab<0.5?m0:(lab<1.5?m1:m2))"""
+    return _nest(lab, mats, 0)
+
+
+def _nest(lab, mats, i):
+    if i == len(mats) - 1:
+        return mats[i]
+    return f"({lab}<{i + 0.5:.1f}?{mats[i]}:{_nest(lab, mats, i + 1)})"
+
+
+class GenV11(S.Gen):
+    def __init__(self, translucent):
+        super().__init__(translucent)
+        self.mvols = []          # [(name, lo, hi)]
+        self.rig = set(); self.seg = set(); self.coil = False; self.mt = False; self.crowd = False
+
+    def _mv(self, name):
+        from ..molecular.surface import card
+        c = card(name)
+        if name not in [x[0] for x in self.mvols]:
+            if len(self.mvols) >= MAX_MVOL:
+                raise S.SceneError(f"máximo {MAX_MVOL} activos moleculares por escena")
+            self.mvols.append((name, c["lo"], c["hi"]))
+        return [x[0] for x in self.mvols].index(name), c
+
+    def _mat(self, m):
+        if m not in INDEX:
+            raise S.SceneError(f"material '{m}' no existe")
+        return f"{INDEX[m]}.0"
+
+    def _block(self, child, mat, q):
+        """Emite `child` en un bloque propio y devuelve (líneas, variable)."""
+        start = len(self.lines); v = self.emit(child, mat, q)
+        body = self.lines[start:]; del self.lines[start:]
+        return body, v
+
+    def emit(self, node, mat="mesenchyme", p="p"):
+        if not isinstance(node, dict):
+            raise S.SceneError("nodo inválido")
+        t, op = node.get("prim"), node.get("op")
+        mat = node.get("mat", mat)
+        if t in ("mvol", "mt_lattice", "seg", "coil", "crowd") or op in ("rigid", "xform"):
+            self.nodes += 1
+            if self.nodes > S.LIMIT_NODES:
+                raise S.SceneError("escena demasiado compleja")
+            mid = self._mat(mat)
+        if t == "mvol":
+            k, c = self._mv(str(node["name"]))
+            mats = [self._mat(m) for m in node.get("mats", [mat])]
+            v = f"mv{self.n}"; self.n += 1
+            self.lines.append(f"  vec2 {v}=sdMV({p},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{S._f(node.get('pad', 0.6))});")
+            return self.var(f"vec2({v}.x, {_label_expr(v + '.y', mats)})")
+        if t == "mt_lattice":
+            k, c = self._mv(str(node.get("name", "tubulin_ab_4hna")))
+            from ..molecular.assets import MT
+            m0, m1 = [self._mat(m) for m in node.get("mats", ["tubulin_alpha", "tubulin_beta"])]
+            prm = [node.get("radius", MT["radius_nm"]), node.get("rise", MT["rise_per_pf_nm"]), node.get("period", MT["period_nm"]),
+                   node["x0"], node["x1"], node.get("n_pf", MT["n_pf"]), node.get("seam_pf", 6)]
+            if not (5 <= int(prm[5]) <= 17):
+                raise S.SceneError("mt_lattice: n_pf fuera de [5, 17]")
+            self.mt = True
+            q = p
+            if node.get("c") is not None or node.get("rot"):
+                q = f"({p}-{S._v3(node.get('c', [0, 0, 0]))})"
+                R = S._rot(node.get("rot"))
+                if R:
+                    q = f"({R}*{q})"
+            return self.var(f"sdMT({q},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{','.join(S._f(x) for x in prm)},{m0},{m1})")
+        if t == "crowd":
+            cell, rmin, rmax = float(node.get("cell", 30.0)), float(node.get("rmin", 2.0)), float(node.get("rmax", 6.0))
+            dens, seed = float(node.get("density", 0.5)), float(node.get("seed", 1.0))
+            if not (0 < rmin <= rmax < cell / 2.8 and 0 <= dens <= 1):
+                raise S.SceneError("crowd: se requiere 0 < rmin ≤ rmax < cell/2,8 y densidad en [0, 1]")
+            self.crowd = True
+            d = f"sdCrowd({p},{S._f(cell)},{S._f(rmin)},{S._f(rmax)},{S._f(dens)},{S._f(seed)})"
+            for e in node.get("exclude", [])[:6]:      # esferas [x,y,z,r]: zonas sin apiñamiento (sujeto del plano)
+                d = f"max({d}, -(length({p}-{S._v3(e[:3])})-{S._f(e[3])}))"
+            for e in node.get("exclude_x_cyl", [])[:4]:  # cilindros paralelos a x [y,z,r] (p. ej. alrededor de un microtúbulo)
+                d = f"max({d}, -(length({p}.yz-vec2({S._f(e[0])},{S._f(e[1])}))-{S._f(e[2])}))"
+            box = node.get("box")                       # caja [cx,cy,cz,hx,hy,hz] que limita la población
+            if box:
+                d = f"max({d}, sdBox({p}-{S._v3(box[:3])},{S._v3(box[3:6])},0.0))"
+            return self.var(f"vec2({d},{mid})")
+        if t == "seg":
+            j = int(node["slot"]); self._slot(j, MAX_SEG, "seg"); self.seg.add(j)
+            return self.var(f"vec2(sdRoundCone({p},uSeg[{2 * j}].xyz,uSeg[{2 * j + 1}].xyz,uSeg[{2 * j}].w,uSeg[{2 * j + 1}].w),{mid})")
+        if t == "coil":
+            j = int(node["slot"]); self._slot(j, MAX_SEG, "coil"); self.seg.add(j); self.coil = True
+            pitch, rh = float(node.get("pitch", 14.0)), float(node.get("rh", 0.5))
+            if not (1.0 <= pitch <= 100.0 and 0.05 <= rh <= 5.0):
+                raise S.SceneError("coil: pitch/rh fuera de rango")
+            return self.var(f"vec2(sdCoil({p},uSeg[{2 * j}],uSeg[{2 * j + 1}],{S._f(pitch)},{S._f(rh)}),{mid})")
+        if op == "rigid":
+            j = int(node["slot"]); self._slot(j, MAX_RIG, "rigid"); self.rig.add(j)
+            kids = node.get("children", [])
+            if len(kids) != 1:
+                raise S.SceneError("rigid necesita exactamente un hijo (use union dentro)")
+            q = f"pr{self.n}"; acc = f"rg{self.n}"; self.n += 1
+            body, v = self._block(kids[0], mat, q)
+            b = node.get("bound")
+            head = f"  vec2 {acc}=vec2(1e5,{mid}); if(uRigV[{j}]>0.5){{ vec3 {q}=(uRig[{j}]*vec4({p},1.0)).xyz;"
+            if b:
+                head += f" float bd{acc}=length({q})-{S._f(b)}; if(bd{acc}>0.6) {acc}=vec2(bd{acc},{mid}); else {{"
+                tail = f"  {acc}={v}; }} }}"
+            else:
+                tail = f"  {acc}={v}; }}"
+            self.lines.append(head); self.lines.extend(body); self.lines.append(tail)
+            return acc
+        if op == "xform":
+            kids = node.get("children", [])
+            if not kids:
+                raise S.SceneError("xform sin hijos")
+            s = float(node.get("scale", 1.0))
+            if not (1e-3 <= s <= 1e3):
+                raise S.SceneError("xform.scale fuera de rango")
+            q = f"px{self.n}"; self.n += 1
+            R = S._rot(node.get("rot"))
+            expr = f"({p}-{S._v3(node.get('c', [0, 0, 0]))})"
+            if R:
+                expr = f"({R}*{expr})"
+            self.lines.append(f"  vec3 {q}={expr}/{S._f(s)};")
+            child = kids[0] if len(kids) == 1 else {"op": "union", "children": kids}
+            v = self.emit(child, mat, q)
+            return self.var(f"vec2({v}.x*{S._f(s)},{v}.y)")
+        return super().emit(node, mat, p)
+
+    @staticmethod
+    def _slot(j, mx, what):
+        if not (0 <= j < mx):
+            raise S.SceneError(f"{what}: ranura {j} fuera de [0, {mx})")
+
+
+def compile_v11(root, translucent, organico=False):
+    """→ (código GLSL con mapS, generador). Mismo preludio e instancias que cine3d."""
+    g = GenV11(set(translucent))
+    v = g.emit(root)
+    body = "\n".join(g.lines)
+    vol = ""
+    if g.volumes:
+        vol = "".join(f"uniform sampler3D uVol{k};\n" for k in range(len(g.volumes))) + S.VOL_FN
+    mv = ""
+    if g.mvols:
+        mv = "".join(f"uniform sampler3D uMV{k};\n" for k in range(len(g.mvols))) + MV_FN + (MT_FN if g.mt else "")
+    extra = (RIG_UNI.replace("NRIG", str(MAX_RIG)) if g.rig else "") + (SEG_FN.replace("NSEG", str(MAX_SEG)) if g.seg else "") + \
+        (CROWD_FN if g.crowd else "")
+    defs = ({"ORGANICO"} if organico else set()) | ({"C1V2"} if any(gr["kind"] == S.KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
+    inst = S._resolve_ifdef(S.INSTANCE_FN, defs)
+    if "C1V2" not in defs:
+        inst = inst.replace("  } else if(kind==9){ // C-1 v2 (Fase A.5). c.x = estado 0 reposo → 1 migración; c.w = contacto con el tejido (0..1)\n", "")
+    else:
+        inst = inst.replace("(kind==8 ? 3.2 : 1.3)", "(kind>=8 ? 3.2 : 1.3)")
+    inst = inst.replace("NUCLEOLUS_C1V2", f"{INDEX['c1_nucleolo']}.0")
+    code = S.PRELUDE + "\nuniform float uTime;\n" + vol + mv + extra + \
+        inst.replace("MAXI", str(S.MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
+        f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
+    return code, g

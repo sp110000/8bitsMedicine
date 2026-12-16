@@ -1,0 +1,55 @@
+{
+ "source": {
+  "database": "PubChem",
+  "cid": 5957,
+  "file_sha256": "f5bd543d9861431173f68a6cdfbe5b4f0f6389e4db09fdba6f7b174107a2a193",
+  "license": {
+   "id": "dominio público (NCBI)",
+   "policy": "https://www.ncbi.nlm.nih.gov/home/about/policies/"
+  }
+ },
+ "recipe": {
+  "kind": "pubchem",
+  "cid": 5957,
+  "spacing": 0.05,
+  "sigma": 0.08,
+  "label_names": [
+   "ATP"
+  ]
+ },
+ "bake": {
+  "mass_da": 527.9,
+  "target_volume_nm3": 0.64,
+  "volume_nm3": 0.64,
+  "threshold": 0.005877139861969376,
+  "shape_zyx": [
+   29,
+   34,
+   37
+  ],
+  "spacing_nm": 0.05,
+  "sigma_nm": 0.08,
+  "vbar_A3_per_Da": 1.21,
+  "h_factor": 1.075,
+  "atoms": 31
+ },
+ "fidelity": "conformación 3D calculada por PubChem (no experimental)",
+ "entity": "ATP",
+ "label_names": [
+  "ATP"
+ ],
+ "classification": "modelo calculado",
+ "built": "2026-12-16T03:19:13Z",
+ "name": "atp_pubchem_5957",
+ "lo": [
+  -0.8365,
+  -0.7967,
+  -0.6712
+ ],
+ "hi": [
+  0.9635,
+  0.8533,
+  0.7288
+ ],
+ "grid_sha256": "9a5ff80c5b5875081b30e2af7f679fcdff89ddcf79a8b525ce02f062a3c9e2c4"
+}

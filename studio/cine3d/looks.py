@@ -70,6 +70,24 @@ BASE = {
     "c1_membrana_tejido": (_r("#3a1a12", "#5e2e1e", "#86462c", "#ac623e", "#cc8052", "#e8a070"), 0.12, 0.0, 1),
     # EP00 · cromatina (fibras del núcleo; esquemática) — el contraste con el nucleoplasma la hace legible en el corte
     "cromatina": (_r("#0c0616", "#180c28", "#26143c", "#381e52", "#4c2a68"), 0.1, 0, 1),
+    # --- BySP Studios V11: escala molecular e histología del EP06 (añadidos AL FINAL; índices anteriores intactos).
+    # Las rampas sirven a los looks de paleta; el perfil CINEMATIC usa data/materials/bio_pbr.json.
+    "tubulin_alpha":  (_r("#0e1a2e", "#1a2e4c", "#2a4670", "#406494", "#5e86b8", "#8fb3d9"), 0.1, 0, 1),
+    "tubulin_beta":   (_r("#0a1424", "#14243e", "#203860", "#305284", "#4670a8", "#5f86bf"), 0.1, 0, 1),
+    "kinesin_motor":  (_r("#2a1a06", "#4a300c", "#704a14", "#9c6a20", "#c89034", "#f0c06a"), 0.1, 0, 1),
+    "kinesin_neck":   (_r("#2e1206", "#52200c", "#7c3214", "#aa4a22", "#d66a34", "#ff8a4a"), 0.1, 0, 1),
+    "kinesin_stalk":  (_r("#2a1a06", "#46300e", "#6a4a18", "#946a28", "#c08e40", "#e8b060"), 0.1, 0, 1),
+    "trak_adaptor":   (_r("#1c1028", "#30204a", "#4a346c", "#684e92", "#8a6cb6", "#b98ad8"), 0.1, 0, 1),
+    "miro":           (_r("#0c2018", "#163a2c", "#245a44", "#387e62", "#56a684", "#8ad0b0"), 0.1, 0, 1),
+    "mito_outer_membrane": (_r("#2a100c", "#481c16", "#6e2e24", "#984636", "#b8604e", "#d07a68"), 0.3, 0, 1),
+    "atp":            (_r("#3a0a1c", "#601430", "#8e2048", "#c03466", "#ff5a8a"), 0.0, 0, 1),
+    "adp_pi":         (_r("#2a0e3a", "#46185e", "#6a2a86", "#9650b0", "#c07ae0"), 0.0, 0, 1),
+    "cytosol_crowder": (_r("#14161c", "#22262e", "#363c48", "#4e5666", "#6c7486", "#9aa0b0"), 0.1, 0, 1),
+    "basement_membrane": (_r("#2a2420", "#443a34", "#62564c", "#8a7c6e", "#b8aa98", "#e8dccc"), 0.35, 0, 1),
+    "aorta_wall":     (_r("#2a0c0c", "#4a1818", "#702828", "#984040", "#b85a54", "#c8706a"), 0.25, 0, 1),
+    "mesonephros":    (_r("#2a1412", "#46221e", "#6a3630", "#8e5048", "#b06e64", "#c98a80"), 0.3, 0, 1),
+    "coelomic_epithelium": (_r("#2c1614", "#4a2622", "#703c36", "#985650", "#c07a72", "#e0a8a0"), 0.3, 0, 1),
+    "ganglion":       (_r("#2a2220", "#463834", "#6a564e", "#90786c", "#b89e8e", "#e2c8b8"), 0.3, 0, 1),
 }
 
 LOOKS = {
