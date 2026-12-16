@@ -2,33 +2,33 @@
 
 Última actualización: 2026-12-16. Rama: `claude/bysp-studios-v11-bht1rd`. Leer primero `CLAUDE.md`.
 
-## VIGENTE — Capítulo 01 y arquitectura 3D (2026-12-16, tarde)
-**Cambio de arquitectura (orden del director):**
-- Los mecanismos biológicos se representan en mundos 3D reales, con cámara dentro del tejido.
-- Las capas 2D quedan solo para rótulos, subtítulos y gráficos.
-- `scripts/ep06…ep13_escenas.py` (planos fijos + capas 2D animadas) se conservan por compatibilidad. NO son el método
-  principal y no se deben renderizar como episodio final.
-- Diseño, garantías, escalas, referencias y rendimiento: `docs/v11/MICROAMBIENTE_3D.md`.
+## VIGENTE — motor 3D primero; producción cancelada (orden del director, 2026-12-16, noche)
+**Orden vigente:** se cancela el plan de producción anterior.
+- Primero se consolida el motor de CGI médico 3D dinámico; después se producen los episodios.
+- EP06 es solo banco de pruebas. **No producir EP07 ni siguientes** hasta que el director apruebe el estándar visual.
+- Los episodios 2D/2.5D (EP06–EP13) se conservan como `experimental_2d`, no aprobados para publicación.
+- Las cadenas de voz y de aperturas están detenidas.
+- La puerta de `scripts/cap01_episodio.py` bloquea la producción.
+
+**Documentos:**
+- Diagnóstico: `docs/v11/AUDITORIA_2D.md`.
+- Motor y capacidades por escala: `docs/v11/MOTOR_3D_MULTIESCALA.md`.
+- Tejido y matriz extracelular: `docs/v11/MICROAMBIENTE_3D.md`.
 
 **Hecho:**
-- Narraciones V5 literales EP06–EP15 en `plans/epNN/`.
-- Biblioteca de tejido (`studio/render/tissue_glsl.py`) y mundo `hindgut_tissue`.
-- Prepaso «cone marching».
-- Planos de validación en `projects/bysp/tejido3d/` (generados con `python3 scripts/tejido3d_specs.py`).
+- Tejido, espacio intercelular y matriz extracelular: `hindgut_tissue`, plano T3D-A más tres vistas.
+- Proteínas: kinesina-1 (KIN-F).
+- ADN y cromatina: mundo `chromatin_nucleus` (PDB 1KX5 + ADN B continuo, fibra de 10 nm sin choques, respiración
+  del nucleosoma), plano M4 más tres vistas del mismo instante.
+- Demostración de 9,5 s: `python3 scripts/motor3d_entrega.py` → `output/v11/motor3d/<fecha>/`.
 
-**En curso (procesos autónomos):**
-- Voz A EP06–EP15: `output/voz_a/cap01_gen.log`, caché en `output/voz_a/cache/`.
-- Render de validación 3D: `output/v11/state/tejido3d_render.log`.
-- Apertura EP06: en pausa (SIGSTOP) para liberar CPU. Se reanuda con `kill -CONT <pid de apertura_cine_render.py>`.
-
-**Siguiente:**
-1. Revisión del director de la prueba 3D.
-2. Rediseñar EP06 como planos 3D dinámicos:
-   - trayecto de cámara por `trunk_cross_section`;
-   - migración en `hindgut_tissue`;
-   - ampliar la biblioteca al mesenterio dorsal y la cresta gonadal (`epi_field` bajo = epitelio celómico).
-3. Producción EP06 con `scripts/cap01_episodio.py` adaptado a planos 3D.
-4. EP14–EP15: escenas sin escribir.
+**Siguiente (sin producir episodios):**
+1. Revisión del director de la demostración.
+2. Bicapa lipídica molecular e integrina–fibronectina.
+3. Orgánulos dinámicos: mitocondria con crestas reales, RE, Golgi.
+4. Superficie de la CGP.
+5. Plano continuo tejido → núcleo → cromatina.
+6. QA de rótulos: prueba de oclusión del ancla con un pase de profundidad (hoy no existe).
 
 **Nota técnica:** el hash de un plano no incluye `sdf_pbr.py` ni `scenegen.py`. Un cambio del renderizador no
 invalida las cachés: borra la carpeta del plano si debe re-renderizarse.

@@ -3,7 +3,7 @@ Cada plano es un mundo 3D animado con cámara 3D; las capas 2D solo llevan rótu
 
     python3 scripts/motor3d_specs.py      → projects/bysp/motor3d/*.shot.json
 El recorrido de la cámara se vacía de macromoléculas de fondo (`clear_path`) y se comprueba que no atraviesa
-nucleosomas ni ADN (pruebas en tests/test_v11_motor3d.py)."""
+nucleosomas ni ADN (tests/test_v11_motor3d.py)."""
 import json
 import sys
 from pathlib import Path
@@ -99,10 +99,54 @@ def cromatina():
     return spec
 
 
+def vistas_cromatina(t=3.3, dist=32.0):
+    """Evidencia de geometría 3D real: el mismo instante de M4 desde tres puntos de vista muy separados alrededor del
+    nucleosoma que respira (no es un fondo ni un recorte 2D: cada vista se calcula de nuevo con su cámara). Candidatas:
+    direcciones desde el hemisferio iluminado con holgura ≥ 3 nm en todo el radio; A = la de menos fibra delante del
+    sujeto cerca de la dirección final de M4; B y C maximizan la separación angular mínima (penalizando la oclusión)."""
+    from scipy.spatial import cKDTree
+    from studio.molecular import chromatin as C
+    from studio.worlds.chromatin_world import ChromatinWorld
+    m4 = cromatina(); k = m4["world"]["params"]["breathe"]
+    w = ChromatinWorld(seed=4, breathe=k); st = w.state(t); a = w.anchors(st); T, E = a["nucleosoma"], a["adn_respiracion"]
+    S = np.asarray(w.card["surface_samples_nm"]); nuc = np.concatenate([c + S @ R.T for R, c in st["poses"]])
+    P, _ = C.dna_path(w.card, st["poses"], w.links, peel=st["peel"]); tr, td = cKDTree(nuc), cKDTree(P[:, :3])
+    pts = np.concatenate([nuc, P[:, :3]])
+    d0 = np.asarray(m4["camera"]["keys"][-1]["eye"], float) - T; d0 /= np.linalg.norm(d0)
+    sun = np.asarray(ENV_NUC["sun"], float); sun /= np.linalg.norm(sun)
+    cands = []
+    for th in range(0, 360, 6):
+        for el in range(-40, 71, 8):
+            d = _dirv(th, el)
+            if d @ sun < 0.1:                           # desde el hemisferio iluminado (no a contraluz)
+                continue
+            h = min(min(tr.query(T + d * r)[0] - 1.5, td.query(T + d * r)[0] - 2.5) for r in np.linspace(12, dist, 12))
+            if h < 3.0:
+                continue
+            v = pts - (T + d * dist); s_ = v @ (-d); perp = np.linalg.norm(v + np.outer(s_, d), axis=1)
+            cands.append((d, int(np.sum((s_ > 2.0) & (s_ < dist - 9.0) & (perp < 0.18 * s_ + 2.0)))))
+    ang = lambda u, v: float(np.degrees(np.arccos(np.clip(u @ v, -1, 1))))
+    elegidas = [min(cands, key=lambda c: (c[1], ang(c[0], d0)))[0]]
+    for _ in range(2):
+        elegidas.append(max(cands, key=lambda c: min(ang(c[0], x) for x in elegidas) - 2.0 * c[1])[0])
+    out = []
+    for vid, d in zip("ABC", elegidas):
+        e = [round(float(x), 2) for x in T + d * dist]
+        sp = dict(m4, id=f"M3D-4V-{vid}", title=f"Motor 3D · cromatina: vista {vid} del mismo instante", t0=t,
+                  duration=1 / 24, labels=[], captions=[],
+                  camera={"up": [0, 1, 0], "keys": [{"t": 0, "eye": e, "target": [round(float(x), 2) for x in T + 0.3 * (E - T)],
+                                                     "fov": 40}]},
+                  world={"type": "chromatin_nucleus", "params": {"seed": 4, "breathe": k, "clear_path": [e], "clear_r": 14.0}})
+        out.append((f"V4_{vid}", sp))
+    return out
+
+
 ALL = {"M4_cromatina": cromatina}
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in ALL.items():
         (OUT / f"{name}.shot.json").write_text(json.dumps(fn(), ensure_ascii=False, indent=1))
+    for name, sp in vistas_cromatina():
+        (OUT / f"{name}.shot.json").write_text(json.dumps(sp, ensure_ascii=False, indent=1))
     print(sorted(p.name for p in OUT.glob("*.json")))

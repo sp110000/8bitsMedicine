@@ -96,6 +96,11 @@ resto son tonos ilustrativos de tejido no teñido.
 | Endotelio + luz vascular, eritrocitos | pendiente | EP06 (aorta dorsal) si el guion lo pide |
 | Moléculas de la membrana basal y de la matriz a escala nm (colágeno IV, laminina, integrinas, factores de crecimiento) | se componen con `molfield`/`mvol` existentes (escala nm, mundos aparte) | planos de zoom molecular |
 
+**Limitaciones visibles en T3D-A** (revisión de los fotogramas, pendientes):
+- La superficie de la CGP es lisa: le faltan filopodios, ampollas y microvellosidades.
+- Hay vetas tipo madera en algunas prolongaciones mesenquimales.
+- Entre t = 6 y 8 s la cámara se acerca demasiado a la CGP.
+
 ## 7. Rendimiento (medido en este contenedor: 4 CPU, sin GPU, llvmpipe)
 
 Contención: la generación de la voz A (≈ 1,5 núcleos, 9 GB) corría a la vez. La apertura de EP06 estaba en pausa.
@@ -107,7 +112,8 @@ Contención: la generación de la voz A (≈ 1,5 núcleos, 9 GB) corría a la ve
 | Tiempo, vista de prueba 270×480 ss1: sin prepaso → con prepaso | 2,30 s → 1,84 s |
 | Perfil del coste (ablación) | campo de mesénquima ≈ 60 %, fibrillas ≈ 35 %, epitelio y CGP < 5 % |
 | Compilación del sombreador (JIT de llvmpipe, primer fotograma) | ≈ 25 s |
-| 1080×1920 ss1, por fotograma | ver `output/v11/state/cap01_render3d.jsonl` (se completa al terminar) |
+| 1080×1920 ss1, por fotograma (T3D-A, 192 fotogramas) | media 12,73 s; mediana 11,46 s (con contención: carga 4–5) |
+| 1080×1920 ss2, vista fija (T3D-V, 3 vistas) | 54,6–59,7 s por vista |
 
 **Cuello de botella.** Es la CPU por píxel: cada paso del trazado evalúa un Voronoi 3D de 27 vecinos. La densidad
 de células no cambia el coste, porque se recorre igual. Optimizaciones aplicadas:
