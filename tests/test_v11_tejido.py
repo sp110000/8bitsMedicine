@@ -76,3 +76,13 @@ def test_camino_de_camara_despejado_en_los_planos():
     assert len(path) >= 5 and all(len(p) == 3 for p in path)
     code, _ = compile_v11(_world(**s["world"]["params"]).scene(), [], organico=True)
     assert code.count("alive=false") >= len(path)        # cada tramo del camino elimina células
+
+
+def test_fase_salida_abre_lamina_y_epitelio():
+    w = _world(fase="salida")
+    s0, s8 = w.state(0.0), w.state(8.0)
+    assert s0["c"][1] > 3.0 and s8["c"][1] < -6.0          # de la base del epitelio al mesénquima
+    code, g = compile_v11(w.scene(), [], organico=True)
+    bm = code[code.index("vec2 sdBM"):code.index("vec2 sdBM") + 400]
+    assert "if(true) d=tisSmax" in bm                     # la lámina se abre alrededor de la envolvente
+    assert "if(false)" not in code[code.index("vec2 sdEpi"):code.index("vec2 sdEpi") + 3000].split("float m=")[0]

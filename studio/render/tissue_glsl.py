@@ -40,6 +40,7 @@ float tisSmin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0)
 BM_TPL = r"""
 vec2 sdBM{K}(vec3 p){
   float d=(abs(p.y-({Y0}+tisH(p.xz,{AMP})))-{HALF})*0.95;
+  if({HASENV}) d=tisSmax(d, -(tisEnv{K}(p)-{EGAP}), 0.5);     // abertura que rodea a la célula que la atraviesa
   return vec2(d,{MAT}); }
 """
 
@@ -49,10 +50,13 @@ vec2 sdEpi{K}(vec3 p, bool inclT){
   float yt={Y0}+{HEIGHT};
   float ebox=max(abs(p.x-{BX})-{BHX}, abs(p.z-{BZ})-{BHZ});
   float e=max(max(yb-p.y, p.y-yt-2.0), ebox); if(e>0.8) return vec2(e*0.9,{MAT});
+  float denv=1e5; if({HASENV}) denv=tisEnv{K}(p); bool near=denv<{PUSHR}+2.0*{SP};
   vec2 g=p.xz/{SP}; vec2 i0=floor(g); vec2 C[9]; float d1=1e9; int k1=0;
   for(int j=0;j<9;j++){ vec2 id=i0+vec2(float(j%3-1),float(j/3-1));
     vec3 h=tisH3(vec3(id,{SEED}),{SEED});
-    C[j]=(id+0.5+(h.xy-0.5)*{JIT})*{SP}; float dd=dot(p.xz-C[j],p.xz-C[j]); if(dd<d1){ d1=dd; k1=j; } }
+    C[j]=(id+0.5+(h.xy-0.5)*{JIT})*{SP};
+    if(near){ vec3 c3=tisPush{K}(vec3(C[j].x,{Y0}+{HEIGHT}*0.4,C[j].y),vec3(id,0.0)); C[j]=c3.xz; }
+    float dd=dot(p.xz-C[j],p.xz-C[j]); if(dd<d1){ d1=dd; k1=j; } }
   float border=1e9;
   for(int j=0;j<9;j++){ if(j==k1) continue; vec2 dv=C[j]-C[k1]; float L=length(dv);
     border=min(border, dot(0.5*(C[j]+C[k1])-p.xz, dv/L)); }
@@ -60,22 +64,26 @@ vec2 sdEpi{K}(vec3 p, bool inclT){
   float top=yt-1.2*h.x+1.4*(1.0-clamp(d1/({SP}*{SP}*0.36),0.0,1.0));   // ápice en cúpula, altura irregular
   float ds=-(border-{GAP});
   float d=tisSmax(ds, max(yb-p.y, p.y-top), 0.5);
-  d=max(d, ebox);
+  d=max(d, ebox); float d0=d;
+  if({HASENV}) d=tisSmax(d, -(denv-{EGAP}), 0.6);             // las columnas rodean a la CGP sin penetrarla
   float m={MAT};
   if(p.y>top-1.6 && border<{GAP}+0.32) m={JMAT};             // complejo de unión apical (cinturón)
   float yn=mix(yb+2.6, top-3.2, h.y);                         // seudoestratificado: núcleo a altura variable
   float dn=sdEllipsoid(vec3(p.x-C[k1].x, p.y-yn, p.z-C[k1].y), vec3(1.5,2.6,1.5)*(0.9+0.2*h.z));
-  if(!{TRANS}||inclT){ if(dn<0.0) m={NMAT}; return vec2(d,m); }
+  if(!{TRANS}||inclT){ if(dn<0.0 && d<d0+1e-3) m={NMAT}; return vec2(d,m); }
   return vec2(max(dn,ebox),{NMAT}); }
 """
 
-MES_TPL = r"""
+ENV_TPL = r"""
 float tisEnv{K}(vec3 p){ float d=1e5;
 {ENV}
   return d; }
 vec3 tisPush{K}(vec3 c, vec3 id){
 {PUSH}
   return c; }
+"""
+
+MES_TPL = r"""
 vec2 sdMes{K}(vec3 p, bool inclT){
   float ceil0={Y0}+tisH(p.xz,{AMP})-{HALF};
   float e=sdBox(p-{BC},{BB},0.0)-{EXT}; e=max(e, (p.y-ceil0)*0.9);
@@ -180,6 +188,21 @@ def _rng(name, v, lo, hi):
     return v
 
 
+def _env(gen, node, sp):
+    """Funciones GLSL de la envolvente animada (ranuras de segmentos) → (código, reemplazos)."""
+    slots = [int(s) for s in node.get("push", [])][:4]
+    for s in slots:
+        gen._slot(s, 24, "push"); gen.seg.add(s)
+    pr = _rng("push_r", node.get("push_r", 3.5), 0.0, 20.0)
+    env = "\n".join(f"  d=min(d, sdRoundCone(p,uSeg[{2 * s}].xyz,uSeg[{2 * s + 1}].xyz,uSeg[{2 * s}].w,uSeg[{2 * s + 1}].w));" for s in slots)
+    push = "\n".join(
+        f"  {{ vec3 a=uSeg[{2 * s}].xyz, b=uSeg[{2 * s + 1}].xyz; float rr=max(uSeg[{2 * s}].w,uSeg[{2 * s + 1}].w)+{_f(pr)};"
+        f" vec3 ba=b-a; float hq=clamp(dot(c-a,ba)/max(dot(ba,ba),1e-6),0.0,1.0); vec3 w=c-(a+ba*hq); float L=length(w);"
+        f" if(L<rr){{ vec3 n=L>1e-3?w/L:normalize(tisH3(id,7.0)-0.5); c+=n*min(rr-L,{_f(sp * 0.5)})*0.85; }} }}" for s in slots)
+    return ENV_TPL.replace("{ENV}", env).replace("{PUSH}", push), {
+        "{HASENV}": "true" if slots else "false", "{PUSHR}": _f(pr), "{EGAP}": _f(_rng("env_gap", node.get("env_gap", 0.3), 0.0, 5.0))}
+
+
 def emit(gen, node, p, mat_of, trans):
     """→ (función GLSL, llamada). gen: GenV11 (registro de ranuras); mat_of: nombre → literal; trans: materiales translúcidos."""
     t = node["prim"]; k = len(gen.tissue)
@@ -187,22 +210,25 @@ def emit(gen, node, p, mat_of, trans):
     base = {"{K}": str(k), "{Y0}": _f(y0), "{AMP}": _f(amp), "{HALF}": _f(half)}
     mat = node.get("mat")
     if t == "bm_sheet":
-        rep = dict(base, **{"{MAT}": mat_of(mat or "basement_membrane")})
-        call = f"sdBM{k}({p})"; tpl = BM_TPL
+        efn, erep = _env(gen, node, 10.0)
+        rep = dict(base, **erep, **{"{MAT}": mat_of(mat or "basement_membrane")})
+        call = f"sdBM{k}({p})"; tpl = efn + BM_TPL
         tc = "true" if (mat or "basement_membrane") not in trans else "inclT"
         call = f"(({tc}) ? {call} : vec2(1e5,{rep['{MAT}']}))"
     elif t == "epi_field":
         bx = node.get("box", [0, 0, 60, 60])
         m = mat or "epithelium"
-        rep = dict(base, **{"{MAT}": mat_of(m), "{NMAT}": mat_of(node.get("nuc_mat", "c1_nucleoplasma")),
+        sp = _rng("spacing", node.get("spacing", 5.2), 1.0, 40.0)
+        efn, erep = _env(gen, node, sp)
+        rep = dict(base, **erep, **{"{MAT}": mat_of(m), "{NMAT}": mat_of(node.get("nuc_mat", "c1_nucleoplasma")),
                             "{JMAT}": mat_of(node.get("junction_mat", "mol_membrane_protein")),
                             "{HEIGHT}": _f(_rng("height", node.get("height", 16.0), 2.0, 80.0)),
-                            "{SP}": _f(_rng("spacing", node.get("spacing", 5.2), 1.0, 40.0)),
+                            "{SP}": _f(sp),
                             "{GAP}": _f(_rng("gap", node.get("gap", 0.12), 0.0, 2.0)),
                             "{JIT}": _f(_rng("jitter", node.get("jitter", 0.85), 0.0, 1.0)),
                             "{SEED}": _f(node.get("seed", 1.0)), "{TRANS}": "true" if m in trans else "false",
                             "{BX}": _f(bx[0]), "{BZ}": _f(bx[1]), "{BHX}": _f(bx[2]), "{BHZ}": _f(bx[3])})
-        call = f"sdEpi{k}({p},inclT)"; tpl = EPI_TPL
+        call = f"sdEpi{k}({p},inclT)"; tpl = efn + EPI_TPL
     elif t == "mesen_field":
         m = mat or "mesen_cell"
         sp = _rng("spacing", node.get("spacing", 11.0), 2.0, 60.0)
@@ -212,15 +238,7 @@ def emit(gen, node, p, mat_of, trans):
         box = node.get("box", [0, -30, 0, 60, 30, 60])
         bc, bb = _v3(box[:3]), _v3(box[3:6])
         plen = sp * _rng("proc_len", node.get("proc_len", 0.85), 0.2, 1.2)
-        slots = [int(s) for s in node.get("push", [])][:4]
-        for s in slots:
-            gen._slot(s, 24, "push"); gen.seg.add(s)
-        pr = _rng("push_r", node.get("push_r", 3.5), 0.0, 20.0)
-        env = "\n".join(f"  d=min(d, sdRoundCone(p,uSeg[{2 * s}].xyz,uSeg[{2 * s + 1}].xyz,uSeg[{2 * s}].w,uSeg[{2 * s + 1}].w));" for s in slots)
-        push = "\n".join(
-            f"  {{ vec3 a=uSeg[{2 * s}].xyz, b=uSeg[{2 * s + 1}].xyz; float rr=max(uSeg[{2 * s}].w,uSeg[{2 * s + 1}].w)+{_f(pr)};"
-            f" vec3 ba=b-a; float hq=clamp(dot(c-a,ba)/max(dot(ba,ba),1e-6),0.0,1.0); vec3 w=c-(a+ba*hq); float L=length(w);"
-            f" if(L<rr){{ vec3 n=L>1e-3?w/L:normalize(tisH3(id,7.0)-0.5); c+=n*min(rr-L,{_f(sp * 0.5)})*0.85; }} }}" for s in slots)
+        efn, erep = _env(gen, node, sp)
         tun = []
         for tb in (node.get("tunnels") or [])[:12]:
             if len(tb) != 7:
@@ -244,11 +262,11 @@ def emit(gen, node, p, mat_of, trans):
                             "{SEED}": _f(node.get("seed", 1.0)), "{JIT}": _f(_rng("jitter", node.get("jitter", 0.8), 0.0, 1.0)),
                             "{DENS}": _f(_rng("density", node.get("density", 0.8), 0.0, 1.0)), "{RMIN}": _f(rmin), "{RMAX}": _f(rmax),
                             "{GAP}": _f(_rng("gap", node.get("gap", 0.25), 0.01, 3.0)), "{CGAP}": _f(_rng("ceiling_gap", node.get("ceiling_gap", 1.2), 0.0, 10.0)),
-                            "{PUSHR}": _f(pr), "{EGAP}": _f(_rng("env_gap", node.get("env_gap", 0.3), 0.0, 5.0)), "{PLEN}": _f(plen),
+                            **erep, "{PLEN}": _f(plen),
                             "{CEXT}": _f(plen + rmax * 0.4), "{EXT}": _f(sp), "{BC}": bc, "{BB}": bb,
-                            "{TRANS}": "true" if m in trans else "false", "{ENV}": env, "{PUSH}": push,
+                            "{TRANS}": "true" if m in trans else "false", 
                             "{TUN}": "\n".join(tun), "{FIBER}": fib})
-        call = f"sdMes{k}({p},inclT)"; tpl = MES_TPL
+        call = f"sdMes{k}({p},inclT)"; tpl = efn + MES_TPL
     else:
         raise TissueError(f"primitiva de tejido '{t}' desconocida")
     src = tpl

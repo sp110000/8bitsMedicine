@@ -42,7 +42,12 @@ CLASSIFICATION = {
 
 DEFAULTS = {"seed": 3, "speed": 1.6, "p0": [-14.0, -13.0, 0.0], "dir": [1.0, -0.32, 0.18], "t_max": 10.0,
             "mesen_density": 0.7, "spacing": 12.0, "fiber_density": 0.7, "fiber_dir": [1.0, -0.25, 0.35],
-            "clear_path": [], "clear_r": 6.0, "epi_h": 18.0}
+            "clear_path": [], "clear_r": 6.0, "epi_h": 18.0, "fase": "mesenquima"}
+# fase «mesenquima»: la CGP avanza por el mesénquima bajo la membrana basal (EP07, migración).
+# fase «salida»: la CGP parte de la base del epitelio y atraviesa la membrana basal hacia el mesénquima (EP06 E8 / EP07 E2).
+#   Las columnas epiteliales se apartan y la lámina basal se abre alrededor de la célula. Cómo cruza la CGP la membrana
+#   basal (degradación, deformación o paso por discontinuidades) no está establecido: HIPÓTESIS, rotular en pantalla.
+SALIDA = {"p0": [-6.0, 6.4, 0.0], "dir": [0.25, -1.0, 0.12], "speed": 2.0}
 SLOT_NUC = 0
 SEG_REAR, SEG_FRONT, SEG_RUFFLE, ENV_BODY, ENV_FRONT = 0, 1, 2, 3, 4
 PGC_R = 6.2
@@ -59,7 +64,8 @@ class TissueMicroWorld:
     METERS_PER_UNIT = 1e-6
 
     def __init__(self, **p):
-        self.p = dict(DEFAULTS, **p)
+        base = dict(DEFAULTS, **(SALIDA if p.get("fase") == "salida" else {}))
+        self.p = dict(base, **p)
         d = np.asarray(self.p["dir"], float); self.D = d / np.linalg.norm(d)
         self.P0 = np.asarray(self.p["p0"], float)
         a = np.array([0.0, 1.0, 0.0]); self.S = np.cross(self.D, a); self.S /= np.linalg.norm(self.S)   # lateral
@@ -79,6 +85,9 @@ class TissueMicroWorld:
         epi = dict(lay, prim="epi_field", height=float(p["epi_h"]), spacing=5.4, gap=0.12, seed=float(p["seed"]) + 1,
                    box=[0, -10, 110, 90], mat="epithelium", nuc_mat="c1_nucleoplasma", junction_mat="mol_membrane_protein")
         bm = dict(lay, prim="bm_sheet", mat="basement_membrane")
+        if p["fase"] == "salida":                       # el epitelio y la lámina basal se apartan alrededor de la CGP
+            epi.update(push=[ENV_BODY, ENV_FRONT], push_r=1.5, env_gap=0.3)
+            bm.update(push=[ENV_BODY, ENV_FRONT], env_gap=0.35)
         mes = dict(lay, prim="mesen_field", spacing=float(p["spacing"]), seed=float(p["seed"]), density=float(p["mesen_density"]),
                    r=[2.4, 3.1], gap=0.25, proc_len=0.95, ceiling_gap=1.4, box=[0, -45, -10, 110, 44, 90], tunnels=tunnels[:12],
                    push=[ENV_BODY, ENV_FRONT], push_r=3.0, env_gap=0.35, mat="mesen_cell", nuc_mat="c1_nucleoplasma",
