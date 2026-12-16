@@ -1,0 +1,33 @@
+# CLAUDE.md — BySP Studios (antes 8bitsMedicine)
+
+Estudio científico cinematográfico: manifiestos declarativos → render CGI → QA → Shorts médicos.
+Director científico: Santiago Polo, MD. Idioma de trabajo: español. Estado vivo y siguiente paso: `docs/v11/ESTADO.md`.
+
+## Reglas que no se negocian
+- Prioridad: exactitud científica > fidelidad anatómica > coherencia biológica > pedagogía > realismo > cine > continuidad > autonomía > coste > rendimiento.
+- Sin gasto: nada de suscripciones, APIs de pago, render facturado, pruebas que se conviertan en cobro. Ante riesgo de coste, parar y preguntar.
+- Nunca ejecutar código generado por un LLM: los backends solo aceptan manifiestos validados por JSON Schema (`data/schemas/v11/`).
+- No tocar narraciones canónicas ni producciones aprobadas sin autorización. No reescribir historial git. Privado por defecto.
+- No publicar libros, credenciales ni entregables. Libros: solo índice local (`~/bysp_cache`), nunca en el repo.
+- No inventar cifras: toda medida en docs sale de una ejecución real (indicar si hubo contención de CPU).
+- Hipótesis (p. ej. migración de CGP humanas) se rotulan como hipótesis; colores convencionales se declaran en pantalla.
+
+## Mapa
+- `studio/production/` manifiestos, compilador, cola SQLite (WAL, arrendamientos), CAS, QA. CLI: `python3 -m studio.production …`
+- `studio/worlds/` mundos V11 (IR biológico; registro con `sources=` para el hash por mundo).
+- `studio/render/` `scenegen.py` (compilador SDF→GLSL: `nest`, `bound`, `molfield`, `actin`), `sdf_pbr.py`, `shot.py`
+  (hash de contenido, máster sin rótulos), `layers.py` (rótulos por idioma), `cycles.py` (MASTER), `microscopy.py`.
+- `studio/molecular/` PDB/UniProt con procedencia; `studio/biblio/` ingesta + recuperación + temario.
+- Legado intacto: `studio/cine3d/`, `studio/cine/`, `studio/engine/`, BioScene, MCP (`studio/mcp.py`), Drive (`studio/storage.py`).
+- Specs de prueba: `projects/bysp/{kinesina,ep06,estilo,piloto,series}/`. Salidas: `output/` (ignorado por git).
+
+## Trampas conocidas
+- Niebla en unidades de escena: escalar `fog_density` al tamaño (nm vs µm). `far` por defecto = FEATURE·400: fijarlo en escenas grandes.
+- `molfield`: `rmax ≤ 0.26·cell`, ≤ 20 campos; las máscaras se evalúan en el centro de cada molécula.
+- La fuente aprobada no tiene α β µ ≈ ²: los tests comprueban glifos de rótulos (`≈` → «aprox.»).
+- El hash de un plano incluye solo el código de su mundo: tocar un mundo invalida solo sus planos.
+- Materiales nuevos: `studio/cine3d/looks.py` (NAMES, al final) + `data/materials/bio_pbr.json` con `basis` declarado.
+
+## Pruebas
+`python3 -m pytest tests/test_v11_*.py -q` (rápidas) · suite completa `python3 -m pytest tests -q` (lenta, usa GL por CPU).
+Commits: mensajes en español, identificables por área («V11 núcleo», «V11 EP06», …), en la rama asignada.

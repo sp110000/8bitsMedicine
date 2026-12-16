@@ -1,0 +1,28 @@
+# BySP Studios · CI de pruebas rápidas V11 (sin render, sin GPU, sin secretos, sin despliegue).
+# Solo comprueba código: manifiestos, cola, caché, compilador de escenas, bibliografía.
+# Coste: minutos incluidos de GitHub Actions; timeout corto y cancelación de ejecuciones repetidas.
+name: tests-v11
+# Arranque SOLO manual (pestaña Actions → tests-v11 → Run workflow) hasta que el titular confirme que el límite de
+# gasto de Actions de la cuenta está en 0 $ (Settings → Billing → Spending limits). Tras esa confirmación se pueden
+# añadir disparadores push/pull_request; con el límite en 0 $ GitHub detiene los trabajos al agotar la cuota gratuita
+# en lugar de cobrar.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-v11-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias mínimas
+        run: pip install "numpy>=1.26" "pillow>=10" "jsonschema>=4" "scipy>=1.11" "pytest>=8" "pymupdf>=1.24"
+      - name: Pruebas V11
+        run: python -m pytest tests/test_v11_production.py tests/test_v11_worlds.py tests/test_v11_biblio.py -q

@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 TIRF_DEFAULTS = {
     "lam_motor_nm": 510.0, "lam_mt_nm": 580.0,     # GFP (emisión) y rodamina/TAMRA-tubulina
@@ -213,7 +213,7 @@ def render_shot_micro(spec, out_root, frames=None, log=print, should_stop=None):
     return report
 
 
-def kymograph_png(spec, out_png, i_mt=None, H_out=1920, W_out=1080):
+def kymograph_png(spec, out_png, i_mt=None, H_out=1920, W_out=1080, annotate=True):
     """Quimógrafo del microtúbulo más largo (eje vertical = tiempo, horizontal = posición; pendiente = velocidad)."""
     m = spec.get("microscopy", {}); params = {k: v for k, v in m.items() if k != "technique"}
     params.setdefault("duration_s", float(spec["duration"]))
@@ -225,9 +225,35 @@ def kymograph_png(spec, out_png, i_mt=None, H_out=1920, W_out=1080):
     g = np.clip((K - bg - 3) / (p["photons_motor"] * 0.32), 0, 1) ** 0.8
     rgb = (np.stack([g * 0.2, g, g * 0.35], -1) * 255).astype(np.uint8)
     img, k = _upscale(rgb, W_out, H_out)
+    if annotate:
+        _kymo_axes(img, rgb.shape[1], rgb.shape[0], k, p, len(times), sim.mts[i_mt]["len"] / 1000)
     img.save(out_png)
     return {"png": str(out_png), "mt_length_um": round(sim.mts[i_mt]["len"] / 1000, 2), "rows": len(times), "px_nm": p["px_nm"],
             "seconds_per_row": 1.0 / p["fps"], "expected_slope_um_s": p["velocity_um_s"], "upscale": k}
+
+
+def _kymo_axes(img, cols, rows, k, p, n_rows, mt_um):
+    """Ejes legibles del quimógrafo: barras de escala (2 micrómetros, 2 s), sentido de los ejes y pendiente esperada.
+    Sólo texto con glifos de la fuente aprobada (sin µ ni flechas)."""
+    from ..cine3d.anotaciones import FONT
+    W, H = img.size; ox, oy = (W - cols * k) // 2, (H - rows * k) // 2
+    d = ImageDraw.Draw(img); f = ImageFont.truetype(str(FONT), 30); fs = ImageFont.truetype(str(FONT), 26)
+    grey, white = (150, 150, 150), (235, 235, 235)
+    d.rectangle([ox - 2, oy - 2, ox + cols * k + 1, oy + rows * k + 1], outline=(70, 70, 70), width=2)
+    d.text((ox, oy - 120), "quimógrafo · un microtúbulo de %s micrómetros" % ("%.1f" % mt_um).replace(".", ","), font=f, fill=white)
+    d.text((ox, oy - 75), "cada fila = un fotograma; cada traza diagonal = una kinesina", font=fs, fill=grey)
+    d.text((ox, oy + rows * k + 18), "posición a lo largo del microtúbulo (horizontal)", font=fs, fill=grey)
+    d.text((ox, oy + rows * k + 54), "tiempo hacia abajo (vertical)", font=fs, fill=grey)
+    Lx = int(round(2000 / p["px_nm"] * k)); y0 = oy + rows * k + 110            # 2 micrómetros
+    d.rectangle([ox, y0, ox + Lx, y0 + 6], fill=white); d.text((ox + Lx + 16, y0 - 12), "2 micrómetros", font=fs, fill=white)
+    Ly = int(round(2.0 * p["fps"] * k)); x0 = ox + cols * k - 8                  # 2 s
+    d.rectangle([x0, y0, x0 + 6, y0 + Ly], fill=white); d.text((x0 - 60, y0 + Ly / 2 - 14), "2 s", font=fs, fill=white)
+    v = float(p["velocity_um_s"]); dx = v * 1000 / p["px_nm"] * k * 2.0       # recta de referencia: 2 s a la velocidad del modelo
+    xa, ya = ox + 30, y0 + 70
+    d.line([xa, ya, xa + dx, ya + Ly], fill=(110, 200, 140), width=3)
+    d.text((xa + dx + 16, ya + Ly / 2 - 14), "pendiente de 0,8 micrómetros/s (modelo)" if abs(v - 0.8) < 1e-9 else
+           "pendiente de %s micrómetros/s (modelo)" % ("%.2f" % v).replace(".", ","), font=fs, fill=(110, 200, 140))
+    d.text((ox, H - 70), "datos simulados (no experimentales) · Vale et al. 1996", font=fs, fill=grey)
 
 
 # ------------------------------------------------------------------------------------------------ crio-ME
