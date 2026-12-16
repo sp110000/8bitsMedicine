@@ -11,24 +11,30 @@
 | 922efc7 | Bibliografía: ingesta con procedencia, recuperación, compilador de temario; serie de histología HIS04 |
 | d425aa8 | EP06: planos A (embrión CS16), B (corte transversal), C (microentorno de la CGP) |
 | c2256a1 | Estilo «paisaje molecular» (petición de dirección): `molfield`, `actin`, mundo `cell_landscape`, materiales mol_* |
-| (siguiente) | Documentación V11, CI manual, ejes del quimógrafo |
+| 43a15e5, 9d4837f | Documentación V11, CI manual, ejes del quimógrafo, mediciones del paisaje |
+| b788812 | Cycles: cámara con el «up» del plano y fondo/ambiente como el SDF (la comparativa salía girada 90°) |
+| bf42c5e | Prueba de materiales de EP00: índices estables (suite completa 192/192; el mensaje del commit dice 194 por error) |
+| c438169 | Piloto 3: subtítulos a escala correcta; mediciones del lote |
 
 ## Entregables renderizados (fuera de git, `output/v11/`)
 - `KIN-F_prueba_F_9x16.mp4` (+ `_limpio`): kinesina 13,2 s, 1080×1920.
 - `EP06-A_embrion_cs16_9x16.mp4`, `EP06-B_corte_transversal_9x16.mp4`, `EP06-C_microentorno_cgp_9x16.mp4` (+ `_limpio`).
 - `microscopia/E1_tirf_kinesina_9x16.mp4`, `E2_crioME_microtubulo_kinesina.png`, `E3_quimografo.png`.
 - `estilo/EST-01_{general,primer_plano,membrana}.png` (+ `_limpio`).
+- `comparativa/20261216-1316/lado_a_lado.png` + `informe.json` (SDF / Cycles 32-64-128 / EEVEE).
+- `entregas/KIN-0{1,2,3}/0.1.0-es-*/publicacion_es.mp4` (piloto draft; usar la carpeta más reciente, montaje v2).
 
 ## Mediciones
 Ver `INFORME_V11.md` § 3. Las nuevas se registran solas en `data/benchmarks/render_v11.jsonl` cuando renderiza
 el trabajador de la cola (`python3 -m studio.production work`).
 
 ## Pendiente (en orden)
-1. Lote piloto KIN-01..03 en *draft* sin contención → medir y estimar la capacidad (lote anterior cancelado: hashes viejos).
-2. Comparativa de motores `tools/compare_v11_engines.py --eevee` → registrar aquí.
-3. Volver a renderizar EP06-B (descomposición actualizada: glomérulos, CGP más visibles) y EP06-A (ojo mate).
-4. Paisaje molecular: especies de PDB, movimiento browniano, continuidad de escala célula → nm.
-5. Renombrar el repositorio a `BySPStudios` (último paso).
+1. QA visual automática: hoja de contactos con subtítulos y rótulos (el QA técnico no vio el fallo de subtítulos).
+2. Piloto 10 en *draft* (embriología EP06 cuando haya guion aprobado como manifiesto + histología HIS04).
+3. EP06: contraste de rótulos en B; anillos de AO en la membrana basal y fibras que atraviesan la CGP en C.
+4. Hash por materiales usados (hoy todo `bio_pbr.json` invalida todos los planos).
+5. Paisaje molecular: especies de PDB, movimiento browniano, continuidad de escala célula → nm.
+6. Renombrar el repositorio: ver resultado abajo.
 
 ## Decisiones que esperan al titular
 - Límite de gasto de GitHub Actions en 0 $ antes de activar CI automático.
