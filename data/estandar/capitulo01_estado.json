@@ -1,0 +1,26 @@
+{
+ "_doc": "Registro de aprobación del Capítulo 01 (orden del director, 2026-12-16). Lo consultan los orquestadores: ningún episodio marcado 'experimental_2d' se produce ni se entrega como publicable.",
+ "estandar_requerido": "CGI médico 3D dinámico: mundos biológicos tridimensionales, geometría orgánica, materiales PBR, cámara dentro del tejido; capas 2D solo para rótulos, subtítulos y gráficos",
+ "estandar_aprobado": false,
+ "banco_de_pruebas": "EP06",
+ "produccion_bloqueada": "EP07 y siguientes hasta que el director apruebe el estándar visual 3D",
+ "episodios": {
+  "EP00": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP01": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP02": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP03": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP04": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP05": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP06": "experimental_2d (scripts/ep06_escenas.py) · banco de pruebas del motor 3D",
+  "EP07": "experimental_2d",
+  "EP08": "experimental_2d",
+  "EP09": "experimental_2d",
+  "EP10": "experimental_2d",
+  "EP11": "experimental_2d",
+  "EP12": "experimental_2d",
+  "EP13": "experimental_2d",
+  "EP14": "sin_escenas",
+  "EP15": "sin_escenas"
+ },
+ "conservado": "guiones (plans/epNN/), scripts epNN_escenas.py, voz A en caché, planos 3D renderizados: se conservan como material experimental, no aprobado para publicación"
+}

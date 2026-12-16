@@ -10,6 +10,9 @@ Director científico: Santiago Polo, MD. Idioma de trabajo: español. Estado viv
 - No tocar narraciones canónicas ni producciones aprobadas sin autorización. No reescribir historial git. Privado por defecto.
 - No publicar libros, credenciales ni entregables. Libros: solo índice local (`~/bysp_cache`), nunca en el repo.
 - No inventar cifras: toda medida en docs sale de una ejecución real (indicar si hubo contención de CPU).
+- Producciones nuevas: el mecanismo biológico es geometría 3D animada con cámara 3D; las capas 2D solo para rótulos/subtítulos/gráficos.
+  `Vista`/`vista_img`/`emb3d` (compositor 2D) no se usan. EP06–EP13 en 2D = experimentales; producción bloqueada hasta que el director
+  apruebe el estándar visual 3D (`data/estandar/capitulo01_estado.json`, `docs/v11/AUDITORIA_2D.md`).
 - Hipótesis (p. ej. migración de CGP humanas) se rotulan como hipótesis; colores convencionales se declaran en pantalla.
 
 ## Mapa

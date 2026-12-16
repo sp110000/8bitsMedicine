@@ -13,7 +13,14 @@ from studio.textnorm import split_sentences
 from studio.tts import voz_a_clave
 
 NN = sys.argv[1]; ESPERAR = "--esperar" in sys.argv
-BASE = ROOT / "output/capitulo01" / f"EP{NN}"; TRAB = BASE / "trabajo"; ENT = BASE / "entrega"; MED = BASE / "medidas.json"
+# Orden del director (2026-12-16): no se producen episodios con la arquitectura 2D/2.5D. Solo con --experimental, y la
+# salida queda marcada como EXPERIMENTAL (no publicable). Registro: data/estandar/capitulo01_estado.json.
+_EST = json.loads((ROOT / "data/estandar/capitulo01_estado.json").read_text(encoding="utf-8"))
+if str(_EST["episodios"].get(f"EP{NN}", "")).startswith(("experimental_2d", "sin_escenas")) or not _EST["estandar_aprobado"]:
+    if "--experimental" not in sys.argv:
+        sys.exit(f"[EP{NN}] BLOQUEADO: {_EST['produccion_bloqueada']} (estado: {_EST['episodios'].get(f'EP{NN}')}). "
+                 "Para una prueba interna no publicable: --experimental")
+BASE = ROOT / "output/capitulo01" / ("EXPERIMENTAL_NO_PUBLICAR" if "--experimental" in sys.argv else "") / f"EP{NN}"; TRAB = BASE / "trabajo"; ENT = BASE / "entrega"; MED = BASE / "medidas.json"
 PLAN = json.loads((ROOT / f"plans/ep{NN}/ep{NN}_narracion.json").read_text(encoding="utf-8"))
 med = json.loads(MED.read_text()) if MED.exists() else {"episodio": f"EP{NN}", "etapas": {}}
 
