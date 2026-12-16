@@ -46,7 +46,7 @@ vec2 march(vec3 ro, vec3 rd, bool inclT, float tmin){ float t=tmin; float m=-1.0
   for(int i=0;i<STEPS;i++){ vec2 h=map(ro+rd*t,inclT); if(abs(h.x)<uEps*t){ m=h.y; break; } t+=h.x*0.9; if(t>uFar) break; }
   return vec2(t,m); }
 float softsh(vec3 ro, vec3 rd, float tmin, float tmax){ float res=1.0; float t=tmin; float ph=1e10;
-  for(int i=0;i<48;i++){ float h=map(ro+rd*t,true).x; float y=h*h/(2.0*ph); float d=sqrt(max(h*h-y*y,0.0));
+  for(int i=0;i<48;i++){ float h=map(ro+rd*t,true).x; if(h<1e-4){ res=0.0; break; } float y=h*h/(2.0*ph); float d=sqrt(max(h*h-y*y,0.0));
     res=min(res, uShadowK*d/max(1e-4,t-y)); ph=max(h,1e-4); t+=clamp(h,0.02*uFeat,0.5*uFeat*4.0); if(res<0.003||t>tmax) break; }
   res=clamp(res,0.0,1.0); return res*res*(3.0-2.0*res); }
 float ao(vec3 p, vec3 n, float s){ float o=0.0; float w=1.0; for(int i=1;i<=5;i++){ float h=s*float(i); o+=w*(h-map(p+n*h,true).x); w*=0.7; }
@@ -67,7 +67,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, int m, float t, out float aoOut){
   vec3 col=vec3(0.0);
   // luz clave (sol/área lejana) con sombra suave
   vec3 L=normalize(uSun); float NdL=dot(n,L); vec3 H=normalize(L+V);
-  float sh= NdL>-0.4 ? softsh(p+n*s*0.5, L, s*0.6, uFeat*60.0) : 0.0;
+  float sh= NdL>-0.4 ? softsh(p+n*s*1.0, L, s*1.5, uFeat*60.0) : 0.0;
   vec3 F=F0+(1.0-F0)*pow(1.0-max(dot(H,V),0.0),5.0);
   float w=sss*0.6; float dif=max((NdL+w)/(1.0+w),0.0)*(1.0-sss*0.35);
   vec3 spec= NdL>0.0 ? D_GGX(max(dot(n,H),0.0),a)*G_SmithS(NdV,NdL,a)*F/(4.0*NdV*max(NdL,1e-3)) : vec3(0.0);
@@ -96,6 +96,7 @@ void main(){
   vec2 h=march(uEye,rd,true,uEps*10.0); float t=h.x; vec3 col; float mat=-1.0; vec3 N=vec3(0.0); float oc=1.0; float hit=0.0;
   if(h.y<0.0){ col=uBg; t=uFar; }
   else {
+    t+=map(uEye+rd*t,true).x; t+=map(uEye+rd*t,true).x;                       // refinado del impacto: sin bandas por convergencia
     int m=int(h.y+0.5); vec3 p=uEye+rd*t; vec3 n=nrm(p,true,max(uEps*t,uFeat*0.002)); n=bumpN(p,n);
     col=shade(p,n,rd,m,t,oc); mat=h.y; N=n; hit=1.0;
     float tr=uTrans[m];

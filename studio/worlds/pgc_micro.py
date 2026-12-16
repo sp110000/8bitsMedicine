@@ -26,7 +26,10 @@ CLASSIFICATION = {
                 "Mamsen LS et al. 2012, Int J Dev Biol 56:771"],
 }
 
-DEFAULTS = {"seed": 5, "speed": 1.6, "x0": -13.0, "n_mesen": 16, "n_fibers": 26, "z_cut": 10.5}
+DEFAULTS = {"seed": 5, "speed": 1.6, "x0": -13.0, "n_mesen": 16, "n_fibers": 26, "z_cut": 10.5, "fase": "mesenquima", "epi_h": 3.85}
+# fase "mesenquima": la CGP avanza bajo la membrana basal (cresta gonadal, 5–6 semanas; prueba C de EP06).
+# fase "epitelio": la CGP está en la base del epitelio del intestino posterior, aún sin salir (EP06 E8; ≈ 4–4,5 semanas).
+#   El epitelio se dibuja seudoestratificado (núcleos a alturas distintas) y más alto (epi_h); altura ilustrativa.
 SLOT_PGC, SEG_FRONT, SEG_BACK = 0, 0, 1
 PGC_R, PGC_Y = 6.5, -8.2
 
@@ -116,20 +119,26 @@ class PGCMicroWorld:
             {"prim": "sphere", "c": [0.9, 0.0, 1.4], "r": 0.75, "mat": "nucleolus_peach"}]}]}    # sobre la cara y = 0
 
     def scene(self):
-        p = self.p; zc = float(p["z_cut"])
+        p = self.p; zc = float(p["z_cut"]); eh = float(p["epi_h"]); top = 0.35 + 2 * eh; en_epi = p["fase"] == "epitelio"
+        rng = np.random.default_rng(int(p["seed"]) + 7)
+        ny = {(x, z): (4.0 if not en_epi else float(rng.uniform(3.0, top - 3.0))) for x, z in self.epi}   # seudoestratificado
+        pocket = {"prim": "sphere", "c": self._c0().tolist(), "r": PGC_R * 1.1, "mat": "epithelium"}
         # epitelio celómico: columnas fusionadas (apical ondulado) + núcleos, en teselas con volumen envolvente
         epi = []
         for x0 in np.arange(-44.0, 44.0, 22.0):
-            cells = [(x, z) for x, z in self.epi if x0 - 3.5 <= x < x0 + 18.5]
+            cells = [(x, z) for x, z in self.epi if x0 - 3.5 <= x < x0 + 18.5
+                     and not (en_epi and math.hypot(x - self._c0()[0], z - self._c0()[2]) < PGC_R * 1.25)]
             if not cells:
                 continue
             tile = {"op": "nest", "children": [
                 {"op": "intersect", "children": [
-                    {"op": "smooth", "k": 1.0, "children": [{"prim": "capsule", "a": [x, 1.6, z], "b": [x, 5.2, z], "r": 3.6,
+                    {"op": "smooth", "k": 1.0, "children": [{"prim": "capsule", "a": [x, 1.6, z], "b": [x, top - 2.85, z], "r": 3.6,
                                                              "mat": "epithelium"} for x, z in cells]},
-                    {"prim": "box", "c": [0, 4.2, -9], "b": [44, 3.85, 21], "mat": "epithelium"}]},
-                *[{"prim": "ellipsoid", "c": [x, 4.0, z], "r": [2.0, 2.4, 2.0], "mat": "c1_nucleoplasma"} for x, z in cells]]}
-            epi.append({"op": "bound", "c": [x0 + 7.5, 4.2, -9], "b": [15.0, 4.6, 22.0], "margin": 2.5, "children": [tile]})
+                    {"prim": "box", "c": [0, 0.35 + eh, -9], "b": [44, eh, 21], "mat": "epithelium"}]},
+                *[{"prim": "ellipsoid", "c": [x, ny[(x, z)], z], "r": [2.0, 2.4, 2.0], "mat": "c1_nucleoplasma"} for x, z in cells]]}
+            if en_epi and p.get("pocket", True):                                        # hueco que ocupa la CGP entre las células
+                tile = {"op": "subtract", "children": [tile, pocket]}
+            epi.append({"op": "bound", "c": [x0 + 7.5, 0.35 + eh, -9], "b": [15.0, eh + 0.75, 22.0], "margin": 2.5, "children": [tile]})
         bt = float(p.get("bm_half", 0.6))
         bm = {"prim": "box", "c": [0, 0.35 - bt, -9], "b": [44, bt, 21], "round": 0.1, "mat": "basement_membrane"}
         mesen = []
@@ -152,12 +161,21 @@ class PGCMicroWorld:
             {"prim": "seg", "slot": SEG_FRONT, "mat": "pgc_peach"},
             {"prim": "seg", "slot": SEG_BACK, "mat": "pgc_peach"}]}
         tissue = {"op": "union", "children": [*epi, bm, *mesen, *fibers]}
-        clip = {"prim": "box", "c": [0, -10, zc - 40], "b": [60, 30, 40], "mat": "ecm"}                    # cara de corte z = z_cut
+        ct = max(20.0, top + 2.0); clip = {"prim": "box", "c": [0, (ct - 40) / 2, zc - 40], "b": [60, (ct + 40) / 2, 40], "mat": "ecm"}                    # cara de corte z = z_cut
         return {"op": "union", "children": [{"op": "intersect", "children": [tissue, clip]}, pgc]}
 
     # ------------------------------------------------------------------------------------------------ dinámica
+    def _c0(self):
+        """Centro de la CGP en fase «epitelio»: apoyada en la membrana basal, entre las células epiteliales."""
+        return np.array([float(self.p["x0"]), 0.35 + PGC_R * 0.98, float(self.p["z_cut"]) - float(self.p.get("pgc_dz", 3.0))])   # asoma en la cara de corte
+
     def state(self, t):
         p = self.p
+        if p["fase"] == "epitelio":                                  # inmóvil; leves cambios de forma (sin protrusión dirigida)
+            c = self._c0(); ph = t * 2 * math.pi / 4.0
+            return {"t": t, "events": [], "c": c, "ang": 0.0,
+                    "front": (c + [PGC_R * 0.6, -0.4, 0.0], 2.4, c + [PGC_R * 0.95, -0.8 + 0.2 * math.sin(ph), 0.3], 1.4),
+                    "back": (c + [-PGC_R * 0.6, -0.3, 0.0], 2.0, c + [-PGC_R * 0.9, -0.6, 0.2], 1.2)}
         x = float(p["x0"]) + float(p["speed"]) * t
         c = np.array([x, PGC_Y + 0.35 * math.sin(t * 1.1), 0.0])
         ph = t * 2 * math.pi / 3.2                                   # ciclo de protrusión ≈ 3 s (ilustrativo)
@@ -180,5 +198,5 @@ class PGCMicroWorld:
         return {k: np.asarray(v, float) for k, v in {
             "cgp": c + [0.5, -PGC_R * 0.6, PGC_R * 0.6], "nucleo": c + [1.6, 2.2, 3.0], "nucleolo": c + [-1.0, 1.6, 2.6],
             "membrana_plasmatica": c + [-PGC_R * 0.5, -PGC_R * 0.75, PGC_R * 0.3], "protrusion": st["front"][2],
-            "membrana_basal": [c[0] + 12, 0.1, 6.0], "epitelio_celomico": [c[0] - 6, 6.0, 4.0],
+            "membrana_basal": [c[0] + 12, 0.1, 6.0], "epitelio_celomico": [c[0] - 6, 6.0, 4.0], "epitelio": [c[0] - 12, 0.35 + float(self.p["epi_h"]) * 1.6, 4.0],
             "celula_mesenquimatosa": cell["c"], "matriz_extracelular": fib[2], "centro": c}.items()}
