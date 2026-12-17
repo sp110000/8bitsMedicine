@@ -15,7 +15,7 @@ import math
 
 import numpy as np
 
-from .post import GRADE_DEFAULT
+from .post import COC_MAX, GRADE_DEFAULT
 
 VERT = "#version 330\nin vec2 in_pos; void main(){ gl_Position = vec4(in_pos,0.0,1.0); }"
 
@@ -131,6 +131,7 @@ def _rad(sig):
 
 class GPUPost:
     def __init__(self, R, out_w, out_h):
+        self.rot = None
         self.R, self.ctx = R, R.ctx; c = self.ctx; W, H = R.W, R.H; self.W, self.H, self.OW, self.OH = W, H, out_w, out_h
         vbo = c.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
         P = lambda fs: (lambda p: (p, c.vertex_array(p, [(vbo, "2f", "in_pos")])))(c.program(vertex_shader=VERT, fragment_shader=fs))  # noqa: E731
@@ -162,21 +163,29 @@ class GPUPost:
                 prog[k].value = v
         fbo.use(); self.ctx.viewport = (0, 0, *fbo.size); vao.render(mode=0x0005)
 
-    def _yuv(self, top, label):
+    def _comp(self, top, label=None, items=None):
         if label is not None:
             self.lab.write(np.ascontiguousarray(label[::-1]).tobytes())
         self._run("clab", self.f["cmp"], {"uSrc": top, "uLab": self.lab}, uHasLab=int(label is not None))
+        if items:
+            if self.rot is None:
+                from .rotulos_gpu import RotulosGPU
+                self.rot = RotulosGPU(self.ctx, self.OW, self.OH)
+            self.rot.dibujar(self.f["cmp"], items)
+
+    def _yuv(self, top, label, items=None):
+        self._comp(top, label, items)
         self._run("y", self.f["y"], {"uSrc": self.cmp}); self._run("uv", self.f["uv"], {"uSrc": self.cmp})
         OW, OH = self.OW, self.OH
         Y = np.frombuffer(self.f["y"].read(components=1, dtype="f1"), np.uint8).reshape(OH, OW)[::-1]
         UV = np.frombuffer(self.f["uv"].read(components=2, dtype="f1"), np.uint8).reshape(OH // 2, OW // 2, 2)[::-1]
         return Y.tobytes() + np.ascontiguousarray(UV[..., 0]).tobytes() + np.ascontiguousarray(UV[..., 1]).tobytes()
 
-    def emitir(self, label=None):
+    def emitir(self, label=None, items=None):
         """Fotograma retenido (finish(yuv="retener")) + rótulos → YUV 4:2:0."""
-        return self._yuv(self.held, label)
+        return self._yuv(self.held, label, items)
 
-    def finish(self, aov, lens=None, grade=None, frame=0, yuv=False, label=None):
+    def finish(self, aov, lens=None, grade=None, frame=0, yuv=False, label=None, items=None):
         """aov: lo que devuelve R.render(readback=False) (focus/fov). → RGB uint8 (OH, OW, 3), info."""
         g = dict(GRADE_DEFAULT, **(grade or {})); info = {}
         if g.get("outline"):
@@ -186,7 +195,7 @@ class GPUPost:
             focus = float(lens.get("focus", aov["focus"]))
             scale = lens["subject_mm"] / 1000.0 / max(focus, 1e-9) if "subject_mm" in lens else lens["lens_scale_m"]
             f = float(lens["focal_mm"]); A = f / float(lens["fstop"]); S1 = max(focus * scale * 1000.0, f * 1.01)
-            mx = float(self.W / 40)
+            mx = float(self.W * float(lens.get("coc_max", COC_MAX)))
             self._run("coc", self.f["coc"], {"uAux": aux}, uFocusMM=S1, uF=f, uA=A, uScale=scale, uMax=mx,
                       uK=1.0 / float(lens.get("sensor_mm", 24.0)) * self.H)
             levels = [0.0, mx * 0.15, mx * 0.35, mx * 0.65, mx]
@@ -215,7 +224,9 @@ class GPUPost:
             src_fb = self.f["out"] if top is self.outt else self.f["gr"]
             self.ctx.copy_framebuffer(self.f["held"], src_fb); return None, info
         if yuv:                                        # rótulos + YUV 4:2:0 en GPU: se leen 1,5 bytes/píxel en vez de 3
-            return self._yuv(top, label), info
-        fb = self.f["out"] if top is self.outt else self.f["gr"]
+            return self._yuv(top, label, items), info
+        if items or label is not None:
+            self._comp(top, label, items); top = self.cmp
+        fb = {id(self.outt): self.f["out"], id(self.gr): self.f["gr"], id(self.cmp): self.f["cmp"]}[id(top)]
         img = np.frombuffer(fb.read(components=3, dtype="f1"), np.uint8).reshape(top.size[1], top.size[0], 3)[::-1]
         return np.ascontiguousarray(img), info

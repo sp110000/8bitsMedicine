@@ -37,6 +37,10 @@ def coc_px(depth, focus, focal_mm, fstop, sensor_mm, lens_scale_m, height_px):
     return c / float(sensor_mm) * height_px
 
 
+COC_MAX = 1 / 56   # radio máximo del círculo de confusión (fracción del ancho). v5: antes 1/40 → desenfoque excesivo
+                   # en primer plano; se puede fijar por plano con lens.coc_max.
+
+
 def dof(rgb, depth, focus, lens, max_px=None):
     """lens: focal_mm, fstop, sensor_mm y, o bien lens_scale_m (metros por unidad), o bien subject_mm: distancia
     equivalente del sujeto enfocado en mm (la escala se deduce de la distancia de enfoque → comportamiento de una
@@ -45,7 +49,7 @@ def dof(rgb, depth, focus, lens, max_px=None):
     focus = float(lens.get("focus", focus))
     scale = lens["subject_mm"] / 1000.0 / max(focus, 1e-9) if "subject_mm" in lens else lens["lens_scale_m"]
     coc = coc_px(depth, focus, lens["focal_mm"], lens["fstop"], lens.get("sensor_mm", 24.0), scale, H)
-    mx = float(max_px or W / 40)
+    mx = float(max_px or W * float(lens.get("coc_max", COC_MAX)))
     coc = np.clip(coc, 0, mx)
     if coc.max() < 0.6:
         return rgb, coc

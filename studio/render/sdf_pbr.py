@@ -427,7 +427,7 @@ class PBRRenderer:
             self._set("uPre", 1.0); self._set("uUsePre", 0.0); self._set("uRes", (float(self.Wc), float(self.Hc)))
             self._set("uJit", (0.0, 0.0))
             self._set("uCone", 2.0 * math.tan(math.radians(float(fov)) * 0.5) / self.Hc * 1.0)
-            self.pre_fbo.use(); self.vao.render(mode=0x0005)
+            self.pre_fbo.use(); self.ctx.viewport = (0, 0, self.Wc, self.Hc); self.vao.render(mode=0x0005)  # viewport explícito: si no, depende del estado GL previo (1.er fotograma ≠ resto)
             self._set("uPre", 0.0); self._set("uUsePre", 1.0); self._set("uRes", (float(self.W), float(self.H)))
             self._set("uPreRes", (float(self.Wc), float(self.Hc))); self._set("uJit", tuple(map(float, jitter)))
             self.pre_tex.use(location=self.pre_unit)

@@ -32,7 +32,7 @@ from PIL import Image
 from .. import worlds
 from .shot import camera_at, shot_hash
 
-PIPE_VERSION = "gpu-post-2"            # 2: rótulos incrustados por fotograma (sin recodificar al ensamblar)
+PIPE_VERSION = "gpu-post-3"            # 2: rótulos incrustados por fotograma; 3: rótulos en GPU (sprites), pre-paso con viewport fijo
 _ENC = None
 
 
@@ -165,6 +165,18 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
     orden = [k for k in range(nseg) if k % nworkers == worker] + [k for k in range(nseg) if k % nworkers != worker]
     rep = {"worker": worker, "gpu": os.environ.get("BYSP_EGL_DEVICE"), "segmentos": [], "times_s": {}, "post_s": {}}
     R = G = world = None; aux = bool(spec.get("labels"))
+    rot_gpu = bool(spec.get("labels") or spec.get("captions")) and os.environ.get("BYSP_ROTULOS_CPU") != "1"
+    rep["qa_oclusion"] = []
+    from ..cine3d.director import project
+    from .rotulos_gpu import plan
+
+    def ventana(x, y):                                  # 5×5 de profundidad/material alrededor del píxel de salida
+        cx, cy = int(x * RW / W), RH - 1 - int(y * RH / H); x0, y0 = max(0, cx - 2), max(0, cy - 2)
+        w, h = min(RW, cx + 3) - x0, min(RH, cy + 3) - y0
+        if w <= 0 or h <= 0:
+            return None
+        A = np.frombuffer(R.fbo.read(viewport=(x0, y0, w, h), components=4, dtype="f4", attachment=1), np.float32).reshape(h, w, 4)
+        return A[..., 0], A[..., 1]
     for k in orden:
         if hecho(k) or (should_stop and should_stop()):
             continue
@@ -182,7 +194,8 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                             material_override=spec.get("material_override"))
             G = GPUPost(R, W, H); rep["preparacion_s"] = round(time.time() - a, 2); rep["gl"] = R.ctx.info["GL_RENDERER"]
         fr = range(k * seg, min(n, (k + 1) * seg))
-        l_dir = dir_rotulos(spec, out_root); t_esp = 0.0; pend = None
+        t_esp = 0.0; pend = None
+        l_dir = None if rot_gpu else dir_rotulos(spec, out_root)
         wr = _Escritor(salida, sdir / f"s{k:05d}{ext}", W, H, fps, l_dir=l_dir); ok = False
         try:
             for i in fr:
@@ -193,38 +206,36 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                     fo = lens.pop("focus_on")
                     lens["focus"] = float(np.linalg.norm((np.asarray(tgt, float) if fo == "target" else world.anchors(st)[fo]) - eye))
                 av = R.render(tw, eye, tgt, fov=fov, roll=roll, up=up, cut=spec.get("cut"), readback=False)
-                b = time.time()
-                if aux:                                  # profundidad/material ¼ para la oclusión de rótulos
+                b = time.time(); items = None
+                if rot_gpu:                              # geometría de rótulos + oclusión (ventanas 5×5 leídas de la GPU)
+                    items = plan(spec, world, st, t, eye, tgt, fov, roll, up, W, H, project, ventana, qa=rep["qa_oclusion"])
+                elif aux:                                # ruta v4 (BYSP_ROTULOS_CPU=1): profundidad ¼ para los procesos CPU
                     q = max(1, int(round(4 * isc))); A = np.frombuffer(R.fbo.read(components=4, dtype="f4", attachment=1),
                                                                      np.float32).reshape(RH, RW, 4)[::-1]
                     (out / "master" / "aux").mkdir(parents=True, exist_ok=True)
                     np.savez(out / "master" / "aux" / f".a{i:05d}.tmp.npz", depth=A[::q, ::q, 0].astype(np.float16),
                                         mat=A[::q, ::q, 1].astype(np.float16))
                     os.replace(out / "master" / "aux" / f".a{i:05d}.tmp.npz", out / "master" / "aux" / f"a{i:05d}.npz")
-                if salida == "mp4":       # canalización de 1 fotograma: el rótulo de i−1 se prepara mientras se renderiza i
+                kw = dict(lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i)
+                if salida == "mp4" and l_dir is not None:   # v4: rótulo de i−1 (CPU) compuesto mientras se renderiza i
                     if pend is not None:
-                        lab = None
-                        if l_dir is not None:
-                            t_esp += _esperar_rotulo(l_dir, pend); lab = _leer_rotulo(l_dir, pend)
-                        wr.put(pend, G.emitir(lab))
-                    G.finish(av, lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i, yuv="retener")
-                    pend = i
+                        t_esp += _esperar_rotulo(l_dir, pend); wr.put(pend, G.emitir(_leer_rotulo(l_dir, pend)))
+                    G.finish(av, yuv="retener", **kw); pend = i
                 else:
-                    img, _ = G.finish(av, lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i)
-                    wr.put(i, img)
+                    img, _ = G.finish(av, yuv=(salida == "mp4"), items=items, **kw); wr.put(i, img)
                 (lock / "hb").touch()
                 rep["times_s"][i] = round(time.time() - a, 4); rep["post_s"][i] = round(time.time() - b, 4)
             if pend is not None:
-                lab = None
-                if l_dir is not None:
-                    t_esp += _esperar_rotulo(l_dir, pend); lab = _leer_rotulo(l_dir, pend)
-                wr.put(pend, G.emitir(lab)); pend = None
+                t_esp += _esperar_rotulo(l_dir, pend); wr.put(pend, G.emitir(_leer_rotulo(l_dir, pend))); pend = None
             ok = True
         finally:
             wr.cerrar(ok); shutil.rmtree(lock, ignore_errors=True)
         rep["segmentos"].append(k); rep.setdefault("escritura_s", 0.0); rep["escritura_s"] += round(wr.t_write, 3)
         rep.setdefault("espera_rotulos_s", 0.0); rep["espera_rotulos_s"] += round(wr.t_wait + t_esp, 3)
         log(f"[{spec.get('id')}] gpu={rep['gpu']} segmento {k + 1}/{nseg} listo")
+    rep["rotulos"] = "gpu" if rot_gpu else ("cpu" if dir_rotulos(spec, out_root) else "no")
+    if G is not None and G.rot is not None:
+        rep["sprites_rasterizados"] = G.rot.rasterizados
     rep["pared_s"] = round(time.time() - t_ini, 2); rep["completo"] = all(hecho(k) for k in range(nseg)); rep["dir"] = str(out)
     rep["encoder"] = encoder()[0] if salida == "mp4" else "png"
     return rep

@@ -30,12 +30,16 @@ def main():
     ap.add_argument("--gpus", default="auto"); ap.add_argument("--salida", default="mp4"); ap.add_argument("--seg", type=int, default=48)
     ap.add_argument("--scale", type=float); ap.add_argument("--frames", type=int); ap.add_argument("--mp4")
     ap.add_argument("--json"); ap.add_argument("--etiqueta", default="")
+    ap.add_argument("--perfil", choices=["produccion", "maxima"], help="0,75 provisional de producción | 1,0 máxima calidad")
     a = ap.parse_args()
     from studio.render import gpuinfo
     from studio.render.pipeline import carpeta, encoder, ensamblar
     spec = json.loads(Path(a.spec).read_text())
     if a.scale is not None:
         spec["internal_scale"] = a.scale
+    elif a.perfil:
+        from studio.render.perfiles import PERFILES
+        spec["internal_scale"] = PERFILES[a.perfil]["internal_scale"]
     if a.frames:
         spec["duration"] = a.frames / float(spec.get("fps", 24))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -53,7 +57,7 @@ def main():
                                   cwd=ROOT, env=dict(env, BYSP_EGL_DEVICE=str(k) if N > 1 else env.get("BYSP_EGL_DEVICE", "")),
                                   stdout=subprocess.PIPE, text=True) for k in range(N)]
         from studio.render.pipeline import dir_rotulos
-        KR = int(os.environ.get("BYSP_PROC_ROTULOS", "3")) if dir_rotulos(spec, out) else 0   # rótulos en CPU, en paralelo
+        KR = int(os.environ.get("BYSP_PROC_ROTULOS", "3")) if (dir_rotulos(spec, out) and os.environ.get("BYSP_ROTULOS_CPU") == "1") else 0  # v5: rótulos en GPU
         rot = [subprocess.Popen([sys.executable, "-m", "studio.render.pipeline", "rotulos", str(tmp_spec), str(out), str(k), str(KR)],
                                 cwd=ROOT, env=env, stdout=subprocess.DEVNULL) for k in range(KR)]
         reps = []; errores = []

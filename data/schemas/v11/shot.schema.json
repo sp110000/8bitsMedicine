@@ -258,6 +258,11 @@
     "focus": {
      "type": "number"
     },
+    "coc_max": {
+     "type": "number",
+     "minimum": 0.0,
+     "maximum": 0.05
+    },
     "focus_on": {
      "type": "string",
      "pattern": "^[a-z0-9_]{1,48}(\\.[a-z0-9_]{1,48})?$"
