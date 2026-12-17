@@ -92,3 +92,18 @@ Repository name → `BySPStudios` → Rename. GitHub redirige las URL antiguas; 
 **Aviso de visibilidad:** el repositorio es **público** (ya lo era antes de V11; no se ha cambiado). Todo lo subido en
 esta rama es visible. Si debe ser privado (regla «privado por defecto»), cámbialo en Settings → General → Danger Zone
 → Change visibility. No se cambia automáticamente porque es una alteración de permisos.
+
+## Iteración 3 (17-12-2026) — en curso
+Aprobados por el director: arquitectura multiescala, A2 como base, optimizaciones y resolución interna adaptativa.
+- **A3** (`projects/bysp/tejido3d/A3_organica.shot.json`): paleta v3 neutra (overrides `albedo`/`sss_color` por
+  material y plano), filopodios de punta roma, fibras más finas (`fiber.thickness` 0,6), microvellos cortos y escasos,
+  sombras más suaves; `internal_scale` 0,5.
+- **GPU**: `docs/v11/GPU_INFRA.md` — verificación de que GLSL corre en NVIDIA (no llvmpipe), telemetría nvidia-smi,
+  banco sostenido, cola persistente reanudable (`scripts/gpu_cola.py`), escala por plano (`scripts/escala_adaptativa.py`),
+  calidad temporal (`studio/render/calidad_temporal.py`; A2 0,5 vs nativo: tSSIM 0,952, parpadeo 0,999).
+  Cuadernos Kaggle y Colab listos; falta la credencial de Kaggle (la guardará el director).
+- **Membrana**: primitiva `bilayer` + mundo `bicapa_lipidica`; prueba `projects/bysp/molecular/B1_bicapa.shot.json`.
+- **Orgánulos**: primitiva `mitochondrion` + mundo `organulos` — PROTOTIPO (crestas como láminas; en sección se leen
+  como columnas: falta vista sin corte con membrana externa translúcida). RE, Golgi, vesículas, citoesqueleto y
+  ribosomas: pendientes.
+- **EP06**: `docs/v11/PROPUESTA_EP06_3D.md` (plano a plano, presupuesto, orden, evaluación del MacBookPro9,2).
