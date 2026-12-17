@@ -102,6 +102,27 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); ivec2 n=textureSize(uSrc,0); int N 
   vec3 r=a/ws; r=clamp(floor(r*255.0+0.5),0.0,255.0)/255.0; o=vec4(r,1.0); }
 """
 
+# rótulos (RGBA sin premultiplicar, como Image.alpha_composite) + conversión a YUV 4:2:0 BT.601 de rango limitado
+# (la misma matriz que usa ffmpeg/swscale por defecto al pasar de rgb24 a yuv420p en la ruta clásica)
+COMP_LAB = _COMMON + r"""
+uniform sampler2D uSrc, uLab; uniform int uHasLab; out vec4 o;
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec3 c=texelFetch(uSrc,p,0).rgb;
+  if(uHasLab==1){ vec4 l=texelFetch(uLab,p,0); c=l.rgb*l.a+c*(1.0-l.a); }
+  o=vec4(clamp(floor(c*255.0+0.5),0.0,255.0)/255.0,1.0); }
+"""
+YP = _COMMON + r"""
+uniform sampler2D uSrc; out vec4 o;
+void main(){ vec3 c=texelFetch(uSrc,ivec2(gl_FragCoord.xy),0).rgb*255.0;
+  float y=16.0+(65.481*c.r+128.553*c.g+24.966*c.b)/255.0; o=vec4(floor(y+0.5)/255.0,0.0,0.0,1.0); }
+"""
+UVP = _COMMON + r"""
+uniform sampler2D uSrc; out vec4 o;
+void main(){ ivec2 q=ivec2(gl_FragCoord.xy)*2; vec3 c=vec3(0.0);
+  for(int j=0;j<2;j++) for(int i=0;i<2;i++) c+=texelFetch(uSrc,q+ivec2(i,j),0).rgb; c*=255.0/4.0;
+  float u=128.0+(-37.797*c.r-74.203*c.g+112.0*c.b)/255.0, v=128.0+(112.0*c.r-93.786*c.g-18.214*c.b)/255.0;
+  o=vec4(floor(u+0.5)/255.0, floor(v+0.5)/255.0, 0.0, 1.0); }
+"""
+
 
 def _rad(sig):
     k = int(round(sig * 8 + 1)) | 1                      # tamaño de núcleo de OpenCV para CV_32F (4σ a cada lado)
@@ -113,16 +134,22 @@ class GPUPost:
         self.R, self.ctx = R, R.ctx; c = self.ctx; W, H = R.W, R.H; self.W, self.H, self.OW, self.OH = W, H, out_w, out_h
         vbo = c.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
         P = lambda fs: (lambda p: (p, c.vertex_array(p, [(vbo, "2f", "in_pos")])))(c.program(vertex_shader=VERT, fragment_shader=fs))  # noqa: E731
-        self.p = {k: P(v) for k, v in dict(coc=COC, bh=BLUR_H, bv=BLUR_V, comp=COMPOSE, gh=BLOOM_H, gv=BLOOM_V, grade=GRADE, lz=LANCZOS).items()}
+        self.p = {k: P(v) for k, v in dict(coc=COC, bh=BLUR_H, bv=BLUR_V, comp=COMPOSE, gh=BLOOM_H, gv=BLOOM_V, grade=GRADE, lz=LANCZOS,
+                                                     clab=COMP_LAB, y=YP, uv=UVP).items()}
         T = lambda w, h, comp=4, dt="f2": c.texture((w, h), comp, dtype=dt)  # noqa: E731
         self.coc = T(W, H, 1, "f4"); self.num = T(W, H); self.plain = T(W, H); self.lev = [T(W, H) for _ in range(4)]
         self.dofc = T(W, H, 4, "f4"); self.bt = T(W, H); self.bl = T(W, H); self.gr = T(W, H, 4, "f1")
         self.lzx = T(out_w, H); self.outt = T(out_w, out_h, 4, "f1")
         for t in [self.coc, self.num, self.plain, *self.lev, self.dofc, self.bt, self.bl, self.gr, self.lzx, self.outt]:
             t.filter = (0x2600, 0x2600)
+        self.lab = T(out_w, out_h, 4, "f1"); self.cmp = T(out_w, out_h, 4, "f1")
+        self.yt = T(out_w, out_h, 1, "f1"); self.uvt = T(out_w // 2, out_h // 2, 2, "f1")
+        for t in (self.lab, self.cmp, self.yt, self.uvt):
+            t.filter = (0x2600, 0x2600)
         F = c.framebuffer
         self.f = dict(coc=F([self.coc]), bh=F([self.num, self.plain]), lev=[F([t]) for t in self.lev], comp=F([self.dofc]),
-                      gh=F([self.bt]), gv=F([self.bl]), gr=F([self.gr]), lzx=F([self.lzx]), out=F([self.outt]))
+                      gh=F([self.bt]), gv=F([self.bl]), gr=F([self.gr]), lzx=F([self.lzx]), out=F([self.outt]),
+                      cmp=F([self.cmp]), y=F([self.yt]), uv=F([self.uvt]))
 
     def _run(self, key, fbo, tex, **u):
         prog, vao = self.p[key]
@@ -135,7 +162,7 @@ class GPUPost:
                 prog[k].value = v
         fbo.use(); self.ctx.viewport = (0, 0, *fbo.size); vao.render(mode=0x0005)
 
-    def finish(self, aov, lens=None, grade=None, frame=0):
+    def finish(self, aov, lens=None, grade=None, frame=0, yuv=False, label=None):
         """aov: lo que devuelve R.render(readback=False) (focus/fov). → RGB uint8 (OH, OW, 3), info."""
         g = dict(GRADE_DEFAULT, **(grade or {})); info = {}
         if g.get("outline"):
@@ -170,6 +197,15 @@ class GPUPost:
             self._run("lz", self.f["lzx"], {"uSrc": self.gr}, uAxis=0, uScale=self.W / self.OW)
             self._run("lz", self.f["out"], {"uSrc": self.lzx}, uAxis=1, uScale=self.H / self.OH)
             top = self.outt
+        if yuv:                                        # rótulos + YUV 4:2:0 en GPU: se leen 1,5 bytes/píxel en vez de 3
+            if label is not None:
+                self.lab.write(np.ascontiguousarray(label[::-1]).tobytes())
+            self._run("clab", self.f["cmp"], {"uSrc": top, "uLab": self.lab}, uHasLab=int(label is not None))
+            self._run("y", self.f["y"], {"uSrc": self.cmp}); self._run("uv", self.f["uv"], {"uSrc": self.cmp})
+            OW, OH = self.OW, self.OH
+            Y = np.frombuffer(self.f["y"].read(components=1, dtype="f1"), np.uint8).reshape(OH, OW)[::-1]
+            UV = np.frombuffer(self.f["uv"].read(components=2, dtype="f1"), np.uint8).reshape(OH // 2, OW // 2, 2)[::-1]
+            return Y.tobytes() + np.ascontiguousarray(UV[..., 0]).tobytes() + np.ascontiguousarray(UV[..., 1]).tobytes(), info
         fb = self.f["out"] if top is self.outt else self.f["gr"]
         img = np.frombuffer(fb.read(components=3, dtype="f1"), np.uint8).reshape(top.size[1], top.size[0], 3)[::-1]
         return np.ascontiguousarray(img), info

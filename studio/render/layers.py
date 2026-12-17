@@ -50,10 +50,20 @@ HALO_ALPHA = 0.62     # velo oscuro bajo el texto: legible sobre fondos claros (
 def _halo(lay, W):
     """Contorno oscuro difuso alrededor de trazos y textos claros (contraste ≥ 4.5:1 sobre fondos pálidos)."""
     from PIL import ImageFilter
-    a = lay.getchannel("A")
-    if a.getbbox() is None:
+    a = lay.getchannel("A"); bb = a.getbbox()
+    if bb is None:
         return lay
     k = max(3, int(W * 0.005) | 1)
+    pad = 4 * k                                     # el halo solo existe cerca de los trazos: se calcula en su recuadro
+    box = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(lay.size[0], bb[2] + pad), min(lay.size[1], bb[3] + pad))
+    if box != (0, 0, *lay.size):
+        full = Image.new("RGBA", lay.size, (0, 0, 0, 0)); full.paste(_halo_full(lay.crop(box), k), box[:2]); return full
+    return _halo_full(lay, k)
+
+
+def _halo_full(lay, k):
+    from PIL import ImageFilter
+    a = lay.getchannel("A")
     halo = a.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.GaussianBlur(k * 0.6))
     ha = np.asarray(halo, np.float32) * HALO_ALPHA
     ta = np.asarray(a, np.float32) / 255.0
@@ -85,7 +95,7 @@ def _qa_log(l_dir, i, lb):
                            ensure_ascii=False) + "\n")
 
 
-def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, project, lang="es"):
+def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, project, lang="es", save=True):
     """Una imagen RGBA de rótulos (anclados a entidades) y leyendas fijas para el fotograma i."""
     from ..cine3d import anotaciones as an
     A = world.anchors(st); items = []
@@ -116,7 +126,10 @@ def label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, l_dir, i, pro
             d.text((x * W, y * H), _text(cp["text"], lang), font=f,
                    fill=(236, 238, 242, int(200 * max(0.0, min(1.0, (t - a) / 0.4, (b - t) / 0.4)))))
     lay = _halo(lay, W)
+    if not save:
+        return lay
     tmp = Path(l_dir) / f".f{i:05d}.tmp.png"; lay.save(tmp); tmp.replace(Path(l_dir) / f"f{i:05d}.png")
+    return lay
 
 
 def render_labels(spec, shot_dir, lang="es", log=print):
