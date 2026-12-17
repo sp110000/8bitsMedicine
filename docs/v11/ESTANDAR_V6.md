@@ -58,3 +58,31 @@ Todos los colores de orgánulos y moléculas son convencionales (`basis` declara
   actual solo representa CS16 (5,5–6 semanas). **No he añadido el rótulo «3-6 semanas»** a un modelo que muestra un
   único estadio: hace falta animar estados CS10→CS16 o que el director decida.
 - Perfil: producción 0,75; E8 también a 1,0 para comparar; escala adaptativa medida en GPU para E1, E4 y O2.
+
+## 5. Resultados de las pruebas (Kaggle, kernel privado v6, 2× T4, 192 fotogramas por plano)
+| Plano | Perfil | s/f efectivo | Detalle fino a 0,75 (umbral 0,90) | Escala propuesta |
+|---|---|---|---|---|
+| E1 embrión | 0,75 | 0,093 | 0,972 | 0,75 |
+| E4 corte | 0,75 | 0,053 | 0,958 | 0,75 |
+| E8 CGP | 0,75 / 1,0 | 1,66 (incluye compilación) / 0,665 | A3: 0,93 | 0,75 |
+| O2 endomembranas | 0,75 | 0,092 | 0,977 | 0,75 |
+
+Ningún plano necesita 1,0 según el control de detalle fino; E8 a 1,0 queda como referencia de máxima calidad.
+
+### Evaluación crítica (fotograma 130 de cada prueba, `output/v11/ep06_piloto_v6/hoja_f130.png`)
+- **E1 y E4 todavía parecen ilustración educativa, no documental.** E1 es un modelo liso sin textura de tejido ni
+  translucidez. E4 es un esquema plano de colores sólidos (geometría esquemática heredada de EP06-B). Para el estándar
+  V6 hace falta rehacerlos con los materiales orgánicos de A3 (epitelios celulares, mesénquima con células y matriz,
+  vasos con eritrocitos) y una cámara documental.
+- **E4: el rótulo «epitelio celómico» apunta a una zona vacía.** El ancla queda fuera del tejido en ese encuadre.
+  Hay que recolocar el ancla en el mundo `trunk_cross_section` (cambio geométrico, no científico).
+- **E8** es el único plano cerca del estándar buscado (luz, profundidad, matriz). Pero el encuadre a 130 fotogramas
+  queda demasiado cerca de la CGP y no se lee «una célula que abandona el epitelio».
+- **O2** valida el recurso (cisternas, bordes dilatados, vesículas, ribosomas en láminas), pero los orgánulos están
+  aislados sobre fondo vacío. Le falta el citoplasma abarrotado, la prioridad siguiente.
+
+## 6. Siguiente iteración propuesta
+1. E4 orgánico: corte del tronco con tejidos celulares y la cámara «corte progresivo» del guion; recolocar anclas.
+2. E1 con estados CS10→CS16 (pendiente de decisión del director sobre «3-6 semanas») y superficie de tejido translúcida.
+3. Citoplasma abarrotado (molfield) que envuelva O2, y uniones celulares en el epitelio de E8.
+4. Enlace de escala E7→E8.
