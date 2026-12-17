@@ -107,3 +107,8 @@ Aprobados por el director: arquitectura multiescala, A2 como base, optimizacione
   como columnas: falta vista sin corte con membrana externa translúcida). RE, Golgi, vesículas, citoesqueleto y
   ribosomas: pendientes.
 - **EP06**: `docs/v11/PROPUESTA_EP06_3D.md` (plano a plano, presupuesto, orden, evaluación del MacBookPro9,2).
+- A3 renderizado: 192 fotogramas, mediana 7,02 s/fotograma a escala 0,5 (con contención) frente a 24,02 de A2 nativo.
+  Defecto restante: una fibra en primer plano (f96) aún se lee como rama.
+- B1 bicapa: 144 fotogramas, mediana 1,64 s/fotograma (escala 0,5).
+- Kaggle: credencial guardada por el director (17-12); la API responde 429 desde la salida del contenedor. Banco GPU
+  NO ejecutado todavía.
