@@ -72,6 +72,11 @@ d.text((540, y), "créditos", font=f1, fill=an.INK, anchor="mm"); y += 90
 d.text((540, y), "dirección científica y producción · Santiago Polo, MD", font=f2, fill=an.INK, anchor="mm"); y += 70
 d.text((540, y), "moléculas, fluorescencia, 3D y esquemas: recreaciones originales BySP", font=f2, fill=(200, 206, 216), anchor="mm"); y += 50
 d.text((540, y), "música y sonido originales BySP", font=f2, fill=(200, 206, 216), anchor="mm")
+_cx = ROOT / f"plans/ep{NN}/ep{NN}_creditos.json"          # créditos y atribuciones adicionales (p. ej., CC BY)
+if _cx.exists():
+    y += 80; f3 = an.font(21)
+    for ln in json.loads(_cx.read_text(encoding="utf-8"))["lineas"]:
+        d.text((540, y), ln, font=f3, fill=(176, 184, 196), anchor="mm"); y += 34
 base = np.asarray(lay, np.float32)
 for k in range(4 * FPS):
     al = min(1, k / 12, (4 * FPS - k) / 12); p.stdin.write((base * al).astype(np.uint8).tobytes())
