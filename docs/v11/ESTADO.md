@@ -114,3 +114,11 @@ Aprobados por el director: arquitectura multiescala, A2 como base, optimizacione
   NO ejecutado todavía.
 - **GPU NVIDIA medida (Kaggle T4)**: A2 Full HD sostenido 4,14 s/f (CPU 24,02), a 0,5 1,60 s/f; sombreador solo
   1,0–1,3 s (≈ 18× CPU). Cuello de botella ahora en el post en CPU (GPU ≈ 33 % ocupada). Ver docs/v11/GPU_INFRA.md.
+
+## Optimización industrial v5 (17-12-2026)
+- Rótulos en GPU (sprites cacheados), continuidad entre GPU corregida (bit a bit), perfiles `produccion` 0,75 / `maxima` 1,0,
+  CoC máx. 1/56, escala adaptativa por detalle fino (umbral 0,90). Detalle: `docs/v11/OPTIMIZACION_INDUSTRIAL.md`.
+- Kaggle v5, A3, 240 f, 2 T4: 0,452 s/f a 0,75; 0,725 s/f a 1,0. Cuota T4×2: no documentada; verificar en la cuenta.
+- Propuesta de producción EP06 piloto: `docs/v11/EP06_PRODUCCION_PILOTO.md` (pendiente de aprobación).
+- Realismo biológico (membranas, ECM, orgánulos): sin avance en esta iteración; siguiente.
+- Producción masiva y EP07+: **bloqueadas**.
