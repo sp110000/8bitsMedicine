@@ -115,6 +115,19 @@ def _register_defaults():
              assets=["nucleosome_1kx5", "nucleosome_1kx5_atomico", "nucleosome_1kx5_organico"],
              sources=["worlds/molecular_profiles.py", "molecular/chromatin.py", "../data/molecular/nucleosome_1kx5.json",
                       "../data/molecular/nucleosome_1kx5_atomico.json", "../data/molecular/nucleosome_1kx5_organico.json"])
+    from .organelle_world import CLASSIFICATION as OGC, OrganelleWorld
+    register("organulos", lambda **p: OrganelleWorld(**p), "celular (orgánulos)",
+             "Orgánulos 3D procedurales: mitocondria con membranas externa e interna y crestas lamelares irregulares",
+             OGC, feature=0.05, meters_per_unit=1e-6, params={"mitos": "[{a, b, r, cristae, seed, bend, section}]"},
+             anchors=["centro", "mitocondria"], sources=["worlds/organelle_world.py", "render/organelle_glsl.py"])
+    from .bilayer_world import CLASSIFICATION as BLC, BilayerWorld
+    register("bicapa_lipidica", lambda **p: BilayerWorld(**p), "molecular (membrana)",
+             "Bicapa lipídica 3D: fosfolípidos individuales con dos colas (una con codo cis), colesterol, glucolípidos "
+             "externos y proteínas transmembrana de 7 hélices", BLC, feature=1.0, meters_per_unit=1e-9,
+             params={"half": "semilados del parche (nm)", "area_nm2": "área por lípido", "chol": "fracción de colesterol",
+                     "glyco": "fracción de glucolípidos (hemicapa externa)", "proteins": "[[x, z, radio nm], …]", "seed": ""},
+             anchors=["centro", "hemicapa_externa", "hemicapa_interna", "nucleo_hidrofobico", "proteina"],
+             sources=["worlds/bilayer_world.py", "render/bilayer_glsl.py"])
     from .tissue_micro import CLASSIFICATION as TMC, TissueMicroWorld
     register("hindgut_tissue", lambda **p: TissueMicroWorld(**p), "tisular 3D (microambiente)",
              "Microambiente 3D del intestino posterior: epitelio, membrana basal, mesénquima, matriz y CGP migratoria "

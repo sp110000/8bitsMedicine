@@ -1,0 +1,222 @@
+{
+ "id": "MEM-B1",
+ "title": "Prueba de bicapa lipídica 3D (fosfolípidos, colesterol, glucolípidos, proteínas de 7 hélices)",
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "far": 90,
+ "prepass": 0,
+ "world": {
+  "type": "bicapa_lipidica",
+  "params": {
+   "glyco": 0.05,
+   "half": [
+    16.0,
+    40.0
+   ],
+   "proteins": [
+    [
+     -5.0,
+     2.0,
+     2.2
+    ],
+    [
+     7.0,
+     -6.0,
+     2.2
+    ],
+    [
+     2.0,
+     14.0,
+     2.2
+    ]
+   ]
+  }
+ },
+ "duration": 6.0,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "eye": [
+     -20,
+     10,
+     26
+    ],
+    "target": [
+     0,
+     0,
+     2
+    ],
+    "fov": 38
+   },
+   {
+    "t": 3,
+    "eye": [
+     2,
+     6,
+     22
+    ],
+    "target": [
+     6,
+     0,
+     6
+    ],
+    "fov": 34
+   },
+   {
+    "t": 6,
+    "eye": [
+     26,
+     1.0,
+     12
+    ],
+    "target": [
+     15.5,
+     0,
+     6
+    ],
+    "fov": 36
+   }
+  ]
+ },
+ "env": {
+  "sun": [
+   -0.45,
+   0.65,
+   0.6
+  ],
+  "sun_rgb": [
+   3.8,
+   3.3,
+   2.9
+  ],
+  "fill": [
+   0.7,
+   -0.1,
+   0.6
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.66
+  ],
+  "rim": [
+   0.3,
+   0.4,
+   -0.85
+  ],
+  "rim_rgb": [
+   1.3,
+   1.15,
+   1.2
+  ],
+  "sky_top": [
+   0.32,
+   0.32,
+   0.4
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.09
+  ],
+  "fog_rgb": [
+   0.1,
+   0.12,
+   0.15
+  ],
+  "fog_density": 0.03,
+  "fog_g": 0.55,
+  "bg": [
+   0.05,
+   0.06,
+   0.075
+  ],
+  "shadow_k": 24.0,
+  "shadow_far": 20.0,
+  "normal_eps": 0.03,
+  "shadow_bias": 0.2,
+  "shadow_step": 0.05
+ },
+ "grade": {
+  "exposure": 1.1,
+  "contrast": 1.1,
+  "saturation": 1.05
+ },
+ "notes": {
+  "science": "Dimensiones: área por lípido ~0,65 nm² (POPC), D_HH ~3,9 nm, núcleo hidrofóbico ~2,8 nm (Kučerka et al. 2011, Biochim Biophys Acta 1808:2761). Asimetría: glucolípidos en la hemicapa externa.",
+  "limits": "Modelo procedural, no dinámica molecular; proteínas de 7 hélices = topología, no estructura PDB concreta; agitación muy ralentizada; colores de convención."
+ },
+ "lens": {
+  "focal_mm": 50,
+  "subject_mm": 3000,
+  "focus_on": "target",
+  "fstop": 4.0
+ },
+ "captions": [
+  {
+   "text": "Bicapa lipídica: unos 4 nm de espesor",
+   "t": [
+    0,
+    3
+   ],
+   "pos": [
+    0.06,
+    0.035
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "Modelo procedural · colores de convención",
+   "t": [
+    3,
+    6
+   ],
+   "pos": [
+    0.06,
+    0.035
+   ],
+   "size": 0.022
+  }
+ ],
+ "internal_scale": 0.5,
+ "material_override": {
+  "lipid_head": {
+   "albedo": "#d9d2c6",
+   "sss_color": "#f0e8da",
+   "roughness": 0.5
+  },
+  "mol_pink": {
+   "albedo": "#c9a9a6",
+   "sss_color": "#e6c8c2"
+  },
+  "lipid_tail": {
+   "albedo": "#b9ad8c",
+   "sss_color": "#e3d6ae",
+   "roughness": 0.6
+  },
+  "mol_gold": {
+   "albedo": "#8f9a86"
+  },
+  "mol_glyco": {
+   "albedo": "#a9c1cc",
+   "sss_color": "#d4e6ee"
+  },
+  "mol_membrane_protein": {
+   "albedo": "#6f8f96",
+   "sss_color": "#9fc2c8",
+   "roughness": 0.45
+  }
+ }
+}

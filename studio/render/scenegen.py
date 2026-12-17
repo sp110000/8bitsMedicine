@@ -232,6 +232,14 @@ class GenV11(S.Gen):
             return self.var(f"sdMT({q},uMV{k},{S._v3(c['lo'])},{S._v3(c['hi'])},{','.join(S._f(x) for x in prm)},{m0},{m1})")
         if t == "molfield":
             return self._molfield(node, p)
+        if t == "mitochondrion":
+            from . import organelle_glsl as OG
+            self.nodes += 1
+            return self.var(OG.emit(self, node, p, self._mat, S))
+        if t == "bilayer":
+            from . import bilayer_glsl as BL
+            self.nodes += 1
+            return self.var(BL.emit(self, node, p, self._mat, S))
         if t == "dna_path":
             self.nodes += 1
             try:
