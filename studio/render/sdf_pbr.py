@@ -394,7 +394,7 @@ class PBRRenderer:
             self.inst[3, i] = [g["kind"], it.get("mat", g["mat"]), it.get("mat2", g["mat2"]), 0.0]
 
     # -------------------------------------------------------------------------------------------- dibujo
-    def render(self, t, eye, target, fov=35.0, roll=0.0, up=(0, 1, 0), cut=None, jitter=(0.0, 0.0), env=None):
+    def render(self, t, eye, target, fov=35.0, roll=0.0, up=(0, 1, 0), cut=None, jitter=(0.0, 0.0), env=None, readback=True):
         E = dict(self.env, **(env or {}))
         self._set("uTime", float(t)); self._set("uEye", tuple(map(float, eye))); self._set("uTarget", tuple(map(float, target)))
         self._set("uFov", float(fov)); self._set("uRoll", float(roll)); self._set("uUp", tuple(map(float, up)))
@@ -433,7 +433,9 @@ class PBRRenderer:
             self.pre_tex.use(location=self.pre_unit)
         else:
             self._set("uPre", 0.0); self._set("uUsePre", 0.0); self.pre_tex.use(location=self.pre_unit)
-        self.fbo.use(); self.vao.render(mode=0x0005)
+        self.ctx.viewport = (0, 0, self.W, self.H); self.fbo.use(); self.vao.render(mode=0x0005)
+        if not readback:          # posproducción en GPU (post_gpu): los AOV se quedan en la GPU
+            return {"focus": float(np.linalg.norm(np.subtract(eye, target))), "fov": float(fov)}
         rd = lambda i: np.frombuffer(self.fbo.read(components=4, dtype="f4", attachment=i), np.float32).reshape(self.H, self.W, 4)[::-1]
         c, a, n = (np.nan_to_num(rd(i), nan=0.0, posinf=0.0, neginf=0.0) for i in range(3))
         self.nan_px = int(np.isnan(rd(0)[..., 0]).sum())

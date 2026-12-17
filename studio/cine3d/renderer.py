@@ -5,6 +5,8 @@ GPU si existe (EGL); en CPU con Mesa llvmpipe. La salida del shader NO es color:
 así la imagen es píxel-arte nítido con una paleta controlada, no un render 3D genérico.
 """
 from __future__ import annotations
+
+import os
 import math
 import numpy as np
 import cv2
@@ -50,7 +52,9 @@ def context():
         try:
             from studio.render.gpuinfo import preparar_egl_nvidia
             preparar_egl_nvidia()          # GPU NVIDIA en la nube: evita caer en llvmpipe si falta el JSON de glvnd
-            _CTX[tid] = moderngl.create_standalone_context(backend="egl")
+            dev = os.environ.get("BYSP_EGL_DEVICE")          # multi-GPU: un proceso por GPU (índice de dispositivo EGL)
+            _CTX[tid] = (moderngl.create_standalone_context(backend="egl", device_index=int(dev)) if dev not in (None, "")
+                         else moderngl.create_standalone_context(backend="egl"))
         except Exception:
             _CTX[tid] = moderngl.create_standalone_context()
     return _CTX[tid]
