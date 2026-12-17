@@ -117,9 +117,11 @@ def _register_defaults():
                       "../data/molecular/nucleosome_1kx5_atomico.json", "../data/molecular/nucleosome_1kx5_organico.json"])
     from .organelle_world import CLASSIFICATION as OGC, OrganelleWorld
     register("organulos", lambda **p: OrganelleWorld(**p), "celular (orgánulos)",
-             "Orgánulos 3D procedurales: mitocondria con membranas externa e interna y crestas lamelares irregulares",
-             OGC, feature=0.05, meters_per_unit=1e-6, params={"mitos": "[{a, b, r, cristae, seed, bend, section}]"},
-             anchors=["centro", "mitocondria"], sources=["worlds/organelle_world.py", "render/organelle_glsl.py"])
+             "Orgánulos 3D procedurales: mitocondria (crestas lamelares), aparato de Golgi con vesículas y RE rugoso con ribosomas",
+             OGC, feature=0.05, meters_per_unit=1e-6, params={"mitos": "[{a, b, r, cristae, seed, bend, section}]",
+                                                             "golgi": "[{c, n, r, cisternae, pitch, curv_r, seed}]",
+                                                             "er": "[{c, n, r, sheets, pitch, seed}]"},
+             anchors=None, sources=["worlds/organelle_world.py", "render/organelle_glsl.py", "render/endomembrana_glsl.py"])
     from .bilayer_world import CLASSIFICATION as BLC, BilayerWorld
     register("bicapa_lipidica", lambda **p: BilayerWorld(**p), "molecular (membrana)",
              "Bicapa lipídica 3D: fosfolípidos individuales con dos colas (una con codo cis), colesterol, glucolípidos "
