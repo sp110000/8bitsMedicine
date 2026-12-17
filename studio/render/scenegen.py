@@ -236,6 +236,10 @@ class GenV11(S.Gen):
             from . import organelle_glsl as OG
             self.nodes += 1
             return self.var(OG.emit(self, node, p, self._mat, S))
+        if t in ("golgi", "er_sheets"):
+            from . import endomembrana_glsl as EM
+            self.nodes += 1
+            return self.var(EM.emit(self, node, p, self._mat, S))
         if t == "bilayer":
             from . import bilayer_glsl as BL
             self.nodes += 1

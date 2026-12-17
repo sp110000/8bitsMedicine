@@ -118,6 +118,10 @@ BASE = {
     "conv_adn": (_r("#1e1e22", "#3c3c44", "#64646e", "#9a9aa6", "#d8d8e2"), 0.0, 0, 1),
     "org_proteina": (_r("#2a1e18", "#4e382c", "#7a5a46", "#a8826a", "#d8b49a"), 0.2, 0, 0),
     "org_adn": (_r("#141a2a", "#26304c", "#3c4a72", "#5a6c9c", "#8496c8"), 0.2, 0, 0),
+    # V6 · sistema de endomembranas (colores convencionales declarados en pantalla)
+    "er_membrane": (_r("#10141e", "#1e2838", "#2e3e56", "#425878", "#5a769c", "#7a96bc"), 0.2, 0, 1),
+    "golgi_membrane": (_r("#1e1408", "#3a2812", "#5c401e", "#82602e", "#a88044", "#d0a462"), 0.2, 0, 1),
+    "vesicle_membrane": (_r("#1c1018", "#36202e", "#56344a", "#7a4c6a", "#a0688c", "#c88cb0"), 0.2, 0, 1),
 }
 
 LOOKS = {

@@ -1,5 +1,5 @@
-"""Mundo «organulos»: banco de orgánulos 3D procedurales (µm). Hoy: mitocondrias con crestas lamelares irregulares
-(studio/render/organelle_glsl.py). Se ampliará con RE, Golgi, vesículas, citoesqueleto y ribosomas."""
+"""Mundo «organulos»: banco de orgánulos 3D procedurales (µm). Mitocondrias (organelle_glsl.py),
+aparato de Golgi con vesículas y RE rugoso con ribosomas (endomembrana_glsl.py). Pendiente: citoesqueleto."""
 from __future__ import annotations
 
 import numpy as np
@@ -21,6 +21,8 @@ class OrganelleWorld:
 
     def scene(self):
         ch = [dict({"prim": "mitochondrion"}, **m) for m in self.p["mitos"]]
+        ch += [dict({"prim": "golgi"}, **g) for g in self.p.get("golgi", [])]
+        ch += [dict({"prim": "er_sheets"}, **e) for e in self.p.get("er", [])]
         return ch[0] if len(ch) == 1 else {"op": "union", "children": ch}
 
     def state(self, t):
@@ -30,5 +32,11 @@ class OrganelleWorld:
         pass
 
     def anchors(self, st):
-        m = self.p["mitos"][0]
-        return {"centro": np.zeros(3), "mitocondria": 0.5 * (np.asarray(m["a"]) + np.asarray(m["b"]))}
+        A = {"centro": np.zeros(3)}
+        if self.p["mitos"]:
+            m = self.p["mitos"][0]; A["mitocondria"] = 0.5 * (np.asarray(m["a"]) + np.asarray(m["b"]))
+        for g in self.p.get("golgi", [])[:1]:
+            A["golgi"] = np.asarray(g.get("c", [0, 0, 0]), float)
+        for e in self.p.get("er", [])[:1]:
+            A["reticulo"] = np.asarray(e.get("c", [0, 0, 0]), float) + np.asarray(e.get("n", [0, 1, 0]), float) * 0.0
+        return A
