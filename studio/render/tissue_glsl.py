@@ -158,7 +158,7 @@ FIBER_MESH_TPL = r"""
     float pc=exp(-max(dcell,0.0)/1.5)+0.8*exp(-max(ceil0-p.y,0.0)/1.2)+{PCE}*exp(-max(denv,0.0)/1.0);   // pericelular, bajo la MB y en contactos de la CGP
     vec3 qa={RA}*pw; qa.x*={ANI};
     vec2 a=texture({TXA}, qa*(1.0/{TA})).rg;
-    float df=sqrt(max(a.x,0.0))-a.y*(0.8+0.35*clamp(pc,0.0,1.0));     // haces enteros (sin máscara que los trocee)
+    float df=sqrt(max(a.x,0.0))-a.y*{FTHK}*(0.8+0.35*clamp(pc,0.0,1.0));     // haces enteros; {FTHK}: grosor relativo (fiber.thickness)
     if({FINE} && df<0.5 && pc>0.05){                                   // filamentos finos: matriz PERICELULAR, con nivel de detalle
       float fp=length(pw-uEye)*2.0*tan(radians(uFov)*0.5)/uRes.y;      // huella del píxel (µm)
       float fl=smoothstep(0.075,0.03,fp);
@@ -290,6 +290,7 @@ def emit(gen, node, p, mat_of, trans):
                    .replace("{TA}", _f(PRESETS[fd.get("preset", "haces")]["tile"])).replace("{TB}", _f(PRESETS["fina"]["tile"]))
                    .replace("{FINE}", "true" if fd.get("fine", True) else "false").replace("{FSH}", _f(0.5 if fd.get("no_shadow", True) else 2.0))
                    .replace("{PCE}", _f(_rng("fiber.contact", fd.get("contact", 0.0), 0.0, 3.0))).replace("{FCUT}", _f(_rng("fiber.anchor", fd.get("anchor", -0.08), -0.5, 1.0))).replace("{FDLO}", _f(lo)).replace("{FDHI}", _f(lo + 0.28)).replace("{FSEED}", _f(fd.get("seed", 3.0)))
+                   .replace("{FTHK}", _f(_rng("fiber.thickness", fd.get("thickness", 1.0), 0.3, 1.5)))
                    .replace("{FMAT}", mat_of(fd.get("mat", "ecm"))).replace("{FW}", _f(_rng("fiber.warp", fd.get("warp", 3.0), 0.0, 10.0)))
                    .replace("{FBC}", _v3(fd.get("box", box)[:3])).replace("{FBB}", _v3(fd.get("box", box)[3:6])))
         elif fd:

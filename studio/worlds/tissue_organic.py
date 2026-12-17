@@ -49,10 +49,12 @@ class TissueOrganicWorld(TissueMicroWorld):
                         "anisotropy": 1.3, "contact": 1.2, "seed": float(self.p["seed"]) + 9, "warp": 1.2, "mat": "ecm_hidratada",
                         "anchor": ENV_PAD - 0.05,           # las fibrillas llegan a la membrana real (no a la envolvente)
                         "preset": str(self.p.get("mesh_preset", "haces_ralos")),
+                        "thickness": float(self.p.get("fiber_thickness", 1.0)),   # v3: 0,6 → fibrillas, no cables
                         "box": [0, -22, 0, 55, 22, 40]}
         cell = {"prim": "organic_cell", "segs": [SEG_REAR, SEG_FRONT, SEG_RUFFLE], "k": 2.6, "filo": list(FILO),
                 "blebs": list(BLEB), "nuc": SEG_NUC, "mat": "pgc_peach", "lobe": 0.55, "seed": float(self.p["seed"]) + 2,
-                "mv": {"spacing": 0.55, "density": float(self.p.get("mv_density", 0.3)), "r": 0.05, "len": [0.12, 0.42]},
+                "mv": {"spacing": 0.55, "density": float(self.p.get("mv_density", 0.3)), "r": float(self.p.get("mv_r", 0.05)),
+                       "len": list(self.p.get("mv_len", [0.12, 0.42]))},
                 "medium": dict(self.p.get("medium") or {})}     # σ_t/albedo por compartimento (cell_glsl.MEDIUM; validado)
         return {"op": "union", "children": [epi, bm, mes, cell]}
 

@@ -105,15 +105,16 @@
    "specular": 0.4
   },
   "mesen_cell": {
-   "albedo": "#cbb9b6",
+   "albedo": "#d6c6c2",
    "sss_color": "#ebc3b8",
    "roughness": 0.66,
    "specular": 0.26
   },
   "ecm_hidratada": {
-   "albedo": "#d8d5ce",
-   "sss_color": "#f3f0ea",
-   "roughness": 0.35
+   "albedo": "#9ea6aa",
+   "sss_color": "#d6dde0",
+   "roughness": 0.45,
+   "specular": 0.25
   },
   "epithelium": {
    "albedo": "#cdb3b0",
@@ -210,7 +211,14 @@
      0.26,
      0.3
     ]
-   }
+   },
+   "fiber_thickness": 0.6,
+   "mv_density": 0.18,
+   "mv_r": 0.04,
+   "mv_len": [
+    0.08,
+    0.24
+   ]
   }
  },
  "duration": 8.0,
