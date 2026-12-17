@@ -62,7 +62,7 @@ class TrunkSectionWorld:
             "tubo_neural": [0, 700, h], "notocorda": [0, 440, h], "aorta_dorsal": [0, 345, h],
             "fibras_autonomas": [108, 365, h], "mesenterio_dorsal": [0, 105, h], "intestino": [0, -120, h],
             "mesonefros": [-400, 230, h], "mesonefros_der": [400, 230, h], "conducto_mesonefrico": [-470, 70, h], "cresta_gonadal": [-175, 10, h],
-            "cresta_gonadal_der": [175, 10, h], "epitelio_celomico": [-520, -330, h], "celoma": [330, -430, h], "mesotelio": [-488, -30, h], "mesenquima": [-260, 470, h], "neuroepitelio": [-60, 700, h],
+            "cresta_gonadal_der": [175, 10, h], "epitelio_celomico": [-520, -330, h], "celoma": [330, -430, h], "mesotelio": [-443, -66, h], "mesenquima": [-600, 330, h], "neuroepitelio": [-60, 700, h],
             "ganglio_espinal": [-230, 610, h], "pared_corporal": [-800, -500, h], "linea_media": [0, 0, h],
             "cgp_cresta": [-170, -20, h], "cgp_intestino": [-44, -110, h], "cgp_mesenterio": [-12, 90, h], "centro": [0, 50, 0]}
 

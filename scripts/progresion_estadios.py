@@ -24,14 +24,15 @@ def main():
         line = [x for x in r.stdout.splitlines() if x.startswith("{")]
         med.append(json.loads(line[-1]) if line else {"error": r.stderr[-4000:]})
         if not line:
-            print(r.stderr[-4000:], flush=True); parts.append((mp, json.loads(sp.read_text())["duration"]))
+            print(r.stderr[-4000:], flush=True)
+        parts.append((mp, json.loads(sp.read_text())["duration"]))
         print(json.dumps(med[-1], ensure_ascii=False)[:400], flush=True)
-    inp, fl, off, prev = [], [], 0.0, "[0:v]"
+    inp, fl, off, prev = [], [], 0.0, "[a0]"
     for i, (mp, d) in enumerate(parts):
-        inp += ["-i", str(mp)]
+        inp += ["-i", str(mp)]; fl.append(f"[{i}:v]settb=AVTB,fps=24[a{i}]")      # misma base de tiempos para xfade
         if i:
             off += parts[i - 1][1] - a.fundido; lab = f"[v{i}]"
-            fl.append(f"{prev}[{i}:v]xfade=transition=fade:duration={a.fundido}:offset={off:.3f}{lab}"); prev = lab
+            fl.append(f"{prev}[a{i}]xfade=transition=fade:duration={a.fundido}:offset={off:.3f}{lab}"); prev = lab
     cmd = ["ffmpeg", "-y", "-v", "error"] + inp + (["-filter_complex", ";".join(fl), "-map", prev] if fl else []) + \
           ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", a.mp4]
     subprocess.run(cmd, check=True)
