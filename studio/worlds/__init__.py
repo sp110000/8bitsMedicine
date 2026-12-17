@@ -160,7 +160,8 @@ def _register_defaults():
              "Escenario compuesto con entidades de la biblioteca cine3d (embrión CS16, saco vitelino, tejidos…)",
              {"structures": "según la ficha de cada entidad (library.catalog())"}, feature=1.0, meters_per_unit=None,
              params={"entities": "lista de entidades cine3d", "mechanism": "mecanismo cine3d opcional"},
-             sources=["worlds/static.py", "cine3d/library.py", "cine3d/masters/*.py", "cine3d/mechanisms.py"])
+             sources=["worlds/static.py", "cine3d/library.py", "cine3d/masters/*.py", "cine3d/mechanisms.py",
+                      "render/malla_sdf.py", "../data/mallas/registro.json"])
 
 
 _register_defaults()

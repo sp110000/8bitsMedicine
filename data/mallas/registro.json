@@ -1,0 +1,12 @@
+{
+ "_nota": "Registro de mallas anatómicas externas. Solo se importan licencias compatibles con uso comercial (CC-BY, CC0, dominio público). Los ficheros NO se guardan en el repositorio: se descargan a ~/bysp_cache/mallas y se hornean a SDF.",
+ "carnegie_cs12_nih3d": {"estadio": 12, "entrada": "3DPX-016955", "api": "https://3d.nih.gov/api/entries/16955", "fichero": "stage_12-nih3d.stl",
+   "licencia": "CC-BY-4.0", "atribucion": "Carnegie Human Embryo Stage 12, NIH 3D (3DPX-016955), creado por kbrowne; segmentación del embrión de estadio 12 de la Carnegie Collection of Embryology, Human Developmental Anatomy Center, National Museum of Health and Medicine. CC BY 4.0.",
+   "metodo": "segmentación de cortes histológicos seriados + escultura en ZBrush (reparada para impresión por NIH 3D)"},
+ "carnegie_cs14_nih3d": {"estadio": 14, "entrada": "3DPX-016954", "api": "https://3d.nih.gov/api/entries/16954", "fichero": "stage_14-repaired-nih3d.stl",
+   "licencia": "CC-BY-4.0", "atribucion": "Carnegie Human Embryo Stage 14, NIH 3D (3DPX-016954), creado por kbrowne; Carnegie Collection of Embryology, HDAC, NMHM. CC BY 4.0.",
+   "metodo": "segmentación de cortes histológicos seriados + escultura en ZBrush (reparada por NIH 3D)"},
+ "carnegie_cs16_nih3d": {"estadio": 16, "entrada": "3DPX-016953", "api": "https://3d.nih.gov/api/entries/16953", "fichero": "stage_16-repaired-nih3d.stl",
+   "licencia": "CC-BY-4.0", "atribucion": "Carnegie Human Embryo Stage 16, NIH 3D (3DPX-016953), creado por kbrowne; Carnegie Collection of Embryology, HDAC, NMHM. CC BY 4.0.",
+   "metodo": "segmentación de cortes histológicos seriados + escultura en ZBrush (reparada por NIH 3D)"}
+}

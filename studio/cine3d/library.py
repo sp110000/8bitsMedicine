@@ -399,7 +399,20 @@ def asset(p, A):
     return {"op": "smooth", "k": float(d.get("k", 1.0)) * s, "children": kids}, {k: np.array(v) * s for k, v in d.get("anchors", {}).items()}
 
 
+def embryo_mesh(p, A=None):
+    """Embrión reconstruido desde una malla anatómica externa registrada (data/mallas/registro.json), como SDF."""
+    from ..render.malla_sdf import hornear
+    nv = hornear(p["name"], int(p.get("res", 160)))
+    node = {"prim": "volume", "name": nv, "mat": p.get("mat", "embryo_skin")}
+    anc = {k: np.asarray(v, float) for k, v in (p.get("anchors") or {}).items()}
+    anc.setdefault("center", np.zeros(3))
+    return node, anc
+
+
 ENTITIES = {
+    "embryo_mesh": dict(fn=lambda p, A: embryo_mesh(p, A), scale="embrionaria", fidelity="reconstrucción de cortes seriados (fuente externa registrada)",
+                        params={"name": "entrada de data/mallas/registro.json", "res": "vóxeles por lado (160)"},
+                        source="ver data/mallas/registro.json (licencia y atribución por malla)", license="según registro"),
     "embryo_carnegie": dict(fn=lambda p, A: _carn.build(p), scale="embrionaria", fidelity=_carn.FIDELITY, params=_carn.PARAMS,
                             anchors=_carn.ANCHORS, source=_carn.SOURCES, license="propio", version=_carn.VERSION),
     "embryo_cs16": dict(fn=lambda p, A: _cs16.build(p), scale="embrionaria", fidelity=_cs16.FIDELITY,

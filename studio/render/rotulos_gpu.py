@@ -105,6 +105,31 @@ class RotulosGPU:
             c.disable(c.BLEND)
 
 
+def ajustar(texto, size, ancho):
+    """Parte un texto en líneas que caben en `ancho` px (por « · » primero, luego por palabras)."""
+    from ..cine3d.anotaciones import font
+    f = font(size)
+    if f.getlength(texto) <= ancho:
+        return [texto]
+    piezas = texto.split(" · "); lineas, cur = [], ""
+    for pz in piezas:
+        cand = pz if not cur else cur + " · " + pz
+        if f.getlength(cand) <= ancho:
+            cur = cand; continue
+        if cur:
+            lineas.append(cur)
+        cur = ""
+        for w in pz.split(" "):
+            c2 = w if not cur else cur + " " + w
+            if f.getlength(c2) <= ancho or not cur:
+                cur = c2
+            else:
+                lineas.append(cur); cur = w
+    if cur:
+        lineas.append(cur)
+    return lineas
+
+
 def plan(spec, world, st, t, eye, tgt, fov, roll, up, W, H, project, ventana, lang="es", qa=None):
     """Geometría de los rótulos del fotograma (sin rasterizar). ventana(x, y) → (prof, mat) 5×5 en la resolución de
     render alrededor del píxel de salida (x, y) o None. Misma regla de oclusión que layers._visible."""
@@ -142,7 +167,8 @@ def plan(spec, world, st, t, eye, tgt, fov, roll, up, W, H, project, ventana, la
     for cp in spec.get("captions", []):
         a, b = cp.get("t", [0, 1e9])
         if a <= t <= b:
-            x, y = cp.get("pos", [0.07, 0.94])
-            items.append({"tipo": "texto", "text": _text(cp["text"], lang), "size": W * float(cp.get("size", 0.022)) * 1.1,
-                          "pos": (x * W, y * H), "a": max(0.0, min(1.0, (t - a) / 0.4, (b - t) / 0.4)) * 0.85})
+            x, y = cp.get("pos", [0.07, 0.94]); sz = W * float(cp.get("size", 0.022)) * 1.1
+            alpha = max(0.0, min(1.0, (t - a) / 0.4, (b - t) / 0.4)) * 0.85
+            for j, linea in enumerate(ajustar(_text(cp["text"], lang), sz, W * (1 - x) - W * 0.05)):   # nunca se corta
+                items.append({"tipo": "texto", "text": linea, "size": sz, "pos": (x * W, y * H + j * sz * 1.45), "a": alpha})
     return items
