@@ -236,6 +236,13 @@ class GenV11(S.Gen):
             from . import organelle_glsl as OG
             self.nodes += 1
             return self.var(OG.emit(self, node, p, self._mat, S))
+        if t == "epi_tubo":
+            from . import corte_glsl as CG
+            self.nodes += 1
+            try:
+                return self.var(CG.emit(self, node, p, self._mat, S))
+            except CG.CorteError as e:
+                raise S.SceneError(str(e))
         if t in ("golgi", "er_sheets"):
             from . import endomembrana_glsl as EM
             self.nodes += 1
