@@ -72,10 +72,11 @@ def hornear(nombre, n=160, lado=40.0, signo="paridad", exacta=True):
     encuadre que la biblioteca procedural). Devuelve el nombre del volumen (prim {"prim": "volume", "name": …})."""
     from ..cine3d import volumes as V
     nv = f"{nombre}_n{n}"
-    try:
-        V.meta(nv); return nv
-    except V.VolumeError:
-        pass
+    if (V.VOL_DIR / f"{nv}.npy").exists():         # la ficha JSON se versiona; el .npy se regenera en cada sesión
+        try:
+            V.meta(nv); return nv
+        except V.VolumeError:
+            pass
     src = descargar(nombre); V0, F = leer_stl(src); f = ficha(nombre)
     lo, hi = V0.min(0), V0.max(0); c = (lo + hi) / 2; k = lado / float((hi - lo).max())
     v = (V0 - c) * k
