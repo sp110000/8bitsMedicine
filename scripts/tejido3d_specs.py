@@ -112,10 +112,36 @@ def organica():
     return spec
 
 
+# Paleta v3 (petición del director, 17-12-2026): menos saturada y menos dependiente del rojo/marrón. Medio frío y
+# neutro (gris azulado), células en tonos marfil/rosa grisáceo, CGP con su durazno de identidad desaturado. Todos los
+# colores son convención declarada (a escala µm las células son casi transparentes e incoloras).
+ENV3 = dict(ENV2, bg=[0.030, 0.040, 0.050], sky_top=[0.15, 0.18, 0.20], sky_bot=[0.030, 0.036, 0.042],
+            fog_rgb=[0.22, 0.27, 0.30], sun_rgb=[3.7, 3.5, 3.2], fill_rgb=[0.20, 0.24, 0.29], rim_rgb=[0.70, 0.85, 1.0],
+            gel=dict(ENV2["gel"], rgb=[0.34, 0.40, 0.44]), shadow_k=5.0, shadow_step=0.06)
+MAT3 = {"pgc_peach": {"albedo": "#e6c3a6", "sss_color": "#f2c2a0", "roughness": 0.5, "specular": 0.4},
+        "mesen_cell": {"albedo": "#cbb9b6", "sss_color": "#ebc3b8", "roughness": 0.66, "specular": 0.26},
+        "ecm_hidratada": {"albedo": "#d8d5ce", "sss_color": "#f3f0ea", "roughness": 0.35},
+        "epithelium": {"albedo": "#cdb3b0", "sss_color": "#e9bfb5"},
+        "basement_membrane": {"albedo": "#e2e0da"}}
+MEDIUM3 = {"cyto": [0.1, 0.90, 0.80, 0.70], "nuc": [0.9, 0.46, 0.38, 0.42], "nucleolus": [3.0, 0.36, 0.26, 0.30]}
+
+
+def organica_v3():
+    """Escena orgánica v3: misma CGP, trayectoria y cámara que A2, con paleta v3, filopodios de punta roma y render
+    interno a 0,5 (internal_scale; medido: 3,5× más rápido, SSIM 0,95)."""
+    s = organica()
+    s.update(id="T3D-A3", title="Escena orgánica v3: paleta cinematográfica neutra, render interno adaptativo",
+             env=ENV3, material_override=MAT3, internal_scale=0.5)
+    s["world"]["params"]["medium"] = MEDIUM3
+    s["grade"] = {"exposure": 1.08, "saturation": 0.92, "contrast": 1.1}
+    return s
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "A_migracion.shot.json").write_text(json.dumps(anim(), ensure_ascii=False, indent=1))
     (OUT / "A2_organica.shot.json").write_text(json.dumps(organica(), ensure_ascii=False, indent=1))
+    (OUT / "A3_organica.shot.json").write_text(json.dumps(organica_v3(), ensure_ascii=False, indent=1))
     for n, s in views():
         (OUT / f"{n}.shot.json").write_text(json.dumps(s, ensure_ascii=False, indent=1))
     print(sorted(p.name for p in OUT.glob("*.json")))

@@ -513,6 +513,14 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+     },
+     "albedo": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "sss_color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
      }
     }
    }

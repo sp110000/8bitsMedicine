@@ -299,6 +299,13 @@ class PBRRenderer:
             if not (0.0 <= r <= 1.0 and 0.0 <= f0 <= 0.08 and 0.0 <= sss <= 1.0):
                 raise ValueError("material_override fuera de rango")
             U["uPBR"][i] = (r, f0, sss, tr)
+            for key, uni in (("albedo", "uAlb"), ("sss_color", "uSSSC")):   # «#rrggbb» sRGB → lineal (paleta del plano)
+                if key in ov:
+                    h = str(ov[key]).lstrip("#")
+                    if len(h) != 6:
+                        raise ValueError(f"material_override.{key}: se espera #rrggbb")
+                    c = [int(h[j:j + 2], 16) / 255.0 for j in (0, 2, 4)]
+                    U[uni][i] = tuple((x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c)
         for k, v in U.items():
             self._set(k, v)
         self._set("uTrans", [float(self.see.get(n, 0.0)) for n in NAMES])

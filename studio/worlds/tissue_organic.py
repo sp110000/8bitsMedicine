@@ -68,7 +68,7 @@ class TissueOrganicWorld(TissueMicroWorld):
             d = D * math.cos(ang) + S * math.sin(ang) + N * el; d /= np.linalg.norm(d)
             base = b + d * (rb * 0.6)
             L = 1.2 + 2.6 * (0.5 + 0.5 * math.sin(ph * 0.8 + j * 1.7))
-            filo.append((base, 0.17, base + d * L, 0.05))
+            filo.append((base, 0.15, base + d * L, 0.11))   # casi cilíndricos, punta roma (no espinas): filopodios ≈ 0,1–0,3 µm de diámetro
         blebs = []
         for j in range(2):                                  # ampollas: expansión rápida, retracción lenta (ciclo ≈ 4 s)
             u = (t / 4.0 + j * 0.5) % 1.0
