@@ -51,7 +51,7 @@ vec2 sdMito{K}(vec3 pw){
 }
 """
 
-SECTION = ("  float cut=dot(pw-0.5*(A+B), normalize(cross(ax,vec3(0.13,0.97,0.21))));\n"
+SECTION = ("  float cut=dot(pw-0.5*(A+B), normalize(cross(ax,vec3(0.13,0.97,0.21))))-{SOFF};\n"
            "  dOut=max(dOut,cut); dMem=max(dMem,cut); inner=max(inner,cut);")
 
 
@@ -63,7 +63,7 @@ def emit(gen, node, p, mat_of, S):
     m = dict({"outer": "mito_outer_membrane", "inner": "mol_mito_matrix", "matrix": "mol_mito_matrix"}, **(node.get("mats") or {}))
     fn = (TPL.replace("{K}", str(k)).replace("{A}", S._v3(node["a"])).replace("{B}", S._v3(node["b"]))
           .replace("{R}", S._f(r)).replace("{BEND}", S._f(node.get("bend", 0.15))).replace("{SEED}", S._f(node.get("seed", 1)))
-          .replace("{NC}", str(nc)).replace("{SECTION}", SECTION if node.get("section", True) else "")
+          .replace("{NC}", str(nc)).replace("{SECTION}", (SECTION if node.get("section", True) else "").replace("{SOFF}", S._f(float(node.get("section_offset", 0.0)) * r)))
           .replace("{MATRIX}", "true" if node.get("matrix", False) else "false")
           .replace("{MO}", mat_of(m["outer"])).replace("{MI}", mat_of(m["inner"])).replace("{MM}", mat_of(m["matrix"])))
     fn = fn.replace("sdMito" + str(k), f"sdMito{k}") 

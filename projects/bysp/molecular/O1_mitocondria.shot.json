@@ -13,7 +13,26 @@
  "prepass": 0,
  "world": {
   "type": "organulos",
-  "params": {}
+  "params": {
+   "mitos": [
+    {
+     "a": [
+      -1.4,
+      0.0,
+      0.0
+     ],
+     "b": [
+      1.4,
+      0.1,
+      0.2
+     ],
+     "r": 0.34,
+     "cristae": 22,
+     "seed": 3,
+     "section_offset": -0.45
+    }
+   ]
+  }
  },
  "duration": 5.0,
  "camera": {
