@@ -63,3 +63,15 @@ Defectos de la reconstrucción:
 «Modelos de embriones: Carnegie Human Embryo Stages 12, 14, 16 — NIH 3D (3DPX-016955, 016954, 016953), kbrowne;
 Carnegie Collection of Embryology, Human Developmental Anatomy Center, National Museum of Health and Medicine.
 CC BY 4.0.»
+
+## Resultado de la prueba híbrida E1 (Kaggle 2×T4, kernel v11)
+- Estadios 9–11 procedurales; 12, 14 y 16 son mallas NIH 3D (CC BY 4.0) convertidas a SDF con n=160. Los seis planos se renderizaron en Kaggle.
+- El fundido final falló en Kaggle. El MP4 de 12,5 s se montó en local con ffmpeg xfade a partir de los seis segmentos.
+- Los rótulos ya pasan a dos líneas y no se cortan en ningún estadio.
+- Crítica:
+  - Las mallas tienen un corte plano en el polo craneal: el SDF queda recortado en el borde de la caja. Hay que ampliar el margen.
+  - Aparecen manchas oscuras (huecos y errores de signo por paridad).
+  - CS12 sigue abierto ventralmente.
+  - Los estadios 9–11 tienen mal encuadre: salen recortados y su nivel de detalle no es comparable al de las mallas. El salto 11→12 es evidente.
+  - Faltan el saco vitelino y el pedículo en 12–16.
+- **No aprobable como estándar.** Siguiente paso: ampliar el margen de la caja, usar signo por número de devanado o reparar la malla, unir el saco vitelino procedural y reencuadrar 9–11.
