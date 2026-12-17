@@ -23,6 +23,9 @@ import time
 NN = sys.argv[1]; W0 = Path(sys.argv[2]); st = W0 / "stems"; T_INI = time.time(); ETAPAS = {}; st.mkdir(parents=True, exist_ok=True); SR = 48000; FPS = 24
 PLAN = json.loads((ROOT / f"plans/ep{NN}/ep{NN}_narracion.json").read_text(encoding="utf-8"))
 APERTURA = ROOT / f"output/apertura/embriologia_ep{NN}/BySP_apertura_EMB-C01-E{NN}_es.mp4"
+AP_COMPLETA = APERTURA; APERTURA = st / "apertura_1s.mp4"   # decisión del director 2026-12-17: solo el último segundo
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-sseof", "-1", "-i", str(AP_COMPLETA), "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "256k", "-ar", "48000", str(APERTURA)], check=True)
 TITULO = PLAN["episodio"]["titulo"]
 ff = lambda *a: subprocess.run(["ffmpeg", "-y", "-v", "error", *map(str, a)], check=True)
 dur = lambda p: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True).stdout)

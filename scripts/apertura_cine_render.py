@@ -108,19 +108,22 @@ def sonido(D, path):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--res", default="1080x1920"); ap.add_argument("--fps", type=int, default=24); ap.add_argument("--idioma", default="es")
     ap.add_argument("--episodio", type=int, default=None); ap.add_argument("--titulo", default=None)
+    ap.add_argument("--ultimo", type=float, default=None, help="solo los últimos S segundos (intro corta, decisión 2026-12-17)")
     a = ap.parse_args(); out = Path(a.out); fr = out / "frames"; fr.mkdir(parents=True, exist_ok=True)
     W, H = map(int, a.res.split("x")); J = json.loads(json.dumps(TEXTOS[a.idioma]))
     global ID
     if a.episodio is not None:
         J["episodio"] = {"n": a.episodio, "titulo": a.titulo or J["episodio"]["titulo"]}; ID = f"EMB-C01-E{a.episodio:02d}"
     A = ac.Apertura(J, W=W, H=H); n = int(round(ac.DUR * a.fps))
-    for i in range(n):
+    k0 = max(0, n - int(round(a.ultimo * a.fps))) if a.ultimo else 0
+    for i in range(k0, n):
         f = fr / f"{i:04d}.png"
         if not f.exists(): Image.fromarray(A.frame(i / a.fps)).save(f)
         if i % 24 == 0: print(f"{i}/{n}", flush=True)
     sonido(ac.DUR, out / "sonido.wav")
     mp4 = out / f"BySP_apertura_{ID}_{a.idioma}.mp4"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(a.fps), "-i", str(fr / "%04d.png"), "-i", str(out / "sonido.wav"),
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(a.fps), "-start_number", str(k0), "-i", str(fr / "%04d.png"),
+                    "-ss", f"{k0 / a.fps:.3f}", "-i", str(out / "sonido.wav"),
                     "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k",
                     "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-shortest", str(mp4)], check=True)
     (out / "apertura.json").write_text(json.dumps({"id": ID, "idioma": a.idioma, "jerarquia": J, "res": [W, H], "fps": a.fps, "dur": ac.DUR,

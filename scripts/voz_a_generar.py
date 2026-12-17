@@ -24,7 +24,7 @@ if not todo:
 torch.set_num_threads(os.cpu_count() or 4)
 from qwen_tts import Qwen3TTSModel
 t0 = time.time()
-m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", revision=REV, device_map="cpu", dtype=torch.float32)
+m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", revision=REV, device_map=("cuda:0" if torch.cuda.is_available() else "cpu"), dtype=torch.float32)
 prompt = m.create_voice_clone_prompt(ref_audio=str(OF / "8BM_Voice_V1_referencia.wav"),
                                      ref_text=(OF / "8BM_Voice_V1_referencia.txt").read_text(encoding="utf-8").strip())
 print(f"modelo cargado en {time.time() - t0:.1f} s", flush=True)
