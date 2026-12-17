@@ -14,7 +14,30 @@ SOFT = ("llvmpipe", "softpipe", "swrast", "lavapipe", "software")
 CAMPOS = ["utilization.gpu", "memory.used", "memory.total", "power.draw", "temperature.gpu", "clocks.sm"]
 
 
+def preparar_egl_nvidia():
+    """Kaggle/Colab montan el controlador NVIDIA pero a menudo sin el fichero de proveedor EGL de glvnd: entonces
+    EGL cae en Mesa (llvmpipe). Busca libEGL_nvidia.so.0 y apunta glvnd a ella SOLO para este proceso (variable de
+    entorno; no toca el sistema salvo un JSON en /tmp). Llamar antes de crear el contexto. → ruta usada o None."""
+    import glob
+    import json as _json
+    import os
+    if os.environ.get("__EGL_VENDOR_LIBRARY_FILENAMES"):
+        return os.environ["__EGL_VENDOR_LIBRARY_FILENAMES"]
+    cands = []
+    for pat in ("/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0", "/usr/lib64/libEGL_nvidia.so.0", "/usr/local/nvidia/lib64/libEGL_nvidia.so.0",
+                "/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.*", "/usr/local/nvidia/lib*/libEGL_nvidia.so.*", "/opt/**/libEGL_nvidia.so.*"):
+        cands += glob.glob(pat, recursive=True)
+    if not cands:
+        return None
+    f = "/tmp/10_nvidia_bysp.json"
+    with open(f, "w") as fh:
+        _json.dump({"file_format_version": "1.0.0", "ICD": {"library_path": cands[0]}}, fh)
+    os.environ["__EGL_VENDOR_LIBRARY_FILENAMES"] = f
+    return f
+
+
 def gl_info():
+    preparar_egl_nvidia()
     import moderngl
     t = time.time(); c = moderngl.create_standalone_context(backend="egl")
     i = {k: c.info.get(k) for k in ("GL_RENDERER", "GL_VENDOR", "GL_VERSION")}; i["ctx_s"] = round(time.time() - t, 3)

@@ -48,6 +48,8 @@ def context():
     if tid not in _CTX:
         import moderngl
         try:
+            from studio.render.gpuinfo import preparar_egl_nvidia
+            preparar_egl_nvidia()          # GPU NVIDIA en la nube: evita caer en llvmpipe si falta el JSON de glvnd
             _CTX[tid] = moderngl.create_standalone_context(backend="egl")
         except Exception:
             _CTX[tid] = moderngl.create_standalone_context()
