@@ -142,14 +142,14 @@ class GPUPost:
         self.lzx = T(out_w, H); self.outt = T(out_w, out_h, 4, "f1")
         for t in [self.coc, self.num, self.plain, *self.lev, self.dofc, self.bt, self.bl, self.gr, self.lzx, self.outt]:
             t.filter = (0x2600, 0x2600)
-        self.lab = T(out_w, out_h, 4, "f1"); self.cmp = T(out_w, out_h, 4, "f1")
+        self.lab = T(out_w, out_h, 4, "f1"); self.cmp = T(out_w, out_h, 4, "f1"); self.held = T(out_w, out_h, 4, "f1")
         self.yt = T(out_w, out_h, 1, "f1"); self.uvt = T(out_w // 2, out_h // 2, 2, "f1")
         for t in (self.lab, self.cmp, self.yt, self.uvt):
             t.filter = (0x2600, 0x2600)
         F = c.framebuffer
         self.f = dict(coc=F([self.coc]), bh=F([self.num, self.plain]), lev=[F([t]) for t in self.lev], comp=F([self.dofc]),
                       gh=F([self.bt]), gv=F([self.bl]), gr=F([self.gr]), lzx=F([self.lzx]), out=F([self.outt]),
-                      cmp=F([self.cmp]), y=F([self.yt]), uv=F([self.uvt]))
+                      cmp=F([self.cmp]), y=F([self.yt]), uv=F([self.uvt]), held=F([self.held]))
 
     def _run(self, key, fbo, tex, **u):
         prog, vao = self.p[key]
@@ -161,6 +161,20 @@ class GPUPost:
             if k in prog:
                 prog[k].value = v
         fbo.use(); self.ctx.viewport = (0, 0, *fbo.size); vao.render(mode=0x0005)
+
+    def _yuv(self, top, label):
+        if label is not None:
+            self.lab.write(np.ascontiguousarray(label[::-1]).tobytes())
+        self._run("clab", self.f["cmp"], {"uSrc": top, "uLab": self.lab}, uHasLab=int(label is not None))
+        self._run("y", self.f["y"], {"uSrc": self.cmp}); self._run("uv", self.f["uv"], {"uSrc": self.cmp})
+        OW, OH = self.OW, self.OH
+        Y = np.frombuffer(self.f["y"].read(components=1, dtype="f1"), np.uint8).reshape(OH, OW)[::-1]
+        UV = np.frombuffer(self.f["uv"].read(components=2, dtype="f1"), np.uint8).reshape(OH // 2, OW // 2, 2)[::-1]
+        return Y.tobytes() + np.ascontiguousarray(UV[..., 0]).tobytes() + np.ascontiguousarray(UV[..., 1]).tobytes()
+
+    def emitir(self, label=None):
+        """Fotograma retenido (finish(yuv="retener")) + rótulos → YUV 4:2:0."""
+        return self._yuv(self.held, label)
 
     def finish(self, aov, lens=None, grade=None, frame=0, yuv=False, label=None):
         """aov: lo que devuelve R.render(readback=False) (focus/fov). → RGB uint8 (OH, OW, 3), info."""
@@ -197,15 +211,11 @@ class GPUPost:
             self._run("lz", self.f["lzx"], {"uSrc": self.gr}, uAxis=0, uScale=self.W / self.OW)
             self._run("lz", self.f["out"], {"uSrc": self.lzx}, uAxis=1, uScale=self.H / self.OH)
             top = self.outt
+        if yuv == "retener":                           # se guarda el fotograma terminado; se emite después (emitir)
+            src_fb = self.f["out"] if top is self.outt else self.f["gr"]
+            self.ctx.copy_framebuffer(self.f["held"], src_fb); return None, info
         if yuv:                                        # rótulos + YUV 4:2:0 en GPU: se leen 1,5 bytes/píxel en vez de 3
-            if label is not None:
-                self.lab.write(np.ascontiguousarray(label[::-1]).tobytes())
-            self._run("clab", self.f["cmp"], {"uSrc": top, "uLab": self.lab}, uHasLab=int(label is not None))
-            self._run("y", self.f["y"], {"uSrc": self.cmp}); self._run("uv", self.f["uv"], {"uSrc": self.cmp})
-            OW, OH = self.OW, self.OH
-            Y = np.frombuffer(self.f["y"].read(components=1, dtype="f1"), np.uint8).reshape(OH, OW)[::-1]
-            UV = np.frombuffer(self.f["uv"].read(components=2, dtype="f1"), np.uint8).reshape(OH // 2, OW // 2, 2)[::-1]
-            return Y.tobytes() + np.ascontiguousarray(UV[..., 0]).tobytes() + np.ascontiguousarray(UV[..., 1]).tobytes(), info
+            return self._yuv(top, label), info
         fb = self.f["out"] if top is self.outt else self.f["gr"]
         img = np.frombuffer(fb.read(components=3, dtype="f1"), np.uint8).reshape(top.size[1], top.size[0], 3)[::-1]
         return np.ascontiguousarray(img), info

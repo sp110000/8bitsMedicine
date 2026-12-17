@@ -182,7 +182,7 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                             material_override=spec.get("material_override"))
             G = GPUPost(R, W, H); rep["preparacion_s"] = round(time.time() - a, 2); rep["gl"] = R.ctx.info["GL_RENDERER"]
         fr = range(k * seg, min(n, (k + 1) * seg))
-        l_dir = dir_rotulos(spec, out_root); t_esp = 0.0
+        l_dir = dir_rotulos(spec, out_root); t_esp = 0.0; pend = None
         wr = _Escritor(salida, sdir / f"s{k:05d}{ext}", W, H, fps, l_dir=l_dir); ok = False
         try:
             for i in fr:
@@ -194,11 +194,6 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                     lens["focus"] = float(np.linalg.norm((np.asarray(tgt, float) if fo == "target" else world.anchors(st)[fo]) - eye))
                 av = R.render(tw, eye, tgt, fov=fov, roll=roll, up=up, cut=spec.get("cut"), readback=False)
                 b = time.time()
-                lab = None
-                if l_dir is not None and salida == "mp4":
-                    t_esp += _esperar_rotulo(l_dir, i); lab = _leer_rotulo(l_dir, i)
-                img, _ = G.finish(av, lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i,
-                                  yuv=(salida == "mp4"), label=lab)
                 if aux:                                  # profundidad/material ¼ para la oclusión de rótulos
                     q = max(1, int(round(4 * isc))); A = np.frombuffer(R.fbo.read(components=4, dtype="f4", attachment=1),
                                                                      np.float32).reshape(RH, RW, 4)[::-1]
@@ -206,8 +201,24 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                     np.savez(out / "master" / "aux" / f".a{i:05d}.tmp.npz", depth=A[::q, ::q, 0].astype(np.float16),
                                         mat=A[::q, ::q, 1].astype(np.float16))
                     os.replace(out / "master" / "aux" / f".a{i:05d}.tmp.npz", out / "master" / "aux" / f"a{i:05d}.npz")
-                wr.put(i, img); (lock / "hb").touch()
+                if salida == "mp4":       # canalización de 1 fotograma: el rótulo de i−1 se prepara mientras se renderiza i
+                    if pend is not None:
+                        lab = None
+                        if l_dir is not None:
+                            t_esp += _esperar_rotulo(l_dir, pend); lab = _leer_rotulo(l_dir, pend)
+                        wr.put(pend, G.emitir(lab))
+                    G.finish(av, lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i, yuv="retener")
+                    pend = i
+                else:
+                    img, _ = G.finish(av, lens=lens if lens.get("fstop") else None, grade=spec.get("grade"), frame=i)
+                    wr.put(i, img)
+                (lock / "hb").touch()
                 rep["times_s"][i] = round(time.time() - a, 4); rep["post_s"][i] = round(time.time() - b, 4)
+            if pend is not None:
+                lab = None
+                if l_dir is not None:
+                    t_esp += _esperar_rotulo(l_dir, pend); lab = _leer_rotulo(l_dir, pend)
+                wr.put(pend, G.emitir(lab)); pend = None
             ok = True
         finally:
             wr.cerrar(ok); shutil.rmtree(lock, ignore_errors=True)
