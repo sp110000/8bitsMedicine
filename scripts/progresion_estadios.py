@@ -22,7 +22,9 @@ def main():
         r = subprocess.run([sys.executable, str(ROOT / "scripts/render_multigpu.py"), str(sp), "--out", str(out / "w"), "--perfil", a.perfil,
                             "--mp4", str(mp), "--etiqueta", sp.stem], capture_output=True, text=True, cwd=ROOT)
         line = [x for x in r.stdout.splitlines() if x.startswith("{")]
-        med.append(json.loads(line[-1]) if line else {"error": r.stderr[-800:]}); parts.append((mp, json.loads(sp.read_text())["duration"]))
+        med.append(json.loads(line[-1]) if line else {"error": r.stderr[-4000:]})
+        if not line:
+            print(r.stderr[-4000:], flush=True); parts.append((mp, json.loads(sp.read_text())["duration"]))
         print(json.dumps(med[-1], ensure_ascii=False)[:400], flush=True)
     inp, fl, off, prev = [], [], 0.0, "[0:v]"
     for i, (mp, d) in enumerate(parts):
