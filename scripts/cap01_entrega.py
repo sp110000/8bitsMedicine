@@ -51,6 +51,8 @@ w = int(0.05 * SR); on = (np.sqrt(np.convolve(v ** 2, np.ones(w) / w, "same")) >
 for i in range(0, len(v), 480):
     cur += (on[i] - cur) * (1 - np.exp(-0.01 / (0.08 if on[i] > cur else 0.6))); g[i:i + 480] = cur
 mix = np.stack([v, v], 1) + m * (1 - 0.6 * g)[:, None]
+if (st / "sfx.wav").exists():                      # efectos sonoros del episodio (opcional), con ducking más suave
+    fx, _ = sf.read(st / "sfx.wav", dtype="float32"); mix += pad(fx, len(mix)) * (1 - 0.35 * g)[:, None]
 ETAPAS["musica_mezcla_s"] = round(time.time() - T_INI - ETAPAS["voz_s"], 1)
 sf.write(W0 / ".mix.wav", mix.astype(np.float32), SR, subtype="FLOAT"); loudnorm(W0 / ".mix.wav", st / "mezcla_es.wav"); (W0 / ".mix.wav").unlink()
 # vídeo: concatenación + capa corporativa

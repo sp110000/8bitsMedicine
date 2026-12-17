@@ -11,7 +11,7 @@
   "EP03": "aprobado_previo (producción anterior; no se toca sin autorización)",
   "EP04": "aprobado_previo (producción anterior; no se toca sin autorización)",
   "EP05": "aprobado_previo (producción anterior; no se toca sin autorización)",
-  "EP06": "experimental_2d (scripts/ep06_escenas.py) · banco de pruebas del motor 3D",
+  "EP06": "produccion_3d (orden del director 2026-12-17: reactivación de la producción; planos 3D projects/bysp/ep06/final, guion canónico sin cambios) · pendiente de aprobación final",
   "EP07": "experimental_2d",
   "EP08": "experimental_2d",
   "EP09": "experimental_2d",
@@ -36,6 +36,15 @@
     "dirección cinematográfica (materiales, luz, sombras, DOF, composición, cámara)",
     "prueba de continuidad tejido → … → ADN",
     "optimización: más calidad y menos s/fotograma, sin 2D ni gasto"
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "decision": "Reactiva la producción: completar el EP06 con el guion canónico, desarrollando solo lo que el episodio necesita; EP07+ tras aprobar el EP06.",
+   "pide": [
+    "EP06 completo en MP4 con narración, música, efectos, subtítulos e identidad BySP",
+    "controles científico, visual, narrativo y técnico",
+    "gasto cero; Kaggle dentro de cuotas"
    ]
   }
  ]
