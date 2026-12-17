@@ -157,6 +157,11 @@
    "minItems": 2,
    "maxItems": 2
   },
+  "internal_scale": {
+   "type": "number",
+   "minimum": 0.25,
+   "maximum": 1
+  },
   "ss": {
    "type": "integer",
    "minimum": 1,
