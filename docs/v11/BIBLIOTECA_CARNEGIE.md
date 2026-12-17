@@ -46,3 +46,23 @@ a mediados de la semana 6 (41 días).
 
 ## Pendiente de validación del director médico
 Proporciones cefálicas, posición de los arcos y del ojo, y orientación de los esbozos de los miembros.
+
+## Prueba E1: progresión de los estadios 9 a 17 (Kaggle, kernel privado v7, 2× T4, perfil 0,75)
+- 9 planos de 48 fotogramas, unidos con fundidos de 0,5 s; duración total 14 s.
+- Velocidad: 0,119–0,175 s/fotograma por estadio. Preparación de escena: 1,2–1,7 s por estadio (sin compilación
+  repetida gracias a la caché de sombreadores).
+- Escala adaptativa (detalle fino a 0,75): estadio 9 → 0,959; 13 → 0,967; 17 → 0,969. Todos pasan con 0,75.
+
+### Evaluación crítica (`output/v11/ep06_piloto_v62/hoja_progresion.png`)
+- **Bien:** la secuencia se lee como desarrollo real: disco con pliegues neurales y somitas → cuerpo tubular →
+  curvatura en C → arcos, ojo y miembros. Cada estadio es una morfología distinta.
+- **Mal:**
+  - En el estadio 11 la región cefálica no se distingue del tronco (parece un cilindro).
+  - Los esbozos de los miembros apenas se leen desde este ángulo.
+  - La superficie es todavía demasiado lisa, como de plástico (le falta la translucidez con vasos y somitas por
+    debajo, como en un espécimen fijado).
+  - El rótulo superior se corta por la derecha.
+- Falta, respecto a la directriz V6.2:
+  - vascularización por estadio (islotes sanguíneos en el saco vitelino desde el estadio 9; vasos vitelinos);
+  - continuidad externo-interna (cortes sobre estos mismos modelos);
+  - morfogénesis continua en lugar de fundidos.
