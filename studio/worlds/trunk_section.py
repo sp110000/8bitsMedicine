@@ -26,7 +26,7 @@ CLASSIFICATION = {
 }
 
 DEFAULTS = {"thickness": 500.0, "ventral_cut": -640.0, "body_rx": 900.0, "body_ry": 1000.0, "pgc": True, "seed": 6,
-            "pgc_stage": "ruta", "celular": False, "relieve": 6.0, "ruta_luz": False, "linea_media": False}
+            "pgc_stage": "ruta", "celular": False, "relieve": 6.0, "ruta_luz": False, "linea_media": False, "eritroblastos": True}
 # celular=True (V6.2/E4): la cara de corte muestra CÉLULAS 3D (epitelios columnares/seudoestratificados con núcleos,
 # membranas basales y uniones apicales; mesénquima estrellado en Voronoi 3D; CGP como células) en relieve `relieve` µm
 # sobre la matriz/tejido de fondo. Por defecto False: los planos existentes no cambian.
@@ -176,11 +176,26 @@ class TrunkSectionWorld:
                "density": 0.9, "seed": 11, "box": [0.0, 0.0, h - 18.0, BX, BY, 18.0], "mat": "mesen_cell", "nuc_mat": "c1_nucleoplasma"}
         cel.append({"op": "subtract", "children": [mes, *excl]})
         # CGP: célula cortada por el plano (citoplasma + núcleo en la cara de corte)
+        if p["eritroblastos"]:   # eritroblastos primitivos (nucleados, aprox. 10–12 µm) en la luz de aorta y cardinales
+            rng = np.random.default_rng(31)
+            for (vx, vy, vr, nn) in ((0, 345, 54, 26), (-335, 445, 38, 12), (335, 445, 38, 12)):
+                pts = []
+                while len(pts) < nn:
+                    a, r = rng.uniform(0, 2 * np.pi), vr - 9 - (vr - 9) * rng.random() ** 1.6
+                    q = (vx + r * np.cos(a), vy + r * np.sin(a))
+                    if all((q[0] - o[0]) ** 2 + (q[1] - o[1]) ** 2 > 11.5 ** 2 for o in pts): pts.append(q)
+                for (qx, qy) in pts:
+                    zc = h - 1.5 * rng.random()          # cortados por el plano: el núcleo asoma en la cara de corte
+                    cel.append({"op": "nest", "children": [
+                        {"prim": "ellipsoid", "c": [qx, qy, zc], "r": [5.6, 5.6, 4.6], "mat": "blood"},
+                        {"prim": "sphere", "c": [qx + 0.5, qy, zc], "r": 2.4, "mat": "c1_nucleoplasma"}]})
         pex = [{"prim": "sphere", "c": c["children"][0]["c"], "r": 9.0, "mat": "pgc_peach"} for c in pgc]
         celu = {"op": "union", "children": cel}
         if pex:                                                  # ninguna célula vecina invade a la CGP
             celu = {"op": "subtract", "children": [celu, *pex]}
         cells = {"op": "intersect", "children": [{"op": "union", "children": [celu] + pgc}, shape]}
+        if p["eritroblastos"]:   # luz vascular: plasma claro bajo los eritroblastos
+            regions = [dict(r, mat="ecm_hidratada") if r.get("mat") == "blood" else r for r in regions]
         base = {"op": "nest", "children": [{"op": "intersect", "children": [shape, {"prim": "box", "c": [0, 0, -1000.0], "b": [5000, 5000, 1000.0 + h - d], "mat": "mesenchyme"}]}, *regions]}
         extra = []
         zf = h + 4.0
