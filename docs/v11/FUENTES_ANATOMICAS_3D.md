@@ -75,3 +75,32 @@ CC BY 4.0.»
   - Los estadios 9–11 tienen mal encuadre: salen recortados y su nivel de detalle no es comparable al de las mallas. El salto 11→12 es evidente.
   - Faltan el saco vitelino y el pedículo en 12–16.
 - **No aprobable como estándar.** Siguiente paso: ampliar el margen de la caja, usar signo por número de devanado o reparar la malla, unir el saco vitelino procedural y reencuadrar 9–11.
+
+## V6.3 · Corrección de mallas (reparación r3)
+- Pasos en `malla_sdf.reparar`, sin añadir anatomía:
+  - conservar la componente conexa mayor;
+  - cierre morfológico de 2 vóxeles y relleno de cavidades;
+  - recomponer la SDF;
+  - suavizado gaussiano de 1,2 vóxeles;
+  - redondeo sustractivo del extremo truncado de la serie.
+- Islas eliminadas: 6 en CS12. Vóxeles con signo corregido: 10 068 (CS12), 5 541 (CS14), 2 530 (CS16).
+- Resultado: desaparecen las manchas oscuras por huecos.
+- Limitación de la fuente: la bóveda craneal sigue casi plana, porque la serie de cortes original termina ahí (comprobado en el perfil de ocupación del volumen). No se inventa forma.
+- La huella de los planos `cine3d_compose` incluye ahora las fichas de volumen (sha256).
+- Progresión E1 r3 en Kaggle 2×T4: 0,067–0,113 s/fotograma por segmento. Faltan aún el saco vitelino y el pedículo en 12–16, y el reencuadre de 9–11.
+
+## V6.3 · E4 corte transversal celular
+- Nuevo primitivo reutilizable `epi_tubo` (`studio/render/corte_glsl.py`): epitelio tubular columnar o seudoestratificado con núcleos, membrana basal y uniones apicales.
+- `trunk_cross_section` con `celular=true` compone:
+  - neuroepitelio, endodermo, notocorda, endotelios, túbulos y conductos mesonéfricos, ectodermo;
+  - mesotelio celómico y cresta gonadal engrosada;
+  - mesénquima estrellado en Voronoi 3D;
+  - CGP cortadas con núcleo.
+- Las células sobresalen 6 µm sobre la matriz (relieve exagerado, declarado).
+- Rendimiento en Kaggle 2×T4, perfil 0,75: 216 fotogramas en 122 s (0,57 s/fotograma); GPU al 89 %; 834 MB de VRAM.
+- Crítica:
+  - no hay eritroblastos (las luces vasculares son rojo plano);
+  - los túbulos tienen aspecto de «rueda» demasiado regular;
+  - el neuroepitelio es muy claro;
+  - la cavidad celómica, con paredes planas, es heredada de la geometría esquemática;
+  - los rótulos «mesénquima» y «epitelio celómico» no aparecen en los fotogramas revisados: hay que revisar la oclusión de sus anclas.
