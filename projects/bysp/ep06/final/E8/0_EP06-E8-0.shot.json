@@ -1,0 +1,133 @@
+{
+ "id": "EP06-E8-0",
+ "title": "EP06 · EP06-E8-0",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": true,
+   "pgc_stage": "4.5"
+  }
+ },
+ "duration": 4.2,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "eye": [
+     -60,
+     -60,
+     1300
+    ],
+    "target": [
+     -30,
+     -110,
+     250
+    ],
+    "fov": 32
+   },
+   {
+    "t": 4.2,
+    "eye": [
+     -50,
+     -105,
+     330
+    ],
+    "target": [
+     -44,
+     -110,
+     250
+    ],
+    "fov": 30
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "recreación CGI · corte transversal aprox. CS16 (5,5–6 semanas) · células y proporciones esquemáticas · colores convencionales",
+   "t": [
+    0,
+    4.2
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.019
+  }
+ ],
+ "t0": 0.0,
+ "notes": {
+  "guion": "narración canónica EP06 V4.1.1 sin cambios (plans/ep06/ep06_narracion.json)"
+ }
+}

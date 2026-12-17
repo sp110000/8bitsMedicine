@@ -122,6 +122,8 @@ BASE = {
     "er_membrane": (_r("#10141e", "#1e2838", "#2e3e56", "#425878", "#5a769c", "#7a96bc"), 0.2, 0, 1),
     "golgi_membrane": (_r("#1e1408", "#3a2812", "#5c401e", "#82602e", "#a88044", "#d0a462"), 0.2, 0, 1),
     "vesicle_membrane": (_r("#1c1018", "#36202e", "#56344a", "#7a4c6a", "#a0688c", "#c88cb0"), 0.2, 0, 1),
+    # EP06 · trazado luminoso (ruta migratoria, línea media): convención gráfica en 3D, no una estructura biológica
+    "ruta_luz": (_r("#3a2a08", "#6a4c10", "#a07a1c", "#d6aa34", "#f4d270", "#fff0b8"), 0.0, 1.0, 0),
 }
 
 LOOKS = {

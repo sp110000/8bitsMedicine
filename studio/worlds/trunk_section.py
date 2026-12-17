@@ -26,7 +26,7 @@ CLASSIFICATION = {
 }
 
 DEFAULTS = {"thickness": 500.0, "ventral_cut": -640.0, "body_rx": 900.0, "body_ry": 1000.0, "pgc": True, "seed": 6,
-            "pgc_stage": "ruta", "celular": False, "relieve": 6.0}
+            "pgc_stage": "ruta", "celular": False, "relieve": 6.0, "ruta_luz": False, "linea_media": False}
 # celular=True (V6.2/E4): la cara de corte muestra CÉLULAS 3D (epitelios columnares/seudoestratificados con núcleos,
 # membranas basales y uniones apicales; mesénquima estrellado en Voronoi 3D; CGP como células) en relieve `relieve` µm
 # sobre la matriz/tejido de fondo. Por defecto False: los planos existentes no cambian.
@@ -176,9 +176,23 @@ class TrunkSectionWorld:
                "density": 0.9, "seed": 11, "box": [0.0, 0.0, h - 18.0, BX, BY, 18.0], "mat": "mesen_cell", "nuc_mat": "c1_nucleoplasma"}
         cel.append({"op": "subtract", "children": [mes, *excl]})
         # CGP: célula cortada por el plano (citoplasma + núcleo en la cara de corte)
-        cells = {"op": "intersect", "children": [{"op": "union", "children": cel + pgc}, shape]}
+        pex = [{"prim": "sphere", "c": c["children"][0]["c"], "r": 9.0, "mat": "pgc_peach"} for c in pgc]
+        celu = {"op": "union", "children": cel}
+        if pex:                                                  # ninguna célula vecina invade a la CGP
+            celu = {"op": "subtract", "children": [celu, *pex]}
+        cells = {"op": "intersect", "children": [{"op": "union", "children": [celu] + pgc}, shape]}
         base = {"op": "nest", "children": [{"op": "intersect", "children": [shape, {"prim": "box", "c": [0, 0, -1000.0], "b": [5000, 5000, 1000.0 + h - d], "mat": "mesenchyme"}]}, *regions]}
-        return {"op": "union", "children": [base, cells]}
+        extra = []
+        zf = h + 4.0
+        if p["ruta_luz"]:      # ruta migratoria (convención gráfica): saco vitelino (ventral, fuera del bloque) → intestino
+            for sx in (-1, 1):  # posterior → mesenterio dorsal → pared dorsal → crestas, a ambos lados de la línea media
+                pts = [[0, -700, zf], [0, -150, zf], [0, 60, zf], [0, 230, zf], [sx * 70, 250, zf], [sx * 150, 160, zf], [sx * 175, 40, zf]]
+                extra.append({"prim": "chain", "pts": pts, "radii": [7.0] * len(pts), "k": 30.0, "mat": "ruta_luz"})
+        if p["linea_media"]:
+            extra.append({"prim": "capsule", "a": [0, -660, zf], "b": [0, 960, zf], "r": 5.0, "mat": "ruta_luz"})
+        if extra:
+            return {"op": "union", "children": [{"op": "union", "children": [base, cells]}, *extra]}
+        return {"op": "union", "children": [base, cells]}  # noqa
 
     def state(self, t):
         return {"t": t, "events": []}

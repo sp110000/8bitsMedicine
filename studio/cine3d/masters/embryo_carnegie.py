@@ -44,7 +44,13 @@ STAGES = {
 
 CURV = {9: 0, 10: 25, 11: 120, 12: 225, 13: 280, 14: 290, 15: 285, 16: 270, 17: 245}   # grados de arco del eje
 HEAD = {9: 0.0, 10: 0.20, 11: 0.26, 12: 0.30, 13: 0.33, 14: 0.36, 15: 0.39, 16: 0.42, 17: 0.46}  # radio cefálico relativo
-PARAMS = {"stage": "estadio de Carnegie 9–17 (entero)", "size": "escala del modelo (1.0)", "yolk": "mostrar saco vitelino (true)"}
+PARAMS = {"stage": "estadio de Carnegie 9–17 (entero)", "size": "escala del modelo (1.0)", "yolk": "mostrar saco vitelino (true)",
+          "intestino": "tubo intestinal interno (intestino primitivo; anterior/medio/posterior según estadio) (false)",
+          "alantoides": "divertículo alantoideo desde la pared caudal del saco vitelino hacia el pedículo (false)",
+          "cgp": "'saco' (pared del saco vitelino junto a la base del alantoides) | 'intestino' (epitelio del intestino posterior) | null"}
+# EP06 E2–E3 (Langman 15.ª cap. 6 y 16; Larsen 6.ª cap. 16; Mamsen 2012): a 3–4 semanas las CGP se reconocen en la pared del
+# saco vitelino cerca de la base del alantoides; el plegamiento (≈ CS10–12) incorpora la porción dorsal del saco vitelino
+# como intestino primitivo; el intestino posterior (caudal) contiene las CGP en su epitelio. Posiciones ilustrativas.
 ANCHORS = ["head", "heart", "eye", "otic", "upper_limb", "lower_limb", "tail", "yolk_sac", "neuropore_rostral",
            "neuropore_caudal", "somites", "arches", "center"]
 
@@ -194,8 +200,40 @@ def build(p):
         if not disc:
             kids_y.append({"prim": "chain", "pts": [X(i, -rad[i] * 0.6).tolist(), yc.tolist()], "radii": [rad[i] * 0.35, yr * 0.18], "k": 0.8 * s, "mat": "gut"})
         A["yolk_sac"] = yc
+        if p.get("alantoides") and not disc:
+            ib = int(round(0.78 * (n - 1)))                       # base: pared caudal del saco / intestino posterior
+            a0 = yc + (X(ib, -rad[ib] * 0.6) - yc) * 0.55; a1 = a0 + (X(n - 1, -rad[n - 1] * 1.6) - a0) * 0.9
+            kids_y.append({"prim": "chain", "pts": [a0.tolist(), (0.5 * (a0 + a1) + np.r_[0, 0, 0.0]).tolist(), a1.tolist()],
+                           "radii": [yr * 0.07, yr * 0.055, yr * 0.04], "k": 0.4 * s, "mat": "gut"})
+            A["alantoides"] = 0.5 * (a0 + a1); A["base_alantoides"] = a0
+        if p.get("cgp") == "saco" and not disc:
+            c0 = A.get("base_alantoides", yc + np.r_[0, 0, yr])
+            rng = np.random.default_rng(6)
+            for k in range(14):                                     # racimo de CGP en la pared, junto a la base
+                d = rng.normal(size=3); d /= np.linalg.norm(d)
+                q = yc + (c0 + d * yr * 0.25 - yc) / np.linalg.norm(c0 + d * yr * 0.25 - yc) * yr * 1.0
+                kids_y.append(_E(q, [yr * 0.045] * 3, 0, "pgc_peach"))
+            A["cgp"] = c0
     else:
         kids_y = []
+    if p.get("intestino") and not disc:                            # intestino primitivo (dentro del cuerpo)
+        lo_i = int(round(0.12 * (n - 1))); hi_i = int(round(0.92 * (n - 1)))
+        if st <= 10:   # bolsas: intestino anterior y posterior, el medio abierto al saco vitelino
+            segs = [range(lo_i, int(0.34 * (n - 1))), range(int(0.66 * (n - 1)), hi_i)]
+        else:
+            segs = [range(lo_i, hi_i)]
+        for sg in segs:
+            idx = list(sg)
+            pts = [X(i, -rad[i] * 0.42).tolist() for i in idx[::max(1, len(idx) // 6)]]
+            if len(pts) >= 2:
+                inner.append({"prim": "chain", "pts": pts, "radii": [rad[idx[0]] * 0.2] * len(pts), "k": 0.5 * s, "mat": "gut"})
+        ih = int(round(0.8 * (n - 1))); A["intestino_posterior"] = X(ih, -rad[ih] * 0.42); A["intestino"] = X(n // 2, -rad[n // 2] * 0.42)
+        if p.get("cgp") == "intestino":
+            rng = np.random.default_rng(7)
+            for k in range(8):
+                i = int(round((0.72 + 0.16 * rng.random()) * (n - 1)))
+                inner.append(_E(X(i, -rad[i] * (0.42 + 0.17 * rng.choice([-1, 1]))), [rad[i] * 0.1] * 3, 0, "pgc_peach"))
+            A["cgp"] = A["intestino_posterior"]
     body = {"op": "smooth", "k": 1.6 * s, "children": kids, "mat": "embryo_skin"}
     if fine:   # relieves finos (somitas, montículos, rayos) con fusión corta: no se los «traga» la fusión del cuerpo
         body = {"op": "smooth", "k": 0.45 * s, "children": [body] + fine, "mat": "embryo_skin"}

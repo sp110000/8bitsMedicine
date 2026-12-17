@@ -723,6 +723,17 @@
    "sss_radius_rel": 0.15,
    "basis": "convention",
    "notes": "vesículas de transporte (COPI/COPII, 50-80 nm); color convencional"
+  },
+  "ruta_luz": {
+   "albedo": "#ffd878",
+   "roughness": 0.6,
+   "specular": 0.1,
+   "sss": 0.0,
+   "sss_color": "#ffd878",
+   "sss_radius_rel": 0.1,
+   "emission": 2.2,
+   "basis": "convention",
+   "notes": "trazado luminoso (ruta migratoria de las CGP, línea media): convención gráfica declarada en pantalla, no es una estructura"
   }
  }
 }

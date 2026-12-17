@@ -1,0 +1,178 @@
+{
+ "id": "EP06-E3-3",
+ "title": "EP06 · EP06-E3-3",
+ "profile": "cinematic",
+ "world": {
+  "type": "cine3d_compose",
+  "params": {
+   "entities": [
+    {
+     "id": "emb",
+     "type": "embryo_carnegie",
+     "params": {
+      "stage": 12,
+      "intestino": true,
+      "cgp": "intestino"
+     }
+    }
+   ]
+  }
+ },
+ "duration": 11.5,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "eye": [
+     -20,
+     10,
+     150
+    ],
+    "target": [
+     0,
+     -6,
+     0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 6.0,
+    "eye": [
+     -7.645,
+     -2.3599999999999994,
+     100
+    ],
+    "target": [
+     2.355,
+     -6.359999999999999,
+     0.0
+    ],
+    "fov": 32
+   },
+   {
+    "t": 11.5,
+    "eye": [
+     -1.645,
+     -4.359999999999999,
+     78
+    ],
+    "target": [
+     2.355,
+     -6.359999999999999,
+     0.0
+    ],
+    "fov": 30
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.002,
+  "fog_rgb": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "bg": [
+   0.02,
+   0.028,
+   0.04
+  ],
+  "sun": [
+   -0.35,
+   0.8,
+   0.5
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.1
+  ],
+  "sky_top": [
+   0.18,
+   0.2,
+   0.24
+  ],
+  "sky_bot": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.45,
+   0.5,
+   0.6
+  ],
+  "rim": [
+   0.4,
+   0.3,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.75,
+   0.75,
+   0.85
+  ]
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 85,
+  "fstop": 11,
+  "subject_mm": 3000,
+  "focus_on": "target"
+ },
+ "labels": [
+  {
+   "text": "intestino primitivo",
+   "anchor": "emb.intestino",
+   "t": [
+    0.0,
+    11.2
+   ]
+  },
+  {
+   "text": "intestino posterior",
+   "anchor": "emb.intestino_posterior",
+   "t": [
+    2.5,
+    11.2
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "recreación CGI · estadio de Carnegie 12 · interior visible por transparencia · CGP en color convencional",
+   "t": [
+    0,
+    11.5
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.019
+  }
+ ],
+ "t0": 0.0,
+ "notes": {
+  "guion": "narración canónica EP06 V4.1.1 sin cambios (plans/ep06/ep06_narracion.json)"
+ },
+ "transparency": {
+  "embryo_skin": 0.6,
+  "gut": 0.0
+ }
+}
