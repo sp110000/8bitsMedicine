@@ -52,12 +52,18 @@ def main():
         procs = [subprocess.Popen([sys.executable, "-m", "studio.render.pipeline", str(tmp_spec), str(out), a.salida, str(a.seg), str(k), str(N)],
                                   cwd=ROOT, env=dict(env, BYSP_EGL_DEVICE=str(k) if N > 1 else env.get("BYSP_EGL_DEVICE", "")),
                                   stdout=subprocess.PIPE, text=True) for k in range(N)]
+        from studio.render.pipeline import dir_rotulos
+        KR = int(os.environ.get("BYSP_PROC_ROTULOS", "3")) if dir_rotulos(spec, out) else 0   # rótulos en CPU, en paralelo
+        rot = [subprocess.Popen([sys.executable, "-m", "studio.render.pipeline", "rotulos", str(tmp_spec), str(out), str(k), str(KR)],
+                                cwd=ROOT, env=env, stdout=subprocess.DEVNULL) for k in range(KR)]
         reps = []; errores = []
         for k, p in enumerate(procs):
             o, _ = p.communicate()
             if p.returncode:
                 errores.append({"worker": k, "rc": p.returncode})
             reps += [json.loads(l[8:]) for l in o.splitlines() if l.startswith("REPORTE ")]
+        for p in rot:
+            p.wait()
         t_render = time.time() - t0
         mp4 = Path(a.mp4 or (carpeta(spec, out) / "final.mp4"))
         a1 = time.time(); ensamblar(spec, out, mp4, labels=True, salida=a.salida); t_ens = time.time() - a1
@@ -71,6 +77,7 @@ def main():
            "s_fotograma_proceso_mediana": round(ts[len(ts) // 2], 3) if ts else None,
            "post_gpu_lectura_mediana_s": round(ps[len(ps) // 2], 4) if ps else None,
            "preparacion_s": [r.get("preparacion_s") for r in reps], "escritura_hilo_s": [r.get("escritura_s") for r in reps],
+           "espera_rotulos_s": [r.get("espera_rotulos_s") for r in reps], "procesos_rotulos": KR,
            "gl": [r.get("gl") for r in reps], "procesos_fallidos": errores,
            "segmentos_por_gpu": {str(r.get("gpu")): len(r["segmentos"]) for r in reps}, "nvidia": mu_res, "mp4": str(mp4), "mp4_mb": round(mp4.stat().st_size / 1e6, 1)}
     print(json.dumps(med, ensure_ascii=False), flush=True)

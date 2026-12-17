@@ -43,7 +43,7 @@ def main():
     print(json.dumps(entorno), flush=True); (out / "entorno.json").write_text(json.dumps(entorno, indent=1))
     spec = json.loads((ROOT / a.spec).read_text()); spec["duration"] = a.frames / float(spec.get("fps", 24))
     sp_f = out / "spec_banco.json"; sp_f.write_text(json.dumps(spec, ensure_ascii=False))
-    confs = ["L1.0", "L0.5", "G1-1.0", "G1-0.5", "P1-1.0"] + (["G2-1.0", "G2-0.5"] if ng >= 2 else [])
+    confs = ["L1.0", "L0.5", "G1-1.0", "G1-0.75", "G1-0.5", "P1-1.0"] + (["G2-1.0", "G2-0.75", "G2-0.5"] if ng >= 2 else [])
     if a.solo:
         confs = [c for c in confs if c in a.solo.split(",")]
     res = {}
@@ -66,31 +66,37 @@ def main():
                 fh.write(json.dumps(m, ensure_ascii=False) + "\n")
         else:
             g = int(c[1]); sal = "png" if c.startswith("P") else "mp4"
-            subprocess.run([sys.executable, "scripts/render_multigpu.py", str(sp_f), "--out", str(out / "gpu"), "--gpus", str(g),
+            subprocess.run([sys.executable, "scripts/render_multigpu.py", str(sp_f), "--out", str(out / "gpu" / c), "--gpus", str(g),
                             "--salida", sal, "--scale", str(sc), "--mp4", str(out / f"{c}.mp4"), "--json", str(J), "--etiqueta", c],
                            cwd=ROOT, check=True)
             m = [json.loads(l) for l in J.read_text().splitlines() if json.loads(l)["etiqueta"] == c][-1]
         res[c] = m; print(json.dumps(m, ensure_ascii=False), flush=True)
     # calidad
     q = {}
-    if "L1.0" in res:
+    if "L1.0" not in res and "G1-1.0" in res:          # sin la clásica: referencia = Full HD nativo de la ruta GPU decodificado
+        res["L1.0"] = {"dir": None}; ref = decode(res["G1-1.0"]["mp4"], out / "dec_ref")[: a.frames]
+        for c in ("G1-0.5", "G1-0.75", "G2-0.5", "G2-0.75"):
+            if c in res:
+                q[f"{c}_mp4_vs_G1-1.0_mp4"] = comparar(ref, decode(res[c]["mp4"], out / f"dec_{c}")[: a.frames])
+    elif "L1.0" in res:
         ref = sorted((Path(res["L1.0"]["dir"]) / "master").glob("f*.png"))[: a.frames]
         if "P1-1.0" in res:
             from studio.render.pipeline import carpeta
-            pdir = carpeta(dict(spec, internal_scale=1.0), out / "gpu") / "master"
+            pdir = carpeta(dict(spec, internal_scale=1.0), out / "gpu" / "P1-1.0") / "master"
             q["ruta_gpu_png_vs_clasica_1.0"] = comparar(ref, sorted(pdir.glob("f*.png"))[: a.frames])
-        for c in ("G1-0.5", "G2-0.5", "G1-1.0"):
+        for c in ("G1-0.5", "G1-0.75", "G1-1.0", "G2-0.5"):
             if c in res:
                 q[f"{c}_mp4_vs_clasica_png_1.0"] = comparar(ref, decode(res[c]["mp4"], out / f"dec_{c}")[: a.frames])
         if "L0.5" in res:
             q["L0.5_png_vs_L1.0"] = comparar(ref, sorted((Path(res["L0.5"]["dir"]) / "master").glob("f*.png"))[: a.frames])
     (out / "calidad.json").write_text(json.dumps(q, ensure_ascii=False, indent=1)); print(json.dumps(q), flush=True)
     # comparativa visual: clásica Full HD nativa | producción optimizada (mejor configuración 0,5)
-    best = next((c for c in ("G2-0.5", "G1-0.5") if c in res), None)
-    if best and "L1.0" in res:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", res["L1.0"]["mp4"], "-i", res[best]["mp4"], "-filter_complex",
+    best = next((c for c in ("G2-0.75", "G1-0.75", "G2-0.5", "G1-0.5") if c in res), None)
+    refc = "L1.0" if res.get("L1.0", {}).get("mp4") else "G1-1.0"
+    if best and refc in res:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", res[refc]["mp4"], "-i", res[best]["mp4"], "-filter_complex",
                         "[0:v]scale=540:960[a];[1:v]scale=540:960[b];[a][b]hstack=inputs=2[v]", "-map", "[v]",
-                        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(out / f"comparativa_L1.0_vs_{best}.mp4")], check=True)
+                        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(out / f"comparativa_{refc}_vs_{best}.mp4")], check=True)
     print("listo", out)
 
 

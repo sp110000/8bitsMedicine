@@ -32,7 +32,7 @@ from PIL import Image
 from .. import worlds
 from .shot import camera_at, shot_hash
 
-PIPE_VERSION = "gpu-post-1"
+PIPE_VERSION = "gpu-post-2"            # 2: rótulos incrustados por fotograma (sin recodificar al ensamblar)
 _ENC = None
 
 
@@ -60,7 +60,8 @@ def carpeta(spec, out_root):
 class _Escritor:
     """Hilo que recibe fotogramas RGB8 y los escribe (ffmpeg por tubería o PNG) sin parar el render."""
 
-    def __init__(self, salida, dst, W, H, fps):
+    def __init__(self, salida, dst, W, H, fps, l_dir=None):
+        self.l_dir = Path(l_dir) if l_dir else None; self.t_wait = 0.0
         self.q = queue.Queue(maxsize=6); self.err = None; self.salida = salida; self.dst = Path(dst); self.t_write = 0.0
         if salida == "mp4":
             self.tmp = self.dst.with_suffix(".part.mp4")
@@ -78,6 +79,15 @@ class _Escritor:
                 break
             i, img = it; a = time.time()
             try:
+                if self.l_dir is not None:           # capa de rótulos del proceso de rótulos (en paralelo)
+                    lf = self.l_dir / f"f{i:05d}.png"; w0 = time.time()
+                    while not lf.exists():
+                        if time.time() - w0 > 300:
+                            raise RuntimeError(f"rótulo {lf} no llegó")
+                        time.sleep(0.02)
+                    self.t_wait += time.time() - w0
+                    lay = Image.open(lf).convert("RGBA"); base = Image.fromarray(img).convert("RGBA")
+                    img = np.asarray(Image.alpha_composite(base, lay).convert("RGB"))
                 if self.salida == "mp4":
                     self.p.stdin.write(img.tobytes())
                 else:
@@ -162,7 +172,7 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                             material_override=spec.get("material_override"))
             G = GPUPost(R, W, H); rep["preparacion_s"] = round(time.time() - a, 2); rep["gl"] = R.ctx.info["GL_RENDERER"]
         fr = range(k * seg, min(n, (k + 1) * seg))
-        wr = _Escritor(salida, sdir / f"s{k:05d}{ext}", W, H, fps); ok = False
+        wr = _Escritor(salida, sdir / f"s{k:05d}{ext}", W, H, fps, l_dir=dir_rotulos(spec, out_root)); ok = False
         try:
             for i in fr:
                 a = time.time(); t = i / fps; tw = float(spec.get("t0", 0.0)) + t
@@ -178,25 +188,58 @@ def render_plano(spec, out_root, salida="mp4", seg=48, worker=0, nworkers=1, log
                     q = max(1, int(round(4 * isc))); A = np.frombuffer(R.fbo.read(components=4, dtype="f4", attachment=1),
                                                                      np.float32).reshape(RH, RW, 4)[::-1]
                     (out / "master" / "aux").mkdir(parents=True, exist_ok=True)
-                    np.savez_compressed(out / "master" / "aux" / f"a{i:05d}.npz", depth=A[::q, ::q, 0].astype(np.float16),
+                    np.savez(out / "master" / "aux" / f".a{i:05d}.tmp.npz", depth=A[::q, ::q, 0].astype(np.float16),
                                         mat=A[::q, ::q, 1].astype(np.float16))
+                    os.replace(out / "master" / "aux" / f".a{i:05d}.tmp.npz", out / "master" / "aux" / f"a{i:05d}.npz")
                 wr.put(i, img); (lock / "hb").touch()
                 rep["times_s"][i] = round(time.time() - a, 4); rep["post_s"][i] = round(time.time() - b, 4)
             ok = True
         finally:
             wr.cerrar(ok); shutil.rmtree(lock, ignore_errors=True)
         rep["segmentos"].append(k); rep.setdefault("escritura_s", 0.0); rep["escritura_s"] += round(wr.t_write, 3)
+        rep.setdefault("espera_rotulos_s", 0.0); rep["espera_rotulos_s"] += round(wr.t_wait, 3)
         log(f"[{spec.get('id')}] gpu={rep['gpu']} segmento {k + 1}/{nseg} listo")
     rep["pared_s"] = round(time.time() - t_ini, 2); rep["completo"] = all(hecho(k) for k in range(nseg)); rep["dir"] = str(out)
     rep["encoder"] = encoder()[0] if salida == "mp4" else "png"
     return rep
 
 
+def dir_rotulos(spec, out_root, lang="es"):
+    if not (spec.get("labels") or spec.get("captions")):
+        return None
+    from .layers import label_hash
+    return carpeta(spec, out_root) / f"labels_{lang}_{label_hash(spec, lang)}"
+
+
+def rotulos(spec, out_root, k=0, K=1, lang="es", log=print):
+    """Proceso de rótulos (CPU) en paralelo al render: para cada fotograma i ≡ k (mód K) espera la profundidad del
+    fotograma (si hay rótulos anclados) y escribe la capa RGBA. Reanudable (salta capas ya escritas)."""
+    from ..cine3d.director import project
+    from .layers import label_layer
+    d = dir_rotulos(spec, out_root)
+    if d is None:
+        return 0
+    out = carpeta(spec, out_root); fps = float(spec.get("fps", 24)); n = int(round(float(spec["duration"]) * fps))
+    W, H = spec.get("size", [540, 960]); world = worlds.build(spec["world"]["type"], spec["world"].get("params")); c = 0
+    for i in range(k, n, K):
+        if (d / f"f{i:05d}.png").exists():
+            continue
+        if spec.get("labels"):
+            af = out / "master" / "aux" / f"a{i:05d}.npz"; w0 = time.time()
+            while not af.exists():
+                if time.time() - w0 > 3600:
+                    raise RuntimeError(f"sin profundidad para el fotograma {i}")
+                time.sleep(0.05)
+        t = i / fps; st = world.state(float(spec.get("t0", 0.0)) + t); eye, tgt, fov, roll, up = camera_at(spec, world, st, t)
+        label_layer(spec, world, st, t, eye, tgt, fov, roll, up, W, H, d, i, project, lang); c += 1
+    return c
+
+
 def ensamblar(spec, out_root, mp4, labels=True, salida="mp4"):
     """Segmentos → un MP4. Sin rótulos: concatenación sin recodificar. Con rótulos: se superponen en una pasada."""
     from .layers import render_labels
     out = carpeta(spec, out_root); sdir = out / "segs"; fps = float(spec.get("fps", 24))
-    lab = render_labels(spec, out) if labels and (spec.get("labels") or spec.get("captions")) else None
+    lab = None                              # los rótulos ya van incrustados en cada fotograma (PIPE_VERSION 2)
     if salida == "mp4":
         lst = out / "concat.txt"; segs = sorted(sdir.glob("s*.mp4"))
         lst.write_text("".join(f"file '{p.resolve()}'\n" for p in segs))
@@ -221,7 +264,10 @@ def ensamblar(spec, out_root, mp4, labels=True, salida="mp4"):
 
 
 if __name__ == "__main__":         # proceso trabajador: python3 -m studio.render.pipeline SPEC OUT SALIDA SEG WORKER NWORKERS
-    import sys
+    import sys                     #                     o: python3 -m studio.render.pipeline rotulos SPEC OUT k K
+    if sys.argv[1] == "rotulos":
+        _n = rotulos(json.loads(Path(sys.argv[2]).read_text()), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
+        print(f"ROTULOS {_n}", flush=True); sys.exit(0)
     _s = json.loads(Path(sys.argv[1]).read_text())
     _r = render_plano(_s, sys.argv[2], salida=sys.argv[3], seg=int(sys.argv[4]), worker=int(sys.argv[5]), nworkers=int(sys.argv[6]),
                       log=lambda m: print(m, file=sys.stderr, flush=True))
