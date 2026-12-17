@@ -21,6 +21,7 @@ SCALE_UNITS = {"molecular": "nm", "subcelular": "100 nm", "celular": "µm", "his
                "embrionaria": "0,1 mm", "organica": "mm", "sistemica": "cm", "organismo": "10 cm"}
 ASSET_LICENSES = {"CC0-1.0", "PD", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "propio"}
 from .masters import embryo_cs16 as _cs16  # noqa: E402  (activo maestro versionado)
+from .masters import embryo_carnegie as _carn  # noqa: E402  (biblioteca de estadios 9–17, V6.2)
 ASSETS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "assets3d"
 
 
@@ -399,6 +400,8 @@ def asset(p, A):
 
 
 ENTITIES = {
+    "embryo_carnegie": dict(fn=lambda p, A: _carn.build(p), scale="embrionaria", fidelity=_carn.FIDELITY, params=_carn.PARAMS,
+                            anchors=_carn.ANCHORS, source=_carn.SOURCES, license="propio", version=_carn.VERSION),
     "embryo_cs16": dict(fn=lambda p, A: _cs16.build(p), scale="embrionaria", fidelity=_cs16.FIDELITY,
                         params=_cs16.PARAMS, anchors=_cs16.ANCHORS, source=_cs16.SOURCES, license="propio", version=_cs16.VERSION),
     "embryo_cs16_v1_0": dict(fn=lambda p, A: embryo_cs16_v1_0(p), scale="embrionaria", fidelity="esquemática (CS16; ficha v1.0, pendiente de validación anatómica)",
@@ -453,7 +456,7 @@ def compose(world):
             base = anchors[rel["at"]] + np.array(rel.get("offset", [0, 0, 0]), float)
             p.setdefault("c", base.tolist())
         own = {k.split(".", 1)[1]: v for k, v in anchors.items() if k.startswith(rel.get("context", "") + ".")} if rel.get("context") else {}
-        if t in ("embryo_cs13", "embryo_cs16", "embryo_cs16_v1_0"):
+        if t in ("embryo_cs13", "embryo_cs16", "embryo_cs16_v1_0", "embryo_carnegie"):
             node, A = ENTITIES[t]["fn"](p, own)
         else:
             ctx = {k.split(".", 1)[1]: v for k, v in anchors.items() if "." in k}
