@@ -66,12 +66,53 @@ def leer_stl(path):
     return V, inv.reshape(-1, 3)
 
 
-def hornear(nombre, n=160, lado=40.0, signo="paridad", exacta=True):
+REPARACION = 3   # versión del paso de reparación volumétrica (forma parte del nombre del volumen)
+
+
+def reparar(D, step, cierre=2, suavizado=1.2):
+    """Reparación volumétrica conservadora de la SDF de una malla de cortes seriados (no añade anatomía):
+    1) conserva la mayor componente conexa (elimina islas de signo erróneo);
+    2) cierre morfológico de radio `cierre` vóxeles + relleno de cavidades (sella huecos de la malla que el signo por
+       paridad convierte en «manchas oscuras»);
+    3) SDF recompuesta: distancia exacta original donde el signo coincide, transformada euclídea donde lo corrige;
+    4) suavizado gaussiano de `suavizado` vóxeles (redondea la arista del corte plano terminal de la serie).
+    Devuelve (D_reparada, informe)."""
+    from scipy import ndimage
+    m = D < 0; lab, nl = ndimage.label(m)
+    if nl > 1:
+        m = lab == (np.argmax(np.bincount(lab.ravel())[1:]) + 1)
+    b = ndimage.generate_binary_structure(3, 1)
+    mp = np.pad(m, cierre + 1)
+    mp = ndimage.binary_closing(mp, b, iterations=cierre)[cierre + 1:-cierre - 1, cierre + 1:-cierre - 1, cierre + 1:-cierre - 1]
+    mp = ndimage.binary_fill_holes(mp)
+    edt = (ndimage.distance_transform_edt(~mp) - ndimage.distance_transform_edt(mp)) * step
+    # 2b) borde del corte terminal de la serie (cara plana en el extremo del eje mayor): apertura morfológica de radio
+    #     `cierre_terminal` solo en la franja terminal → redondea la arista sin añadir volumen (solo quita).
+    ax = int(np.argmax([np.ptp(np.nonzero(mp.any(axis=tuple(j for j in range(3) if j != i)))[0]) for i in range(3)]))
+    occ = np.nonzero(mp.any(axis=tuple(j for j in range(3) if j != ax)))[0]; top, bot = occ[-1], occ[0]
+    perfil = mp.sum(axis=tuple(j for j in range(3) if j != ax))
+    terminal = []
+    for ext, sgn in ((top, -1), (bot, 1)):
+        if perfil[ext + 2 * sgn] > 0.15 * perfil.max():           # extremo truncado (sección ancha en la última rebanada)
+            r = 14; band = np.zeros(mp.shape[ax], bool); i0, i1 = sorted((ext, ext + sgn * 2 * r)); band[max(i0, 0):i1 + 1] = True
+            ball = np.linalg.norm(np.mgrid[-r:r + 1, -r:r + 1, -r:r + 1], axis=0) <= r
+            op = ndimage.binary_opening(np.pad(mp, r + 1), ball)[r + 1:-r - 1, r + 1:-r - 1, r + 1:-r - 1]
+            sh = [1, 1, 1]; sh[ax] = -1
+            mp = np.where(band.reshape(sh), mp & op, mp); terminal.append(int(ext))
+    ok = (D < 0) == mp
+    R = np.where(ok, D, edt).astype(np.float32)
+    if suavizado > 0:
+        R = ndimage.gaussian_filter(R, suavizado)
+    inf = {"islas_eliminadas": int(nl - 1), "voxeles_corregidos": int((~ok).sum()), "cierre_vox": cierre, "suavizado_vox": suavizado, "extremos_truncados_redondeados": terminal}
+    return R, inf
+
+
+def hornear(nombre, n=160, lado=40.0, signo="paridad", exacta=True, reparacion=REPARACION):
     """Malla registrada → volumen SDF del sistema existente (studio/cine3d/volumes.py, prototipo Fase A.2/A.4), con
     procedencia y licencia. Normaliza: centrada en el origen y lado mayor = `lado` unidades del modelo (40 = mismo
     encuadre que la biblioteca procedural). Devuelve el nombre del volumen (prim {"prim": "volume", "name": …})."""
     from ..cine3d import volumes as V
-    nv = f"{nombre}_n{n}"
+    nv = f"{nombre}_n{n}" + (f"_r{reparacion}" if reparacion else "")
     if (V.VOL_DIR / f"{nv}.npy").exists():         # la ficha JSON se versiona; el .npy se regenera en cada sesión
         try:
             V.meta(nv); return nv
@@ -82,10 +123,18 @@ def hornear(nombre, n=160, lado=40.0, signo="paridad", exacta=True):
     v = (V0 - c) * k
     blo = v.min(0) - 1.0; bhi = v.max(0) + 1.0; side = (bhi - blo).max(); cc = (blo + bhi) / 2
     blo, bhi = cc - side / 2, cc + side / 2                  # caja cúbica: vóxel isótropo
-    D = V.mesh_to_sdf(v, F, blo, bhi, n, sign=signo, exact=exacta)
+    base = V.VOL_DIR / f"{nombre}_n{n}.npy"            # reutiliza el horneado sin reparar si existe (misma malla)
+    if reparacion and base.exists():
+        D = np.load(base).astype(np.float32)
+    else:
+        D = V.mesh_to_sdf(v, F, blo, bhi, n, sign=signo, exact=exacta)
+    inf = {}
+    if reparacion:
+        D, inf = reparar(D, side / (n - 1))
     V.save(nv, D, blo, bhi, {"license": f["licencia"], "source": f["atribucion"], "url": f["api"], "stage": f"Carnegie {f['estadio']}",
                              "sha256_stl_original": hashlib.sha256(src.read_bytes()).hexdigest(),
-                             "cambios": f"centrado + escala uniforme (lado mayor {lado} u); malla→SDF (signo {signo}, exacta {exacta}); sin edición de forma",
+                             "cambios": f"centrado + escala uniforme (lado mayor {lado} u); malla→SDF (signo {signo}, exacta {exacta}); " + (f"; reparación volumétrica r{reparacion} (componente mayor, cierre, relleno de cavidades, suavizado; sin añadir anatomía)" if reparacion else "; sin edición de forma"),
+                             "reparacion": inf,
                              "triangulos": int(len(F))})
     return nv
 

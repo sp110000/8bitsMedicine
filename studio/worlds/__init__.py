@@ -161,7 +161,7 @@ def _register_defaults():
              {"structures": "según la ficha de cada entidad (library.catalog())"}, feature=1.0, meters_per_unit=None,
              params={"entities": "lista de entidades cine3d", "mechanism": "mecanismo cine3d opcional"},
              sources=["worlds/static.py", "cine3d/library.py", "cine3d/masters/*.py", "cine3d/mechanisms.py",
-                      "render/malla_sdf.py", "../data/mallas/registro.json"])
+                      "render/malla_sdf.py", "../data/mallas/registro.json", "../data/volumes/*.json"])
 
 
 _register_defaults()
