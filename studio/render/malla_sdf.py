@@ -54,20 +54,31 @@ def descargar(nombre):
     return dst
 
 
+def leer_stl(path):
+    """STL binario o ASCII → (vértices únicos float64, caras int) sin dependencias externas."""
+    b = Path(path).read_bytes()
+    n = int(np.frombuffer(b[80:84], np.uint32)[0]) if len(b) > 84 else 0
+    if len(b) == 84 + 50 * n:
+        T = np.frombuffer(b[84:], np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]))["v"].reshape(-1, 3)
+    else:
+        T = np.array([list(map(float, ln.split()[1:4])) for ln in b.decode("latin-1").splitlines() if ln.strip().startswith("vertex")])
+    V, inv = np.unique(np.round(T.astype(np.float64), 6), axis=0, return_inverse=True)
+    return V, inv.reshape(-1, 3)
+
+
 def hornear(nombre, n=160, lado=40.0, signo="paridad", exacta=True):
     """Malla registrada → volumen SDF del sistema existente (studio/cine3d/volumes.py, prototipo Fase A.2/A.4), con
     procedencia y licencia. Normaliza: centrada en el origen y lado mayor = `lado` unidades del modelo (40 = mismo
     encuadre que la biblioteca procedural). Devuelve el nombre del volumen (prim {"prim": "volume", "name": …})."""
-    import trimesh
     from ..cine3d import volumes as V
     nv = f"{nombre}_n{n}"
     try:
         V.meta(nv); return nv
     except V.VolumeError:
         pass
-    src = descargar(nombre); m = trimesh.load(src, force="mesh"); f = ficha(nombre)
-    lo, hi = m.bounds; c = (lo + hi) / 2; k = lado / float((hi - lo).max())
-    v = (np.asarray(m.vertices) - c) * k; F = np.asarray(m.faces)
+    src = descargar(nombre); V0, F = leer_stl(src); f = ficha(nombre)
+    lo, hi = V0.min(0), V0.max(0); c = (lo + hi) / 2; k = lado / float((hi - lo).max())
+    v = (V0 - c) * k
     blo = v.min(0) - 1.0; bhi = v.max(0) + 1.0; side = (bhi - blo).max(); cc = (blo + bhi) / 2
     blo, bhi = cc - side / 2, cc + side / 2                  # caja cúbica: vóxel isótropo
     D = V.mesh_to_sdf(v, F, blo, bhi, n, sign=signo, exact=exacta)
