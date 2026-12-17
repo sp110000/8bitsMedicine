@@ -110,7 +110,7 @@ def main():
     dd = (DUR["E5"] + F) / 2
     for i, (stg, txt) in enumerate((("4.5", "4,5 semanas"), ("5.5", "5,5 semanas"))):
         P.setdefault("E5", []).append(base(f"EP06-E5-{i}", dd, corte(pgc=True, pgc_stage=stg),
-            [k(0, (-120, 60, 1500), (0, -20, 250), 32), k(dd, (-40, 40, 1320), (0, -20, 250), 32)], ENV_CUT,
+            [k(0, (-120, 40, 1900), (0, -40, 250), 32), k(dd, (-40, 20, 1750), (0, -40, 250), 32)], ENV_CUT,
             captions=[cap(txt, (0, dd), (0.07, 0.05), 0.04), cap("CGP (color convencional): distribución observada, posiciones ilustrativas · Mamsen et al. 2012", (0, dd), (0.07, 0.1), 0.018),
                       cap(CAP_CUT, (0, dd))], lens={"focal_mm": 60, "fstop": 11, "subject_mm": 1500, "focus_on": "target"}))
     # E6 · ruta completa como línea de luz (convención gráfica), seguimiento continuo

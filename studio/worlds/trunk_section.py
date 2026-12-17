@@ -136,7 +136,7 @@ class TrunkSectionWorld:
         rk = 0.45 if str(p["pgc_stage"]) == "4.5" else 1.0
         cel = [
             epi((0, 700), (112, 205), "in", 230, 6.0, "neural", (0.1, 0.9), seed=2),                # neuroepitelio seudoestratificado
-            epi((0, -120), (64, 64), "in", 40, 6.5, "gut", (0.15, 0.85), seed=3),                    # endodermo del intestino
+            epi((0, -120), (64, 64), "in", 40, 6.5, "epithelium", (0.15, 0.85), seed=3),             # endodermo del intestino (color distinto de las CGP)
             epi((0, 440), (30, 30), "in", 30, 11.0, "notochord", (0.4, 0.6), seed=4),
             epi((0, 345), (54, 54), "in", 2.5, 14.0, "endothelium", (0.5, 0.5), gap=0.3, bm=0.6, seed=5),   # endotelio aórtico
             epi((-335, 445), (38, 38), "in", 2.5, 14.0, "endothelium", (0.5, 0.5), gap=0.3, bm=0.6, seed=6),
