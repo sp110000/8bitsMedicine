@@ -112,3 +112,5 @@ Aprobados por el director: arquitectura multiescala, A2 como base, optimizacione
 - B1 bicapa: 144 fotogramas, mediana 1,64 s/fotograma (escala 0,5).
 - Kaggle: credencial guardada por el director (17-12); la API responde 429 desde la salida del contenedor. Banco GPU
   NO ejecutado todavía.
+- **GPU NVIDIA medida (Kaggle T4)**: A2 Full HD sostenido 4,14 s/f (CPU 24,02), a 0,5 1,60 s/f; sombreador solo
+  1,0–1,3 s (≈ 18× CPU). Cuello de botella ahora en el post en CPU (GPU ≈ 33 % ocupada). Ver docs/v11/GPU_INFRA.md.

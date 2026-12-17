@@ -42,7 +42,31 @@ nativo Full HD sigue disponible (`internal_scale` 1,0 o ausente) como opción de
 - planos medios con fibras finas o rótulos sobre detalle → 0,67–0,75;
 - primeros planos del mecanismo clave y fotogramas fijos de póster → 1,0 nativo.
 
-## Pendiente (requiere GPU)
+## Medidas reales en GPU NVIDIA (Kaggle, 17-12-2026, cuenta gratuita del director)
+Entorno: 2× Tesla T4 (15 360 MiB, controlador 580.178.04), `GL_RENDERER = Tesla T4/PCIe/SSE2`, `GL_VENDOR = NVIDIA
+Corporation` → **GLSL corre en la GPU real** (verificación superada tras `preparar_egl_nvidia`). Se usó 1 de las 2 T4.
+
+| Prueba (mismas specs y parámetros que en CPU) | T4 | CPU contenedor (llvmpipe) | Aceleración |
+|---|---|---|---|
+| A2 f144, 1080×1920, solo sombreador | 1,31 s | 23,56 s | ≈ 18× |
+| A2 f0 / f96 / f191 | 1,10 / 1,24 / 1,00 s | — | — |
+| A v1 f96, 1080×1920 | 0,54 s | 13,2 s | ≈ 24× |
+| TR-2 f40, 720×1280 | 0,77 s | 4,38 s (mediana del plano) | ≈ 6× |
+| Sostenido A2, 48 fotogramas, escala 1,0 (plano completo: post, PNG, AOV) | **4,14 s/f** (últimos 10: 4,22) | 24,02 s/f | ≈ 5,8× |
+| Sostenido A2, 48 fotogramas, escala 0,5 | **1,60 s/f** (últimos 10: 1,62) | 7,02 s/f (A3, con contención) | ≈ 4,4× |
+| Calidad temporal 0,5 vs 1,0 (48 fotogramas) | SSIM 0,954 · tSSIM 0,953 · parpadeo 0,999 | igual que en CPU | — |
+
+- Inicialización: el primer contexto + compilación del sombreador tardó 133,8 s (JIT del controlador, una vez por
+  sesión); los siguientes planos 5–11 s.
+- VRAM: máx. 1,8 GB de 15 GB → caben varios planos o procesos a la vez.
+- Temperatura sostenida hasta 79 °C, reloj SM 1 590 MHz estable: sin estrangulamiento observado en 48 fotogramas.
+- **Cuello de botella nuevo:** en el render sostenido la GPU está ocupada solo ≈ 33 % de media. El sombreador cuesta
+  ≈ 1,2 s a escala 1,0, pero el fotograma completo 4,1 s: ≈ 3 s son CPU (lectura de AOV, DOF/post en numpy, Lanczos,
+  PNG y auxiliares de oclusión). Siguiente optimización: post/DOF en GPU y escritura asíncrona de PNG; además, la
+  segunda T4 está ociosa (2 procesos en paralelo con la cola).
+- Proyección EP06 (≈ 3 840 fotogramas): a 1,0 nativo ≈ 4,4 h de T4; a 0,5 ≈ 1,7 h → cabe en una sesión gratuita.
+
+## Siguiente en GPU
 Ejecutar `motor3d_gpu_kaggle.ipynb` cuando el director guarde la credencial: devolverá `gpu_bench.json` con
 GL_RENDERER NVIDIA, VRAM, utilización, compilación, s/fotograma por plano y sostenido. Ninguna cifra GPU se publica
 en documentos hasta tener esa ejecución real.
