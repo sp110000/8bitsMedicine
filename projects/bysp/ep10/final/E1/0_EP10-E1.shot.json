@@ -1,0 +1,228 @@
+{
+ "id": "EP10-E1",
+ "title": "EP10 · E1",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": true,
+   "pgc_stage": "ruta",
+   "ruta_luz": true
+  }
+ },
+ "duration": 12.21,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     0,
+     -500,
+     1700
+    ],
+    "target": [
+     0,
+     -420,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 2.818,
+    "eye": [
+     0,
+     -150,
+     1500
+    ],
+    "target": [
+     0,
+     -120,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 5.322,
+    "eye": [
+     0,
+     120,
+     1450
+    ],
+    "target": [
+     0,
+     100,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 7.827,
+    "eye": [
+     -40,
+     260,
+     1450
+    ],
+    "target": [
+     -60,
+     220,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 10.018,
+    "eye": [
+     -150,
+     120,
+     1500
+    ],
+    "target": [
+     -120,
+     60,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 12.21,
+    "eye": [
+     0,
+     100,
+     2600
+    ],
+    "target": [
+     0,
+     80,
+     250
+    ],
+    "fov": 36
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "cresta gonadal",
+   "t": [
+    0.6,
+    12.01
+   ],
+   "pos": [
+    0.07,
+    0.06
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "5.ª semana",
+   "t": [
+    0.95,
+    12.01
+   ],
+   "pos": [
+    0.07,
+    0.1
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "6.ª semana",
+   "t": [
+    1.3,
+    12.01
+   ],
+   "pos": [
+    0.07,
+    0.14
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "recreación CGI · ruta resaltada en color convencional",
+   "t": [
+    0.3,
+    12.01
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 0.0,
+ "notes": {
+  "guion": "narración canónica EP10 sin cambios (plans/ep10/ep10_narracion.json)",
+  "visual_guion": "Llegada a la región gonadal (5.ª sem) e invasión de las crestas (6.ª).",
+  "plantilla": "ep06/final/E6/0_EP06-E6.shot.json"
+ }
+}
