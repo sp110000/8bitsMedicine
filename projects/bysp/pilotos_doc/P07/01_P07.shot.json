@@ -93,7 +93,7 @@
   "guion": "EP07 E3 (narración canónica sin cambios)",
   "piloto": "V7",
   "concepto": "Contexto: la CGP dentro del mesénquima del intestino posterior",
-  "recurso": "CGI 3D · plano general de contexto (apertura de la cámara de EP07 E3, sin rótulos: continuidad)"
+  "recurso": "CGI 3D · plano general de contexto (travelling dentro del mesénquima, por el camino de la CGP)"
  },
  "id": "DOC-P07-01",
  "title": "P07 · plano 01",
@@ -157,51 +157,79 @@
    1,
    0
   ],
-  "follow": "cgp",
   "keys": [
    {
     "t": 0.0,
     "eye": [
-     -26,
-     6,
-     26
+     -21.32,
+     -9.46,
+     -1.32
     ],
     "target": [
-     2,
-     1,
-     0
+     -8.18,
+     -14.86,
+     1.05
     ],
-    "fov": 46
+    "fov": 56
    },
    {
-    "t": 21.725,
+    "t": 0.625,
     "eye": [
-     -4,
-     -8,
-     27
+     -20.881,
+     -9.663,
+     -1.147
     ],
     "target": [
-     3,
-     0,
-     0
+     -8.18,
+     -14.86,
+     1.05
     ],
-    "fov": 44
+    "fov": 56
    },
    {
-    "t": 43.45,
+    "t": 1.25,
     "eye": [
-     19,
-     -3,
-     20
+     -19.915,
+     -10.11,
+     -0.765
     ],
     "target": [
-     2,
-     2,
-     0
+     -8.18,
+     -14.86,
+     1.05
     ],
-    "fov": 42
+    "fov": 56
+   },
+   {
+    "t": 1.875,
+    "eye": [
+     -18.949,
+     -10.557,
+     -0.383
+    ],
+    "target": [
+     -8.18,
+     -14.86,
+     1.05
+    ],
+    "fov": 56
+   },
+   {
+    "t": 2.5,
+    "eye": [
+     -18.51,
+     -10.76,
+     -0.21
+    ],
+    "target": [
+     -8.18,
+     -14.86,
+     1.05
+    ],
+    "fov": 56
    }
-  ]
+  ],
+  "follow": "cgp"
  },
  "lens": {
   "focal_mm": 50,
@@ -211,8 +239,8 @@
  },
  "labels": [
   {
-   "text": "CGP en el mesénquima",
-   "anchor": "cgp",
+   "text": "mesénquima del mesenterio dorsal",
+   "anchor": "mesenquima",
    "t": [
     0.25,
     2.35

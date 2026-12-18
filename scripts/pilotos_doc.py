@@ -42,8 +42,9 @@ def board():
     q = W.QuimiotaxisGradiente(); C = W.SURV
     P07 = [
         dict(id="01", kind="3d", dur=2.5, world="hindgut_tissue", params={"seed": 3}, t0=2.0, escala="tisular", desde="projects/bysp/ep07/final/E3/0_EP07-E3.shot.json",
-             cams=([-44, 14, 44], [-8, -12, 0], [-34, 6, 32], [-6, -12, 0], 50), label=("CGP en el mesénquima", "cgp"),
-             concepto="Contexto: la CGP dentro del mesénquima del intestino posterior", recurso="CGI 3D · plano general de contexto (apertura de la cámara de EP07 E3, sin rótulos: continuidad)"),
+             camara_propia=([-21.32, -9.46, -1.32], [-8.18, -14.86, 1.05], [-18.51, -10.76, -0.21], [-8.18, -14.86, 1.05], 56),
+             cams=([-44, 14, 44], [-8, -12, 0], [-34, 6, 32], [-6, -12, 0], 50), label=("mesénquima del mesenterio dorsal", "mesenquima"),
+             concepto="Contexto: la CGP dentro del mesénquima del intestino posterior", recurso="CGI 3D · plano general de contexto (travelling dentro del mesénquima, por el camino de la CGP)"),
         dict(id="02", kind="info", dur=3.0, fn="timeline07", escala="embrionaria (tiempo)",
              concepto="Transporte pasivo (plegamiento) → salida → migración activa (4–5 semanas)", recurso="Infografía: cronología animada"),
         dict(id="03", kind="3d", dur=2.0, t0=0.0, escala="celular (macro)", cams=("lat",),
@@ -88,8 +89,8 @@ def board():
              concepto="Localizaciones en la línea media: niños y adultos", recurso="Mapa anatómico de orientación (esquemático)"),
         dict(id="02", kind="3d", dur=2.0, t0=0.0, escala="tisular", cams=([-7, 13, 68], [-1, 5, 2], [-3, 11, 58], [-1, 5, 2], 40),
              label=("CGP extraviadas", "apoptosis"), concepto="CGP fuera de la ruta en el mesénquima caudal", recurso="CGI 3D · plano general"),
-        dict(id="03", kind="3d", dur=2.5, t0=1.6, escala="celular (macro)", cams=([-20, 6, 8], [-9, 2, 4], [-18, 5, 7], [-9, 2, 4], 36),
-             label=("apoptosis", "apoptosis"), concepto="Muerte programada: retracción y fragmentación", recurso="CGI 3D · macro"),
+        dict(id="03", kind="3d", dur=2.5, t0=2.4, escala="celular (macro)", cams=([22, 7, -16], [8, 3, -5], [19, 6, -14], [8, 3, -5], 34),
+             label=None, concepto="Muerte programada: retracción y fragmentación", recurso="CGI 3D · macro"),
         dict(id="04", kind="3d", dur=2.0, t0=4.5, escala="celular", cams=([10, 8, 20], [1, 3, 2], [7, 6, 16], [1, 3, 2], 36),
              label=("una sobrevive (hipótesis)", "cgp"), concepto="Hipótesis de la célula germinal: una CGP sobrevive", recurso="CGI 3D · primer plano"),
         dict(id="05", kind="info", dur=2.5, fn="cifra13", escala="clínica (epidemiología)",
@@ -98,8 +99,8 @@ def board():
              label=("masa encapsulada", "masa"), concepto="Crecimiento de una masa encapsulada", recurso="CGI 3D · lateral, tiempo comprimido"),
         dict(id="07", kind="3d", dur=3.0, t0=15.0, escala="tisular (corte)", cams=([6, 8, 62], [1, 3, 2], [5, 7, 52], [1, 3, 2], 38),
              label=("corte progresivo", "corte"), concepto="Sección progresiva de la masa", recurso="Visualización anatómica: corte dinámico"),
-        dict(id="08", kind="histo", dur=2.5, t0=22.0, escala="histológica", cams=([5, 7, 54], [1, 3, 2], [4, 6, 50], [1, 3, 2], 24),
-             label=None, concepto="Tejidos de varias capas germinales: quistes, cartílago, tejido neural, pigmento", recurso="Microscopía simulada (aspecto H-E) sobre el corte del plano 07"),
+        dict(id="08", kind="histo", dur=2.5, t0=22.0, escala="histológica", cams=([1.5, 3.5, 40], [1, 3, 2], [1.2, 3.2, 36], [1, 3, 2], 30),
+             label=None, concepto="Tejidos de varias capas germinales: quistes, cartílago, tejido neural, pigmento", recurso="Microscopía simulada (aspecto H-E): cara de corte en plano frontal"),
         dict(id="09", kind="info", dur=3.0, fn="hipotesis13", escala="conceptual",
              concepto="Teoría germinal (predominante, hipótesis) frente a alternativas", recurso="Infografía: árbol de hipótesis"),
     ]
@@ -154,6 +155,12 @@ def specs():
             if "desde" in s:                                   # plano de contexto: manifiesto existente, sin rótulos
                 o = json.load(open(os.path.join(R, s["desde"])))
                 sp = dict(o, id=sp["id"], title=sp["title"], duration=s["dur"], captions=[], labels=sp["labels"], notes=sp["notes"])
+                c = s["camara_propia"]                         # originalidad: cámara diseñada para este plano
+                sp["camera"] = {"up": [0, 1, 0], "keys": [dict(t=round(float(t), 3), eye=(np.array(c[0]) * (1 - sv(t, 0, s["dur"])) + np.array(c[2]) * sv(t, 0, s["dur"])).round(3).tolist(),
+                                target=(np.array(c[1]) * (1 - sv(t, 0, s["dur"])) + np.array(c[3]) * sv(t, 0, s["dur"])).round(3).tolist(), fov=c[4])
+                                for t in np.linspace(0, s["dur"], 5)], "follow": "cgp"}
+            if s["kind"] in ("histo",) or s["cams"][0] == "adh":   # nitidez: sin desenfoque de lente
+                sp["lens"] = {"focal_mm": 50, "fstop": 16.0, "subject_mm": 3000, "focus_on": sp.get("lens", {}).get("focus_on", "cgp")}
             json.dump(sp, open(f"{d}/{s['id']}_{P}.shot.json", "w"), ensure_ascii=False, indent=1)
         print(d)
 
@@ -368,8 +375,7 @@ def montar(dir3d):
             src = f"{OUT}/{P}/{s['id']}.mp4" if s["kind"] == "info" else s.get("reuso") or f"{dir3d}/{P}/{s['id']}.mp4"
             dst = f"{OUT}/{P}/n_{s['id']}.mp4"; vf = f"scale={WW}:{HH},fps={FPS},setsar=1"
             if s["kind"] == "histo":                   # evidencia simulada: ampliación del corte final (plano 07), campo de microscopio, tono H-E
-                src = f"{dir3d}/{P}/07.mp4"
-                vf = (f"trim=start=2.2,setpts=3.2*(PTS-STARTPTS),crop=iw*0.5:ih*0.5:iw*0.42:ih*0.44,scale={WW}:{HH},fps={FPS},setsar=1"
+                vf = (f"scale={WW}:{HH},fps={FPS},setsar=1"
                       + ",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,vignette=angle=0.9")
                 if False:
                   vf += (",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,"
@@ -403,6 +409,8 @@ def montar(dir3d):
             if s_["kind"] != "info":
                 org.registrar(f"piloto_{P}", f"DOC-{P}-{s_['id']}", p_, json.load(open(sp_)) if os.path.exists(sp_) else None)
         inf = org.verificar(f"piloto_{P}", f"{OUT}/originalidad_{P}.json"); print(P, "originalidad:", inf["veredicto"])
+        from studio.cine3d.director import ritmo
+        print(P, "ritmo:", ritmo([{"id": s_["id"], "dur": s_["dur"], "justificacion": s_.get("justificacion")} for s_ in L]))
         for s in L:
             filas.append(f"| {P} | {s['id']} | {s['dur']:.1f} | {s['concepto']} | {s['recurso']} | {s['escala']} |")
         print(fin)

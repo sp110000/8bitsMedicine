@@ -90,6 +90,7 @@ def _visible(lb, p, W, H, aux_f, dist):
 
 
 def _qa_log(l_dir, i, lb):
+    Path(l_dir).mkdir(parents=True, exist_ok=True)
     with (Path(l_dir) / "qa_oclusion.jsonl").open("a") as f:
         f.write(json.dumps({"fotograma": i, "ancla": lb["anchor"], "texto": lb["text"], "resultado": "oculto: rótulo omitido"},
                            ensure_ascii=False) + "\n")

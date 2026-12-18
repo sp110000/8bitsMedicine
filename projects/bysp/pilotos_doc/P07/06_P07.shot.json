@@ -162,9 +162,9 @@
   ]
  },
  "lens": {
-  "focal_mm": 85,
-  "fstop": 2.8,
-  "subject_mm": 2000,
+  "focal_mm": 50,
+  "fstop": 16.0,
+  "subject_mm": 3000,
   "focus_on": "cgp"
  },
  "labels": [],

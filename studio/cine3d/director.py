@@ -253,7 +253,18 @@ def validate(plan):
               "narrated_shots": sum(1 for x in shots if x.get("narration")),
               "missing_capabilities": missing, "complete": not missing,
               "library": {k: v for k, v in catalog().items() if k in ("by_scale", "missing_by_scale")}}
+    report["ritmo"] = ritmo([{"id": x.get("id"), "dur": float(x.get("dur", 0)), "justificacion": x.get("justificacion") or x.get("intent")}
+                             for x in shots])
     return P, report
+
+
+def ritmo(planos, objetivo=2.5, lo=1.5, hi=3.0):
+    """Ritmo documental (principio permanente): planos de 1,5–3 s, media objetivo 2,5 s; más de 3 s exige justificación."""
+    d = [p["dur"] for p in planos] or [0.0]
+    largos = [p["id"] for p in planos if p["dur"] > hi and not p.get("justificacion")]
+    cortos = [p["id"] for p in planos if p["dur"] < lo]
+    return {"planos": len(planos), "media_s": round(sum(d) / len(d), 2), "objetivo_s": objetivo,
+            "largos_sin_justificar": largos, "cortos": cortos, "cumple": not largos and abs(sum(d) / len(d) - objetivo) <= 0.75}
 
 
 # ----------------------------------------------------------------------------------------- cámara

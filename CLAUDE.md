@@ -21,6 +21,16 @@ Director científico: Santiago Polo, MD. Idioma de trabajo: español. Estado viv
   `reuso` (plan del Director) y listada en el informe. Antes de entregar: `python3 -m studio.production.originalidad verificar NN`
   (registro histórico `data/registro/planos.jsonl`); `cap01_entrega.py` bloquea si hay repeticiones no declaradas.
   Abaratar el cómputo no justifica repetir imagen.
+- **Ritmo documental (permanente):** planos de 1,5–3 s, media objetivo 2,5 s; > 3 s solo con justificación narrativa o pedagógica
+  (`justificacion` en el plano). Cada corte aporta información nueva (no basta color, recorte, zoom digital o leve movimiento).
+  El Director lo mide (`report["ritmo"]`).
+- **Diversidad audiovisual (permanente):** estilo documental (referencias: DW, BBC, National Geographic) con identidad BySP. El Director
+  elige por frase del guion entre CGI biomédico, reconstrucción anatómica, cortes histológicos 3D, animación celular/molecular,
+  infografías, gráficas, cronologías, diagramas de mecanismo, mapas anatómicos, comparaciones/pantalla dividida, microscopía
+  (auténtica con licencia compatible o simulada y rotulada) y motion graphics. No todo episodio es CGI de células. Gráficas
+  cuantitativas: solo datos verificables (guion canónico o fuente citada); las conceptuales se rotulan «esquema cualitativo».
+  Referencia de implementación: `scripts/pilotos_doc.py` (storyboard, infografías PIL, montaje, storyboard PNG/MD).
+  El detector de originalidad es un mínimo, no garantía de calidad cinematográfica.
 - Hipótesis (p. ej. migración de CGP humanas) se rotulan como hipótesis; colores convencionales se declaran en pantalla.
 
 ## Mapa
