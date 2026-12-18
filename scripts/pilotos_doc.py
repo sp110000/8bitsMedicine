@@ -99,7 +99,7 @@ def board():
         dict(id="07", kind="3d", dur=3.0, t0=15.0, escala="tisular (corte)", cams=([6, 8, 62], [1, 3, 2], [5, 7, 52], [1, 3, 2], 38),
              label=("corte progresivo", "corte"), concepto="Sección progresiva de la masa", recurso="Visualización anatómica: corte dinámico"),
         dict(id="08", kind="histo", dur=2.5, t0=22.0, escala="histológica", cams=([5, 7, 54], [1, 3, 2], [4, 6, 50], [1, 3, 2], 24),
-             label=None, concepto="Tejidos de varias capas germinales: quistes, cartílago, tejido neural, pigmento", recurso="Microscopía simulada (aspecto H-E)"),
+             label=None, concepto="Tejidos de varias capas germinales: quistes, cartílago, tejido neural, pigmento", recurso="Microscopía simulada (aspecto H-E) sobre el corte del plano 07"),
         dict(id="09", kind="info", dur=3.0, fn="hipotesis13", escala="conceptual",
              concepto="Teoría germinal (predominante, hipótesis) frente a alternativas", recurso="Infografía: árbol de hipótesis"),
     ]
@@ -367,8 +367,12 @@ def montar(dir3d):
         for s in L:
             src = f"{OUT}/{P}/{s['id']}.mp4" if s["kind"] == "info" else s.get("reuso") or f"{dir3d}/{P}/{s['id']}.mp4"
             dst = f"{OUT}/{P}/n_{s['id']}.mp4"; vf = f"scale={WW}:{HH},fps={FPS},setsar=1"
-            if s["kind"] == "histo":                   # evidencia simulada: campo circular de microscopio, tono H-E
-                vf += (",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,"
+            if s["kind"] == "histo":                   # evidencia simulada: ampliación del corte final (plano 07), campo de microscopio, tono H-E
+                src = f"{dir3d}/{P}/07.mp4"
+                vf = (f"trim=start=2.2,setpts=3.2*(PTS-STARTPTS),crop=iw*0.5:ih*0.5:iw*0.42:ih*0.44,scale={WW}:{HH},fps={FPS},setsar=1"
+                      + ",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,vignette=angle=0.9")
+                if False:
+                  vf += (",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,"
                        "vignette=angle=0.9")
             if s["kind"] != "info":
                 vf += f",drawtext=fontfile={FONT}:text='{CONV[P] if s['kind'] != 'histo' else 'simulación de aspecto hematoxilina-eosina: no es una preparación real'}'" \
