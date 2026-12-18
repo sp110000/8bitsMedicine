@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     88.809,
-     8.654,
-     104.352
+     51.022,
+     -17.612,
+     -194.01
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 34.27
+    "fov": 37.4
    },
    {
     "t": 2.47,
     "eye": [
-     121.983,
-     8.654,
-     62.423
+     -27.106,
+     -17.612,
+     -198.767
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 34.27
+    "fov": 37.4
    },
    {
     "t": 4.94,
     "eye": [
-     129.087,
-     8.654,
-     45.967
+     -52.818,
+     -17.612,
+     -193.529
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 34.27
+    "fov": 37.4
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 5.54,
+ "t0": 2.76,
  "notes": {
   "guion": "narración canónica EP08 E2 (sin cambios)",
   "visual_guion": "CXCL12 desde tejidos dorsales y mesonefros; CGP con CXCR4 que se orientan; experimento de CXCL12 uniforme → dispersión en la línea media.",

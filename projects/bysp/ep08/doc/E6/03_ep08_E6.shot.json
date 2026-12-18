@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     -150.404,
-     16.578,
-     51.889
+     -10.974,
+     94.933,
+     -271.409
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 36.99
+    "fov": 32.53
    },
    {
     "t": 2.567,
     "eye": [
-     -119.098,
-     16.578,
-     105.497
+     -114.002,
+     94.933,
+     -246.55
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 36.99
+    "fov": 32.53
    },
    {
     "t": 5.134,
     "eye": [
-     -104.309,
-     16.578,
-     120.139
+     -145.208,
+     94.933,
+     -229.56
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 36.99
+    "fov": 32.53
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 3.26,
+ "t0": 0.85,
  "notes": {
   "guion": "narración canónica EP08 E6 (sin cambios)",
   "visual_guion": "Fibras simpáticas con CGP alineadas (humano, desde la 6.ª sem) frente a llegada tardía de nervios en otros primates y ratón.",

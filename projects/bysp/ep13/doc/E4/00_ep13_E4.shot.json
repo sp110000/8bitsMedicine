@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     17.515,
-     16.897,
-     169.473
+     -94.256,
+     34.466,
+     -34.898
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 29.83
+    "fov": 40.28
    },
    {
     "t": 2.56,
     "eye": [
-     81.036,
-     16.897,
-     149.87
+     -100.436,
+     34.466,
+     3.829
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 29.83
+    "fov": 40.28
    },
    {
     "t": 5.12,
     "eye": [
-     99.905,
-     16.897,
-     138.011
+     -99.077,
+     34.466,
+     16.906
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 29.83
+    "fov": 40.28
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 2.02,
+ "t0": 0.35,
  "notes": {
   "guion": "narración canónica EP13 E4 (sin cambios)",
   "visual_guion": "Teoría de la célula germinal; discrepancia entre libros sobre el teratoma sacrococcígeo.",

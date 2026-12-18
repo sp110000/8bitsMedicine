@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     -148.181,
-     11.748,
-     77.431
+     232.774,
+     15.795,
+     22.66
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 35.97
+    "fov": 35.52
    },
    {
     "t": 2.451,
     "eye": [
-     -107.27,
-     11.748,
-     128.244
+     223.727,
+     15.795,
+     -68.144
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 35.97
+    "fov": 35.52
    },
    {
     "t": 4.903,
     "eye": [
-     -89.613,
-     11.748,
-     141.148
+     212.918,
+     15.795,
+     -96.763
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 35.97
+    "fov": 35.52
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 5.34,
+ "t0": 5.3,
  "notes": {
   "guion": "narración canónica EP11 E4 (sin cambios)",
   "visual_guion": "UHRF1 apagado, DNMT3A/3B reprimidas, TET1/TET2 activas; dilución por división (≈6 días por ciclo).",

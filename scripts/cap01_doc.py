@@ -42,10 +42,16 @@ def _rng(*k):
     return np.random.default_rng(int(hashlib.sha1("|".join(map(str, k)).encode()).hexdigest()[:8], 16))
 
 
-def camara_propia(keys, d, rng):
-    """Órbita/altura/distancia/óptica propias del plano alrededor del mismo objetivo (no se repite trayectoria)."""
-    keys = C.camara(keys, d); yaw = math.radians(rng.uniform(18, 48) * rng.choice([-1, 1]))
-    esc, alt, dfov = rng.uniform(0.86, 1.16), rng.uniform(-0.12, 0.18), rng.uniform(-5, 4)
+def camara_propia(keys, d, rng, amplio=False):
+    """Órbita/altura/distancia/óptica propias del plano alrededor del mismo objetivo (no se repite trayectoria).
+    `amplio`: planos rehechos por el control de originalidad (otro lado del sujeto, otra escala)."""
+    keys = C.camara(keys, d)
+    if amplio:
+        yaw = math.radians(rng.uniform(70, 160) * rng.choice([-1, 1]))
+        esc, alt, dfov = rng.choice([rng.uniform(0.55, 0.7), rng.uniform(1.35, 1.7)]), rng.uniform(-0.3, 0.35), rng.uniform(-8, 8)
+    else:
+        yaw = math.radians(rng.uniform(18, 48) * rng.choice([-1, 1]))
+        esc, alt, dfov = rng.uniform(0.86, 1.16), rng.uniform(-0.12, 0.18), rng.uniform(-5, 4)
     cy, sy = math.cos(yaw), math.sin(yaw); out = []
     for k in keys:
         e, g = np.array(k["eye"], float), np.array(k["target"], float); v = e - g
@@ -55,14 +61,14 @@ def camara_propia(keys, d, rng):
     return out
 
 
-def plano3d(nn, s, tpl, d, rng, chip, idx):
+def plano3d(nn, s, tpl, d, rng, chip, idx, amplio=False):
     if tpl in PIL_BASE:
         sp = PIL_BASE[tpl](); sp.update(duration=round(d, 3), t0=0.0)
-        sp["camera"]["keys"] = camara_propia(sp["camera"]["keys"], d, rng)
+        sp["camera"]["keys"] = camara_propia(sp["camera"]["keys"], d, rng, amplio)
         sp["labels"] = []
     else:
         sp = C.plano(nn, s, tpl, d)
-        sp["camera"]["keys"] = camara_propia(sp["camera"]["keys"], d, rng)
+        sp["camera"]["keys"] = camara_propia(sp["camera"]["keys"], d, rng, amplio)
         sp["t0"] = round(float(rng.uniform(0.0, 6.0)), 2)          # momento propio del mecanismo
     sp["captions"] = ([{"text": C.limpio(chip), "t": [0.4, round(d - 0.3, 2)], "pos": [0.07, 0.18], "size": 0.03}] if chip else []) + \
                      [{"text": NOTA[tpl], "t": [0.2, round(d - 0.2, 2)], "pos": [0.07, 0.955], "size": 0.018}]
@@ -97,6 +103,11 @@ def candidatos(nn, s, i):
     return out
 
 
+# planos rehechos tras el control de originalidad (id → ronda); la ronda cambia semilla y cámara
+_RH = f"{R}/projects/bysp/doc_rehacer.json"
+REHACER = json.load(open(_RH)) if os.path.exists(_RH) else {}
+
+
 def specs(eps):
     for nn in eps:
         plan = json.load(open(f"{R}/plans/ep{nn}/ep{nn}_narracion.json")); dd = f"{R}/projects/bysp/ep{nn}/doc"
@@ -110,11 +121,12 @@ def specs(eps):
                 os.remove(f)
             k3 = 0
             for j, dj in enumerate(ds):
-                rng = _rng("cap01doc", nn, s["id"], j)
+                ronda = REHACER.get(f"EP{nn}-{s['id']}-{j}", 0)
+                rng = _rng("cap01doc", nn, s["id"], j, *(["r", ronda] if ronda else []))
                 if n > 1 and j == 1 or (n == 1 and graf in ("datos", "piloto")):
                     resumen.append({"E": s["id"], "j": j, "tipo": graf, "dur": dj}); continue
                 tpl = cand[k3 % len(cand)]; chip = labels[k3 % len(labels)] if labels else None; k3 += 1
-                sp = plano3d(nn, s, tpl, dj, rng, chip, j)
+                sp = plano3d(nn, s, tpl, dj, rng, chip, j, amplio=bool(ronda))
                 json.dump(sp, open(f"{dd}/{s['id']}/{j:02d}_ep{nn}_{s['id']}.shot.json", "w"), ensure_ascii=False, indent=1)
                 resumen.append({"E": s["id"], "j": j, "tipo": "3d", "plantilla": tpl, "dur": dj, "chip": chip})
         json.dump(resumen, open(f"{dd}/plan.json", "w"), ensure_ascii=False, indent=1)
