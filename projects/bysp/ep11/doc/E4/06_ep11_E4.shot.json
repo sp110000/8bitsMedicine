@@ -1,0 +1,170 @@
+{
+ "id": "EP11-E4-6",
+ "title": "EP11 · E4 · 6",
+ "profile": "cinematic",
+ "world": {
+  "type": "cine3d_compose",
+  "params": {
+   "entities": [
+    {
+     "id": "emb",
+     "type": "embryo_mesh",
+     "params": {
+      "name": "carnegie_cs16_nih3d"
+     }
+    }
+   ]
+  }
+ },
+ "duration": 4.901,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     70.074,
+     7.446,
+     97.501
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 31.59
+   },
+   {
+    "t": 2.45,
+    "eye": [
+     102.052,
+     7.446,
+     63.263
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 31.59
+   },
+   {
+    "t": 4.901,
+    "eye": [
+     109.436,
+     7.446,
+     49.402
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 31.59
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.002,
+  "fog_rgb": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "bg": [
+   0.02,
+   0.028,
+   0.04
+  ],
+  "sun": [
+   -0.35,
+   0.8,
+   0.5
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.1
+  ],
+  "sky_top": [
+   0.18,
+   0.2,
+   0.24
+  ],
+  "sky_bot": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.45,
+   0.5,
+   0.6
+  ],
+  "rim": [
+   0.4,
+   0.3,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.75,
+   0.75,
+   0.85
+  ]
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 85,
+  "fstop": 11,
+  "subject_mm": 3000,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "dilución pasiva",
+   "t": [
+    0.4,
+    4.6
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "t": [
+    0.2,
+    4.7
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 3.07,
+ "notes": {
+  "guion": "narración canónica EP11 E4 (sin cambios)",
+  "visual_guion": "UHRF1 apagado, DNMT3A/3B reprimidas, TET1/TET2 activas; dilución por división (≈6 días por ciclo).",
+  "plantilla": "EMB16",
+  "direccion": "documental"
+ }
+}

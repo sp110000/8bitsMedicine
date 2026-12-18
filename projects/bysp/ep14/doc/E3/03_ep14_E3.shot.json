@@ -1,0 +1,231 @@
+{
+ "id": "EP14-E3-3",
+ "title": "EP14 · E3 · 3",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": false
+  }
+ },
+ "duration": 4.827,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     710.192,
+     658.929,
+     3520.461
+    ],
+    "target": [
+     0,
+     150,
+     250
+    ],
+    "fov": 37.34
+   },
+   {
+    "t": 0.648,
+    "eye": [
+     260.469,
+     1.483,
+     1433.564
+    ],
+    "target": [
+     0,
+     -40,
+     250
+    ],
+    "fov": 35.34
+   },
+   {
+    "t": 1.295,
+    "eye": [
+     264.027,
+     282.156,
+     1276.238
+    ],
+    "target": [
+     0,
+     260,
+     250
+    ],
+    "fov": 35.34
+   },
+   {
+    "t": 1.943,
+    "eye": [
+     -179.12,
+     189.476,
+     1325.957
+    ],
+    "target": [
+     -330,
+     150,
+     250
+    ],
+    "fov": 35.34
+   },
+   {
+    "t": 2.708,
+    "eye": [
+     -69.041,
+     44.599,
+     784.351
+    ],
+    "target": [
+     -200,
+     30,
+     250
+    ],
+    "fov": 33.34
+   },
+   {
+    "t": 3.414,
+    "eye": [
+     -115.353,
+     34.115,
+     632.565
+    ],
+    "target": [
+     -190,
+     10,
+     250
+    ],
+    "fov": 31.34
+   },
+   {
+    "t": 4.062,
+    "eye": [
+     346.836,
+     374.38,
+     902.771
+    ],
+    "target": [
+     60,
+     360,
+     250
+    ],
+    "fov": 33.34
+   },
+   {
+    "t": 4.827,
+    "eye": [
+     609.946,
+     126.568,
+     2110.731
+    ],
+    "target": [
+     0,
+     120,
+     250
+    ],
+    "fov": 35.34
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "GCNIS",
+   "t": [
+    0.4,
+    4.53
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "recreación CGI · corte transversal aprox. CS16 · esquemático · colores convencionales",
+   "t": [
+    0.2,
+    4.63
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 5.39,
+ "notes": {
+  "guion": "narración canónica EP14 E3 (sin cambios)",
+  "visual_guion": "GCNIS sin i(12p); i(12p) en tumores invasivos pospuberales.",
+  "plantilla": "CORTE",
+  "direccion": "documental"
+ }
+}

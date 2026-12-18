@@ -1,0 +1,170 @@
+{
+ "id": "EP13-E4-0",
+ "title": "EP13 · E4 · 0",
+ "profile": "cinematic",
+ "world": {
+  "type": "cine3d_compose",
+  "params": {
+   "entities": [
+    {
+     "id": "emb",
+     "type": "embryo_carnegie",
+     "params": {
+      "stage": 10
+     }
+    }
+   ]
+  }
+ },
+ "duration": 5.12,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     17.515,
+     16.897,
+     169.473
+    ],
+    "target": [
+     0,
+     -8,
+     0
+    ],
+    "fov": 29.83
+   },
+   {
+    "t": 2.56,
+    "eye": [
+     81.036,
+     16.897,
+     149.87
+    ],
+    "target": [
+     0,
+     -8,
+     0
+    ],
+    "fov": 29.83
+   },
+   {
+    "t": 5.12,
+    "eye": [
+     99.905,
+     16.897,
+     138.011
+    ],
+    "target": [
+     0,
+     -8,
+     0
+    ],
+    "fov": 29.83
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.002,
+  "fog_rgb": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "bg": [
+   0.02,
+   0.028,
+   0.04
+  ],
+  "sun": [
+   -0.35,
+   0.8,
+   0.5
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.1
+  ],
+  "sky_top": [
+   0.18,
+   0.2,
+   0.24
+  ],
+  "sky_bot": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.45,
+   0.5,
+   0.6
+  ],
+  "rim": [
+   0.4,
+   0.3,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.75,
+   0.75,
+   0.85
+  ]
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 85,
+  "fstop": 11,
+  "subject_mm": 3000,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "teoría germinal",
+   "t": [
+    0.4,
+    4.82
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "modelo procedural esquemático BySP · colores convencionales",
+   "t": [
+    0.2,
+    4.92
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 2.02,
+ "notes": {
+  "guion": "narración canónica EP13 E4 (sin cambios)",
+  "visual_guion": "Teoría de la célula germinal; discrepancia entre libros sobre el teratoma sacrococcígeo.",
+  "plantilla": "EMB10",
+  "direccion": "documental"
+ }
+}

@@ -1,0 +1,231 @@
+{
+ "id": "EP08-E2-7",
+ "title": "EP08 · E2 · 7",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": false
+  }
+ },
+ "duration": 4.94,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     1837.084,
+     740.419,
+     2774.879
+    ],
+    "target": [
+     0,
+     150,
+     250
+    ],
+    "fov": 35.07
+   },
+   {
+    "t": 0.663,
+    "eye": [
+     667.781,
+     39.821,
+     1162.441
+    ],
+    "target": [
+     0,
+     -40,
+     250
+    ],
+    "fov": 33.07
+   },
+   {
+    "t": 1.325,
+    "eye": [
+     611.613,
+     316.582,
+     1026.786
+    ],
+    "target": [
+     0,
+     260,
+     250
+    ],
+    "fov": 33.07
+   },
+   {
+    "t": 1.988,
+    "eye": [
+     203.725,
+     223.701,
+     1111.813
+    ],
+    "target": [
+     -330,
+     150,
+     250
+    ],
+    "fov": 33.07
+   },
+   {
+    "t": 2.771,
+    "eye": [
+     112.896,
+     62.274,
+     656.917
+    ],
+    "target": [
+     -200,
+     30,
+     250
+    ],
+    "fov": 31.07
+   },
+   {
+    "t": 3.494,
+    "eye": [
+     17.699,
+     45.763,
+     548.522
+    ],
+    "target": [
+     -190,
+     10,
+     250
+    ],
+    "fov": 29.07
+   },
+   {
+    "t": 4.157,
+    "eye": [
+     550.54,
+     397.578,
+     699.357
+    ],
+    "target": [
+     60,
+     360,
+     250
+    ],
+    "fov": 31.07
+   },
+   {
+    "t": 4.94,
+    "eye": [
+     1220.981,
+     192.404,
+     1609.053
+    ],
+    "target": [
+     0,
+     120,
+     250
+    ],
+    "fov": 33.07
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "CXCR4",
+   "t": [
+    0.4,
+    4.64
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "recreación CGI · corte transversal aprox. CS16 · esquemático · colores convencionales",
+   "t": [
+    0.2,
+    4.74
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 1.42,
+ "notes": {
+  "guion": "narración canónica EP08 E2 (sin cambios)",
+  "visual_guion": "CXCL12 desde tejidos dorsales y mesonefros; CGP con CXCR4 que se orientan; experimento de CXCL12 uniforme → dispersión en la línea media.",
+  "plantilla": "CORTE",
+  "direccion": "documental"
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "id": "EP08-E4-4",
+ "title": "EP08 · E4 · 4",
+ "profile": "cinematic",
+ "world": {
+  "type": "cine3d_compose",
+  "params": {
+   "entities": [
+    {
+     "id": "emb",
+     "type": "embryo_mesh",
+     "params": {
+      "name": "carnegie_cs16_nih3d"
+     }
+    }
+   ]
+  }
+ },
+ "duration": 5.496,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     118.485,
+     17.407,
+     -42.297
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 37.08
+   },
+   {
+    "t": 2.748,
+    "eye": [
+     93.28,
+     17.407,
+     -84.42
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 37.08
+   },
+   {
+    "t": 5.496,
+    "eye": [
+     81.463,
+     17.407,
+     -95.873
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 37.08
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.002,
+  "fog_rgb": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "bg": [
+   0.02,
+   0.028,
+   0.04
+  ],
+  "sun": [
+   -0.35,
+   0.8,
+   0.5
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.1
+  ],
+  "sky_top": [
+   0.18,
+   0.2,
+   0.24
+  ],
+  "sky_bot": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.45,
+   0.5,
+   0.6
+  ],
+  "rim": [
+   0.4,
+   0.3,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.75,
+   0.75,
+   0.85
+  ]
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 85,
+  "fstop": 11,
+  "subject_mm": 3000,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "propuesto",
+   "t": [
+    0.4,
+    5.2
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "t": [
+    0.2,
+    5.3
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 4.65,
+ "notes": {
+  "guion": "narración canónica EP08 E4 (sin cambios)",
+  "visual_guion": "KITLG en el intestino posterior y la ruta (embrión humano); KIT en la CGP.",
+  "plantilla": "EMB16",
+  "direccion": "documental"
+ }
+}

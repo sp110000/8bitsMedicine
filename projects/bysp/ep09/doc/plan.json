@@ -1,0 +1,206 @@
+[
+ {
+  "E": "E1",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 4.035,
+  "chip": "nicho"
+ },
+ {
+  "E": "E1",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.035
+ },
+ {
+  "E": "E2",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 5.05,
+  "chip": "modelo: ratón"
+ },
+ {
+  "E": "E2",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.05
+ },
+ {
+  "E": "E2",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 5.05,
+  "chip": "KITLG soluble"
+ },
+ {
+  "E": "E2",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 5.05,
+  "chip": "KITLG de membrana"
+ },
+ {
+  "E": "E2",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 5.05,
+  "chip": "modelo: ratón"
+ },
+ {
+  "E": "E3",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MITO",
+  "dur": 5.016,
+  "chip": "modelo: ratón"
+ },
+ {
+  "E": "E3",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.016
+ },
+ {
+  "E": "E3",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 5.016,
+  "chip": "apoptosis"
+ },
+ {
+  "E": "E3",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 5.016,
+  "chip": "BAX"
+ },
+ {
+  "E": "E3",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 5.016,
+  "chip": "NANOS3"
+ },
+ {
+  "E": "E3",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "MITO",
+  "dur": 5.016,
+  "chip": "línea media"
+ },
+ {
+  "E": "E3",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 5.016,
+  "chip": "modelo: ratón"
+ },
+ {
+  "E": "E3",
+  "j": 7,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 5.018,
+  "chip": "apoptosis"
+ },
+ {
+  "E": "E4",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 5.083,
+  "chip": "modelo celular humano"
+ },
+ {
+  "E": "E4",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.083
+ },
+ {
+  "E": "E4",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 5.084,
+  "chip": "in vitro"
+ },
+ {
+  "E": "E5",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CELULA",
+  "dur": 5.53,
+  "chip": "humano: ≈6 días"
+ },
+ {
+  "E": "E5",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 5.53
+ },
+ {
+  "E": "E5",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 5.53,
+  "chip": "ratón: ≈12 h"
+ },
+ {
+  "E": "E5",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 5.53,
+  "chip": "humano: ≈6 días"
+ },
+ {
+  "E": "E6",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MEDIA",
+  "dur": 4.938,
+  "chip": "proliferación"
+ },
+ {
+  "E": "E6",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.938
+ },
+ {
+  "E": "E6",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.938,
+  "chip": "apoptosis"
+ },
+ {
+  "E": "E6",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CORTE",
+  "dur": 4.936,
+  "chip": "supuesto en humanos"
+ },
+ {
+  "E": "E7",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CORTE",
+  "dur": 7.11,
+  "chip": null
+ }
+]

@@ -1,0 +1,175 @@
+{
+ "id": "EP11-E3-3",
+ "title": "EP11 · E3 · 3",
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "far": 150,
+ "prepass": 4,
+ "world": {
+  "type": "chromatin_nucleus",
+  "params": {
+   "seed": 4,
+   "breathe": 3,
+   "clear_path": [
+    [
+     3.84,
+     -10.14,
+     40.17
+    ]
+   ],
+   "clear_r": 14.0,
+   "n": 5
+  }
+ },
+ "duration": 4.693,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     13.558,
+     -7.849,
+     30.077
+    ],
+    "target": [
+     -12.09,
+     -0.21,
+     12.89
+    ],
+    "fov": 43.94
+   },
+   {
+    "t": 4.693,
+    "eye": [
+     9.711,
+     -6.703,
+     27.499
+    ],
+    "target": [
+     -12.09,
+     -0.21,
+     12.89
+    ],
+    "fov": 43.94
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 50,
+  "fstop": 5.6,
+  "subject_mm": 3000,
+  "focus_on": "nucleosoma"
+ },
+ "env": {
+  "sun": [
+   -0.45,
+   0.65,
+   0.6
+  ],
+  "sun_rgb": [
+   3.6,
+   3.35,
+   3.1
+  ],
+  "fill": [
+   0.7,
+   -0.1,
+   0.6
+  ],
+  "fill_rgb": [
+   0.5,
+   0.5,
+   0.62
+  ],
+  "rim": [
+   0.3,
+   0.4,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.7,
+   0.7,
+   0.85
+  ],
+  "sky_top": [
+   0.3,
+   0.3,
+   0.38
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.09
+  ],
+  "fog_rgb": [
+   0.07,
+   0.075,
+   0.12
+  ],
+  "fog_density": 0.012,
+  "fog_g": 0.55,
+  "bg": [
+   0.02,
+   0.022,
+   0.04
+  ],
+  "shadow_k": 30.0,
+  "shadow_far": 25.0,
+  "cam_clear": 4.0,
+  "normal_eps": 0.08,
+  "shadow_bias": 0.35,
+  "shadow_step": 0.06
+ },
+ "grade": {
+  "exposure": 1.15,
+  "saturation": 1.0,
+  "contrast": 1.06
+ },
+ "notes": {
+  "science": "Nucleosoma: estructura experimental PDB 1KX5 (Davey 2002). Fibra irregular de 10 nm con conectores de 25–50 pb (Ou 2017). Respiración: exposición espontánea de sitios (Polach & Widom 1995; Li 2005), in vitro, escala de ms; aquí ralentizada.",
+  "limits": "Colores convencionales; colas de histonas tal como se resuelven en el cristal; nucleoplasma con proteínas genéricas de fondo.",
+  "guion": "narración canónica EP11 E3 (sin cambios)",
+  "visual_guion": "Curva de metilación 16 % → 4,5 % (5,5-9 semanas).",
+  "plantilla": "CROM_B",
+  "direccion": "documental"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "mediana CpG",
+   "t": [
+    0.4,
+    4.39
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "nucleosoma PDB 1KX5 · colores convencionales",
+   "t": [
+    0.2,
+    4.49
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 4.68
+}

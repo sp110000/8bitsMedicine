@@ -1,0 +1,231 @@
+{
+ "id": "EP10-E5-2",
+ "title": "EP10 · E5 · 2",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": false
+  }
+ },
+ "duration": 4.545,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     -3088.159,
+     1442.593,
+     2284.914
+    ],
+    "target": [
+     0,
+     150,
+     250
+    ],
+    "fov": 31.15
+   },
+   {
+    "t": 0.61,
+    "eye": [
+     -1116.214,
+     265.594,
+     989.986
+    ],
+    "target": [
+     0,
+     -40,
+     250
+    ],
+    "fov": 29.15
+   },
+   {
+    "t": 1.219,
+    "eye": [
+     -952.63,
+     511.344,
+     930.979
+    ],
+    "target": [
+     0,
+     260,
+     250
+    ],
+    "fov": 29.15
+   },
+   {
+    "t": 1.829,
+    "eye": [
+     -1378.953,
+     426.544,
+     834.157
+    ],
+    "target": [
+     -330,
+     150,
+     250
+    ],
+    "fov": 29.15
+   },
+   {
+    "t": 2.55,
+    "eye": [
+     -698.62,
+     163.972,
+     597.861
+    ],
+    "target": [
+     -200,
+     30,
+     250
+    ],
+    "fov": 27.15
+   },
+   {
+    "t": 3.215,
+    "eye": [
+     -554.598,
+     120.441,
+     479.348
+    ],
+    "target": [
+     -190,
+     10,
+     250
+    ],
+    "fov": 25.15
+   },
+   {
+    "t": 3.824,
+    "eye": [
+     -498.586,
+     528.529,
+     805.709
+    ],
+    "target": [
+     60,
+     360,
+     250
+    ],
+    "fov": 27.15
+   },
+   {
+    "t": 4.545,
+    "eye": [
+     -1674.992,
+     545.948,
+     1619.981
+    ],
+    "target": [
+     0,
+     120,
+     250
+    ],
+    "fov": 29.15
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "meiosis",
+   "t": [
+    0.4,
+    4.25
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "recreación CGI · corte transversal aprox. CS16 · esquemático · colores convencionales",
+   "t": [
+    0.2,
+    4.34
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 1.46,
+ "notes": {
+  "guion": "narración canónica EP10 E5 (sin cambios)",
+  "visual_guion": "Ovario: ovogonias en meiosis desde el 3.er mes, máximo hacia el 5.º; testículo: reposo.",
+  "plantilla": "CORTE",
+  "direccion": "documental"
+ }
+}

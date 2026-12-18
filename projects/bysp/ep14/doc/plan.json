@@ -1,0 +1,248 @@
+[
+ {
+  "E": "E1",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CELULA",
+  "dur": 4.983,
+  "chip": "semejanza ≠ origen"
+ },
+ {
+  "E": "E1",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.983
+ },
+ {
+  "E": "E1",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.984,
+  "chip": "semejanza ≠ origen"
+ },
+ {
+  "E": "E2",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.734,
+  "chip": "SOX17"
+ },
+ {
+  "E": "E2",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 4.734
+ },
+ {
+  "E": "E2",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.734,
+  "chip": "SOX2"
+ },
+ {
+  "E": "E2",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.734,
+  "chip": "CD30"
+ },
+ {
+  "E": "E2",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.734,
+  "chip": "CD38"
+ },
+ {
+  "E": "E2",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.734,
+  "chip": "TCam-2"
+ },
+ {
+  "E": "E2",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.734,
+  "chip": "SOX17"
+ },
+ {
+  "E": "E2",
+  "j": 7,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.732,
+  "chip": "SOX2"
+ },
+ {
+  "E": "E3",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.827,
+  "chip": "GCNIS"
+ },
+ {
+  "E": "E3",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.827
+ },
+ {
+  "E": "E3",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.827,
+  "chip": "i(12p)"
+ },
+ {
+  "E": "E3",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CORTE",
+  "dur": 4.827,
+  "chip": "GCNIS"
+ },
+ {
+  "E": "E3",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "EMB16",
+  "dur": 4.827,
+  "chip": "i(12p)"
+ },
+ {
+  "E": "E3",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.825,
+  "chip": "GCNIS"
+ },
+ {
+  "E": "E4",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.943,
+  "chip": "OCT4"
+ },
+ {
+  "E": "E4",
+  "j": 1,
+  "tipo": "hipotesis",
+  "dur": 4.943
+ },
+ {
+  "E": "E4",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.943,
+  "chip": "NANOG"
+ },
+ {
+  "E": "E4",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.943,
+  "chip": "tres capas"
+ },
+ {
+  "E": "E4",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.943,
+  "chip": "hEGCLC"
+ },
+ {
+  "E": "E4",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.943,
+  "chip": "modelo celular humano"
+ },
+ {
+  "E": "E4",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.943,
+  "chip": "in vitro"
+ },
+ {
+  "E": "E4",
+  "j": 7,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.943,
+  "chip": "OCT4"
+ },
+ {
+  "E": "E4",
+  "j": 8,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.943,
+  "chip": "NANOG"
+ },
+ {
+  "E": "E4",
+  "j": 9,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.943,
+  "chip": "tres capas"
+ },
+ {
+  "E": "E5",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "EPI",
+  "dur": 4.522,
+  "chip": "sabemos"
+ },
+ {
+  "E": "E5",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.522
+ },
+ {
+  "E": "E5",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.522,
+  "chip": "sospechamos"
+ },
+ {
+  "E": "E5",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "EPI",
+  "dur": 4.524,
+  "chip": "no sabemos"
+ },
+ {
+  "E": "E6",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "EMB16",
+  "dur": 6.59,
+  "chip": null
+ }
+]

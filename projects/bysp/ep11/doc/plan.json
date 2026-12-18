@@ -1,0 +1,252 @@
+[
+ {
+  "E": "E1",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 5.288,
+  "chip": "ADN"
+ },
+ {
+  "E": "E1",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 5.288
+ },
+ {
+  "E": "E1",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 5.288,
+  "chip": "citosina"
+ },
+ {
+  "E": "E1",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 5.288,
+  "chip": "grupo metilo"
+ },
+ {
+  "E": "E1",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 5.288,
+  "chip": "5mC"
+ },
+ {
+  "E": "E1",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 5.29,
+  "chip": "ADN"
+ },
+ {
+  "E": "E2",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.26,
+  "chip": "reprogramación epigenética"
+ },
+ {
+  "E": "E2",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.26
+ },
+ {
+  "E": "E2",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 4.26,
+  "chip": "reprogramación epigenética"
+ },
+ {
+  "E": "E3",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.693,
+  "chip": "mediana CpG"
+ },
+ {
+  "E": "E3",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 4.693
+ },
+ {
+  "E": "E3",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.693,
+  "chip": "embriones humanos"
+ },
+ {
+  "E": "E3",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.693,
+  "chip": "mediana CpG"
+ },
+ {
+  "E": "E3",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.693,
+  "chip": "embriones humanos"
+ },
+ {
+  "E": "E3",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.693,
+  "chip": "mediana CpG"
+ },
+ {
+  "E": "E3",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "EMB16",
+  "dur": 4.692,
+  "chip": "embriones humanos"
+ },
+ {
+  "E": "E4",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.901,
+  "chip": "UHRF1"
+ },
+ {
+  "E": "E4",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 4.901
+ },
+ {
+  "E": "E4",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.901,
+  "chip": "DNMT3A"
+ },
+ {
+  "E": "E4",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.901,
+  "chip": "DNMT3B"
+ },
+ {
+  "E": "E4",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.901,
+  "chip": "TET1"
+ },
+ {
+  "E": "E4",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.901,
+  "chip": "TET2"
+ },
+ {
+  "E": "E4",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "EMB16",
+  "dur": 4.901,
+  "chip": "dilución pasiva"
+ },
+ {
+  "E": "E4",
+  "j": 7,
+  "tipo": "3d",
+  "plantilla": "EMB10",
+  "dur": 4.903,
+  "chip": "UHRF1"
+ },
+ {
+  "E": "E5",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 5.8,
+  "chip": "cromosoma X"
+ },
+ {
+  "E": "E5",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.8
+ },
+ {
+  "E": "E6",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.75,
+  "chip": "regiones resistentes"
+ },
+ {
+  "E": "E6",
+  "j": 1,
+  "tipo": "hipotesis",
+  "dur": 4.75
+ },
+ {
+  "E": "E6",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.75,
+  "chip": "hipótesis"
+ },
+ {
+  "E": "E6",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.75,
+  "chip": "regiones resistentes"
+ },
+ {
+  "E": "E7",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.21,
+  "chip": null
+ },
+ {
+  "E": "E7",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.21
+ },
+ {
+  "E": "E7",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.21,
+  "chip": null
+ }
+]
