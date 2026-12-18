@@ -376,7 +376,7 @@ def montar(dir3d):
             dst = f"{OUT}/{P}/n_{s['id']}.mp4"; vf = f"scale={WW}:{HH},fps={FPS},setsar=1"
             if s["kind"] == "histo":                   # evidencia simulada: ampliación del corte final (plano 07), campo de microscopio, tono H-E
                 vf = (f"scale={WW}:{HH},fps={FPS},setsar=1"
-                      + ",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,vignette=angle=0.9")
+                      + ",colorbalance=rm=0.06:gm=-0.04:bm=0.08,eq=saturation=1.35:contrast=1.25:brightness=-0.06,vignette=angle=PI/5")
                 if False:
                   vf += (",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,"
                        "vignette=angle=0.9")

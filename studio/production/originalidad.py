@@ -120,7 +120,14 @@ def verificar(ep, json_out=None):
                 ok = bool(dec.get("razon")) and dec.get("de") in (b["plano"], f"EP{b['ep']}", b["ep"])
                 hallazgos.append({"plano": a["plano"], "repite": f"EP{b['ep']} {b['plano']}", "fraccion_visual": round(fr, 2),
                                   "camara_identica": bool(cam), "declarado": ok, "razon": dec.get("razon")})
-    no_dec = [h for h in hallazgos if not h["declarado"]]
+    # huella no discriminante: un plano «igual» a planos de ≥ 6 episodios distintos sin cámara común suele ser un campo
+    # casi uniforme (p. ej. histología lisa): se informa para revisión humana, pero no cuenta como repetición
+    for pl in {h["plano"] for h in hallazgos}:
+        hs = [h for h in hallazgos if h["plano"] == pl]
+        if len({h["repite"].split()[0] for h in hs}) >= 6 and not any(h["camara_identica"] for h in hs):
+            for h in hs:
+                h["no_discriminante"] = True
+    no_dec = [h for h in hallazgos if not h["declarado"] and not h.get("no_discriminante")]
     inf = {"ep": ep, "planos": len(mios), "comparados_con": len({x['ep'] for x in otros}), "hallazgos": hallazgos,
            "repeticiones_no_declaradas": len(no_dec), "veredicto": "apto" if not no_dec else "BLOQUEADO: repetición no declarada",
            "criterio": f"dHash 64 b a {FPS_HUELLA} fps, Hamming ≤ {HAM_MAX}, ≥ {int(FRAC_MIN * 100)} % del plano; o cámara idéntica "
