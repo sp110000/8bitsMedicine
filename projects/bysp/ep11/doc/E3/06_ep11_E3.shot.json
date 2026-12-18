@@ -2,21 +2,6 @@
  "id": "EP11-E3-6",
  "title": "EP11 · E3 · 6",
  "profile": "cinematic",
- "world": {
-  "type": "cine3d_compose",
-  "params": {
-   "entities": [
-    {
-     "id": "emb",
-     "type": "embryo_mesh",
-     "params": {
-      "name": "carnegie_cs16_nih3d"
-     }
-    }
-   ]
-  }
- },
- "duration": 4.692,
  "fps": 24,
  "size": [
   1080,
@@ -24,6 +9,25 @@
  ],
  "ss": 1,
  "steps": 220,
+ "far": 150,
+ "prepass": 4,
+ "world": {
+  "type": "chromatin_nucleus",
+  "params": {
+   "seed": 4,
+   "breathe": 3,
+   "clear_path": [
+    [
+     -34.86,
+     19.25,
+     21.11
+    ]
+   ],
+   "clear_r": 14.0,
+   "n": 5
+  }
+ },
+ "duration": 4.692,
  "camera": {
   "up": [
    0,
@@ -34,104 +38,111 @@
    {
     "t": 0.0,
     "eye": [
-     -27.074,
-     28.6,
-     189.222
+     -35.139,
+     29.956,
+     -18.025
     ],
     "target": [
-     0,
-     0,
-     0
+     -12.09,
+     -0.21,
+     12.89
     ],
-    "fov": 29.28
-   },
-   {
-    "t": 2.346,
-    "eye": [
-     47.399,
-     28.6,
-     185.179
-    ],
-    "target": [
-     0,
-     0,
-     0
-    ],
-    "fov": 29.28
+    "fov": 35.28
    },
    {
     "t": 4.692,
     "eye": [
-     71.164,
-     28.6,
-     177.408
+     -31.682,
+     25.431,
+     -13.388
     ],
     "target": [
-     0,
-     0,
-     0
+     -12.09,
+     -0.21,
+     12.89
     ],
-    "fov": 29.28
+    "fov": 35.28
    }
   ]
  },
+ "lens": {
+  "focal_mm": 50,
+  "fstop": 5.6,
+  "subject_mm": 3000,
+  "focus_on": "nucleosoma"
+ },
  "env": {
-  "fog_density": 0.002,
-  "fog_rgb": [
-   0.05,
-   0.07,
-   0.09
-  ],
-  "bg": [
-   0.02,
-   0.028,
-   0.04
-  ],
   "sun": [
-   -0.35,
-   0.8,
-   0.5
+   -0.45,
+   0.65,
+   0.6
   ],
   "sun_rgb": [
    3.6,
-   3.4,
+   3.35,
    3.1
   ],
-  "sky_top": [
-   0.18,
-   0.2,
-   0.24
-  ],
-  "sky_bot": [
-   0.06,
-   0.05,
-   0.05
-  ],
-  "fill_rgb": [
-   0.45,
-   0.5,
+  "fill": [
+   0.7,
+   -0.1,
    0.6
   ],
+  "fill_rgb": [
+   0.5,
+   0.5,
+   0.62
+  ],
   "rim": [
-   0.4,
    0.3,
+   0.4,
    -0.85
   ],
   "rim_rgb": [
-   0.75,
-   0.75,
+   0.7,
+   0.7,
    0.85
-  ]
+  ],
+  "sky_top": [
+   0.3,
+   0.3,
+   0.38
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.09
+  ],
+  "fog_rgb": [
+   0.07,
+   0.075,
+   0.12
+  ],
+  "fog_density": 0.012,
+  "fog_g": 0.55,
+  "bg": [
+   0.02,
+   0.022,
+   0.04
+  ],
+  "shadow_k": 30.0,
+  "shadow_far": 25.0,
+  "cam_clear": 4.0,
+  "normal_eps": 0.08,
+  "shadow_bias": 0.35,
+  "shadow_step": 0.06
  },
  "grade": {
-  "exposure": 1.2,
-  "saturation": 1.05
+  "exposure": 1.15,
+  "saturation": 1.0,
+  "contrast": 1.06
  },
- "lens": {
-  "focal_mm": 85,
-  "fstop": 11,
-  "subject_mm": 3000,
-  "focus_on": "target"
+ "notes": {
+  "science": "Nucleosoma: estructura experimental PDB 1KX5 (Davey 2002). Fibra irregular de 10 nm con conectores de 25–50 pb (Ou 2017). Respiración: exposición espontánea de sitios (Polach & Widom 1995; Li 2005), in vitro, escala de ms; aquí ralentizada.",
+  "limits": "Colores convencionales; colas de histonas tal como se resuelven en el cristal; nucleoplasma con proteínas genéricas de fondo.",
+  "guion": "narración canónica EP11 E3 (sin cambios)",
+  "visual_guion": "Curva de metilación 16 % → 4,5 % (5,5-9 semanas).",
+  "plantilla": "CROM_A",
+  "direccion": "documental"
  },
  "labels": [],
  "captions": [
@@ -148,7 +159,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "nucleosoma PDB 1KX5 · colores convencionales",
    "t": [
     0.2,
     4.49
@@ -160,11 +171,5 @@
    "size": 0.018
   }
  ],
- "t0": 2.96,
- "notes": {
-  "guion": "narración canónica EP11 E3 (sin cambios)",
-  "visual_guion": "Curva de metilación 16 % → 4,5 % (5,5-9 semanas).",
-  "plantilla": "EMB16",
-  "direccion": "documental"
- }
+ "t0": 2.96
 }

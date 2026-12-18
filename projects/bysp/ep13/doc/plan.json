@@ -25,7 +25,7 @@
   "E": "E2",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "TERAT",
   "dur": 4.53,
   "chip": "línea media"
  },
@@ -93,7 +93,7 @@
   "E": "E3",
   "j": 4,
   "tipo": "3d",
-  "plantilla": "RUTA",
+  "plantilla": "TERAT",
   "dur": 5.123,
   "chip": "teratoma sacrococcígeo"
  },
@@ -179,7 +179,7 @@
   "E": "E4",
   "j": 5,
   "tipo": "3d",
-  "plantilla": "RUTA",
+  "plantilla": "MIGR",
   "dur": 5.12,
   "chip": "teoría germinal"
  },

@@ -163,7 +163,7 @@
   "E": "E4",
   "j": 10,
   "tipo": "3d",
-  "plantilla": "SACO",
+  "plantilla": "NUCLEO",
   "dur": 4.85,
   "chip": "STRA8"
  },
@@ -201,7 +201,7 @@
   "E": "E6",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "RUTA",
+  "plantilla": "CELULA",
   "dur": 5.065,
   "chip": null
  },

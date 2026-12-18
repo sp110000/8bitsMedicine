@@ -109,6 +109,9 @@ ALT_EMB = ["SACO", "CORTE", "RUTA", "MEDIA"]   # anatomía alternativa al embri�
 # planos rehechos tras el control de originalidad (id → ronda); la ronda cambia semilla y cámara
 _RH = f"{R}/projects/bysp/doc_rehacer.json"
 REHACER = json.load(open(_RH)) if os.path.exists(_RH) else {}
+# plantilla elegida a mano por frase del guion cuando la automática repetía imagen entre episodios
+_FZ = f"{R}/projects/bysp/doc_forzar.json"
+FORZAR = json.load(open(_FZ)) if os.path.exists(_FZ) else {}
 
 
 def specs(eps):
@@ -133,6 +136,7 @@ def specs(eps):
                     if usados["emb"]:
                         tpl = ALT_EMB[usados["alt"] % len(ALT_EMB)]; usados["alt"] += 1
                     usados["emb"] = True
+                tpl = FORZAR.get(f"EP{nn}-{s['id']}-{j}", tpl)
                 sp = plano3d(nn, s, tpl, dj, rng, chip, j, amplio=bool(ronda))
                 json.dump(sp, open(f"{dd}/{s['id']}/{j:02d}_ep{nn}_{s['id']}.shot.json", "w"), ensure_ascii=False, indent=1)
                 resumen.append({"E": s["id"], "j": j, "tipo": "3d", "plantilla": tpl, "dur": dj, "chip": chip})

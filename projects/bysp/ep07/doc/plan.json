@@ -3,7 +3,7 @@
   "E": "E1",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "EMB10",
+  "plantilla": "EPI",
   "dur": 5.317,
   "chip": "transporte pasivo"
  },
@@ -171,7 +171,7 @@
   "E": "E5",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "RUTA",
+  "plantilla": "MIGR_ADH",
   "dur": 5.16,
   "chip": "pasivo"
  },

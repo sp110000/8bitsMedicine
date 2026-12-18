@@ -117,7 +117,7 @@
   "E": "E3",
   "j": 6,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "CROM_A",
   "dur": 4.692,
   "chip": "embriones humanos"
  },
@@ -179,7 +179,7 @@
   "E": "E4",
   "j": 7,
   "tipo": "3d",
-  "plantilla": "SACO",
+  "plantilla": "CROM_B",
   "dur": 4.903,
   "chip": "UHRF1"
  },
