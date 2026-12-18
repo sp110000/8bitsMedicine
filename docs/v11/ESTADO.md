@@ -122,3 +122,21 @@ Aprobados por el director: arquitectura multiescala, A2 como base, optimizacione
 - Propuesta de producción EP06 piloto: `docs/v11/EP06_PRODUCCION_PILOTO.md` (pendiente de aprobación).
 - Realismo biológico (membranas, ECM, orgánulos): sin avance en esta iteración; siguiente.
 - Producción masiva y EP07+: **bloqueadas**.
+
+## 2026-12-18 — Principio permanente de originalidad audiovisual (directriz 10)
+- **Registro histórico de planos:** `data/registro/planos.jsonl`. Solo guarda huellas dHash a 2 fps más el mundo y la
+  cámara de cada plano. Incluye EP06–EP15 (85 planos) y los pilotos documentales.
+- **Control:** `python3 -m studio.production.originalidad verificar NN`.
+  - Equivalencia visual independiente del orden y la velocidad; trabaja en gris, así que detecta los cambios solo de color.
+  - Detecta la misma cámara sobre el mismo mundo.
+  - Una repetición solo se admite si está declarada con `notes.reuso` o con `reuso` en el plan del Director.
+- **Integración:**
+  - `cap01_entrega.py` registra el episodio y lo bloquea (`NO_ENTREGAR.txt`, salida 2) si hay repeticiones no declaradas.
+  - El Director exige `reuso.razon`.
+  - `pilotos_doc.py montar` registra los planos y verifica.
+- **Estado actual:** EP07–EP15 de V6 quedan BLOQUEADOS (23–36 repeticiones no declaradas cada uno; coincide con la
+  auditoría). Pilotos: P08 y P13 aptos. P07 está bloqueado por su plano 01, que reutiliza la cámara de EP07 E3: hay que
+  rediseñarlo.
+- **Limitaciones:**
+  - Los recortes fuertes o las simetrías sobre la misma animación pueden escapar a la huella.
+  - EP00–EP05 no tienen manifiestos por plano y no están en el registro.

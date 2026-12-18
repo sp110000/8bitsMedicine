@@ -13,6 +13,14 @@ Director científico: Santiago Polo, MD. Idioma de trabajo: español. Estado viv
 - Producciones nuevas: el mecanismo biológico es geometría 3D animada con cámara 3D; las capas 2D solo para rótulos/subtítulos/gráficos.
   `Vista`/`vista_img`/`emb3d` (compositor 2D) no se usan. EP06–EP13 en 2D = experimentales; producción bloqueada hasta que el director
   apruebe el estándar visual 3D (`data/estandar/capitulo01_estado.json`, `docs/v11/AUDITORIA_2D.md`).
+- **Originalidad audiovisual (permanente):** cada episodio tiene producción audiovisual propia, diseñada para la frase del guion.
+  Se reutilizan modelos 3D, materiales, mecanismos, estructuras, motores, componentes de infografía, iluminación y cámaras como
+  biblioteca. Prohibido por defecto entre episodios: secuencias ya renderizadas, animaciones idénticas, composiciones casi iguales,
+  la misma trayectoria de cámara sobre el mismo sujeto, o escenas cambiadas solo de color, rótulo, recorte o velocidad.
+  Excepción: razón pedagógica explícita (recapitulación, comparación), declarada en `notes.reuso = {de, razon}` (manifiesto) o
+  `reuso` (plan del Director) y listada en el informe. Antes de entregar: `python3 -m studio.production.originalidad verificar NN`
+  (registro histórico `data/registro/planos.jsonl`); `cap01_entrega.py` bloquea si hay repeticiones no declaradas.
+  Abaratar el cómputo no justifica repetir imagen.
 - Hipótesis (p. ej. migración de CGP humanas) se rotulan como hipótesis; colores convencionales se declaran en pantalla.
 
 ## Mapa

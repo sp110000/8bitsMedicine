@@ -102,3 +102,12 @@ ETAPAS["total_s"] = round(time.time() - T_INI, 1)
 (W0 / "entrega_medidas.json").write_text(json.dumps({"episodio": f"EP{NN}", "dur_s": round(dur(out), 2), "subtitulos": len(cues), "etapas": ETAPAS,
                                                      "loadavg": os.getloadavg()}, ensure_ascii=False, indent=1))
 print(out, round(dur(out), 2), "s;", len(cues), "subtítulos; apertura", ap)
+
+# ── originalidad (principio permanente): registrar los planos y bloquear repeticiones no declaradas entre episodios
+from studio.production import originalidad as org
+org.registrar_episodio(NN, out, ROOT / f"projects/bysp/ep{NN}/final", offset=ap)
+inf = org.verificar(NN, W0 / "informe_originalidad.json")
+print(f"originalidad EP{NN}: {inf['veredicto']} ({inf['repeticiones_no_declaradas']} repeticiones no declaradas)")
+if inf["repeticiones_no_declaradas"]:
+    (W0 / "NO_ENTREGAR.txt").write_text("Bloqueado por el control de originalidad: ver informe_originalidad.json\n", encoding="utf-8")
+    sys.exit(2)

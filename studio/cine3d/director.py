@@ -190,6 +190,11 @@ def validate(plan):
         for k in ("caption", "scale_bar", "time_note", "intent"):
             if k in s:
                 _txt(s[k], 400 if k == "intent" else LIMITS["caption"], f"{w}.{k}")
+        if "reuso" in s:  # principio de originalidad: reutilizar un plano de otro episodio exige razón pedagógica explícita
+            ru = s["reuso"]
+            if not isinstance(ru, dict) or not str(ru.get("de", "")).strip() or not str(ru.get("razon", "")).strip():
+                raise PlanError(f"{w}.reuso: requiere {{'de': plano de origen, 'razon': recapitulación | comparación científica | …}}")
+            _txt(ru["razon"], 300, f"{w}.reuso.razon")
         if "animate" in s:  # Fase A.6
             an = s["animate"]
             if not isinstance(an, dict):

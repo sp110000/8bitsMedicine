@@ -397,6 +397,12 @@ def montar(dir3d):
             d.text((x, y + 414), s["recurso"].split("·")[0][:30], font=F(15), fill=DIM)
             d.text((x, y + 434), s["escala"][:30], font=F(15), fill=DIM)
         sb.save(f"{OUT}/storyboard_{P}.png")
+        from studio.production import originalidad as org      # registro histórico + verificación antes de entregar
+        for s_, p_ in zip(L, parts):
+            sp_ = f"{R}/projects/bysp/pilotos_doc/{P}/{s_['id']}_{P}.shot.json"
+            if s_["kind"] != "info":
+                org.registrar(f"piloto_{P}", f"DOC-{P}-{s_['id']}", p_, json.load(open(sp_)) if os.path.exists(sp_) else None)
+        inf = org.verificar(f"piloto_{P}", f"{OUT}/originalidad_{P}.json"); print(P, "originalidad:", inf["veredicto"])
         for s in L:
             filas.append(f"| {P} | {s['id']} | {s['dur']:.1f} | {s['concepto']} | {s['recurso']} | {s['escala']} |")
         print(fin)
