@@ -91,7 +91,7 @@ def plano(nn, s, tpl, d):
     t = [0.3, round(d - 0.2, 2)]; caps = []
     chips = [limpio(x) for x in (s.get("labels") or [])] + [limpio(x) for x in DATOS.get((nn, s["id"]), [])]
     for i, c in enumerate(chips[:7]):
-        caps.append({"text": c, "t": [round(0.6 + 0.35 * i, 2), t[1]], "pos": [0.07, 0.06 + 0.04 * i], "size": 0.026})
+        caps.append({"text": c, "t": [round(0.6 + 0.35 * i, 2), t[1]], "pos": [0.07, 0.175 + 0.038 * i], "size": 0.026})
     caps.append({"text": NOTA[tpl], "t": t, "pos": [0.07, 0.955], "size": 0.018})
     sp["captions"] = caps
     sp["notes"] = dict(sp.get("notes") or {}, guion=f"narración canónica EP{nn} sin cambios (plans/ep{nn}/ep{nn}_narracion.json)",
