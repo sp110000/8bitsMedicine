@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     59.371,
-     34.464,
-     93.583
+     0.699,
+     -6.791,
+     -191.695
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 36.43
+    "fov": 39.38
    },
    {
     "t": 2.272,
     "eye": [
-     90.664,
-     34.464,
-     63.739
+     -72.713,
+     -6.791,
+     -177.37
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 36.43
+    "fov": 39.38
    },
    {
     "t": 4.545,
     "eye": [
-     98.208,
-     34.464,
-     51.36
+     -95.242,
+     -6.791,
+     -166.362
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 36.43
+    "fov": 39.38
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 1.07,
+ "t0": 3.51,
  "notes": {
   "guion": "narración canónica EP10 E5 (sin cambios)",
   "visual_guion": "Ovario: ovogonias en meiosis desde el 3.er mes, máximo hacia el 5.º; testículo: reposo.",

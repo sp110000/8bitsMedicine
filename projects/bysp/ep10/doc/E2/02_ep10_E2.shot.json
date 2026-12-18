@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     107.32,
-     14.78,
-     4.505
+     -141.039,
+     11.884,
+     92.974
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 35.23
+    "fov": 32.61
    },
    {
     "t": 2.377,
     "eye": [
-     100.874,
-     14.78,
-     -36.908
+     -94.724,
+     11.884,
+     139.87
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 35.23
+    "fov": 32.61
    },
    {
     "t": 4.753,
     "eye": [
-     95.194,
-     14.78,
-     -49.759
+     -75.657,
+     11.884,
+     151.037
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 35.23
+    "fov": 32.61
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 1.27,
+ "t0": 4.98,
  "notes": {
   "guion": "narración canónica EP10 E2 (sin cambios)",
   "visual_guion": "Cresta formada por epitelio celómico y mesénquima subyacente; ratón sin CGP: cresta presente; ovario sin folículos.",

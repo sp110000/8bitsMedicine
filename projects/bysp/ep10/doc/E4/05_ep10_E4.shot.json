@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     50.649,
-     22.244,
-     102.873
+     -85.399,
+     56.648,
+     170.434
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 36.32
+    "fov": 37.93
    },
    {
     "t": 2.425,
     "eye": [
-     86.161,
-     22.244,
-     75.659
+     -13.676,
+     56.648,
+     190.141
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 36.32
+    "fov": 37.93
    },
    {
     "t": 4.849,
     "eye": [
-     95.3,
-     22.244,
-     63.766
+     11.259,
+     56.648,
+     190.299
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 36.32
+    "fov": 37.93
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 1.54,
+ "t0": 0.72,
  "notes": {
   "guion": "narración canónica EP10 E4 (sin cambios)",
   "visual_guion": "Decisión meiótica: CGP fuera de la gónada en meiosis (ratón); Sertoli con CYP26B1 que degrada ácido retinoico; STRA8 sin receptores de AR; ovario humano en cultivo.",

@@ -34,44 +34,44 @@
    {
     "t": 0.0,
     "eye": [
-     58.822,
-     41.08,
-     106.156
+     29.505,
+     37.667,
+     -70.155
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 32.49
+    "fov": 26.32
    },
    {
     "t": 2.414,
     "eye": [
-     94.968,
-     41.08,
-     75.566
+     0.412,
+     37.667,
+     -76.105
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 32.49
+    "fov": 26.32
    },
    {
     "t": 4.828,
     "eye": [
-     104.019,
-     41.08,
-     62.523
+     -9.526,
+     37.667,
+     -75.508
     ],
     "target": [
      0,
      0,
      0
     ],
-    "fov": 32.49
+    "fov": 26.32
    }
   ]
  },
@@ -160,7 +160,7 @@
    "size": 0.018
   }
  ],
- "t0": 3.38,
+ "t0": 3.21,
  "notes": {
   "guion": "narración canónica EP07 E3 (sin cambios)",
   "visual_guion": "Migración ameboide: pseudópodos, integrinas β1 sobre la matriz; laminina y tenascina.",
