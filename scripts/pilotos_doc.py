@@ -41,9 +41,9 @@ def cam07(t0, e, g, fov=36):
 def board():
     q = W.QuimiotaxisGradiente(); C = W.SURV
     P07 = [
-        dict(id="01", kind="3d", dur=2.5, world="hindgut_tissue", params={"seed": 3}, t0=2.0, escala="tisular",
+        dict(id="01", kind="3d", dur=2.5, world="hindgut_tissue", params={"seed": 3}, t0=2.0, escala="tisular", desde="projects/bysp/ep07/final/E3/0_EP07-E3.shot.json",
              cams=([-44, 14, 44], [-8, -12, 0], [-34, 6, 32], [-6, -12, 0], 50), label=("CGP en el mesénquima", "cgp"),
-             concepto="Contexto: la CGP dentro del mesénquima del intestino posterior", recurso="CGI 3D · plano general de contexto"),
+             concepto="Contexto: la CGP dentro del mesénquima del intestino posterior", recurso="CGI 3D · plano general de contexto (apertura de la cámara de EP07 E3, sin rótulos: continuidad)"),
         dict(id="02", kind="info", dur=3.0, fn="timeline07", escala="embrionaria (tiempo)",
              concepto="Transporte pasivo (plegamiento) → salida → migración activa (4–5 semanas)", recurso="Infografía: cronología animada"),
         dict(id="03", kind="3d", dur=2.0, t0=0.0, escala="celular (macro)", cams=("lat",),
@@ -88,7 +88,7 @@ def board():
              concepto="Localizaciones en la línea media: niños y adultos", recurso="Mapa anatómico de orientación (esquemático)"),
         dict(id="02", kind="3d", dur=2.0, t0=0.0, escala="tisular", cams=([-7, 13, 68], [-1, 5, 2], [-3, 11, 58], [-1, 5, 2], 40),
              label=("CGP extraviadas", "apoptosis"), concepto="CGP fuera de la ruta en el mesénquima caudal", recurso="CGI 3D · plano general"),
-        dict(id="03", kind="3d", dur=2.5, t0=1.6, escala="celular (macro)", cams=([-9, 6, 16], [-9, 2, 4], [-7, 5, 13], [-9, 2, 4], 38),
+        dict(id="03", kind="3d", dur=2.5, t0=1.6, escala="celular (macro)", cams=([-20, 6, 8], [-9, 2, 4], [-18, 5, 7], [-9, 2, 4], 36),
              label=("apoptosis", "apoptosis"), concepto="Muerte programada: retracción y fragmentación", recurso="CGI 3D · macro"),
         dict(id="04", kind="3d", dur=2.0, t0=4.5, escala="celular", cams=([10, 8, 20], [1, 3, 2], [7, 6, 16], [1, 3, 2], 36),
              label=("una sobrevive (hipótesis)", "cgp"), concepto="Hipótesis de la célula germinal: una CGP sobrevive", recurso="CGI 3D · primer plano"),
@@ -98,7 +98,7 @@ def board():
              label=("masa encapsulada", "masa"), concepto="Crecimiento de una masa encapsulada", recurso="CGI 3D · lateral, tiempo comprimido"),
         dict(id="07", kind="3d", dur=3.0, t0=15.0, escala="tisular (corte)", cams=([6, 8, 62], [1, 3, 2], [5, 7, 52], [1, 3, 2], 38),
              label=("corte progresivo", "corte"), concepto="Sección progresiva de la masa", recurso="Visualización anatómica: corte dinámico"),
-        dict(id="08", kind="histo", dur=2.5, t0=22.0, escala="histológica", cams=([3, 6, 40], [1, 3, 2], [3, 5, 34], [1, 3, 2], 34),
+        dict(id="08", kind="histo", dur=2.5, t0=22.0, escala="histológica", cams=([5, 7, 54], [1, 3, 2], [4, 6, 50], [1, 3, 2], 24),
              label=None, concepto="Tejidos de varias capas germinales: quistes, cartílago, tejido neural, pigmento", recurso="Microscopía simulada (aspecto H-E)"),
         dict(id="09", kind="info", dur=3.0, fn="hipotesis13", escala="conceptual",
              concepto="Teoría germinal (predominante, hipótesis) frente a alternativas", recurso="Infografía: árbol de hipótesis"),
@@ -107,6 +107,11 @@ def board():
 
 
 # ═══════════════════════════════════════════════ cámaras de los planos 3D
+def rec(q, tt, k):
+    st = q.state(tt - float(q.p.get("t0", 0.0))); r, d = q._rec_pos(st, int(q.dock[0]))
+    return ((r + d * 7.0 + np.array([0, 2.0, 0]) + np.cross(d, [0, 1, 0]) * (1.5 * k)).tolist(), r.tolist(), 30)
+
+
 def camara(P, s, t):
     k = sv(t, 0, s["dur"])
     c = s["cams"]
@@ -118,14 +123,14 @@ def camara(P, s, t):
         w = W.MigracionAdhesion(); x = w._x(tt)
         m = {"lat": ([x + 6, 2.0, 30 - 6 * k], [x + 6, 0.5, 0], 30),
              "bajo": ([x + 10, -9.0, 13 - 3 * k], [x + 8, 0.5, 0], 38),
-             "adh": ([x + 10.5 + 1.5 * k, -1.6, 7.5], [x + 9.5, -0.6, 0], 22),
+             "adh": ([x + 13 + 1.5 * k, 1.5, 11], [x + 9.5, -0.8, 0], 30),
              "cola": ([x - 20 + 3 * k, 13, 20], [x - 3, 1.0, 0], 36),
              "cenit": ([x + 2, 40 - 4 * k, 6], [x + 2, 0, 0], 44),
              "aleja": ([x - 6, 8 + 10 * k, 30 + 30 * k], [x + 4, 1, 0], 40)}[c[0]]
     else:
         q = W.QuimiotaxisGradiente(); cc = q._c(tt)
         m = {"mem": ((cc + [13, 6, 9 - 3 * k]).tolist(), (cc + [5, 1, 0]).tolist(), 34),
-             "rec": ((cc + [9.5, 4.5, 3.5]).tolist(), (cc + [6.0, 2.0, 0.8]).tolist(), 20),
+             "rec": rec(q, tt, k),
              "lado": ((cc + [2 - 4 * k, 7, 30]).tolist(), (cc + [5, 0, 0]).tolist(), 38),
              "contra": ((cc + [-20, 9, -14 + 4 * k]).tolist(), (cc + [12, 1, 0]).tolist(), 42)}[c[0]]
     return dict(eye=np.round(m[0], 3).tolist(), target=np.round(m[1], 3).tolist(), fov=m[2])
@@ -146,10 +151,9 @@ def specs():
                                                       for t in np.linspace(0, s["dur"], 5)]}
             sp["labels"] = [{"text": s["label"][0], "anchor": s["label"][1], "t": [0.25, s["dur"] - 0.15]}] if s.get("label") else []
             sp["notes"] = dict(sp.get("notes", {}), concepto=s["concepto"], recurso=s["recurso"])
-            if s["cams"][0] == "adh":
-                sp["lens"] = {"focal_mm": 100, "fstop": 2.0, "subject_mm": 800, "focus_on": "adhesion"}
-            if "world" in s:                                   # plano de contexto con el mundo tisular existente
-                sp["lens"] = {"focal_mm": 35, "fstop": 5.6, "subject_mm": 3000, "focus_on": "cgp"}
+            if "desde" in s:                                   # plano de contexto: manifiesto existente, sin rótulos
+                o = json.load(open(os.path.join(R, s["desde"])))
+                sp = dict(o, id=sp["id"], title=sp["title"], duration=s["dur"], captions=[], labels=sp["labels"], notes=sp["notes"])
             json.dump(sp, open(f"{d}/{s['id']}_{P}.shot.json", "w"), ensure_ascii=False, indent=1)
         print(d)
 
@@ -361,15 +365,15 @@ def montar(dir3d):
     for P, L in B.items():
         parts = []
         for s in L:
-            src = f"{OUT}/{P}/{s['id']}.mp4" if s["kind"] == "info" else f"{dir3d}/{P}/{s['id']}.mp4"
+            src = f"{OUT}/{P}/{s['id']}.mp4" if s["kind"] == "info" else s.get("reuso") or f"{dir3d}/{P}/{s['id']}.mp4"
             dst = f"{OUT}/{P}/n_{s['id']}.mp4"; vf = f"scale={WW}:{HH},fps={FPS},setsar=1"
             if s["kind"] == "histo":                   # evidencia simulada: campo circular de microscopio, tono H-E
-                vf += (",colorchannelmixer=rr=0.55:rg=0.35:rb=0.25:gr=0.25:gg=0.35:gb=0.35:br=0.45:bg=0.3:bb=0.5,eq=brightness=0.1:saturation=1.5,"
+                vf += (",colorchannelmixer=rr=0.6:rg=0.3:rb=0.2:gr=0.3:gg=0.45:gb=0.25:br=0.45:bg=0.25:bb=0.45,eq=saturation=1.25:contrast=1.15,"
                        "vignette=angle=0.9")
             if s["kind"] != "info":
                 vf += f",drawtext=fontfile={FONT}:text='{CONV[P] if s['kind'] != 'histo' else 'simulación de aspecto hematoxilina-eosina: no es una preparación real'}'" \
                       f":fontcolor=0xECEEF2@0.8:fontsize=19:x=76:y=h*0.905"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-t", str(s["dur"]), "-vf", vf, "-an", "-c:v", "libx264", "-crf", "16",
+            subprocess.run(["ffmpeg", "-v", "error", "-y"] + (["-ss", str(s["ss"])] if "ss" in s else []) + ["-i", src, "-t", str(s["dur"]), "-vf", vf, "-an", "-c:v", "libx264", "-crf", "16",
                             "-pix_fmt", "yuv420p", dst], check=True)
             parts.append(dst)
         lst = f"{OUT}/{P}/lista.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
