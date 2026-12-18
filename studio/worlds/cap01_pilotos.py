@@ -61,11 +61,11 @@ class MigracionAdhesion:
         self.fibras = []
         for i in range(16):                                    # fibrillas casi paralelas, onduladas, de grosor variable
             z = -9.0 + i * 1.2 + rng.uniform(-0.35, 0.35); y = -0.55 - rng.uniform(0, 0.9)
-            ang = rng.uniform(-0.12, 0.12); pts, rad = [], []
+            ang = rng.uniform(-0.12, 0.12) if i % 4 else rng.uniform(-0.6, 0.6); pts, rad = [], []
             for k in range(9):
                 x = -45 + k * 13.0
                 pts.append([x, y + 0.35 * math.sin(k * 1.3 + i), z + ang * x + 0.5 * math.sin(k * 0.9 + 2 * i)])
-                rad.append(round(float(rng.uniform(0.16, 0.34)), 3))
+                rad.append(round(float(rng.uniform(0.08, 0.42)), 3))
             self.fibras.append((pts, rad))
         # adhesiones: se forman en el frente al final de cada protrusión y se liberan cuando las alcanza la cola
         self.adh = []
@@ -88,7 +88,7 @@ class MigracionAdhesion:
         return float(self.p["x0"]) + PASO * (n + _suave((f - 1.6) / 1.6))
 
     def scene(self):
-        fib = {"op": "displace", "amp": 0.05, "freq": 2.2, "children": [{"op": "union", "children": [
+        fib = {"op": "displace", "amp": 0.13, "freq": 1.3, "children": [{"op": "union", "children": [
             {"prim": "chain", "pts": pts, "radii": rad, "k": 0.0, "mat": "ecm"} for pts, rad in self.fibras]}]}
         fondo = {"op": "union", "children": [
             {"prim": "ellipsoid", "c": [x, -3.0 + 2 * math.sin(x), -26 + 3 * math.cos(x)], "r": [5.5, 3.5, 4.5], "mat": "mesen_cell"}
@@ -100,6 +100,7 @@ class MigracionAdhesion:
         return {"op": "union", "children": [fib, fondo, cel, adh]}
 
     def state(self, t):
+        t = t + float(self.p.get("t0", 0.0))
         n, f = divmod(t, CICLO)
         x = self._x(t)
         ext = _suave(f / 1.3) * (1 - _suave((f - 1.6) / 1.6))      # el frente se extiende y luego el cuerpo lo alcanza
@@ -122,7 +123,7 @@ class MigracionAdhesion:
             act = [a for a in self.adh if a["t_on"] <= t and a["p"][0] > rear_x - 1.0]
             if i < len(act):
                 a = act[i]; k = _suave((t - a["t_on"]) / 0.5)
-                R.set_seg(slot, a["p"] - [0.4, 0, 0], 0.25 + 0.3 * k, a["p"] + [0.4, 0, 0], 0.2 + 0.25 * k)
+                R.set_seg(slot, a["p"] - [0.4, 0, 0], 0.35 + 0.55 * k, a["p"] + [0.6, 0, 0], 0.3 + 0.45 * k)
             else:
                 _ocultar(R, slot)
         # fibra de retracción: la cola se separa de la adhesión más posterior recién liberada
@@ -174,9 +175,11 @@ class QuimiotaxisGradiente:
         campos = []
         for i in range(6):                                 # escalones de densidad creciente hacia +x (fuente)
             x0 = -40 + i * 12
-            campos.append({"prim": "molfield", "cell": 1.6, "rmin": 0.2, "rmax": 0.38, "density": round(0.06 + 0.16 * i, 2),
-                           "seed": 3 + i, "jitter": 1.0, "kinds": {"globular": 1.0, "complex": 0.0, "ribosome": 0.0}, "palette": ["mol_gold"],
-                           "masks": [{"shape": "box", "c": [x0 + 6, 6.0, 0.0], "b": [6.0, 7.0, 24.0], "keep": "inside"}]})
+            for j, cel in enumerate((1.7, 2.3)):           # dos rejillas de paso distinto: sin patrón regular visible
+                campos.append({"prim": "molfield", "cell": cel, "rmin": 0.2, "rmax": round(0.22 * cel, 2),
+                               "density": round(0.04 + 0.1 * i, 2), "seed": 3 + i + 17 * j, "jitter": 1.0,
+                               "kinds": {"globular": 1.0, "complex": 0.0, "ribosome": 0.0}, "palette": ["mol_gold"],
+                               "masks": [{"shape": "box", "c": [x0 + 6 + 0.37 * j, 6.0 + 0.53 * j, 0.71 * j], "b": [6.0, 7.0, 24.0], "keep": "inside"}]})
         suelo = {"op": "displace", "amp": 0.6, "freq": 0.12, "children": [
             {"prim": "box", "c": [0, -1.5, 0], "b": [70, 1.5, 60], "mat": "ecm_hidratada"}]}
         fuente = {"op": "smooth", "k": 2.5, "children": [
@@ -191,6 +194,7 @@ class QuimiotaxisGradiente:
         return {"op": "union", "children": [suelo, fuente, cel, *campos, *rec, *lig]}
 
     def state(self, t):
+        t = t + float(self.p.get("t0", 0.0))
         pol = _suave((t - 7.0) / 4.0)                     # polarización tras la ocupación asimétrica
         return {"t": t, "events": [], "c": self._c(t), "pol": pol, "ocup": _suave((t - 3.0) / 5.0)}
 
@@ -256,19 +260,19 @@ class TeratomaSeccion:
         rng = np.random.default_rng(int(self.p["seed"])); C = SURV
         paredes, luces, cart, neural, grasa = [], [], [], [], []
         for k in range(12):                            # quistes: pared epitelial + luz con líquido
-            q = (C + rng.uniform(-9, 9, 3)).round(2).tolist(); r = float(rng.uniform(1.2, 3.2))
+            q = (C + rng.uniform(-9, 9, 3)).round(2).tolist(); r = float(rng.uniform(1.8, 3.6))
             paredes.append({"prim": "sphere", "c": q, "r": r, "mat": "epithelium"})
             luces.append({"prim": "sphere", "c": q, "r": r - 0.8, "mat": "amnion"})
         for k in range(8):
             cart.append({"prim": "ellipsoid", "c": (C + rng.uniform(-9, 9, 3)).round(2).tolist(),
-                         "r": rng.uniform(1.4, 3.0, 3).round(2).tolist(), "mat": "notochord"})
+                         "r": rng.uniform(2.0, 3.6, 3).round(2).tolist(), "mat": "notochord"})
         for k in range(10):
             neural.append({"prim": "ellipsoid", "c": (C + rng.uniform(-9, 9, 3)).round(2).tolist(),
-                           "r": rng.uniform(1.0, 2.2, 3).round(2).tolist(), "mat": "neural"})
+                           "r": rng.uniform(1.6, 3.0, 3).round(2).tolist(), "mat": "neural"})
         for k in range(30):
             grasa.append({"prim": "sphere", "c": (C + rng.uniform(-11, 11, 3)).round(2).tolist(), "r": float(rng.uniform(0.6, 1.3)),
                           "mat": "ecm_hidratada"})
-        pigmento = [{"prim": "ellipsoid", "c": (C + rng.uniform(-8, 8, 3)).round(2).tolist(), "r": [1.6, 0.35, 1.2],
+        pigmento = [{"prim": "ellipsoid", "c": (C + rng.uniform(-8, 8, 3)).round(2).tolist(), "r": [2.6, 0.6, 2.0],
                      "rot": rng.uniform(0, 3.1, 3).round(2).tolist(), "mat": "retina_pigment"} for _ in range(5)]
         # «nest»: la forma es la del estroma; el material es el del tejido más interno que contiene el punto (visible en el corte)
         tejido = {"op": "nest", "children": [{"prim": "sphere", "c": C.tolist(), "r": 40.0, "mat": "mesenchyme"},
@@ -292,6 +296,7 @@ class TeratomaSeccion:
             {"op": "union", "children": cels}]}]}
 
     def state(self, t):
+        t = t + float(self.p.get("t0", 0.0))
         return {"t": t, "events": [], "R": self._radio(t), "corte": _suave((t - 15.0) / 6.0)}
 
     def apply(self, R, st):

@@ -1,0 +1,180 @@
+{
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "far": 260,
+ "prepass": 4,
+ "id": "DOC-P13-08",
+ "title": "P13 · plano 08",
+ "duration": 2.5,
+ "world": {
+  "type": "teratoma_seccion",
+  "params": {
+   "t0": 22.0
+  }
+ },
+ "env": {
+  "sun": [
+   0.1,
+   0.8,
+   0.6
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.5
+  ],
+  "fill": [
+   -0.7,
+   0.1,
+   0.6
+  ],
+  "fill_rgb": [
+   0.42,
+   0.36,
+   0.42
+  ],
+  "rim": [
+   0.2,
+   0.4,
+   -0.9
+  ],
+  "rim_rgb": [
+   0.6,
+   0.55,
+   0.7
+  ],
+  "sky_top": [
+   0.3,
+   0.25,
+   0.32
+  ],
+  "sky_bot": [
+   0.12,
+   0.08,
+   0.12
+  ],
+  "fog_rgb": [
+   0.32,
+   0.24,
+   0.3
+  ],
+  "fog_density": 0.007,
+  "fog_g": 0.45,
+  "bg": [
+   0.22,
+   0.15,
+   0.2
+  ],
+  "bump": 0.05,
+  "bump_freq": 1.0,
+  "shadow_k": 10.0,
+  "shadow_far": 60.0,
+  "shadow_translucent": 0.3
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 0.9,
+  "contrast": 1.05
+ },
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     3.0,
+     6.0,
+     40.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 0.625,
+    "eye": [
+     3.0,
+     5.844,
+     39.062
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 1.25,
+    "eye": [
+     3.0,
+     5.5,
+     37.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 1.875,
+    "eye": [
+     3.0,
+     5.156,
+     34.938
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 2.5,
+    "eye": [
+     3.0,
+     5.0,
+     34.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 34
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 50,
+  "fstop": 5.6,
+  "subject_mm": 3000,
+  "focus_on": "masa"
+ },
+ "labels": [],
+ "captions": [],
+ "notes": {
+  "science": "apoptosis de CGP extraviadas (ratón: Runyan 2006, Stallock 2003); supervivencia y transformación de una CGP = HIPÓTESIS de la célula germinal, no demostrada en humanos; crecimiento acelerado (meses → segundos)",
+  "limits": "escala de la masa comprimida respecto de las células; tiempo acelerado ≈ 10^6×",
+  "guion": "EP13 E1, E3–E4 (narración canónica sin cambios)",
+  "piloto": "V7",
+  "concepto": "Tejidos de varias capas germinales: quistes, cartílago, tejido neural, pigmento",
+  "recurso": "Microscopía simulada (aspecto H-E)"
+ }
+}

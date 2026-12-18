@@ -1,0 +1,180 @@
+{
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "far": 260,
+ "prepass": 4,
+ "id": "DOC-P07-06",
+ "title": "P07 · plano 06",
+ "duration": 2.0,
+ "world": {
+  "type": "migracion_adhesion",
+  "params": {
+   "t0": 5.2
+  }
+ },
+ "env": {
+  "sun": [
+   0.3,
+   0.85,
+   0.4
+  ],
+  "sun_rgb": [
+   4.0,
+   3.5,
+   2.9
+  ],
+  "fill": [
+   -0.6,
+   -0.3,
+   0.7
+  ],
+  "fill_rgb": [
+   0.35,
+   0.25,
+   0.22
+  ],
+  "rim": [
+   -0.4,
+   -0.2,
+   -1.0
+  ],
+  "rim_rgb": [
+   0.9,
+   0.6,
+   0.45
+  ],
+  "sky_top": [
+   0.28,
+   0.18,
+   0.12
+  ],
+  "sky_bot": [
+   0.08,
+   0.05,
+   0.04
+  ],
+  "fog_rgb": [
+   0.3,
+   0.19,
+   0.13
+  ],
+  "fog_density": 0.012,
+  "fog_g": 0.5,
+  "bg": [
+   0.2,
+   0.12,
+   0.08
+  ],
+  "bump": 0.04,
+  "bump_freq": 1.6,
+  "shadow_k": 16.0,
+  "shadow_far": 30.0,
+  "shadow_translucent": 0.35
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 0.95,
+  "contrast": 1.06
+ },
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     4.0,
+     -1.6,
+     7.5
+    ],
+    "target": [
+     3.0,
+     -0.6,
+     0.0
+    ],
+    "fov": 22
+   },
+   {
+    "t": 0.5,
+    "eye": [
+     4.296,
+     -1.6,
+     7.5
+    ],
+    "target": [
+     3.062,
+     -0.6,
+     0.0
+    ],
+    "fov": 22
+   },
+   {
+    "t": 1.0,
+    "eye": [
+     6.49,
+     -1.6,
+     7.5
+    ],
+    "target": [
+     4.74,
+     -0.6,
+     0.0
+    ],
+    "fov": 22
+   },
+   {
+    "t": 1.5,
+    "eye": [
+     9.49,
+     -1.6,
+     7.5
+    ],
+    "target": [
+     7.224,
+     -0.6,
+     0.0
+    ],
+    "fov": 22
+   },
+   {
+    "t": 2.0,
+    "eye": [
+     11.0,
+     -1.6,
+     7.5
+    ],
+    "target": [
+     8.5,
+     -0.6,
+     0.0
+    ],
+    "fov": 22
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 100,
+  "fstop": 2.0,
+  "subject_mm": 800,
+  "focus_on": "adhesion"
+ },
+ "labels": [],
+ "captions": [],
+ "notes": {
+  "science": "ciclo protrusión–adhesión–contracción–desprendimiento (modelo general de la migración celular; en CGP de ratón: protrusiones e integrina beta1 necesarias para salir del intestino, Anderson 1999). Dinámica humana no observada directamente",
+  "limits": "fibrillas ≈ 3–5× más gruesas; adhesiones ≈ 3× mayores; tiempo acelerado ≈ 100×",
+  "guion": "EP07 E3 (narración canónica sin cambios)",
+  "piloto": "V7",
+  "concepto": "La adhesión ancla la célula a una fibrilla",
+  "recurso": "CGI 3D · primerísimo plano con foco corto"
+ }
+}
