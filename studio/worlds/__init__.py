@@ -163,5 +163,8 @@ def _register_defaults():
              sources=["worlds/static.py", "cine3d/library.py", "cine3d/masters/*.py", "cine3d/mechanisms.py",
                       "render/malla_sdf.py", "../data/mallas/registro.json", "../data/volumes/*.json"])
 
+    from .cap01_pilotos import registrar as _reg_pilotos
+    _reg_pilotos(lambda n, f, sc, d, c, fe, m: register(n, f, sc, d, c, fe, m, sources=["worlds/cap01_pilotos.py"]))
+
 
 _register_defaults()
