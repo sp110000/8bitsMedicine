@@ -258,13 +258,16 @@ def validate(plan):
     return P, report
 
 
-def ritmo(planos, objetivo=2.5, lo=1.5, hi=3.0):
-    """Ritmo documental (principio permanente): planos de 1,5–3 s, media objetivo 2,5 s; más de 3 s exige justificación."""
+def ritmo(planos, objetivo=4.5, lo=3.0, hi=8.0):
+    """Ritmo documental de COMPRENSIÓN (directriz del director 2026-12-18, sustituye a 1,5–3 s): cada plano dura lo
+    necesario para que un espectador atento lo entienda. Mínimo 3 s; texto en pantalla: 2 s + 1 s por cada 2,5 palabras;
+    más de 8 s exige justificación. Media orientativa 4,5 s."""
     d = [p["dur"] for p in planos] or [0.0]
+    minimo = {p["id"]: max(lo, 2.0 + len(str(p.get("texto", "")).split()) / 2.5) for p in planos}
     largos = [p["id"] for p in planos if p["dur"] > hi and not p.get("justificacion")]
-    cortos = [p["id"] for p in planos if p["dur"] < lo]
+    cortos = [p["id"] for p in planos if p["dur"] < minimo[p["id"]]]
     return {"planos": len(planos), "media_s": round(sum(d) / len(d), 2), "objetivo_s": objetivo,
-            "largos_sin_justificar": largos, "cortos": cortos, "cumple": not largos and abs(sum(d) / len(d) - objetivo) <= 0.75}
+            "largos_sin_justificar": largos, "cortos": cortos, "cumple": not largos and not cortos}
 
 
 # ----------------------------------------------------------------------------------------- cámara

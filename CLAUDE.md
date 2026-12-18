@@ -21,9 +21,10 @@ Director científico: Santiago Polo, MD. Idioma de trabajo: español. Estado viv
   `reuso` (plan del Director) y listada en el informe. Antes de entregar: `python3 -m studio.production.originalidad verificar NN`
   (registro histórico `data/registro/planos.jsonl`); `cap01_entrega.py` bloquea si hay repeticiones no declaradas.
   Abaratar el cómputo no justifica repetir imagen.
-- **Ritmo documental (permanente):** planos de 1,5–3 s, media objetivo 2,5 s; > 3 s solo con justificación narrativa o pedagógica
-  (`justificacion` en el plano). Cada corte aporta información nueva (no basta color, recorte, zoom digital o leve movimiento).
-  El Director lo mide (`report["ritmo"]`).
+- **Ritmo de comprensión (permanente, sustituye a «1,5–3 s»; directriz del 2026-12-18):** cada plano dura lo necesario
+  para que un espectador atento lo entienda: mínimo 3 s; con texto en pantalla, 2 s + 1 s por cada 2,5 palabras; los mecanismos
+  se dejan ver completos; más de 8 s solo con `justificacion`. Media orientativa 4,5 s. Cada corte aporta información nueva.
+  El Director lo mide (`report["ritmo"]`, `director.ritmo`).
 - **Diversidad audiovisual (permanente):** estilo documental (referencias: DW, BBC, National Geographic) con identidad BySP. El Director
   elige por frase del guion entre CGI biomédico, reconstrucción anatómica, cortes histológicos 3D, animación celular/molecular,
   infografías, gráficas, cronologías, diagramas de mecanismo, mapas anatómicos, comparaciones/pantalla dividida, microscopía
