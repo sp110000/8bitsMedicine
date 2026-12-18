@@ -3,17 +3,12 @@
  "title": "EP13 · E3 · 8",
  "profile": "cinematic",
  "world": {
-  "type": "cine3d_compose",
+  "type": "trunk_cross_section",
   "params": {
-   "entities": [
-    {
-     "id": "emb",
-     "type": "embryo_mesh",
-     "params": {
-      "name": "carnegie_cs16_nih3d"
-     }
-    }
-   ]
+   "thickness": 500,
+   "celular": true,
+   "pgc": false,
+   "linea_media": true
   }
  },
  "duration": 5.123,
@@ -34,103 +29,86 @@
    {
     "t": 0.0,
     "eye": [
-     29.992,
-     22.85,
-     -59.525
+     1526.78,
+     415.413,
+     296.425
     ],
     "target": [
      0,
-     0,
-     0
+     150,
+     250
     ],
-    "fov": 29.64
-   },
-   {
-    "t": 2.562,
-    "eye": [
-     4.93,
-     22.85,
-     -66.471
-    ],
-    "target": [
-     0,
-     0,
-     0
-    ],
-    "fov": 29.64
+    "fov": 31.64
    },
    {
     "t": 5.123,
     "eye": [
-     -3.788,
-     22.85,
-     -66.546
+     1471.261,
+     405.762,
+     294.736
     ],
     "target": [
      0,
-     0,
-     0
+     150,
+     250
     ],
-    "fov": 29.64
+    "fov": 31.64
    }
   ]
  },
  "env": {
-  "fog_density": 0.002,
-  "fog_rgb": [
-   0.05,
-   0.07,
-   0.09
-  ],
+  "fog_density": 0.0,
   "bg": [
-   0.02,
-   0.028,
-   0.04
+   0.03,
+   0.035,
+   0.045
   ],
   "sun": [
-   -0.35,
-   0.8,
-   0.5
+   -0.55,
+   0.75,
+   0.35
   ],
   "sun_rgb": [
-   3.6,
-   3.4,
-   3.1
+   4.6,
+   4.3,
+   4.0
   ],
   "sky_top": [
-   0.18,
-   0.2,
-   0.24
+   0.22,
+   0.24,
+   0.28
   ],
   "sky_bot": [
-   0.06,
-   0.05,
-   0.05
+   0.08,
+   0.07,
+   0.07
   ],
   "fill_rgb": [
-   0.45,
-   0.5,
+   0.55,
+   0.55,
    0.6
   ],
   "rim": [
-   0.4,
+   0.6,
    0.3,
-   -0.85
+   -0.7
   ],
   "rim_rgb": [
-   0.75,
-   0.75,
-   0.85
-  ]
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
  },
  "grade": {
   "exposure": 1.2,
   "saturation": 1.05
  },
  "lens": {
-  "focal_mm": 85,
+  "focal_mm": 60,
   "fstop": 11,
-  "subject_mm": 3000,
+  "subject_mm": 1500,
   "focus_on": "target"
  },
  "labels": [],
@@ -148,7 +126,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI · línea media resaltada",
    "t": [
     0.2,
     4.92
@@ -164,7 +142,7 @@
  "notes": {
   "guion": "narración canónica EP13 E3 (sin cambios)",
   "visual_guion": "Tabla tipo I / tipo II por edad; GCNIS como precursora testicular.",
-  "plantilla": "EMB16",
+  "plantilla": "MEDIA",
   "direccion": "documental"
  }
 }

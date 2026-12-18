@@ -8,9 +8,11 @@
    "entities": [
     {
      "id": "emb",
-     "type": "embryo_mesh",
+     "type": "embryo_carnegie",
      "params": {
-      "name": "carnegie_cs16_nih3d"
+      "stage": 11,
+      "alantoides": true,
+      "cgp": "saco"
      }
     }
    ]
@@ -34,44 +36,44 @@
    {
     "t": 0.0,
     "eye": [
-     9.418,
-     19.956,
-     -77.806
+     118.786,
+     27.354,
+     -4.466
     ],
     "target": [
      0,
-     0,
+     -8,
      0
     ],
-    "fov": 28.13
+    "fov": 30.13
    },
    {
-    "t": 2.506,
+    "t": 2.005,
     "eye": [
-     -21.074,
-     19.956,
-     -75.488
+     79.426,
+     2.675,
+     -18.139
     ],
     "target": [
-     0,
-     0,
-     0
+     2.9,
+     -7.42,
+     0.0
     ],
-    "fov": 28.13
+    "fov": 26.13
    },
    {
     "t": 5.013,
     "eye": [
-     -30.747,
-     19.956,
-     -72.091
+     37.489,
+     2.482,
+     -24.184
     ],
     "target": [
-     0,
-     0,
-     0
+     5.54,
+     -4.93,
+     0.0
     ],
-    "fov": 28.13
+    "fov": 24.13
    }
   ]
  },
@@ -148,7 +150,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI aprox. CS11 · esquemática · colores convencionales",
    "t": [
     0.2,
     4.81
@@ -164,7 +166,11 @@
  "notes": {
   "guion": "narración canónica EP07 E2 (sin cambios)",
   "visual_guion": "CGP atravesando la membrana basal (tipo EMT, semitransparente).",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "direccion": "documental"
+ },
+ "transparency": {
+  "gut": 0.35,
+  "embryo_skin": 0.15
  }
 }

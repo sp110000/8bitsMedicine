@@ -8,9 +8,11 @@
    "entities": [
     {
      "id": "emb",
-     "type": "embryo_mesh",
+     "type": "embryo_carnegie",
      "params": {
-      "name": "carnegie_cs16_nih3d"
+      "stage": 11,
+      "alantoides": true,
+      "cgp": "saco"
      }
     }
    ]
@@ -34,44 +36,44 @@
    {
     "t": 0.0,
     "eye": [
-     55.369,
-     21.828,
-     88.481
+     -119.309,
+     31.826,
+     104.05
     ],
     "target": [
      0,
-     0,
+     -8,
      0
     ],
-    "fov": 32.25
+    "fov": 34.25
    },
    {
-    "t": 2.532,
+    "t": 2.026,
     "eye": [
-     85.014,
-     21.828,
-     60.557
+     -61.189,
+     1.319,
+     82.842
     ],
     "target": [
-     0,
-     0,
-     0
+     2.9,
+     -7.42,
+     0.0
     ],
-    "fov": 32.25
+    "fov": 30.25
    },
    {
     "t": 5.064,
     "eye": [
-     92.191,
-     21.828,
-     48.942
+     -7.313,
+     2.534,
+     51.793
     ],
     "target": [
-     0,
-     0,
-     0
+     5.54,
+     -4.93,
+     0.0
     ],
-    "fov": 32.25
+    "fov": 28.25
    }
   ]
  },
@@ -148,7 +150,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI aprox. CS11 · esquemática · colores convencionales",
    "t": [
     0.2,
     4.86
@@ -164,7 +166,11 @@
  "notes": {
   "guion": "narración canónica EP15 E2 (sin cambios)",
   "visual_guion": "Retroceso a 2-3 semanas: región posterior; BMP; trío SOX17-TFAP2C-BLIMP1.",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "direccion": "documental"
+ },
+ "transparency": {
+  "gut": 0.35,
+  "embryo_skin": 0.15
  }
 }

@@ -8,9 +8,11 @@
    "entities": [
     {
      "id": "emb",
-     "type": "embryo_mesh",
+     "type": "embryo_carnegie",
      "params": {
-      "name": "carnegie_cs16_nih3d"
+      "stage": 11,
+      "alantoides": true,
+      "cgp": "saco"
      }
     }
    ]
@@ -34,44 +36,44 @@
    {
     "t": 0.0,
     "eye": [
-     29.505,
-     37.667,
-     -70.155
+     112.119,
+     54.282,
+     27.446
     ],
     "target": [
      0,
-     0,
+     -8,
      0
     ],
-    "fov": 26.32
+    "fov": 28.32
    },
    {
-    "t": 2.414,
+    "t": 1.931,
     "eye": [
-     0.412,
-     37.667,
-     -76.105
+     79.193,
+     20.501,
+     3.429
     ],
     "target": [
-     0,
-     0,
-     0
+     2.9,
+     -7.42,
+     0.0
     ],
-    "fov": 26.32
+    "fov": 24.32
    },
    {
     "t": 4.828,
     "eye": [
-     -9.526,
-     37.667,
-     -75.508
+     41.813,
+     11.534,
+     -14.081
     ],
     "target": [
-     0,
-     0,
-     0
+     5.54,
+     -4.93,
+     0.0
     ],
-    "fov": 26.32
+    "fov": 22.32
    }
   ]
  },
@@ -148,7 +150,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI aprox. CS11 · esquemática · colores convencionales",
    "t": [
     0.2,
     4.63
@@ -164,7 +166,11 @@
  "notes": {
   "guion": "narración canónica EP07 E3 (sin cambios)",
   "visual_guion": "Migración ameboide: pseudópodos, integrinas β1 sobre la matriz; laminina y tenascina.",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "direccion": "documental"
+ },
+ "transparency": {
+  "gut": 0.35,
+  "embryo_skin": 0.15
  }
 }

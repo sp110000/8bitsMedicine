@@ -3,17 +3,13 @@
  "title": "EP13 · E3 · 4",
  "profile": "cinematic",
  "world": {
-  "type": "cine3d_compose",
+  "type": "trunk_cross_section",
   "params": {
-   "entities": [
-    {
-     "id": "emb",
-     "type": "embryo_mesh",
-     "params": {
-      "name": "carnegie_cs16_nih3d"
-     }
-    }
-   ]
+   "thickness": 500,
+   "celular": true,
+   "pgc": true,
+   "pgc_stage": "ruta",
+   "ruta_luz": true
   }
  },
  "duration": 5.123,
@@ -34,103 +30,142 @@
    {
     "t": 0.0,
     "eye": [
-     128.578,
-     24.48,
-     2.093
+     633.681,
+     -469.358,
+     1668.778
     ],
     "target": [
      0,
-     0,
-     0
+     -420,
+     250
     ],
     "fov": 30.49
    },
    {
-    "t": 2.562,
+    "t": 1.182,
     "eye": [
-     119.592,
-     24.48,
-     -47.271
+     546.277,
+     -120.832,
+     1473.084
     ],
     "target": [
      0,
+     -120,
+     250
+    ],
+    "fov": 30.49
+   },
+   {
+    "t": 2.233,
+    "eye": [
+     524.426,
+     151.492,
+     1424.161
+    ],
+    "target": [
      0,
-     0
+     100,
+     250
+    ],
+    "fov": 30.49
+   },
+   {
+    "t": 3.284,
+    "eye": [
+     483.995,
+     292.941,
+     1415.421
+    ],
+    "target": [
+     -60,
+     220,
+     250
+    ],
+    "fov": 30.49
+   },
+   {
+    "t": 4.203,
+    "eye": [
+     396.923,
+     155.65,
+     1486.195
+    ],
+    "target": [
+     -120,
+     60,
+     250
     ],
     "fov": 30.49
    },
    {
     "t": 5.123,
     "eye": [
-     112.399,
-     24.48,
-     -62.477
+     1027.001,
+     160.293,
+     2549.399
     ],
     "target": [
      0,
-     0,
-     0
+     80,
+     250
     ],
-    "fov": 30.49
+    "fov": 32.49
    }
   ]
  },
  "env": {
-  "fog_density": 0.002,
-  "fog_rgb": [
-   0.05,
-   0.07,
-   0.09
-  ],
+  "fog_density": 0.0,
   "bg": [
-   0.02,
-   0.028,
-   0.04
+   0.03,
+   0.035,
+   0.045
   ],
   "sun": [
-   -0.35,
-   0.8,
-   0.5
+   -0.55,
+   0.75,
+   0.35
   ],
   "sun_rgb": [
-   3.6,
-   3.4,
-   3.1
+   4.6,
+   4.3,
+   4.0
   ],
   "sky_top": [
-   0.18,
-   0.2,
-   0.24
+   0.22,
+   0.24,
+   0.28
   ],
   "sky_bot": [
-   0.06,
-   0.05,
-   0.05
+   0.08,
+   0.07,
+   0.07
   ],
   "fill_rgb": [
-   0.45,
-   0.5,
+   0.55,
+   0.55,
    0.6
   ],
   "rim": [
-   0.4,
+   0.6,
    0.3,
-   -0.85
+   -0.7
   ],
   "rim_rgb": [
-   0.75,
-   0.75,
-   0.85
-  ]
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
  },
  "grade": {
   "exposure": 1.2,
   "saturation": 1.05
  },
  "lens": {
-  "focal_mm": 85,
+  "focal_mm": 60,
   "fstop": 11,
-  "subject_mm": 3000,
+  "subject_mm": 1500,
   "focus_on": "target"
  },
  "labels": [],
@@ -148,7 +183,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI · ruta resaltada en color convencional",
    "t": [
     0.2,
     4.92
@@ -164,7 +199,7 @@
  "notes": {
   "guion": "narración canónica EP13 E3 (sin cambios)",
   "visual_guion": "Tabla tipo I / tipo II por edad; GCNIS como precursora testicular.",
-  "plantilla": "EMB16",
+  "plantilla": "RUTA",
   "direccion": "documental"
  }
 }

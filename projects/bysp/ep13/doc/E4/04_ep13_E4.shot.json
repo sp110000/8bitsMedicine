@@ -3,17 +3,11 @@
  "title": "EP13 · E4 · 4",
  "profile": "cinematic",
  "world": {
-  "type": "cine3d_compose",
+  "type": "trunk_cross_section",
   "params": {
-   "entities": [
-    {
-     "id": "emb",
-     "type": "embryo_mesh",
-     "params": {
-      "name": "carnegie_cs16_nih3d"
-     }
-    }
-   ]
+   "thickness": 500,
+   "celular": true,
+   "pgc": false
   }
  },
  "duration": 5.12,
@@ -34,103 +28,170 @@
    {
     "t": 0.0,
     "eye": [
-     53.032,
-     8.519,
-     105.198
+     -2636.443,
+     557.419,
+     2484.591
     ],
     "target": [
      0,
+     150,
+     250
+    ],
+    "fov": 39.46
+   },
+   {
+    "t": 0.687,
+    "eye": [
+     -952.439,
+     -39.188,
+     1061.836
+    ],
+    "target": [
      0,
-     0
+     -40,
+     250
     ],
     "fov": 37.46
    },
    {
-    "t": 2.56,
+    "t": 1.374,
     "eye": [
-     89.253,
-     8.519,
-     76.896
+     -807.306,
+     246.175,
+     988.726
     ],
     "target": [
      0,
-     0,
-     0
+     260,
+     250
     ],
     "fov": 37.46
+   },
+   {
+    "t": 2.06,
+    "eye": [
+     -1237.538,
+     153.08,
+     909.719
+    ],
+    "target": [
+     -330,
+     150,
+     250
+    ],
+    "fov": 37.46
+   },
+   {
+    "t": 2.872,
+    "eye": [
+     -623.518,
+     26.01,
+     628.706
+    ],
+    "target": [
+     -200,
+     30,
+     250
+    ],
+    "fov": 35.46
+   },
+   {
+    "t": 3.621,
+    "eye": [
+     -502.491,
+     21.346,
+     503.71
+    ],
+    "target": [
+     -190,
+     10,
+     250
+    ],
+    "fov": 33.46
+   },
+   {
+    "t": 4.308,
+    "eye": [
+     -395.811,
+     350.154,
+     828.264
+    ],
+    "target": [
+     60,
+     360,
+     250
+    ],
+    "fov": 35.46
    },
    {
     "t": 5.12,
     "eye": [
-     98.526,
-     8.519,
-     64.588
+     -1400.086,
+     59.042,
+     1709.039
     ],
     "target": [
      0,
-     0,
-     0
+     120,
+     250
     ],
     "fov": 37.46
    }
   ]
  },
  "env": {
-  "fog_density": 0.002,
-  "fog_rgb": [
-   0.05,
-   0.07,
-   0.09
-  ],
+  "fog_density": 0.0,
   "bg": [
-   0.02,
-   0.028,
-   0.04
+   0.03,
+   0.035,
+   0.045
   ],
   "sun": [
-   -0.35,
-   0.8,
-   0.5
+   -0.55,
+   0.75,
+   0.35
   ],
   "sun_rgb": [
-   3.6,
-   3.4,
-   3.1
+   4.6,
+   4.3,
+   4.0
   ],
   "sky_top": [
-   0.18,
-   0.2,
-   0.24
+   0.22,
+   0.24,
+   0.28
   ],
   "sky_bot": [
-   0.06,
-   0.05,
-   0.05
+   0.08,
+   0.07,
+   0.07
   ],
   "fill_rgb": [
-   0.45,
-   0.5,
+   0.55,
+   0.55,
    0.6
   ],
   "rim": [
-   0.4,
+   0.6,
    0.3,
-   -0.85
+   -0.7
   ],
   "rim_rgb": [
-   0.75,
-   0.75,
-   0.85
-  ]
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
  },
  "grade": {
   "exposure": 1.2,
   "saturation": 1.05
  },
  "lens": {
-  "focal_mm": 85,
+  "focal_mm": 60,
   "fstop": 11,
-  "subject_mm": 3000,
+  "subject_mm": 1500,
   "focus_on": "target"
  },
  "labels": [],
@@ -148,7 +209,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI · corte transversal aprox. CS16 · esquemático · colores convencionales",
    "t": [
     0.2,
     4.92
@@ -164,7 +225,7 @@
  "notes": {
   "guion": "narración canónica EP13 E4 (sin cambios)",
   "visual_guion": "Teoría de la célula germinal; discrepancia entre libros sobre el teratoma sacrococcígeo.",
-  "plantilla": "EMB16",
+  "plantilla": "CORTE",
   "direccion": "documental"
  }
 }

@@ -17,7 +17,7 @@
   "E": "E1",
   "j": 2,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "MEDIA",
   "dur": 5.316,
   "chip": "transporte pasivo"
  },
@@ -39,7 +39,7 @@
   "E": "E2",
   "j": 2,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "dur": 5.013,
   "chip": "hipótesis"
  },
@@ -47,7 +47,7 @@
   "E": "E2",
   "j": 3,
   "tipo": "3d",
-  "plantilla": "EMB10",
+  "plantilla": "CORTE",
   "dur": 5.013,
   "chip": "membrana basal"
  },
@@ -63,7 +63,7 @@
   "E": "E2",
   "j": 5,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "RUTA",
   "dur": 5.013,
   "chip": "membrana basal"
  },
@@ -71,7 +71,7 @@
   "E": "E2",
   "j": 6,
   "tipo": "3d",
-  "plantilla": "EMB10",
+  "plantilla": "MEDIA",
   "dur": 5.012,
   "chip": "hipótesis"
  },
@@ -125,7 +125,7 @@
   "E": "E3",
   "j": 6,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "dur": 4.828,
   "chip": "modelo: ratón"
  },

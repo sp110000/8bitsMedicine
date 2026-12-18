@@ -47,7 +47,7 @@
   "E": "E2",
   "j": 4,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "RUTA",
   "dur": 4.753,
   "chip": "modelo: ratón"
  },
@@ -123,7 +123,7 @@
   "E": "E4",
   "j": 5,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "MEDIA",
   "dur": 4.849,
   "chip": "STRA8"
  },
@@ -163,7 +163,7 @@
   "E": "E4",
   "j": 10,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "dur": 4.85,
   "chip": "STRA8"
  },
@@ -193,7 +193,7 @@
   "E": "E5",
   "j": 3,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "CORTE",
   "dur": 4.545,
   "chip": "reposo"
  },
@@ -201,7 +201,7 @@
   "E": "E6",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "RUTA",
   "dur": 5.065,
   "chip": null
  },

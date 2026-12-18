@@ -10,7 +10,9 @@
      "id": "emb",
      "type": "embryo_carnegie",
      "params": {
-      "stage": 10
+      "stage": 11,
+      "alantoides": true,
+      "cgp": "saco"
      }
     }
    ]
@@ -34,44 +36,44 @@
    {
     "t": 0.0,
     "eye": [
-     232.774,
-     15.795,
-     22.66
+     257.495,
+     40.768,
+     -15.725
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 35.52
+    "fov": 37.52
    },
    {
-    "t": 2.451,
+    "t": 1.961,
     "eye": [
-     223.727,
-     15.795,
-     -68.144
+     168.011,
+     -3.635,
+     -43.243
     ],
     "target": [
-     0,
-     -8,
-     0
+     2.9,
+     -7.42,
+     0.0
     ],
-    "fov": 35.52
+    "fov": 33.52
    },
    {
     "t": 4.903,
     "eye": [
-     212.918,
-     15.795,
-     -96.763
+     73.629,
+     1.886,
+     -54.094
     ],
     "target": [
-     0,
-     -8,
-     0
+     5.54,
+     -4.93,
+     0.0
     ],
-    "fov": 35.52
+    "fov": 31.52
    }
   ]
  },
@@ -148,7 +150,7 @@
    "size": 0.03
   },
   {
-   "text": "modelo procedural esquemático BySP · colores convencionales",
+   "text": "recreación CGI aprox. CS11 · esquemática · colores convencionales",
    "t": [
     0.2,
     4.7
@@ -164,7 +166,11 @@
  "notes": {
   "guion": "narración canónica EP11 E4 (sin cambios)",
   "visual_guion": "UHRF1 apagado, DNMT3A/3B reprimidas, TET1/TET2 activas; dilución por división (≈6 días por ciclo).",
-  "plantilla": "EMB10",
+  "plantilla": "SACO",
   "direccion": "documental"
+ },
+ "transparency": {
+  "gut": 0.35,
+  "embryo_skin": 0.15
  }
 }

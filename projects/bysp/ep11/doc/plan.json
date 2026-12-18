@@ -171,7 +171,7 @@
   "E": "E4",
   "j": 6,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "MEDIA",
   "dur": 4.901,
   "chip": "dilución pasiva"
  },
@@ -179,7 +179,7 @@
   "E": "E4",
   "j": 7,
   "tipo": "3d",
-  "plantilla": "EMB10",
+  "plantilla": "SACO",
   "dur": 4.903,
   "chip": "UHRF1"
  },

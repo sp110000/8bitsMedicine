@@ -103,6 +103,9 @@ def candidatos(nn, s, i):
     return out
 
 
+EMB = ("EMB10", "EMB16")
+ALT_EMB = ["SACO", "CORTE", "RUTA", "MEDIA"]   # anatomía alternativa al embrión completo (control de originalidad)
+
 # planos rehechos tras el control de originalidad (id → ronda); la ronda cambia semilla y cámara
 _RH = f"{R}/projects/bysp/doc_rehacer.json"
 REHACER = json.load(open(_RH)) if os.path.exists(_RH) else {}
@@ -111,7 +114,7 @@ REHACER = json.load(open(_RH)) if os.path.exists(_RH) else {}
 def specs(eps):
     for nn in eps:
         plan = json.load(open(f"{R}/plans/ep{nn}/ep{nn}_narracion.json")); dd = f"{R}/projects/bysp/ep{nn}/doc"
-        resumen = []
+        resumen = []; usados = {"emb": False, "alt": int(nn)}
         for i, s in enumerate(plan["shots"]):
             d = float(json.load(open(glob.glob(f"{R}/projects/bysp/ep{nn}/final/{s['id']}/*.shot.json")[0]))["duration"])
             n = max(1, round(d / 5.0)); ds = [round(d / n, 3)] * n; ds[-1] = round(d - sum(ds[:-1]), 3)
@@ -126,6 +129,10 @@ def specs(eps):
                 if n > 1 and j == 1 or (n == 1 and graf in ("datos", "piloto")):
                     resumen.append({"E": s["id"], "j": j, "tipo": graf, "dur": dj}); continue
                 tpl = cand[k3 % len(cand)]; chip = labels[k3 % len(labels)] if labels else None; k3 += 1
+                if tpl in EMB:                                   # embrión completo: un solo plano de orientación por episodio
+                    if usados["emb"]:
+                        tpl = ALT_EMB[usados["alt"] % len(ALT_EMB)]; usados["alt"] += 1
+                    usados["emb"] = True
                 sp = plano3d(nn, s, tpl, dj, rng, chip, j, amplio=bool(ronda))
                 json.dump(sp, open(f"{dd}/{s['id']}/{j:02d}_ep{nn}_{s['id']}.shot.json", "w"), ensure_ascii=False, indent=1)
                 resumen.append({"E": s["id"], "j": j, "tipo": "3d", "plantilla": tpl, "dur": dj, "chip": chip})

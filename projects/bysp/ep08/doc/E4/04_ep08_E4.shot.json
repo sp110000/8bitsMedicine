@@ -8,9 +8,11 @@
    "entities": [
     {
      "id": "emb",
-     "type": "embryo_mesh",
+     "type": "embryo_carnegie",
      "params": {
-      "name": "carnegie_cs16_nih3d"
+      "stage": 11,
+      "alantoides": true,
+      "cgp": "saco"
      }
     }
    ]
@@ -34,44 +36,44 @@
    {
     "t": 0.0,
     "eye": [
-     -203.56,
-     5.088,
-     -2.929
+     -44.2,
+     12.387,
+     -305.589
     ],
     "target": [
      0,
-     0,
+     -8,
      0
     ],
-    "fov": 31.96
+    "fov": 33.96
    },
    {
-    "t": 2.748,
+    "t": 2.198,
     "eye": [
-     -189.186,
-     5.088,
-     75.193
+     -64.996,
+     -27.511,
+     -192.674
     ],
     "target": [
-     0,
-     0,
-     0
+     2.9,
+     -7.42,
+     0.0
     ],
-    "fov": 31.96
+    "fov": 29.96
    },
    {
     "t": 5.496,
     "eye": [
-     -177.753,
-     5.088,
-     99.243
+     -65.711,
+     -9.366,
+     -75.872
     ],
     "target": [
-     0,
-     0,
-     0
+     5.54,
+     -4.93,
+     0.0
     ],
-    "fov": 31.96
+    "fov": 27.96
    }
   ]
  },
@@ -148,7 +150,7 @@
    "size": 0.03
   },
   {
-   "text": "reconstrucción Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "text": "recreación CGI aprox. CS11 · esquemática · colores convencionales",
    "t": [
     0.2,
     5.3
@@ -164,7 +166,11 @@
  "notes": {
   "guion": "narración canónica EP08 E4 (sin cambios)",
   "visual_guion": "KITLG en el intestino posterior y la ruta (embrión humano); KIT en la CGP.",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "direccion": "documental"
+ },
+ "transparency": {
+  "gut": 0.35,
+  "embryo_skin": 0.15
  }
 }

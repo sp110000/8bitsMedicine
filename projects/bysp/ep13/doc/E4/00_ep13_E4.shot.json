@@ -10,7 +10,9 @@
      "id": "emb",
      "type": "embryo_carnegie",
      "params": {
-      "stage": 10
+      "stage": 11,
+      "alantoides": true,
+      "cgp": "saco"
      }
     }
    ]
@@ -34,44 +36,44 @@
    {
     "t": 0.0,
     "eye": [
-     -94.256,
-     34.466,
-     -34.898
+     -108.732,
+     49.023,
+     -21.652
     ],
     "target": [
      0,
      -8,
      0
     ],
-    "fov": 40.28
+    "fov": 42.28
    },
    {
-    "t": 2.56,
+    "t": 2.048,
     "eye": [
-     -100.436,
-     34.466,
-     3.829
+     -70.451,
+     17.584,
+     -0.103
     ],
     "target": [
-     0,
-     -8,
-     0
+     2.9,
+     -7.42,
+     0.0
     ],
-    "fov": 40.28
+    "fov": 38.28
    },
    {
     "t": 5.12,
     "eye": [
-     -99.077,
-     34.466,
-     16.906
+     -28.678,
+     9.956,
+     15.027
     ],
     "target": [
-     0,
-     -8,
-     0
+     5.54,
+     -4.93,
+     0.0
     ],
-    "fov": 40.28
+    "fov": 36.28
    }
   ]
  },
@@ -148,7 +150,7 @@
    "size": 0.03
   },
   {
-   "text": "modelo procedural esquemático BySP · colores convencionales",
+   "text": "recreación CGI aprox. CS11 · esquemática · colores convencionales",
    "t": [
     0.2,
     4.92
@@ -164,7 +166,11 @@
  "notes": {
   "guion": "narración canónica EP13 E4 (sin cambios)",
   "visual_guion": "Teoría de la célula germinal; discrepancia entre libros sobre el teratoma sacrococcígeo.",
-  "plantilla": "EMB10",
+  "plantilla": "SACO",
   "direccion": "documental"
+ },
+ "transparency": {
+  "gut": 0.35,
+  "embryo_skin": 0.15
  }
 }

@@ -17,7 +17,7 @@
   "E": "E2",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "EMB10",
+  "plantilla": "MEDIA",
   "dur": 5.064,
   "chip": "BMP"
  },
@@ -47,7 +47,7 @@
   "E": "E2",
   "j": 4,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "SACO",
   "dur": 5.064,
   "chip": "BLIMP1"
  },
@@ -129,7 +129,7 @@
   "E": "E6",
   "j": 0,
   "tipo": "3d",
-  "plantilla": "EMB16",
+  "plantilla": "CORTE",
   "dur": 4.817,
   "chip": null
  },
