@@ -2,13 +2,6 @@
  "id": "EP10-E6-0",
  "title": "EP10 · E6 · 0",
  "profile": "cinematic",
- "world": {
-  "type": "cell_landscape",
-  "params": {
-   "seed": 3
-  }
- },
- "duration": 5.065,
  "fps": 24,
  "size": [
   1080,
@@ -16,6 +9,15 @@
  ],
  "ss": 1,
  "steps": 240,
+ "far": 9000,
+ "prepass": 4,
+ "world": {
+  "type": "cell_landscape",
+  "params": {
+   "seed": 3
+  }
+ },
+ "duration": 5.065,
  "camera": {
   "up": [
    0,
@@ -26,30 +28,44 @@
    {
     "t": 0.0,
     "eye": [
-     -1913.24,
-     -308.654,
-     96.129
+     -1839.84,
+     1052.475,
+     -106.241
     ],
     "target": [
-     0,
-     40,
-     -80
+     -380,
+     700.5390882029997,
+     -40
     ],
-    "fov": 51.18
+    "fov": 32.35
+   },
+   {
+    "t": 2.315,
+    "eye": [
+     -1128.141,
+     201.874,
+     -113.372
+    ],
+    "target": [
+     -200,
+     -60,
+     -40
+    ],
+    "fov": 32.35
    },
    {
     "t": 5.065,
     "eye": [
-     -1213.839,
-     -84.063,
-     1.164
+     -286.411,
+     -706.463,
+     -65.499
     ],
     "target": [
-     -110,
-     110,
-     -80
+     0,
+     -800.9534842669741,
+     -40
     ],
-    "fov": 51.18
+    "fov": 30.35
    }
   ]
  },
@@ -57,7 +73,7 @@
   "focal_mm": 60,
   "fstop": 11,
   "subject_mm": 3000,
-  "focus_on": "citosol"
+  "focus_on": "target"
  },
  "env": {
   "fog_density": 9e-05,
@@ -106,16 +122,26 @@
    0.5,
    0.6
   ],
-  "cam_clear": 20
+  "cam_clear": 20,
+  "omega": 1.3
  },
  "grade": {
   "exposure": 1.15,
   "saturation": 1.12
  },
+ "notes": {
+  "science": "Convención de paisaje molecular (Goodsell). Tamaños: Milo y Phillips 2015. Tubulina: PDB 4HNA.",
+  "limits": "Región celular genérica e ilustrativa (no una CGP reconstruida); proteínas solubles como arquetipos; sección de ≈ 150 nm de grosor.",
+  "guion": "narración canónica EP10 E6 (sin cambios)",
+  "visual_guion": "Referencia a capítulos posteriores (sin cartela).",
+  "plantilla": "NUCLEO",
+  "direccion": "documental"
+ },
  "labels": [],
+ "t0": 1.44,
  "captions": [
   {
-   "text": "recreación CGI celular · colores convencionales",
+   "text": "recreación CGI · membrana y núcleo · colores convencionales",
    "t": [
     0.2,
     4.87
@@ -126,15 +152,5 @@
    ],
    "size": 0.018
   }
- ],
- "notes": {
-  "science": "Convención de paisaje molecular (Goodsell). Tamaños: Milo y Phillips 2015. Tubulina: PDB 4HNA. Clatrina: Fotin 2004. Actina: Holmes 1990.",
-  "limits": "Proteínas solubles como arquetipos genéricos; composición ilustrativa (no reconstrucción de crio-ET); escena estática (sin difusión).",
-  "guion": "narración canónica EP10 E6 (sin cambios)",
-  "visual_guion": "Referencia a capítulos posteriores (sin cartela).",
-  "plantilla": "CELULA",
-  "direccion": "documental"
- },
- "t0": 0.42,
- "far": 9000
+ ]
 }

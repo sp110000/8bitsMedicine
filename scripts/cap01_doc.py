@@ -112,6 +112,9 @@ REHACER = json.load(open(_RH)) if os.path.exists(_RH) else {}
 # plantilla elegida a mano por frase del guion cuando la automática repetía imagen entre episodios
 _FZ = f"{R}/projects/bysp/doc_forzar.json"
 FORZAR = json.load(open(_FZ)) if os.path.exists(_FZ) else {}
+# reutilización declarada con razón pedagógica (CLAUDE.md, originalidad): id → {de, razon}
+_RU = f"{R}/projects/bysp/doc_reuso.json"
+REUSO = json.load(open(_RU)) if os.path.exists(_RU) else {}
 
 
 def specs(eps):
@@ -138,6 +141,8 @@ def specs(eps):
                     usados["emb"] = True
                 tpl = FORZAR.get(f"EP{nn}-{s['id']}-{j}", tpl)
                 sp = plano3d(nn, s, tpl, dj, rng, chip, j, amplio=bool(ronda))
+                if sp["id"] in REUSO:
+                    sp["notes"]["reuso"] = REUSO[sp["id"]]
                 json.dump(sp, open(f"{dd}/{s['id']}/{j:02d}_ep{nn}_{s['id']}.shot.json", "w"), ensure_ascii=False, indent=1)
                 resumen.append({"E": s["id"], "j": j, "tipo": "3d", "plantilla": tpl, "dur": dj, "chip": chip})
         json.dump(resumen, open(f"{dd}/plan.json", "w"), ensure_ascii=False, indent=1)

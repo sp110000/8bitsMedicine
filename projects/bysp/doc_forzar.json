@@ -3,11 +3,12 @@
  "EP07-E5-0": "MIGR_ADH",
  "EP08-E4-4": "QUIMIO",
  "EP10-E4-10": "NUCLEO",
- "EP10-E6-0": "CELULA",
+ "EP10-E6-0": "NUCLEO",
  "EP11-E3-6": "CROM_A",
  "EP11-E4-7": "CROM_B",
  "EP13-E2-0": "TERAT",
  "EP13-E3-4": "TERAT",
  "EP13-E4-5": "MIGR",
- "EP14-E3-4": "NUCLEO"
+ "EP14-E3-4": "NUCLEO",
+ "EP08-E2-6": "QUIMIO"
 }

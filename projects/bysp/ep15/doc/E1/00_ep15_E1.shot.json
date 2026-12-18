@@ -153,6 +153,10 @@
   "guion": "narración canónica EP15 E1 (sin cambios)",
   "visual_guion": "Embrión de 5,5 semanas del EP00.",
   "plantilla": "EMB16",
-  "direccion": "documental"
+  "direccion": "documental",
+  "reuso": {
+   "de": "EP07",
+   "razon": "recapitulación explícita del guion: «Volvamos al embrión de cinco semanas y media del comienzo»"
+  }
  }
 }
