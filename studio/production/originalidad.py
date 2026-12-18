@@ -91,6 +91,27 @@ def registrar_episodio(ep, master, spec_dir, offset=1.0):
     return n
 
 
+def reemplazar(ep):
+    """Marca como versión reemplazada (se conserva en el historial, no se compara) los planos registrados de un episodio."""
+    R = _leer()
+    for x in R:
+        if x["ep"] == str(ep):
+            x["reemplazado"] = True
+    _escribir(R)
+
+
+def registrar_doc(ep, master, plan_json, doc_dir, offset=1.0):
+    """Episodio con dirección documental: planos en el orden de doc/plan.json (los gráficos avanzan el tiempo pero no se
+    registran: son composiciones tipográficas propias de cada bloque). Sustituye la versión anterior del episodio."""
+    reemplazar(ep); t = float(offset); n = 0
+    for r in json.load(open(plan_json)):
+        if r["tipo"] == "3d":
+            sp = json.load(open(f"{doc_dir}/{r['E']}/{r['j']:02d}_ep{ep}_{r['E']}.shot.json"))
+            registrar(ep, sp["id"], master, sp, t, float(r["dur"])); n += 1
+        t += float(r["dur"])
+    return n
+
+
 def _bits(h):
     return np.array([[(int(x, 16) >> (63 - i)) & 1 for i in range(64)] for x in h], np.uint8)
 
@@ -108,7 +129,7 @@ def comparar(a, b):
 
 
 def verificar(ep, json_out=None):
-    R = _leer(); ep = str(ep)
+    R = [x for x in _leer() if not x.get("reemplazado")]; ep = str(ep)
     mios = [x for x in R if x["ep"] == ep]; otros = [x for x in R if x["ep"] != ep]
     hallazgos = []
     for a in mios:
