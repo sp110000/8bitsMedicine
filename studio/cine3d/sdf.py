@@ -435,7 +435,8 @@ def compile_scene_ex(root, translucent, multicapa=False, organico=False):
     else:
         inst = inst.replace("(kind==8 ? 3.2 : 1.3)", "(kind>=8 ? 3.2 : 1.3)")
     inst = inst.replace("NUCLEOLUS_C1V2", f"{INDEX['c1_nucleolo']}.0")
-    code = mc + PRELUDE + "\nuniform float uTime;\n" + vol + inst.replace("MAXI", str(MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
+    # arrays de instancias al uso real (múltiplo de 8): límite de registros de uniformes en GPU NVIDIA
+    code = mc + PRELUDE + "\nuniform float uTime;\n" + vol + inst.replace("MAXI", str(max(8, min(MAXI, -(-g.used_inst // 8) * 8)))).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
     return code, g.groups, g.nodes, g.volumes
 

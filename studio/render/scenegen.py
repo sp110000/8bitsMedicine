@@ -450,7 +450,7 @@ def compile_v11(root, translucent, organico=False):
             if nl > 1:
                 mv += f"uniform sampler3D uML{k}a;\n" + (f"uniform sampler3D uML{k}b;\n" if nl > 4 else "")
         mv += MV_FN + (MT_FN if g.mt else "")
-    extra = (RIG_UNI.replace("NRIG", str(MAX_RIG)) if g.rig else "") + (SEG_FN.replace("NSEG", str(MAX_SEG)) if g.seg else "") + \
+    extra = (RIG_UNI.replace("NRIG", str(max(g.rig) + 1)) if g.rig else "") + (SEG_FN.replace("NSEG", str(MAX_SEG)) if g.seg else "") + \
         (CROWD_FN if g.crowd else "") + (MOL_FN + "".join(g.molfields) if g.mol else "") + \
         (TIS.TIS_COMMON + "".join(g.tissue) if g.tissue else "") + ((DNA.COMMON + "".join(g.dna)) if g.dna else "")
     defs = ({"ORGANICO"} if organico else set()) | ({"C1V2"} if any(gr["kind"] == S.KINDS["pgc_c1_v2"] for gr in g.groups.values()) else set())
@@ -463,6 +463,6 @@ def compile_v11(root, translucent, organico=False):
     tx = "".join(f"uniform sampler3D {u};\n" for u, _ in g.tex3d)
     extra = tx + extra + ((TIS.TIS_COMMON if not g.tissue else "") + "".join(g.cellfns) if g.cellfns else "")
     code = S.PRELUDE + "\nuniform float uTime;\n" + vol + mv + extra + \
-        inst.replace("MAXI", str(S.MAXI)).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
+        inst.replace("MAXI", str(max(8, min(S.MAXI, -(-g.used_inst // 8) * 8)))).replace("NUCLEOLUS_C1", f"{INDEX['nucleolus_peach']}.0") + \
         f"\nvec2 mapS(vec3 p, bool inclT){{\n{body}\n  return {v};\n}}\n"
     return code, g

@@ -15,7 +15,7 @@
   "type": "chromatin_nucleus",
   "params": {
    "seed": 4,
-   "breathe": 6,
+   "breathe": 3,
    "clear_path": [
     [
      -44.66,
@@ -69,7 +69,7 @@
     ]
    ],
    "clear_r": 14.0,
-   "n": 8
+   "n": 5
   }
  },
  "duration": 31.82,

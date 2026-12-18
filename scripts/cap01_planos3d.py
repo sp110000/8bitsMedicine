@@ -85,8 +85,8 @@ def camara(keys, d):
 def plano(nn, s, tpl, d):
     sp = json.loads((P / TPL[tpl]).read_text(encoding="utf-8"))
     sp.update(id=f"EP{nn}-{s['id']}", title=f"EP{nn} · {s['id']}", duration=round(d, 3), fps=24, size=[1080, 1920], t0=0.0, ss=1); sp.pop("outline", None)
-    if tpl.startswith("CROM"):      # límite de 1024 registros de uniformes en GPU NVIDIA: fibra de 8 nucleosomas
-        sp["world"]["params"]["n"] = 8
+    if tpl.startswith("CROM"):      # límite de 1024 registros de uniformes en GPU NVIDIA: fibra de 5 nucleosomas
+        sp["world"]["params"]["n"] = 5; sp["world"]["params"]["breathe"] = min(int(sp["world"]["params"].get("breathe", 5)), 3)
     sp["camera"]["keys"] = camara(sp["camera"]["keys"], d); sp["labels"] = []
     t = [0.3, round(d - 0.2, 2)]; caps = []
     chips = [limpio(x) for x in (s.get("labels") or [])] + [limpio(x) for x in DATOS.get((nn, s["id"]), [])]
