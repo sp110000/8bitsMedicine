@@ -1,164 +1,221 @@
-"""EP11 «Reprogramación epigenética» — escenas E1–E7 (1080×1920, 24 fps). Guion V5 (narración canónica V4.1.1, sin cambios).
+"""EP11 «Borrar la memoria» — escenas E1–E7 (1080×1920, 24 fps), estilo EP00–EP05 con más imagen y menos texto
+(directriz del director 2026-12-19): microscopía de inmunofluorescencia recreada y animación molecular.
+Cifras solo del guion (> 79 %; 16 % → 4,5 %; ~6 días por división; ~4 semanas frente a ~5 días).
 
-Lenguaje molecular 2D de EP05 (doble hélice esquemática); cifras del guion (Tang et al. 2015, embriones humanos):
-  E1  doble hélice con grupos metilo en citosinas (5mC); poblaciones de comparación > 79 %
-  E2  encadenado escala embrionaria → molecular: el borrado ocurre mientras migran y colonizan
-  E3  curva de metilación: 16 % (5,5 semanas, células femeninas) → 4,5 % (7) → igual de baja a las 9
-  E4  maquinaria: UHRF1 indetectable, DNMT3A/3B reprimidas, TET1/TET2 activas; dilución por división
-      (unos 6 días por ciclo → unas 4 semanas; ratón: unos 5 días)
-  E5  cromosoma X inactivo que pierde la marca represiva
-  E6  regiones resistentes (más de cien mil, ricas en repeticiones); transmisión entre generaciones = hipótesis
-  E7  pocos embriones; paso a la impronta
-Uso: python3 scripts/ep11_escenas.py <trabajo> [E1,...] [--prueba]
+  E1  doble hélice: grupos metilo sobre citosinas; campo de inmunofluorescencia (DAPI azul, 5mC magenta) de células
+      somáticas de gónada y colonia de células madre, muy metiladas (> 79 %)
+  E2  la célula germinal migra y, mientras avanza, su ADN pierde las marcas
+  E3  inmunofluorescencia en serie 5,5 → 7 → 9 semanas: células germinales (anillo verde) pierden el 5mC mientras las
+      somáticas lo conservan; barras 16 % → 4,5 %
+  E4  horquilla de replicación: UHRF1 desaparece, DNMT3A/B reprimidas, la hebra nueva nace sin metilo; TET1/2 oxidan;
+      árbol de divisiones que diluye la marca; ~4 semanas (humano) frente a ~5 días (ratón)
+  E5  núcleo femenino: el X inactivo (compacto, marca represiva roja) pierde la marca y se descompacta
+  E6  cromosoma: casi todo se borra; resisten regiones repetidas (> 100 000); elemento móvil bloqueado; hipótesis
+  E7  pocos embriones; anuncio de la impronta (alelo materno y paterno marcados)
+Uso: python3 scripts/ep11_escenas.py <trabajo> [E1,E2,...] [--prueba]
 """
 import json, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
-import ep02_escenas as b
-_COMP, _DUR = b.componer, b.dur
-import ep05_escenas as e5
-import ep08_escenas as e8
-b.componer, b.dur = _COMP, _DUR
-from ep02_escenas import W, H, BG, ORO, TINTA, Vista, Lapiz, texto, tramo, rotulos, an
-import cap01_comun as cc
+import ep10_escenas as e10                                                     # dibujo con mezcla alfa
+import ep03_escenas as e3
+from ep08_escenas import (b, W, H, ORO, TINTA, Lapiz, texto, tramo, fondo, mezcla, titulo, etiqueta, celula, pie,
+                          ROJO, VERDE, CEL, cache)
 
-PLAN = json.loads((ROOT / "plans/ep11/ep11_narracion.json").read_text(encoding="utf-8"))
+NN = "11"
+PLAN = json.loads((ROOT / f"plans/ep{NN}/ep{NN}_narracion.json").read_text())
 b.TXT = {s["id"]: s["narration"].lstrip("> ").strip() for s in PLAN["shots"]}; b._MARCAS.clear()
-tv, dur = b.tv, b.dur
-METIL = (255, 214, 90); OXID = (120, 220, 200); FONDO = (6, 8, 16)
+dur = e10.dur; tv = b.tv
+DAPI = (60, 110, 255); MC = (255, 40, 180); GERM = (60, 255, 120); MET = (255, 200, 60); TETC = (90, 240, 240)
+HEB1 = (120, 170, 240); HEB2 = (240, 150, 120); XR = (255, 60, 60)
+elip = e3.elip
 
 
-def fondo(): return Image.new("RGB", (W, H), FONDO)
+# ── utilidades ────────────────────────────────────────────────────────────────────────────────────────────────
+def helice(L, x0, x1, y, a, fase=0.0, amp=70, per=170, metil=None, col_m=MET, grosor=9):
+    """Doble hélice horizontal; metil(i) → intensidad [0,1] del metilo en el peldaño i."""
+    xs = np.linspace(x0, x1, 260); f = lambda s: amp * np.sin(2 * np.pi * (xs - x0) / per + fase + s)
+    for k, x in enumerate(xs[::8]):
+        i = k * 8; L.linea([(x, y + f(0)[i]), (x, y + f(np.pi)[i])], (200, 200, 220), 3, 0.35 * a)
+        m = metil(k) if metil else 0
+        if m > 0.02: L.circ((x, y + f(0)[i] - 16), 10, col_m, a * m)
+    L.linea([(x, y + v) for x, v in zip(xs, f(0))], HEB1, grosor, a); L.linea([(x, y + v) for x, v in zip(xs, f(np.pi))], HEB2, grosor, a)
 
 
-def adn(L, y, a, fase, frac, seed=0, x0=60, x1=1020, oxid=0.0, amp=34):
-    """Hélice de EP05 con grupos metilo (esferas doradas) en una fracción `frac` de las citosinas; `oxid` los tiñe de
-    verde azulado (oxidación por TET). Devuelve las posiciones de las marcas."""
-    e5.helice(L, x0, x1, y, a, fase); rng = np.random.default_rng(seed); pos = []
-    for k, x in enumerate(np.arange(x0 + 20, x1 - 10, 38.0)):
-        u = rng.uniform()
-        if u < frac:
-            yy = y + amp * np.sin(x / 38 + fase) - 14; col = tuple(int(c1 * (1 - oxid) + c2 * oxid) for c1, c2 in zip(METIL, OXID))
-            L.circ((x, yy), 10, col, a * 0.95, (255, 246, 210), 2); pos.append((x, yy))
-    return pos
+def campo_if(seed, germ_pts, k_germ, mc_soma=1.0, mc_germ=1.0, zona=None):
+    """Inmunofluorescencia recreada: DAPI (todos los núcleos), 5mC (magenta), marcador germinal (anillo verde)."""
+    m = zona if zona is not None else elip(540, 1080, 470, 600)
+    base = cache(("if11", seed), lambda: e3.fluo_base([(m, 1.3, DAPI)], seed=seed))
+    som = cache(("som11", seed), lambda: e3.puntos_en(m, 160, seed + 1, 30))
+    img = e3.celulas_marcadas(base, som, MC, 0.75 * mc_soma, 10)
+    img = e3.celulas_marcadas(img, germ_pts, MC, 0.9 * mc_germ, 16)
+    lay = Lapiz()
+    for q in germ_pts: lay.circ(tuple(q), 32, None, k_germ, GERM, 7)
+    return lay.sobre(img).filter(ImageFilter.GaussianBlur(0.6))
 
 
+def germ(seed, n=9):
+    rng = np.random.default_rng(seed); return np.stack([rng.uniform(260, 820, n), rng.uniform(700, 1450, n)], 1)
+
+
+def chip(T, xy, s, col, a, px=30): texto(T, xy, s, px, col, a, "lm")
+
+
+# ── E1 · la memoria química ───────────────────────────────────────────────────────────────────────────────────
 def E1(t, T):
-    sid = "E1"; Te = dur(sid); tf = Te - 0.3; tm, tc, tp = tv(sid, "es la metilación"), tv(sid, "a las citosinas"), tv(sid, "superan el setenta")
-    img = fondo(); L = Lapiz(); pos = adn(L, 900, tramo(t, 0.3, 1.0), 0.3 * t, 0.8 * tramo(t, tm, tc + 1.0), 3)
-    img = L.sobre(img)
-    rotulos(T, Vista(), t, [("ADN", (300, 870), (60, 600), "lm", 0.6)], 0.0, tf, an.font(36))
-    if pos:
-        rotulos(T, Vista(), t, [("grupo metilo", pos[len(pos) // 2], (1020, 600), "rm", tc), ("citosina", (pos[1][0], pos[1][1] + 30), (60, 1220), "lm", tc + 0.4),
-                                ("5mC", pos[-2], (1020, 1220), "rm", tc + 0.8)], 0.0, tf, an.font(36))
-    texto(T, (540, 1450), "comparación: gónada femenina de 7 semanas y células madre embrionarias", 26, TINTA, tramo(t, tp - 2.5, tp - 1.8))
-    texto(T, (540, 1520), "más del 79 % de metilación", 40, METIL, tramo(t, tp, tp + 0.6))
-    texto(T, (60, 1860), "esquema molecular · no a escala", 24, TINTA, 0.75, "lm")
+    sid = "E1"; Te = dur(sid); tm = tv(sid, "la adición de grupos"); te_ = tv(sid, "En el estudio"); k = tramo(t, te_ - 0.4, te_ + 0.4)
+    A = fondo(); L = Lapiz()
+    helice(L, 40, 1040, 1050, 1.0, t * 1.2, 110, 260, lambda i: tramo(t, tm + 0.08 * (i % 30), tm + 0.4 + 0.08 * (i % 30)) * (i % 3 == 0))
+    A = L.sobre(A)
+    B = campo_if(11, germ(1, 0), 0, 1.0) if k > 0 else A
+    img = mezcla(A, B, k)
+    chip(T, (60, 1650), "grupo metilo sobre citosina", MET, tramo(t, tm, tm + 0.6) * (1 - k))
+    chip(T, (60, 1600), "células somáticas · gónada de 7 semanas", TINTA, k, 28)
+    chip(T, (60, 1650), "5-metilcitosina (5mC)", MC, k); chip(T, (60, 1700), "núcleos (DAPI)", DAPI, k)
+    texto(T, (1020, 1650), "> 79 %", 56, MC, tramo(t, Te - 4.0, Te - 3.4), "rm")
+    pie(T, "recreación · molécula esquemática e inmunofluorescencia simulada" if k > 0.5 else "esquema · ADN no a escala")
     return img
 
 
+# ── E2 · debe borrarla mientras migra ────────────────────────────────────────────────────────────────────────
 def E2(t, T):
-    sid = "E2"; Te = dur(sid); tb = tv(sid, "Debe borrarla"); tm = tv(sid, "en que migra")
-    k = tramo(t, 0.3, tb)
-    C = e8.Corte(c=(0, 60), z=0.82); sec = C.pinta(b.lienzo()); Ls = Lapiz()
-    for i in range(9): e8.cgp(Ls, e8.ruta_pt(C, i, 0.2 + 0.7 * tramo(t, 0, Te)), C.z)
-    sec = Ls.sobre(sec); mol = fondo(); L = Lapiz(); adn(L, 960, 1.0, 0.3 * t, 0.8 * (1 - tramo(t, tb, Te - 1.0)), 3); mol = L.sobre(mol)
-    img = Image.blend(mol, sec, 0.0 if t < tm - 0.5 else tramo(t, tm - 0.5, tm + 0.5)) if t > tb else mol
-    texto(T, (540, 380), "reprogramación epigenética", 40, TINTA, tramo(t, tb, tb + 0.6))
-    texto(T, (60, 1860), "esquema", 24, TINTA, 0.75, "lm")
+    sid = "E2"; Te = dur(sid); tb = tv(sid, "Debe borrarla"); img = fondo(); L = Lapiz()
+    u = tramo(t, 0.4, Te - 0.6); pts = [(140 + 800 * s, 1300 - 500 * s + 120 * np.sin(5 * s)) for s in np.linspace(0, 1, 60)]
+    L.linea(pts, (200, 160, 150), 22, 0.25)
+    q = pts[int(u * 59)]; celula(L, q, 120, CEL, 1, t * 2, [(0, 0.2)])
+    borra = tramo(t, tb, Te - 0.8)
+    helice(L, q[0] - 90, q[0] + 90, q[1], 1, t * 3, 26, 70, lambda i: (1 - borra) if i % 2 == 0 else 0, grosor=5)
+    L.circ((940, 760), 110, (200, 160, 150), tramo(t, Te - 3, Te - 2))
+    img = L.sobre(img); pie(T, "esquema · ADN ampliado dentro del núcleo")
     return img
 
 
+# ── E3 · la caída: inmunofluorescencia 5,5 → 7 → 9 semanas ───────────────────────────────────────────────────
 def E3(t, T):
-    sid = "E3"; Te = dur(sid); t55, t7, t9 = tv(sid, "de cinco semanas y media"), tv(sid, "A las siete semanas"), tv(sid, "a las nueve")
-    img = fondo(); L = Lapiz(); X = lambda w: 160 + (w - 5) / 4 * 800; Y = lambda p: 1500 - p / 100 * 900; a = tramo(t, 0.3, 1.0)
-    L.linea([(X(5), Y(0)), (X(9), Y(0))], TINTA, 3, 0.7 * a); L.linea([(X(5), Y(0)), (X(5), Y(100))], TINTA, 3, 0.7 * a)
-    for w in range(5, 10): L.linea([(X(w), Y(0)), (X(w), Y(0) + 12)], TINTA, 2, 0.7 * a); texto(T, (X(w), Y(0) + 44), str(w), 28, TINTA, a)
-    for p in (0, 50, 100): texto(T, (X(5) - 24, Y(p)), f"{p} %", 24, TINTA, 0.8 * a, "rm")
-    L.discont((X(5), Y(79)), (X(9), Y(79)), (200, 200, 210), 2, 0.6 * a, 16)
-    pts = [(5.5, 16, t55, "16 %"), (7, 4.5, t7, "4,5 %"), (9, 4.5, t9, "igual de baja (ambos sexos)")]; vis = [(X(w), Y(p)) for w, p, tt, _ in pts if t > tt]
-    if len(vis) > 1: L.linea(vis, METIL, 5, 0.95)
-    for w, p, tt, et in pts:
-        al = tramo(t, tt, tt + 0.5); L.circ((X(w), Y(p)), 14, METIL, al, (255, 246, 210), 2)
-        texto(T, (X(w) + (20 if w < 9 else 0), Y(p) - (44 if w < 9 else -60)), et, 32 if w < 9 else 26, METIL, al, "lm" if w < 9 else "rm")
+    sid = "E3"; Te = dur(sid); t55 = tv(sid, "en células femeninas de cinco"); t7 = tv(sid, "A las siete"); t9 = tv(sid, "a las nueve")
+    ta = tv(sid, "Para sus autores"); G = germ(3)
+    mc = 1.0 - 0.55 * tramo(t, t55 - 1.5, t55) - 0.40 * tramo(t, t7, t7 + 1.2)
+    img = campo_if(31, G, tramo(t, 0.5, 1.2), 1.0, mc)
+    kb = tramo(t, t55, t55 + 0.6); L = Lapiz(); L.rect(0, 1480, W, 1900, (6, 8, 16), 0.85 * kb)
+    y = 1760
+    for j, (v, lab, tt) in enumerate(((16, "16 %", t55), (4.5, "4,5 %", t7), (4.5, "4,5 %", t9))):
+        g = tramo(t, tt, tt + 0.8); x0 = 160 + 300 * j; h = 230 * v / 16 * g
+        L.rect(x0, y - h, x0 + 160, y, MC, kb * (0.4 + 0.6 * g))
     img = L.sobre(img)
-    texto(T, (X(9), Y(79) - 30), "referencia somática > 79 %", 24, TINTA, 0.8 * a, "rm")
-    texto(T, (540, 1640), "semanas de desarrollo", 28, TINTA, a)
-    texto(T, (60, 330), "mediana de metilación CpG · células germinales", 30, TINTA, a, "lm")
-    L2 = Lapiz(); cc.etiqueta_tag(T, L2, (60, 250), "embriones humanos", tramo(t, 0.6, 1.2)); img = L2.sobre(img)
-    texto(T, (60, 1860), "datos: Tang et al. 2015 (Cell) · 5,5 sem: células femeninas", 24, TINTA, 0.75, "lm")
+    for j, (lab, sem, tt) in enumerate((("16 %", "5,5 sem", t55), ("4,5 %", "7 sem", t7), ("4,5 %", "9 sem", t9))):
+        g = tramo(t, tt, tt + 0.8); x = 240 + 300 * j; h = 230 * (16 if j == 0 else 4.5) / 16 * g
+        texto(T, (x, y - h - 34), lab, 38, MC, kb * g); texto(T, (x, y + 40), sem, 28, TINTA, kb * g)
+    chip(T, (60, 400), "células germinales (anillo verde) · 5mC magenta", TINTA, tramo(t, 0.6, 1.2) * (1 - kb), 28)
+    etiqueta(T, (60, 400), "la ola de desmetilación más completa conocida en humanos", ORO, tramo(t, ta, ta + 0.6), 26)
+    pie(T, "inmunofluorescencia simulada · mediana de tramos del genoma (cifras del guion)")
     return img
 
 
+# ── E4 · mecanismo: replicación sin copia + TET; dilución por divisiones ───────────────────────────────────────
 def E4(t, T):
-    sid = "E4"; Te = dur(sid); tf = Te - 0.3
-    tu, td, tt_, tp, tr = (tv(sid, x) for x in ("la proteína UHRF1", "las metiltransferasas", "aumentan las enzimas", "Los autores proponen", "Y como cada división"))
-    img = fondo(); L = Lapiz(); n_div = int(np.clip((t - tp) / 2.2, 0, 4)) if t > tp else 0; frac = 0.8 / (2 ** n_div)
-    ox = tramo(t, tt_ + 0.5, tt_ + 2.0)
-    adn(L, 760, 1.0, 0.3 * t, frac, 3 + n_div, oxid=ox)
-    if t > tp:
-        adn(L, 1080, tramo(t, tp, tp + 0.8), 0.3 * t + 1.3, frac * 0.5 if n_div < 4 else frac, 9 + n_div, oxid=ox)    # hebra hija sin copiar marcas
-    for k, (nom, tt0, col, x) in enumerate((("UHRF1", tu, (150, 150, 160), 180), ("DNMT3A", td, (150, 150, 160), 450), ("DNMT3B", td + 0.4, (150, 150, 160), 720),
-                                             ("TET1", tt_, OXID, 330), ("TET2", tt_ + 0.4, OXID, 600))):
-        a = tramo(t, tt0, tt0 + 0.5); y = 420 if k < 3 else 1330
-        texto(T, (x + 60, y), nom, 32, col, a)
-        if k < 3: L.linea([(x, y + 4), (x + 120, y + 4)], (230, 90, 90), 4, a)                          # apagada / reprimida
+    sid = "E4"; Te = dur(sid); tu = tv(sid, "la proteína UHRF1"); td = tv(sid, "DNMT3A"); tt = tv(sid, "TET1 y TET2")
+    tp = tv(sid, "Los autores proponen"); ts = tv(sid, "Y como cada división"); k = tramo(t, tp - 0.4, tp + 0.4); k2 = tramo(t, ts - 0.4, ts + 0.4)
+    img = fondo(); L = Lapiz(); a = 1 - k
+    if a > 0:                                                                              # horquilla de replicación
+        u = tramo(t, 0.5, tp - 1.0); xf = 150 + 700 * u; y = 1000
+        L.linea([(60, y), (xf, y)], HEB1, 10, a)                                            # parental (arriba, metilada)
+        for i in range(12):
+            x = 90 + 80 * i
+            if x < xf: L.circ((x, y - 22), 11, MET, a)
+        L.linea([(xf, y), (1020, y - 120)], HEB1, 10, a); L.linea([(xf, y + 30), (1020, y + 150)], HEB2, 10, a)
+        L.linea([(xf + 30, y - 20), (1020, y - 90)], (170, 170, 190), 6, a * tramo(t, 0.8, 1.6))   # hebras nuevas
+        L.linea([(xf + 30, y + 50), (1020, y + 120)], (170, 170, 190), 6, a * tramo(t, 0.8, 1.6))
+        ub = 1 - tramo(t, tu + 0.6, tu + 1.6); L.circ((xf + 90, y - 120), 46, (160, 120, 255), a * max(ub, 0)); texto(T, (xf + 90, y - 120), "UHRF1", 22, TINTA, a * ub)
+        for j, nm in enumerate(("DNMT3A", "DNMT3B")):
+            q = (xf + 180 + 120 * j, y + 230); al = 1 - 0.8 * tramo(t, td + 0.5, td + 1.5)
+            L.circ(q, 44, (120, 160, 255), a * al); texto(T, q, nm, 20, TINTA, a * al)
+        if t > tt:                                                                          # TET oxida metilos
+            for i in range(4):
+                q = (100 + 80 * i * 3, y - 22); L.circ(q, 30, TETC, a * 0.5 * tramo(t, tt + 0.3 * i, tt + 0.6 + 0.3 * i)); L.circ(q, 11, TETC, a * tramo(t, tt + 0.3 * i, tt + 0.6 + 0.3 * i))
+            texto(T, (100, y - 110), "TET1 · TET2", 30, TETC, a * tramo(t, tt, tt + 0.5), "lm")
+    if k > 0 and k2 < 1:                                                                   # árbol de divisiones
+        aa = k * (1 - k2); g = tramo(t, tp, ts - 0.5) * 4
+        for n in range(5):
+            if g < n: break
+            cnt = 2 ** n; y = 600 + 230 * n
+            for i in range(cnt):
+                x = 540 + (i - (cnt - 1) / 2) * min(200, 1000 / cnt)
+                celula(L, (x, y), max(14, 60 - 10 * n), CEL, aa * tramo(t, tp + n * 0.8, tp + n * 0.8 + 0.5), i, nucleo=False)
+                L.circ((x, y), max(6, 22 - 4 * n), MC, aa * tramo(t, tp + n * 0.8, tp + n * 0.8 + 0.5) * 0.5 ** n)
+    if k2 > 0:                                                                              # cronologías (cifras del guion)
+        y = 1000; L.rect(120, y - 60, 120 + 840 * tramo(t, ts + 0.5, ts + 2.0), y, MC, k2)
+        L.rect(120, y + 140, 120 + 840 * (5 / 28) * tramo(t, ts + 2.5, ts + 3.2), y + 200, ORO, k2)
     img = L.sobre(img)
-    texto(T, (540, 1460), f"divisiones: {n_div}", 30, TINTA, tramo(t, tp, tp + 0.5))
-    texto(T, (540, 1560), "dilución pasiva", 38, METIL, tramo(t, tp + 0.5, tp + 1.1))
-    texto(T, (540, 1650), "humano: unos 6 días por división → unas 4 semanas · ratón: unos 5 días", 26, TINTA, tramo(t, tr, tr + 0.6))
-    texto(T, (60, 1860), "esquema molecular · verde azulado: metilo oxidado por TET (convención)", 24, TINTA, 0.75, "lm")
+    texto(T, (120, 900), "humano: ~6 días por división → unas 4 semanas", 30, MC, k2, "lm")
+    texto(T, (120, 1100), "ratón: unos 5 días", 30, ORO, k2 * tramo(t, ts + 2.5, ts + 3.0), "lm")
+    if 0 < k < 1 or (k >= 1 and k2 < 1): texto(T, (540, 1800), "la marca se diluye en cada división", 30, MC, k * (1 - k2))
+    pie(T, "esquema molecular · proteínas no a escala · propuesta de los autores")
     return img
 
 
-def cromosoma_x(L, c, h, col, a, marcas=0.0):
-    x, y = c; w = h * 0.22
-    for s in (-1, 1):
-        L.linea([(x - s * w, y - h / 2), (x + s * w * 0.15, y), (x - s * w, y + h / 2)], col, int(w * 0.9), a)
-    if marcas > 0.02:
-        for k in range(12):
-            yy = y - h / 2 + h * (k + 0.5) / 12; L.circ((x - w * 0.5, yy), 9, (60, 60, 80), marcas * a); L.circ((x + w * 0.5, yy), 9, (60, 60, 80), marcas * a)
-
-
+# ── E5 · reactivación del X inactivo ─────────────────────────────────────────────────────────────────────────
 def E5(t, T):
-    sid = "E5"; Te = dur(sid); tl = tv(sid, "pierde una marca"); img = fondo(); L = Lapiz(); a = tramo(t, 0.3, 1.0)
-    cromosoma_x(L, (340, 960), 560, (170, 140, 210), a); cromosoma_x(L, (740, 960), 560, (170, 140, 210), a, 1.0 - tramo(t, tl, Te - 0.8))
-    img = L.sobre(img)
-    texto(T, (340, 1330), "X activo", 32, TINTA, a); texto(T, (740, 1330), "X inactivo → se reactiva", 32, TINTA, a * tramo(t, tl, tl + 0.6) + 0.0)
-    texto(T, (740, 1330), "X inactivo", 32, TINTA, a * (1 - tramo(t, tl, tl + 0.6)))
-    rotulos(T, Vista(), t, [("cromosoma X", (740, 700), (1020, 470), "rm", 0.6)], 0.0, Te - 0.3, an.font(36))
-    texto(T, (60, 1860), "esquema · células femeninas; puntos oscuros: marca represiva", 24, TINTA, 0.75, "lm")
+    sid = "E5"; Te = dur(sid); tp = tv(sid, "pierde una marca"); u = tramo(t, tp, Te - 1.0)
+    m = elip(540, 1050, 380, 380); base = cache("nucx", lambda: e3.fluo_base([(m, 0.6, DAPI)], seed=5))
+    img = base.copy(); L = Lapiz(); rng = np.random.default_rng(2)
+    xa = [(380 + 30 * np.sin(s * 6), 900 + 300 * s) for s in np.linspace(0, 1, 40)]
+    L.linea(xa, (110, 150, 255), 16, 0.9)                                                    # X activo (laxo)
+    comp = 1 - u; c = np.array([700, 1100])
+    pts = [tuple(c + np.array([np.cos(s * 9) * (30 + 90 * u) * (1 + 0.3 * np.sin(s * 3)), s * (80 + 260 * u) - (40 + 130 * u)])) for s in np.linspace(0, 1, 50)]
+    L.linea(pts, (110, 150, 255), 16, 0.9)
+    L.circ(tuple(c), 120, XR, 0.55 * comp); L.circ(tuple(c), 60, XR, 0.8 * comp)              # marca represiva
+    img = L.sobre(img).filter(ImageFilter.GaussianBlur(1.2))
+    chip(T, (60, 1600), "X activo", (110, 150, 255), tramo(t, 0.5, 1.1)); chip(T, (60, 1650), "X inactivo · marca represiva", XR, tramo(t, 0.9, 1.5) * comp)
+    chip(T, (60, 1700), "reactivación", GERM, u)
+    pie(T, "núcleo de célula germinal femenina · inmunofluorescencia simulada")
     return img
 
 
+# ── E6 · lo que resiste ──────────────────────────────────────────────────────────────────────────────────────
 def E6(t, T):
-    sid = "E6"; Te = dur(sid); tr, th = tv(sid, "Más de cien mil"), tv(sid, "es, por ahora")
-    img = fondo(); L = Lapiz(); rng = np.random.default_rng(12); a = tramo(t, 0.3, 1.0)
-    for r in range(14):
-        y = 520 + r * 66; L.linea([(80, y), (1000, y)], (70, 80, 110), 10, 0.8 * a)
-        for k in range(2):
-            x = rng.uniform(100, 940); L.linea([(x, y), (x + 40, y)], METIL, 12, tramo(t, tr, tr + 0.8) * (0.7 + 0.3 * np.sin(t * 3 + r + k) ** 2))
-    cc.etiqueta_tag(T, L, (60, 330), "hipótesis", tramo(t, th - 1.2, th - 0.6), ORO)
+    sid = "E6"; Te = dur(sid); tm = tv(sid, "Más de cien mil"); tq = tv(sid, "quizá para impedir"); th = tv(sid, "Que algunas")
+    img = fondo(); L = Lapiz(); y = 1000; rep = [(180, 300), (520, 600), (800, 900)]
+    L.rect(60, y - 40, 1020, y + 40, (70, 80, 110), 1)
+    for x0, x1 in (rep if t > tm else []):
+        for x in range(x0, x1, 24): L.rect(x, y - 40, x + 18, y + 40, (150, 120, 220), tramo(t, tm, tm + 0.6))
+    rng = np.random.default_rng(4)
+    for i in range(48):
+        x = 70 + 20 * i; en_rep = any(x0 <= x < x1 for x0, x1 in rep)
+        L.circ((x, y - 62), 9, MET, 1 if en_rep else 1 - tramo(t, 0.3 + 0.03 * i, 1.6 + 0.03 * i))
+    if t > tq:                                                                               # elemento móvil que intenta saltar
+        s = tramo(t, tq, tq + 2.0); p0 = np.array([250, y]); p1 = np.array([700, y - 400]); q = p0 + (p1 - p0) * min(s, 0.35)
+        L.rect(q[0] - 40, q[1] - 20, q[0] + 40, q[1] + 20, (150, 120, 220), 0.9); L.linea([(q[0] - 50, q[1] - 40), (q[0] + 50, q[1] + 40)], ROJO, 6, tramo(t, tq + 0.7, tq + 1.0))
     img = L.sobre(img)
-    texto(T, (540, 1560), "más de 100 000 regiones resistentes · ricas en secuencias repetidas", 28, TINTA, tramo(t, tr, tr + 0.6))
-    texto(T, (60, 250), "regiones resistentes", 36, METIL, tramo(t, tr, tr + 0.6), "lm")
-    texto(T, (60, 1860), "esquema · cada franja: un tramo del genoma (no a escala)", 24, TINTA, 0.75, "lm")
+    texto(T, (540, 700), "> 100 000 regiones resisten", 46, (190, 160, 255), tramo(t, tm, tm + 0.6))
+    chip(T, (60, 1200), "secuencias repetidas", (150, 120, 220), tramo(t, tm + 1.0, tm + 1.6))
+    etiqueta(T, (60, 1650), "herencia entre generaciones: hipótesis", ORO, tramo(t, th, th + 0.6), 30)
+    pie(T, "esquema · cromosoma lineal simplificado")
     return img
 
 
+# ── E7 · pocos embriones; impronta ───────────────────────────────────────────────────────────────────────────
 def E7(t, T):
-    sid = "E7"; Te = dur(sid); ti = tv(sid, "la impronta genómica"); img = fondo(); L = Lapiz()
-    adn(L, 960, 1.0 - tramo(t, ti - 0.6, Te - 0.4) * 0.6, 0.3 * t, 0.05, 21)
-    cc.etiqueta_tag(T, L, (60, 250), "pocos embriones", tramo(t, 0.4, 1.0), ORO)
-    img = L.sobre(img); texto(T, (540, 1450), "impronta genómica", 40, TINTA, tramo(t, ti, ti + 0.6))
+    sid = "E7"; Te = dur(sid); ti = tv(sid, "Y entre las memorias"); k = tramo(t, ti - 0.4, ti + 0.4); img = fondo(); L = Lapiz()
+    for i in range(4):
+        e = b.emb3d(10.3) if False else None
+        L.circ((220 + 210 * i, 1050), 70, (230, 190, 170), (1 - k) * tramo(t, 0.3 + 0.3 * i, 0.8 + 0.3 * i))
+    for j, col in enumerate(((240, 140, 190), (110, 160, 255))):
+        y = 900 + 260 * j; L.linea([(160, y), (920, y)], col, 16, k)
+        for x in (420, 520, 620): L.circ((x, y - 34), 13, MET, k * tramo(t, ti + 1.0, ti + 1.6))
+    img = L.sobre(img)
+    texto(T, (540, 1250), "pocos embriones", 34, TINTA, (1 - k) * tramo(t, 0.6, 1.2))
+    texto(T, (540, 1500), "impronta genómica", 46, ORO, tramo(t, ti + 0.6, ti + 1.2))
+    chip(T, (160, 840), "alelo materno", (240, 140, 190), k, 28); chip(T, (160, 1100), "alelo paterno", (110, 160, 255), k, 28)
+    pie(T, "esquema")
     return img
 
 
 ESC = {"E1": E1, "E2": E2, "E3": E3, "E4": E4, "E5": E5, "E6": E6, "E7": E7}
-b.ESC = ESC; b.HISTO = set(); b.PIE = {}
+b.ESC = ESC
 
 if __name__ == "__main__":
     ids = sys.argv[2].split(",") if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else list(ESC)
     b.render(sys.argv[1], ids, "--prueba" in sys.argv)
+    (Path(sys.argv[1]) / "escenas.json").write_text(json.dumps({"ep": NN, "estilo": "escenas por oración (EP00–EP05)"}))
