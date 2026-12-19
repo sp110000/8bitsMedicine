@@ -109,7 +109,8 @@ _doc = ROOT / f"projects/bysp/ep{NN}/doc"
 if (W0 / "escenas.json").exists():      # escenas por oración (estilo EP00–EP05): cada bloque E es un plano
     org.reemplazar(NN); _t = ap
     for _k in IDS:
-        org.registrar(NN, f"EP{NN}-{_k}-esc", out, None, _t, D[_k]); _t += D[_k]
+        _ru = json.loads((ROOT / "projects/bysp/escenas_reuso.json").read_text()).get(f"EP{NN}-{_k}-esc") if (ROOT / "projects/bysp/escenas_reuso.json").exists() else None
+        org.registrar(NN, f"EP{NN}-{_k}-esc", out, {"notes": {"reuso": _ru}} if _ru else None, _t, D[_k]); _t += D[_k]
 elif (_doc / "plan.json").exists():        # dirección documental (sustituye a la versión V6 en la comparación; la V6 se conserva)
     org.registrar_doc(NN, out, _doc / "plan.json", _doc, offset=ap)
 else:
