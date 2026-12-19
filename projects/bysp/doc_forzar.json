@@ -10,5 +10,8 @@
  "EP13-E3-4": "TERAT",
  "EP13-E4-5": "MIGR",
  "EP14-E3-4": "NUCLEO",
- "EP08-E2-6": "QUIMIO"
+ "EP08-E2-6": "QUIMIO",
+ "EP10-E2-2": "EPI",
+ "EP10-E4-5": "CELULA",
+ "EP10-E5-3": "NUCLEO"
 }
