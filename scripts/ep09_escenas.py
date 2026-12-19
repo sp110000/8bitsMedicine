@@ -119,14 +119,23 @@ def E3(t, T):
 
 
 def E4(t, T):
+    """Comparación lado a lado (composición propia de EP09): sin CXCL12 / con CXCL12 → genes antiapoptóticos."""
     sid = "E4"; Te = dur(sid); tc = tv(sid, "CXCL12 induce"); ts = tv(sid, "lo que sugiere"); img = fondo(); L = Lapiz()
-    gradiente(L, tramo(t, tc, tc + 0.8), n=200); celula(L, (540, 1050), 200, CEL, 1, t)
-    g = tramo(t, tc + 1.0, tc + 1.8); L.rect(360, 1020, 720, 1080, VERDE, 0.85 * g); img = L.sobre(img)
-    texto(T, (540, 1050), "genes antiapoptóticos", 28, (20, 30, 20), g)
-    titulo(T, "en células humanas", tramo(t, 0.2, 0.8)); texto(T, (60, 450), "semejantes a germinales · in vitro", 30, TINTA, tramo(t, 0.6, 1.2), "lm")
-    texto(T, (60, 1450), "+ CXCL12", 34, LIG, tramo(t, tc, tc + 0.5), "lm")
-    etiqueta(T, (60, 1600), "sugiere: orientación y supervivencia conectadas", ORO, tramo(t, ts, ts + 0.6), 30)
-    pie(T, "esquema · modelo celular humano")
+    g = tramo(t, tc + 1.0, tc + 1.8)
+    for j, (nom, con) in enumerate((("sin CXCL12", False), ("con CXCL12", True))):
+        y0 = 560 + 560 * j; L.rect(60, y0, 1020, y0 + 480, (22, 26, 40), 1)
+        if con:
+            rng = np.random.default_rng(5)
+            for _ in range(60): L.circ((rng.uniform(80, 1000), rng.uniform(y0 + 20, y0 + 460)), 4, LIG, tramo(t, tc, tc + 0.8))
+        celula(L, (300, y0 + 240), 130, CEL, 1, t + j)
+        if con: L.rect(520, y0 + 200, 980, y0 + 280, VERDE, 0.85 * g)
+        else: L.rect(520, y0 + 200, 980, y0 + 280, (90, 96, 112), 0.6)
+        texto(T, (80, y0 + 40), nom, 30, LIG if con else TINTA, 1, "lm")
+    img = L.sobre(img)
+    texto(T, (750, 800), "programa basal", 28, TINTA, 1); texto(T, (750, 1360), "genes antiapoptóticos", 28, (20, 30, 20), g)
+    titulo(T, "células humanas · in vitro", tramo(t, 0.2, 0.8))
+    etiqueta(T, (60, 1720), "sugiere: orientación y supervivencia conectadas", ORO, tramo(t, ts, ts + 0.6), 30)
+    pie(T, "esquema · modelo celular humano (semejantes a germinales)")
     return img
 
 
