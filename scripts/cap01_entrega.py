@@ -106,7 +106,11 @@ print(out, round(dur(out), 2), "s;", len(cues), "subtítulos; apertura", ap)
 # ── originalidad (principio permanente): registrar los planos y bloquear repeticiones no declaradas entre episodios
 from studio.production import originalidad as org
 _doc = ROOT / f"projects/bysp/ep{NN}/doc"
-if (_doc / "plan.json").exists():        # dirección documental (sustituye a la versión V6 en la comparación; la V6 se conserva)
+if (W0 / "escenas.json").exists():      # escenas por oración (estilo EP00–EP05): cada bloque E es un plano
+    org.reemplazar(NN); _t = ap
+    for _k in IDS:
+        org.registrar(NN, f"EP{NN}-{_k}-esc", out, None, _t, D[_k]); _t += D[_k]
+elif (_doc / "plan.json").exists():        # dirección documental (sustituye a la versión V6 en la comparación; la V6 se conserva)
     org.registrar_doc(NN, out, _doc / "plan.json", _doc, offset=ap)
 else:
     org.registrar_episodio(NN, out, ROOT / f"projects/bysp/ep{NN}/final", offset=ap)
