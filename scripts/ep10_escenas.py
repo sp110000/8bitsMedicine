@@ -26,6 +26,14 @@ from PIL import Image, ImageDraw
 def _lapiz_init(self):                       # dibujo con mezcla alfa (los elementos translúcidos no perforan los de debajo)
     self.im = Image.new("RGBA", (2 * W, 2 * H), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.im, "RGBA")
 Lapiz.__init__ = _lapiz_init
+# Pillow no mezcla al dibujar sobre RGBA: un elemento invisible (alfa ≈ 0) borraría lo que hay debajo. Se omiten.
+for _m in ("linea", "circ", "rect", "poly"):
+    def _guard(f):
+        def g(self, *a, **k):
+            al = k.get("a", a[{"linea": 2, "circ": 3, "rect": 5, "poly": 2}[f.__name__]] if len(a) > {"linea": 2, "circ": 3, "rect": 5, "poly": 2}[f.__name__] else 1.0)
+            if al > 0.02: f(self, *a, **k)
+        return g
+    setattr(Lapiz, _m, _guard(getattr(Lapiz, _m)))
 
 NN = "10"
 PLAN = json.loads((ROOT / f"plans/ep{NN}/ep{NN}_narracion.json").read_text())
