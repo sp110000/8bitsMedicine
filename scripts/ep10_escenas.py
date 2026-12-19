@@ -1,187 +1,202 @@
-"""EP10 «Colonización gonadal» — escenas E1–E7 (1080×1920, 24 fps). Guion V5 (narración canónica V4.1.1, sin cambios).
+"""EP10 «Llegada a la gónada» — escenas E1–E7 (1080×1920, 24 fps), estilo EP00–EP05: una imagen por oración del guion
+canónico, sincronizada con la voz A.
 
-  E1  corte 3D de EP06: llegada a la región gonadal (5.ª semana) e invasión de las crestas (6.ª) → acercamiento a la cresta
-  E2  cresta gonadal 3D (fijo SDF) con y sin CGP: epitelio celómico y mesénquima; ratón sin CGP; ovario sin folículos
-  E3  cresta con CGP activando genes germinales tardíos; gónada indiferenciada hasta la 7.ª semana
-  E4  decisión meiótica (esquema de células y señales): fuera de la gónada → meiosis (ratón); Sertoli y CYP26B1 degradan
-      ácido retinoico; sin receptores, STRA8 se activa igualmente; ovario humano en cultivo; «en estudio»
-  E5  pantalla dividida: ovario (ovogonias en meiosis desde el 3.er mes; máximo hacia el 5.º) · testículo (reposo)
-  E6  plano de transición (sin cartela)
-  E7  regreso en el tiempo y descenso de escala hasta el ADN de una CGP
-Uso: python3 scripts/ep10_escenas.py <trabajo> [E1,...] [--prueba]
+  E1  acercamiento a la cresta gonadal (corte H-E recreado): llegada en la 5.ª semana, invasión en la 6.ª
+  E2  la cresta se forma del epitelio celómico y del tejido subyacente; se desarrolla sin CGP (ratón); «estimulan»
+      (libros de texto) frente a lo demostrado: sin CGP el ovario no forma folículos y degenera
+  E3  genes germinales tardíos → destino consolidado; gónada indiferenciada hasta la 7.ª semana
+  E4  meiosis: fuera de la gónada XX y XY entran en meiosis (ratón); Sertoli con CYP26B1 degrada el ácido retinoico;
+      sin receptores ni enzimas STRA8 se activa igual; ovario humano en cultivo: estimula pero no basta; en estudio
+  E5  línea de meses: meiosis desde el 3.er mes en el ovario, máximo de células germinales hacia el 5.º; testículo en reposo
+  E6  lo que viene: meiosis, gametos, determinación del sexo
+  E7  «no llegan iguales»: retroceso en el tiempo y descenso de la célula al núcleo y al ADN
+Uso: python3 scripts/ep10_escenas.py <trabajo> [E1,E2,...] [--prueba]
 """
 import json, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
-import ep02_escenas as b
-_COMP, _DUR = b.componer, b.dur                     # ep05 sustituye componer y dur al importarse: se restauran
-import ep05_escenas as e5
-import ep08_escenas as e8
-b.componer, b.dur = _COMP, _DUR
-from ep02_escenas import W, H, BG, ORO, TINTA, Vista, Lapiz, texto, tramo, rotulos, an
-import cap01_comun as cc
+import ep09_escenas as e9
+from ep08_escenas import (b, W, H, ORO, TINTA, Lapiz, texto, tramo, fondo, mezcla, titulo, etiqueta, celula, pie,
+                          ROJO, VERDE, CEL, cgp, corte, S, Camara, Vista, rotulos, an)
 
-PLAN = json.loads((ROOT / "plans/ep10/ep10_narracion.json").read_text(encoding="utf-8"))
+from PIL import Image, ImageDraw
+
+
+def _lapiz_init(self):                       # dibujo con mezcla alfa (los elementos translúcidos no perforan los de debajo)
+    self.im = Image.new("RGBA", (2 * W, 2 * H), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.im, "RGBA")
+Lapiz.__init__ = _lapiz_init
+
+NN = "10"
+PLAN = json.loads((ROOT / f"plans/ep{NN}/ep{NN}_narracion.json").read_text())
 b.TXT = {s["id"]: s["narration"].lstrip("> ").strip() for s in PLAN["shots"]}; b._MARCAS.clear()
-tv, dur = b.tv, b.dur
-Corte, cgp, ruta_pt = e8.Corte, e8.cgp, e8.ruta_pt
-SC = cc.spec("projects/bysp/ep10/produccion/S_cresta_cgp.shot.json"); SS = cc.spec("projects/bysp/ep10/produccion/S_cresta_sin.shot.json")
-PEACH = (242, 180, 140); SERT = (120, 160, 200); AR = (255, 214, 90); ENZ = (236, 120, 200)
-
-
-def cresta(sp, z=1.0, c=(540, 960)):
-    return b.vista_img(cc.plano3d(sp, 0), Vista(c, z), fondo=BG)
+dur = e9.dur; tv = b.tv
+EPI = (214, 150, 170); MES = (170, 120, 110); RA = (255, 170, 80); SERT = (120, 170, 220); OVA = (230, 150, 190); TES = (120, 170, 230)
 
 
 def E1(t, T):
-    sid = "E1"; Te = dur(sid); t6 = tv(sid, "durante la sexta"); tz = t6 - 0.2
-    if t < tz + 1.0:
-        C = Corte(c=(0, 60), z=0.82 * (1 + 1.4 * tramo(t, tz - 1.6, tz + 1.0))); img = C.pinta(b.lienzo()); L = Lapiz()
-        for i in range(10): cgp(L, ruta_pt(C, i, 0.55 + 0.45 * tramo(t, 0.4, tz)), C.z / 0.82 * 0.8)
-        img = L.sobre(img)
-    if t > tz:
-        A = cc.anclas3d(SC, 0.0); k = tramo(t, tz, tz + 1.0); cr = cresta(SC, 1.0 + 0.06 * tramo(t, tz, Te))
-        img = cr if k >= 1 else Image.blend(img, cr, k)
-        rotulos(T, Vista(), t, [("cresta gonadal", A["cresta_gonadal"], (1020, 520), "rm")], tz + 0.8, Te - 0.3, an.font(36))
-    L = Lapiz(); cc.etiqueta_tag(T, L, (60, 250), "5.ª semana", tramo(t, 0.4, 1.0) * (1 - tramo(t, t6 - 0.4, t6)))
-    cc.etiqueta_tag(T, L, (60, 250), "6.ª semana", tramo(t, t6, t6 + 0.5)); img = L.sobre(img)
-    texto(T, (60, 1860), "recreación CGI · geometría esquemática", 24, TINTA, 0.75, "lm")
+    sid = "E1"; Te = dur(sid); t6 = tv(sid, "durante la sexta"); cr = S("cresta_d")
+    cam = Camara([(0, 0, tuple(S("mesenterio") + (0, 40)), 1.6), (t6 - 0.8, t6 + 0.6, tuple(cr + (0, 10)), 3.2)])
+    c, z, _ = cam(t); img, v = corte(t, z, c); L = Lapiz()
+    for i in range(8):
+        lado = S("cresta_d") if i % 2 else S("cresta_i"); u = tramo(t, 0.5 + 0.2 * i, t6 - 0.6); w = tramo(t, t6, t6 + 2.0)
+        q0 = S("mesenterio") + ((i - 4) * 8, 30); q1 = lado + (0, 30); q2 = lado + ((i % 3 - 1) * 14, -(i % 4) * 9)
+        q = q0 + (q1 - q0) * u + (q2 - q1) * w; cgp(L, v.s(q), 1.0, 7 * z)
+    img = L.sobre(img)
+    titulo(T, "llegada a la gónada", tramo(t, 0.2, 0.8))
+    texto(T, (60, 1600), "5.ª semana: región de las gónadas", 32, TINTA, tramo(t, 0.8, 1.4) * (1 - tramo(t, t6 - 0.4, t6)), "lm")
+    texto(T, (60, 1600), "6.ª semana: invaden las crestas gonadales", 32, ORO, tramo(t, t6, t6 + 0.6), "lm")
+    pie(T, "recreación histológica · corte transversal · CGP con halo azul")
     return img
 
 
 def E2(t, T):
-    sid = "E2"; Te = dur(sid); tf = Te - 0.3; tr, tl, td = tv(sid, "en ratones se desarrolla"), tv(sid, "Los libros de texto"), tv(sid, "Lo demostrado")
-    A = cc.anclas3d(SC, 0.0); img = cresta(SC)
-    if t > tr - 0.4:                                                                                 # comparación: con / sin CGP
-        img = b.lienzo(); a = cresta(SC, 1.0).resize((540, 960), Image.LANCZOS); s_ = cresta(SS, 1.0).resize((540, 960), Image.LANCZOS)
-        img.paste(a, (0, 480)); img.paste(s_, (540, 480)); k = tramo(t, tr - 0.4, tr + 0.4)
-        img = Image.blend(cresta(SC), img, k)
-        texto(T, (270, 440), "con CGP", 32, TINTA, k); texto(T, (810, 440), "sin CGP", 32, TINTA, k)
-        L = Lapiz(); cc.etiqueta_tag(T, L, (60, 250), "modelo: ratón", k)
-        texto(T, (540, 1560), "la cresta se forma igualmente", 30, TINTA, k * (1 - tramo(t, td - 0.4, td)))
-        texto(T, (540, 1560), "sin CGP, el ovario no forma folículos y degenera", 30, TINTA, tramo(t, td, td + 0.6))
-        cc.etiqueta_tag(T, L, (60, 330), "descrito en libros de texto", tramo(t, tl, tl + 0.6) * (1 - tramo(t, td - 0.4, td)), ORO)
-        cc.etiqueta_tag(T, L, (60, 330), "demostrado en ratón", tramo(t, td, td + 0.6), cc.VERDE); img = L.sobre(img)
-    else:
-        rotulos(T, Vista(), t, [("epitelio celómico", A["epitelio_celomico"], (60, 1500), "lm", tv(sid, "a partir del epitelio")),
-                                ("mesénquima", A["cresta_gonadal"], (1020, 1500), "rm", tv(sid, "y del tejido"))], 0.0, tr - 0.5, an.font(34))
-    texto(T, (60, 1860), "recreación CGI · geometría esquemática", 24, TINTA, 0.75, "lm")
+    sid = "E2"; Te = dur(sid); tr = tv(sid, "y en ratones"); tl = tv(sid, "Los libros de texto"); td = tv(sid, "Lo demostrado")
+    k = tramo(t, td - 0.4, td + 0.3); img = fondo(); L = Lapiz(); a = 1 - k
+    if a > 0:
+        g = tramo(t, 0.8, tr - 0.5); y = 1000
+        for i in range(9):                                                                   # epitelio celómico que prolifera
+            x = 130 + 100 * i; h = 70 + 130 * g * np.exp(-((i - 4) / 2.2) ** 2)
+            L.rect(x - 46, y - h, x + 46, y, EPI, 0.9 * a); L.circ((x, y - h / 2), 18, (110, 70, 130), 0.9 * a)
+        L.rect(80, y, 1000, y + 260, MES, 0.6 * a)                                           # tejido bajo el epitelio
+        L.linea([(80, y - 5), (1000, y - 5)], TINTA, 2, 0.5 * a)
+        sin = tramo(t, tr, tr + 0.6)
+        for i in range(5): cgp(L, (300 + 110 * i, y + 120), a * (1 - sin), 14)
+        if t > tl: L.linea([(540, y + 120), (540, y - 200)], ORO, 4, a * tramo(t, tl, tl + 0.6))
+    if k > 0:
+        for j, (nom, con) in enumerate((("con células germinales", True), ("sin células germinales", False))):
+            x0 = 80 + 480 * j; L.rect(x0, 760, x0 + 440, 1400, (26, 30, 46), k); L.circ((x0 + 220, 1080), 180, OVA, k * (1 if con else 0.35))
+            rng = np.random.default_rng(j)
+            for i in range(9 if con else 0):
+                q = (x0 + 220 + rng.normal(0, 90), 1080 + rng.normal(0, 90)); L.circ(q, 26, (250, 220, 200), k, (180, 140, 120), 3); L.circ(q, 9, CEL, k)
+            texto(T, (x0 + 220, 730), nom, 28, TINTA, k); texto(T, (x0 + 220, 1440), "folículos" if con else "sin folículos · degenera", 28, VERDE if con else ROJO, k)
+    img = L.sobre(img)
+    titulo(T, "la gónada no la construyen ellas", a * tramo(t, 0.2, 0.8))
+    texto(T, (60, 1360), "epitelio que reviste la cavidad corporal", 30, EPI, a * tramo(t, 0.8, 1.4), "lm")
+    texto(T, (60, 1420), "+ tejido bajo él", 30, MES, a * tramo(t, 1.4, 2.0), "lm")
+    texto(T, (60, 1500), "ratón: se forma aunque falten las CGP", 30, TINTA, a * tramo(t, tr, tr + 0.6), "lm")
+    etiqueta(T, (60, 1600), "libros de texto: su llegada estimula al epitelio", TINTA, a * tramo(t, tl, tl + 0.6), 28)
+    titulo(T, "lo demostrado (ratón): ovario", k)
+    pie(T, "esquema · ratón · colores convencionales")
     return img
 
 
 def E3(t, T):
-    sid = "E3"; Te = dur(sid); tf = Te - 0.3; tg, t7 = tv(sid, "activan genes"), tv(sid, "hasta la séptima")
-    img = cresta(SC, 1.0 + 0.05 * tramo(t, 0, Te)); A = cc.anclas3d(SC, 0.0); L = Lapiz()
-    from studio.worlds.trunk_section import PGC_SITES
-    _, P, _w = e8.e6._proy(SC); ag = tramo(t, tg, tg + 0.8) * (0.6 + 0.4 * np.sin(t * 4) ** 2)
-    for x, y in PGC_SITES["5.5"][:4]:
-        q = P([x, y, e8.HZ]); q = (q[0] * W / SC["size"][0], q[1] * H / SC["size"][1]); q = Vista((540, 960), 1.0 + 0.05 * tramo(t, 0, Te)).s(q)
-        L.circ(q, 34, (255, 232, 140), 0.25 * ag); L.circ(q, 34, None, ag, (255, 232, 140), 3)
+    sid = "E3"; Te = dur(sid); ta = tv(sid, "Aun así"); k = tramo(t, ta - 0.4, ta + 0.3); img = fondo(); L = Lapiz(); a = 1 - k
+    if a > 0:
+        celula(L, (540, 1050), 220, CEL, a, t)
+        for i in range(4): L.rect(380, 960 + 50 * i, 700, 995 + 50 * i, VERDE, a * tramo(t, 0.6 + 0.4 * i, 1.0 + 0.4 * i))
+    if k > 0:
+        L.circ((540, 1050), 170, (200, 170, 170), k)
+        for sgn, col in ((-1, OVA), (1, TES)):
+            L.linea([(540 + sgn * 180, 1050), (540 + sgn * 380, 1050)], col, 6, k); L.circ((540 + sgn * 420, 1050), 40, col, k)
     img = L.sobre(img)
-    rotulos(T, Vista(), t, [("genes germinales tardíos", A["cgp_cresta"], (1020, 520), "rm", tg + 0.3)], 0.0, t7 - 0.2, an.font(34))
-    rotulos(T, Vista(), t, [("gónada indiferenciada", A["cresta_gonadal"], (60, 1500), "lm", t7)], 0.0, tf, an.font(36))
-    texto(T, (540, 380), "hasta la 7.ª semana: ¿ovario o testículo?", 32, TINTA, tramo(t, t7 + 0.4, t7 + 1.0))
-    texto(T, (60, 1860), "recreación CGI · amarillo: actividad génica (convención)", 24, TINTA, 0.75, "lm")
+    titulo(T, "dentro de la gónada", a * tramo(t, 0.2, 0.8))
+    texto(T, (60, 1400), "genes germinales tardíos: activos", 32, VERDE, a * tramo(t, 1.0, 1.6), "lm")
+    texto(T, (60, 1460), "destino de precursora de gametos: consolidado", 30, TINTA, a * tramo(t, 2.5, 3.1), "lm")
+    titulo(T, "hasta la 7.ª semana: gónada indiferenciada", k)
+    texto(T, (120, 1150), "¿ovario?", 32, OVA, k, "lm"); texto(T, (960, 1150), "¿testículo?", 32, TES, k, "rm")
+    pie(T, "esquema · colores convencionales")
     return img
 
 
-def _celula(L, c, r, col, a=1.0, nuc=(150, 110, 190)):
-    L.circ(tuple(c), r, col, 0.92 * a, tuple(min(255, v + 30) for v in col), 4); L.circ(tuple(c), r * 0.45, nuc, 0.85 * a)
-
-
-def _meiosis(L, c, r, a):
-    """Cromosomas condensándose en el núcleo (icono de entrada en meiosis)."""
-    for k in range(4):
-        an_ = k * 0.8 + 0.3; p = np.array(c) + np.array((np.cos(an_), np.sin(an_))) * r * 0.18
-        L.linea([tuple(p - (r * 0.12, r * 0.1)), tuple(p + (r * 0.12, r * 0.1))], (255, 236, 160), 7, a)
+def ra(L, q, a): L.circ(q, 9, RA, a)
 
 
 def E4(t, T):
-    sid = "E4"; Te = dur(sid); tf = Te - 0.3
-    tq, tf_, ts, tc, tp, th, te = (tv(sid, x) for x in ("En el ratón", "En el testículo", "su enzima CYP26B1", "Se pensaba", "pero en ratones sin",
-                                                         "En ovarios fetales humanos", "Su papel exacto"))
-    img = Image.new("RGB", (W, H), (8, 10, 20)); L = Lapiz(); ph = 0 if t < tf_ - 0.3 else 1 if t < tp - 0.3 else 2 if t < th - 0.3 else 3
-    if ph == 0:                                                                                       # fuera de la gónada: meiosis (XX o XY)
-        a = tramo(t, tq, tq + 0.6)
-        for k, x in enumerate((330, 750)):
-            _celula(L, (x, 960), 150, PEACH, a); _meiosis(L, (x, 960), 150, tramo(t, tq + 1.5, tq + 2.5))
-            texto(T, (x, 1180), ("XX", "XY")[k], 34, TINTA, a)
-        texto(T, (540, 700), "fuera de la gónada", 34, TINTA, a)
-    elif ph == 1:                                                                                     # Sertoli + CYP26B1 degrada AR
-        a = tramo(t, tf_ - 0.3, tf_ + 0.3); _celula(L, (330, 960), 230, SERT, a, (90, 110, 150)); _celula(L, (760, 960), 140, PEACH, a)
-        rng = np.random.default_rng(1); ad = tramo(t, ts, ts + 6.0)
-        for k in range(16):
-            p = np.array((rng.uniform(560, 1000), rng.uniform(640, 1300))); vivo = rng.uniform() > ad
-            if vivo: L.poly([tuple(p + (0, -12)), tuple(p + (11, 8)), tuple(p + (-11, 8))], AR, 0.9 * a)
-            else: L.circ(tuple(p), 4, (140, 130, 90), 0.6 * a)
-        for k in range(6):
-            an_ = -0.6 + k * 0.24; q = np.array((330, 960)) + 232 * np.array((np.cos(an_), np.sin(an_))); L.circ(tuple(q), 11, ENZ, ad)
-        texto(T, (330, 1250), "célula de Sertoli", 32, TINTA, a); texto(T, (760, 1170), "célula germinal", 30, TINTA, a)
-        rotulos(T, Vista(), t, [("CYP26B1", (562, 960), (1020, 470), "rm", ts)], 0.0, tp - 0.3, an.font(34))
-        rotulos(T, Vista(), t, [("ácido retinoico", (900, 760), (1020, 560), "rm", ts + 0.6)], 0.0, tp - 0.3, an.font(34))
-    elif ph == 2:                                                                                     # sin receptores: STRA8 igualmente
-        a = tramo(t, tp - 0.3, tp + 0.3); _celula(L, (540, 960), 220, PEACH, a)
-        g = tramo(t, tp + 2.0, tp + 2.8) * (0.6 + 0.4 * np.sin(t * 4) ** 2); L.circ((540, 960), 112, None, g, (255, 232, 140), 6)
-        L.circ((540, 960), 140, (255, 232, 140), 0.12 * g)
-        _meiosis(L, (540, 960), 220, tramo(t, tp + 3.0, tp + 3.8))
-        texto(T, (540, 640), "sin receptores de ácido retinoico", 32, TINTA, a)
-        rotulos(T, Vista(), t, [("STRA8", (560, 940), (1020, 1400), "rm", tp + 2.0)], 0.0, th - 0.3, an.font(36))
-    else:                                                                                             # ovario humano en cultivo
-        im = cc.placa_cultivo(t - th, seed=11, n=14, v=6.0); img = im; a = tramo(t, th - 0.3, th + 0.3)
-        cc.etiqueta_tag(T, L, (60, 1590), "ovario fetal humano · in vitro", a)
-        texto(T, (540, 1700), "el ácido retinoico estimula, pero no basta", 30, TINTA, tramo(t, th + 1.5, th + 2.1))
-        cc.etiqueta_tag(T, L, (60, 330), "en estudio", tramo(t, te, te + 0.6), ORO)
-    cc.etiqueta_tag(T, L, (60, 250), "modelo: ratón", tramo(t, tq, tq + 0.6) * (1 - tramo(t, th - 0.6, th - 0.3)))
-    img = L.sobre(img); texto(T, (60, 1860), "esquema · células y moléculas no a escala", 24, TINTA, 0.75, "lm")
+    sid = "E4"; Te = dur(sid); tr = tv(sid, "En el ratón"); ts = tv(sid, "En el testículo"); tp = tv(sid, "Se pensaba")
+    tk = tv(sid, "pero en ratones sin"); th = tv(sid, "En ovarios fetales"); te_ = tv(sid, "Su papel exacto")
+    k1, k2, k3, k4 = (tramo(t, x - 0.4, x + 0.3) for x in (ts, tp, th, 1e9))
+    img = fondo(); L = Lapiz(); a0 = 1 - k1
+    if a0 > 0:                                                                          # fuera de la gónada: XX y XY
+        L.circ((780, 1000), 150, (200, 160, 150), a0 * 0.6)
+        for j, nom in enumerate(("XX", "XY")):
+            q = (260, 900 + 260 * j); celula(L, q, 80, CEL, a0, t + j)
+            for m in range(3): L.linea([(q[0] - 30 + 20 * m, q[1] - 30), (q[0] - 10 + 20 * m, q[1] + 20)], (110, 60, 140), 7, a0 * tramo(t, tr + 1.0, tr + 2.0))
+            texto(T, (q[0] + 120, q[1]), nom, 34, TINTA, a0 * tramo(t, tr, tr + 0.6), "lm")
+    if 0 < k1 and k2 < 1:                                                               # Sertoli + CYP26B1 degrada AR
+        a = k1 * (1 - k2); celula(L, (540, 1050), 90, CEL, a, t)
+        for i in range(5):
+            ang = 2 * np.pi * i / 5; celula(L, (540 + 250 * np.cos(ang), 1050 + 250 * np.sin(ang)), 80, SERT, a, i, nucleo=True)
+        rng = np.random.default_rng(1); dg = tramo(t, ts + 2.0, tp - 0.5)
+        for i in range(40):
+            p = np.array([rng.uniform(100, 980), rng.uniform(650, 1450)]); ra(L, tuple(p), a * (1 - dg * (np.linalg.norm(p - (540, 1050)) < 380)))
+    if 0 < k2 and k3 < 1:                                                               # hipótesis y prueba con ratones sin AR
+        a = k2 * (1 - k3); y = 1050
+        L.circ((260, y), 80, RA, a * (1 - tramo(t, tk, tk + 0.8)))
+        L.linea([(360, y), (560, y)], TINTA, 5, a); L.poly([(560, y - 14), (590, y), (560, y + 14)], TINTA, a)
+        L.rect(620, y - 40, 900, y + 40, VERDE, a * (0.3 + 0.6 * tramo(t, tk + 1.5, tk + 2.5)))
+        texto(T, (760, y), "STRA8", 34, (20, 30, 20), a)
+    if k3 > 0:                                                                          # ovario humano en cultivo
+        L.circ((540, 1050), 220, OVA, k3 * 0.7)
+        for i in range(25): ra(L, (540 + 300 * np.cos(i), 1050 + 300 * np.sin(i * 1.3)), k3)
+    img = L.sobre(img)
+    titulo(T, "¿qué decide la meiosis?", a0 * tramo(t, 0.2, 0.8))
+    texto(T, (60, 1500), "ratón: fuera de la gónada entran en meiosis, XX o XY", 30, TINTA, a0 * tramo(t, tr, tr + 0.6), "lm")
+    titulo(T, "testículo: las células de Sertoli lo impiden", k1 * (1 - k2))
+    texto(T, (60, 1560), "su enzima CYP26B1 degrada el ácido retinoico (naranja)", 30, RA, k1 * (1 - k2) * tramo(t, ts + 1.5, ts + 2.1), "lm")
+    titulo(T, "¿el ácido retinoico desencadena la meiosis?", k2 * (1 - k3))
+    texto(T, (60, 1450), "ratón sin sus receptores o sin las enzimas que lo fabrican:", 28, TINTA, k2 * (1 - k3) * tramo(t, tk, tk + 0.6), "lm")
+    texto(T, (60, 1510), "ovario fetal: STRA8 se activa igual y la meiosis empieza", 28, VERDE, k2 * (1 - k3) * tramo(t, tk + 1.5, tk + 2.1), "lm")
+    titulo(T, "ovario fetal humano en cultivo", k3)
+    texto(T, (60, 1450), "el ácido retinoico la estimula, pero no basta", 30, RA, k3 * tramo(t, th + 1.0, th + 1.6), "lm")
+    etiqueta(T, (60, 1600), "papel exacto: en estudio", ORO, tramo(t, te_, te_ + 0.6), 32)
+    pie(T, "esquema · ácido retinoico en naranja (color convencional)")
     return img
 
 
 def E5(t, T):
-    sid = "E5"; Te = dur(sid); tt = tv(sid, "En el testículo"); t3, t5 = tv(sid, "a partir del tercer mes"), tv(sid, "hacia el quinto mes")
-    img = b.lienzo(); L = Lapiz(); L.linea([(540, 300), (540, 1700)], TINTA, 2, 0.4)
-    texto(T, (270, 330), "ovario", 36, TINTA, tramo(t, 0.4, 1.0)); texto(T, (810, 330), "testículo", 36, TINTA, tramo(t, tt - 0.4, tt + 0.2))
-    rng = np.random.default_rng(3); nmax = 18; n = int(4 + (nmax - 4) * tramo(t, t3, t5 + 0.6))
-    for k in range(n):
-        p = (rng.uniform(90, 450), rng.uniform(520, 1250)); _celula(L, p, 30, PEACH)
-        if k % 3 == 0: _meiosis(L, p, 30, tramo(t, t3, t3 + 1.0))
-    for k in range(9):
-        p = (rng.uniform(630, 990), rng.uniform(520, 1250)); _celula(L, p, 30, PEACH, tramo(t, tt - 0.4, tt + 0.2) * (0.8 + 0.1 * np.sin(t)))
-    L.linea([(90, 1500), (450, 1500)], TINTA, 2, 0.6); xs = np.linspace(90, 450, 40); u = tramo(t, t3, t5 + 0.6)
-    ys = 1500 - 160 * np.exp(-((np.linspace(1, 9, 40) - 5) / 2.2) ** 2)
-    L.linea([(x, y) for x, y in zip(xs[: max(2, int(40 * u))], ys[: max(2, int(40 * u))])], ORO, 4, 0.9 * tramo(t, t3, t3 + 0.5))
-    texto(T, (270, 1550), "meses 1–9 · máximo hacia el 5.º (curva ilustrativa)", 22, TINTA, tramo(t, t5, t5 + 0.6))
+    sid = "E5"; Te = dur(sid); t5 = tv(sid, "hacia el quinto mes"); tt = tv(sid, "En el testículo"); img = fondo(); L = Lapiz()
+    x = lambda m: 120 + (m - 1) * 95; y = 900
+    L.linea([(x(1), y), (x(9), y)], TINTA, 3, 1)
+    L.rect(x(3), y - 60, x(3) + (x(9) - x(3)) * tramo(t, 0.8, 2.0), y - 30, OVA, 1)
+    m = np.linspace(1, 9, 80); cur = np.exp(-((m - 5) / 1.8) ** 2); g = tramo(t, t5 - 0.3, t5 + 1.2)
+    pts = [(x(mm), y + 420 - 300 * c) for mm, c in zip(m, cur)][: max(2, int(80 * g))]
+    L.linea(pts, ORO, 5, g); L.rect(x(1), 1550, x(9) * tramo(t, tt, tt + 1.2) + x(1) * (1 - tramo(t, tt, tt + 1.2)), 1580, TES, tramo(t, tt, tt + 0.5))
     img = L.sobre(img)
-    texto(T, (270, 1300), "ovogonias: meiosis desde el 3.er mes", 26, TINTA, tramo(t, t3, t3 + 0.6))
-    texto(T, (810, 1300), "reposo durante la vida fetal", 26, TINTA, tramo(t, tt + 0.6, tt + 1.2))
+    for mm in range(1, 10): texto(T, (x(mm), y + 40), str(mm), 26, TINTA, 0.8)
+    texto(T, (x(9), y + 80), "mes", 26, TINTA, 0.8, "rm")
+    titulo(T, "ovario humano", tramo(t, 0.2, 0.8))
+    texto(T, (x(3), y - 100), "desde el 3.er mes: algunas ovogonias inician la meiosis", 28, OVA, tramo(t, 0.8, 1.4), "lm")
+    texto(T, (x(5), y + 90), "máximo hacia el 5.º mes", 28, ORO, g, "mm"); texto(T, (60, 1360), "número de células germinales · esquema cualitativo", 26, TINTA, g, "lm")
+    texto(T, (60, 1520), "testículo: en reposo el resto de la vida fetal", 30, TES, tramo(t, tt, tt + 0.6), "lm")
+    pie(T, "esquema · meses de gestación")
     return img
 
 
 def E6(t, T):
-    sid = "E6"; Te = dur(sid); img = cresta(SC, 1.06 + 0.05 * tramo(t, 0, Te))
-    return Image.blend(img, b.lienzo(), 0.55 * tramo(t, 0.5, Te))
+    sid = "E6"; Te = dur(sid); img = fondo(); L = Lapiz()
+    for i, (nom, col) in enumerate((("meiosis", ORO), ("formación de los gametos", OVA), ("determinación del sexo", TES))):
+        a = tramo(t, 0.5 + 0.8 * i, 1.0 + 0.8 * i); L.rect(100, 760 + 230 * i, 980, 940 + 230 * i, (26, 30, 46), a); L.rect(100, 760 + 230 * i, 116, 940 + 230 * i, col, a)
+        texto(T, (150, 850 + 230 * i), nom, 40, col, a, "lm")
+    img = L.sobre(img); titulo(T, "en los capítulos siguientes", tramo(t, 0.2, 0.8)); pie(T, "BySP · capítulo 01")
+    return img
 
 
 def E7(t, T):
-    sid = "E7"; Te = dur(sid); tv_, ta = tv(sid, "debemos volver"), tv(sid, "hasta su ADN")
-    if t < ta - 0.6:
-        A = cc.anclas3d(SC, 0.0); q = np.array(A["cgp_cresta"]); u = tramo(t, tv_ - 1.0, ta - 0.6)
-        img = b.vista_img(cresta(SC), Vista(tuple(np.array((540, 960)) + (q - (540, 960)) * u), 1.0 + 5.0 * u ** 2)).filter(ImageFilter.GaussianBlur(4 * u))
-        L = Lapiz(); fl = tramo(t, tv_ - 0.4, tv_ + 0.4) * (1 - tramo(t, ta - 1.0, ta - 0.6))
-        texto(T, (540, 380), "unas semanas atrás", 34, TINTA, fl); img = L.sobre(img)
-    else:
-        img = Image.new("RGB", (W, H), (6, 8, 16)); L = Lapiz(); a = tramo(t, ta - 0.6, ta + 0.4)
-        e5.helice(L, 60, 1020, 960, a, 0.4 * t); img = L.sobre(img)
-        rotulos(T, Vista(), t, [("ADN", (700, 930), (1020, 640), "rm", ta)], 0.0, Te - 0.3, an.font(38))
-    texto(T, (60, 1860), "recreación · escalas no proporcionales", 24, TINTA, 0.75, "lm")
+    sid = "E7"; Te = dur(sid); ti = tv(sid, "invisible al microscopio"); tv_ = tv(sid, "Para verla"); img = fondo(); L = Lapiz()
+    z = 1 + 4 * tramo(t, tv_ + 0.5, Te - 0.8)
+    r = 90 * z; celula(L, (540, 1050), min(r, 2200), CEL, 1 - tramo(t, Te - 2.0, Te - 1.2), 0)
+    if z > 2.5:
+        a = tramo(t, Te - 2.2, Te - 1.2)
+        xs = np.linspace(80, 1000, 200); L.linea([(x, 1050 + 60 * np.sin(x / 40)) for x in xs], (120, 170, 240), 8, a)
+        L.linea([(x, 1050 - 60 * np.sin(x / 40)) for x in xs], (240, 150, 120), 8, a)
+        for x in xs[::14]: L.circ((x, 1050 + 60 * np.sin(x / 40) - 24), 9, ORO, a)
+    reloj = tramo(t, tv_, tv_ + 1.0); c = (900, 560)
+    L.circ(c, 70, None, reloj, TINTA, 4); ang = -np.pi / 2 - 4 * np.pi * reloj; L.linea([c, (c[0] + 55 * np.cos(ang), c[1] + 55 * np.sin(ang))], ORO, 5, reloj)
+    img = L.sobre(img)
+    titulo(T, "no llegan iguales", tramo(t, 0.2, 0.8))
+    texto(T, (60, 450), "una transformación invisible al microscopio", 30, TINTA, tramo(t, ti, ti + 0.6), "lm")
+    texto(T, (900, 680), "semanas atrás", 26, TINTA, reloj)
+    texto(T, (60, 1650), "hasta su ADN", 34, ORO, tramo(t, Te - 2.2, Te - 1.6), "lm")
+    pie(T, "esquema")
     return img
 
 
 ESC = {"E1": E1, "E2": E2, "E3": E3, "E4": E4, "E5": E5, "E6": E6, "E7": E7}
-b.ESC = ESC; b.HISTO = {"E1", "E2", "E3", "E6"}; b.PIE = {k: "" for k in b.HISTO}
-
+b.ESC = ESC
 
 if __name__ == "__main__":
     ids = sys.argv[2].split(",") if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else list(ESC)
     b.render(sys.argv[1], ids, "--prueba" in sys.argv)
+    (Path(sys.argv[1]) / "escenas.json").write_text(json.dumps({"ep": NN, "estilo": "escenas por oración (EP00–EP05)"}))
