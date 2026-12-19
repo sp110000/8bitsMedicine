@@ -38,6 +38,12 @@ def _frames(mp4, t0=0.0, t1=None, w=36, h=64):
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.float32)
 
 
+def informativo(f, umbral=24.0, frac=0.15):
+    """Fotograma con contenido suficiente para compararlo: ≥ 15 % de píxeles se apartan del fondo (mediana).
+    Los esquemas escasos sobre fondo liso (una célula centrada en negro) dan dHash casi iguales sin ser la misma imagen."""
+    return bool((np.abs(f - np.median(f)) > umbral).mean() >= frac)
+
+
 def dhash(f):
     g = f.reshape(8, 8, 9, 4).mean(axis=(1, 3))
     bits = (g[:, 1:] > g[:, :-1]).flatten()
@@ -68,7 +74,8 @@ def registrar(ep, plano, mp4, spec=None, t0=0.0, dur=None):
     F = _frames(mp4, t0, (t0 + dur) if dur else None)
     e = {"ep": str(ep), "plano": plano, "dur": round(float(dur or len(F) / FPS_HUELLA), 2),
          "mundo": (spec or {}).get("world", {}).get("type"), "camara": _cam_huella(spec),
-         "reuso": (spec or {}).get("notes", {}).get("reuso"), "huellas": [f"{dhash(f):016x}" for f in F]}
+         "reuso": (spec or {}).get("notes", {}).get("reuso"), "huellas": [f"{dhash(f):016x}" for f in F],
+         "info": [informativo(f) for f in F]}
     R = [x for x in _leer() if not (x["ep"] == e["ep"] and x["plano"] == plano)] + [e]
     _escribir(sorted(R, key=lambda x: (x["ep"], x["plano"])))
     return e
@@ -125,6 +132,9 @@ def comparar(a, b):
     ok = ham.min(1) <= HAM_MAX
     var = np.array([bin(int(x, 16)).count("1") for x in a["huellas"]])
     ok &= (var >= 8) & (var <= 56)          # fotogramas casi uniformes (fondos lisos) no cuentan como prueba
+    if a.get("info") and b.get("info"):     # esquemas escasos: solo cuentan fotogramas con contenido en ambos lados
+        ia, ib = np.array(a["info"], bool), np.array(b["info"], bool)
+        ham = np.where(ib[None, :], ham, 64); ok = (ham.min(1) <= HAM_MAX) & ia & (var >= 8) & (var <= 56)
     return float(ok.mean()) if ok.sum() >= 2 else 0.0
 
 
