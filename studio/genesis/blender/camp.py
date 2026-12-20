@@ -77,13 +77,13 @@ def fire(center, scale=1.0):
     L.new(rad.outputs["Value"], core.inputs["Value"])
     d1 = N.new("ShaderNodeMath"); d1.operation = "MULTIPLY"; L.new(core.outputs[0], d1.inputs[0]); L.new(hz.outputs[0], d1.inputs[1])
     d2 = N.new("ShaderNodeMath"); d2.operation = "MULTIPLY"; L.new(d1.outputs[0], d2.inputs[0]); L.new(nz.outputs["Fac"], d2.inputs[1])
-    thr = N.new("ShaderNodeMapRange"); thr.inputs["From Min"].default_value = 0.18; thr.inputs["From Max"].default_value = 0.5
+    thr = N.new("ShaderNodeMapRange"); thr.inputs["From Min"].default_value = 0.06; thr.inputs["From Max"].default_value = 0.5
     L.new(d2.outputs[0], thr.inputs["Value"])
     L.new(thr.outputs[0], pv.inputs["Blackbody Intensity"])
     tmp = N.new("ShaderNodeMapRange"); tmp.inputs["To Min"].default_value = 1100; tmp.inputs["To Max"].default_value = 1900
     L.new(thr.outputs[0], tmp.inputs["Value"]); L.new(tmp.outputs[0], pv.inputs["Temperature"])
     pv.inputs["Density"].default_value = 0.0
-    em = N.new("ShaderNodeMath"); em.operation = "MULTIPLY"; em.inputs[1].default_value = 10.0; L.new(thr.outputs[0], em.inputs[0])
+    em = N.new("ShaderNodeMath"); em.operation = "MULTIPLY"; em.inputs[1].default_value = 80.0; L.new(thr.outputs[0], em.inputs[0])
     L.new(em.outputs[0], pv.inputs["Blackbody Intensity"])
     L.new(pv.outputs[0], N["Material Output"].inputs["Volume"]); fl.data.materials.append(m)
     # luz puntual cálida que representa la iluminación del fuego (parpadeo se anima en la versión final)
