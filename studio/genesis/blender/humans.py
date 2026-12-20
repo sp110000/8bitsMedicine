@@ -86,3 +86,25 @@ SLEEP_SIDE = {  # dormido de lado, piernas recogidas, brazo bajo la cabeza
     "upperarm_l": (0, 0, 0), "lowerarm_l": (0, 0, 0), "upperarm_r": (0, 0, 0), "lowerarm_r": (0, 0, 0),
     "spine_02": (12, 0, 0), "neck_01": (12, 0, 0),
 }
+
+
+def ik_arm(arm, side, target, pole=None, chain=2):
+    """IK de brazo: coloca la muñeca ('hand_<side>') en `target` (coordenadas mundo)."""
+    e = bpy.data.objects.new(f"IK_{arm.name}_{side}", None); bpy.context.scene.collection.objects.link(e); e.location = target
+    c = arm.pose.bones[f"lowerarm_{side}"].constraints.new("IK"); c.target = e; c.chain_count = chain
+    if pole is not None:
+        p = bpy.data.objects.new(f"POLE_{arm.name}_{side}", None); bpy.context.scene.collection.objects.link(p); p.location = pole
+        c.pole_target = p; c.pole_angle = 0.0
+    bpy.context.view_layer.update()
+    return e
+
+
+def aim_hand(arm, side, point_to, palm_up_to=None, palm_axis="TRACK_Z"):
+    """Orienta la mano: dedos hacia `point_to`; con `palm_up_to`, gira la palma hacia ese punto (Locked Track)."""
+    def empty(n, loc):
+        e = bpy.data.objects.new(n, None); bpy.context.scene.collection.objects.link(e); e.location = loc; return e
+    pb = arm.pose.bones[f"hand_{side}"]
+    d = pb.constraints.new("DAMPED_TRACK"); d.target = empty(f"AIM_{side}", point_to); d.track_axis = "TRACK_Y"
+    if palm_up_to is not None:
+        l = pb.constraints.new("LOCKED_TRACK"); l.target = empty(f"PALM_{side}", palm_up_to); l.lock_axis = "LOCK_Y"; l.track_axis = palm_axis
+    bpy.context.view_layer.update()
