@@ -25,9 +25,9 @@ def main():
     srt = (OUT / "audio/EP00.srt").resolve()
     vf = (f"subtitles={srt}:force_style='{STYLE}',"
           "drawtext=fontfile=/usr/share/fonts/opentype/inter/Inter-Light.otf:text='G É N E S I S':fontcolor=white:fontsize=78:"
-          "x=(w-tw)/2:y=h*0.42:alpha='if(lt(t,1.2),0,if(lt(t,2.2),t-1.2,if(lt(t,4.6),1,max(0,5.4-t))))',"
+          "x=(w-tw)/2:y=h*0.22:alpha='if(lt(t,1.2),0,if(lt(t,2.2),t-1.2,if(lt(t,4.6),1,max(0,5.4-t))))',"
           "drawtext=fontfile=/usr/share/fonts/opentype/inter/Inter-Light.otf:text='EP 00 · EL EXPERIMENTO':fontcolor=white@0.8:fontsize=30:"
-          "x=(w-tw)/2:y=h*0.42+110:alpha='if(lt(t,1.8),0,if(lt(t,2.8),t-1.8,if(lt(t,4.6),1,max(0,5.4-t))))',"
+          "x=(w-tw)/2:y=h*0.22+110:alpha='if(lt(t,1.8),0,if(lt(t,2.8),t-1.8,if(lt(t,4.6),1,max(0,5.4-t))))',"
           "drawtext=fontfile=/usr/share/fonts/opentype/inter/Inter-Light.otf:text='BySP Studios':fontcolor=white@0.7:fontsize=28:"
           "x=(w-tw)/2:y=h*0.88:enable='gt(t,73.2)':alpha='min(1,(t-73.2)/0.8)'")
     run(["ffmpeg", "-y", "-i", str(silent), "-i", str(OUT / "audio/EP00_mix.wav"), "-vf", vf,
