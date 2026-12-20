@@ -20,10 +20,11 @@ os.makedirs(f"{D}/clothes", exist_ok=True)
 for c in ["mycenaean_tunic", "tunicviking", "jesus_rag"]:
     sh(f"cp -r repo/{c} {D}/clothes/ 2>/dev/null || find repo -maxdepth 3 -name {c} -exec cp -r {{}} {D}/clothes/ \\;")
 sh(f"ls {D} {D}/clothes")
-os.environ["GENESIS_ASSETS"] = f"{W}/ph"; os.environ["GENESIS_PREVIEW"] = "100"
+os.makedirs(f"{W}/ph", exist_ok=True); os.environ["GENESIS_ASSETS"] = f"{W}/ph"; os.environ["GENESIS_PREVIEW"] = "100"
 repo = os.path.dirname(os.path.dirname(os.path.dirname(glob.glob(f"{W}/repo/**/blender/common.py", recursive=True)[0])))
 repo = repo.rsplit("/studio", 1)[0] if "/studio" in repo else repo
 os.makedirs("stills", exist_ok=True)
+ONLY = os.environ.get("ONLY", "")
 SHOTS = [("P01", "shot_p01.py", "512", ""), ("P04", "shot_p04.py", "512", ""), ("P05", "shot_p05.py", "384 10", ""),
          ("P06", "shot_p06.py", "512", ""), ("P02", "shot_p02.py", "384", ""), ("P03", "shot_p03.py", "384", ""),
          ("P07", "shot_p07.py", "512", ""), ("P08A", "shot_p08a.py", "512", ""), ("P08B", "shot_p08b.py", "384", ""),
@@ -38,7 +39,7 @@ def mon():
         time.sleep(1)
 threading.Thread(target=mon, daemon=True).start()
 rep = {}
-for name, py, a, flag in SHOTS:
+for name, py, a, flag in [s for s in SHOTS if not ONLY or s[0] in ONLY.split(",")]:
     peak["mib"] = 0; t = time.time(); a = a.split()
     out = sh(f"cd {repo} && {B} -b --python studio/genesis/blender/{py} -- {W}/stills/{name}.png {' '.join(a)} {flag} 2>&1 | grep -E 'RENDER_DONE|Error|rror:|Traceback' ", 3000)
     rep[name] = {"wall_s": round(time.time() - t, 1), "samples": int(a[0]), "peak_vram_mib": peak["mib"], "log": out.strip()[-400:],

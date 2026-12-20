@@ -5,6 +5,7 @@ import json, os, subprocess
 from pathlib import Path
 
 CACHE = Path(os.environ.get("GENESIS_ASSETS", "/opt/genesis_assets/polyhaven"))
+CACHE.mkdir(parents=True, exist_ok=True)
 API = "https://api.polyhaven.com"
 
 

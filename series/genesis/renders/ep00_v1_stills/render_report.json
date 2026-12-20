@@ -1,0 +1,79 @@
+{
+ "P01": {
+  "wall_s": 82.2,
+  "samples": 512,
+  "peak_vram_mib": 1007,
+  "log": "RENDER_DONE /kaggle/working/stills/P01.png 78.3s device=GPU",
+  "ok": true
+ },
+ "P04": {
+  "wall_s": 103.1,
+  "samples": 512,
+  "peak_vram_mib": 1225,
+  "log": "RENDER_DONE /kaggle/working/stills/P04.png 97.4s device=GPU",
+  "ok": true
+ },
+ "P05": {
+  "wall_s": 1205.4,
+  "samples": 384,
+  "peak_vram_mib": 4015,
+  "log": "RENDER_DONE /kaggle/working/stills/P05.png 90.9s device=GPU",
+  "ok": true
+ },
+ "P06": {
+  "wall_s": 69.1,
+  "samples": 512,
+  "peak_vram_mib": 1327,
+  "log": "RENDER_DONE /kaggle/working/stills/P06.png 62.5s device=GPU",
+  "ok": true
+ },
+ "P02": {
+  "wall_s": 70.7,
+  "samples": 384,
+  "peak_vram_mib": 979,
+  "log": "RENDER_DONE /kaggle/working/stills/P02.png 69.4s device=GPU",
+  "ok": true
+ },
+ "P03": {
+  "wall_s": 86.4,
+  "samples": 384,
+  "peak_vram_mib": 2687,
+  "log": "RENDER_DONE /kaggle/working/stills/P03.png 76.0s device=GPU",
+  "ok": true
+ },
+ "P07": {
+  "wall_s": 182.9,
+  "samples": 512,
+  "peak_vram_mib": 3335,
+  "log": "RENDER_DONE /kaggle/working/stills/P07.png 161.2s device=GPU",
+  "ok": true
+ },
+ "P08A": {
+  "wall_s": 69.8,
+  "samples": 512,
+  "peak_vram_mib": 1011,
+  "log": "RENDER_DONE /kaggle/working/stills/P08A.png 50.1s device=GPU",
+  "ok": true
+ },
+ "P08B": {
+  "wall_s": 47.9,
+  "samples": 384,
+  "peak_vram_mib": 891,
+  "log": "RENDER_DONE /kaggle/working/stills/P08B.png 39.2s device=GPU",
+  "ok": true
+ },
+ "P09": {
+  "wall_s": 118.1,
+  "samples": 512,
+  "peak_vram_mib": 1013,
+  "log": "RENDER_DONE /kaggle/working/stills/P09.png 114.6s device=GPU",
+  "ok": true
+ },
+ "P10": {
+  "wall_s": 79.2,
+  "samples": 384,
+  "peak_vram_mib": 2697,
+  "log": "RENDER_DONE /kaggle/working/stills/P10.png 69.0s device=GPU",
+  "ok": true
+ }
+}

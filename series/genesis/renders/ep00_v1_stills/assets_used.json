@@ -1,0 +1,82 @@
+{
+ "hessian_230": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/hessian_230",
+  "license": "CC0"
+ },
+ "aerial_grass_rock": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/aerial_grass_rock",
+  "license": "CC0"
+ },
+ "aerial_rocks_02": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/aerial_rocks_02",
+  "license": "CC0"
+ },
+ "snow_02": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/snow_02",
+  "license": "CC0"
+ },
+ "fir_tree_01": {
+  "type": "model",
+  "source": "https://polyhaven.com/a/fir_tree_01",
+  "license": "CC0"
+ },
+ "pine_tree_01": {
+  "type": "model",
+  "source": "https://polyhaven.com/a/pine_tree_01",
+  "license": "CC0"
+ },
+ "forrest_ground_01": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/forrest_ground_01",
+  "license": "CC0"
+ },
+ "grass_medium_01": {
+  "type": "model",
+  "source": "https://polyhaven.com/a/grass_medium_01",
+  "license": "CC0"
+ },
+ "river_small_rocks": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/river_small_rocks",
+  "license": "CC0"
+ },
+ "rock_moss_set_01": {
+  "type": "model",
+  "source": "https://polyhaven.com/a/rock_moss_set_01",
+  "license": "CC0"
+ },
+ "kloofendal_overcast_puresky": {
+  "type": "hdri",
+  "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+  "license": "CC0"
+ },
+ "bark_brown_02": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/bark_brown_02",
+  "license": "CC0"
+ },
+ "namaqualand_stones_01": {
+  "type": "model",
+  "source": "https://polyhaven.com/a/namaqualand_stones_01",
+  "license": "CC0"
+ },
+ "wool_boucle": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/wool_boucle",
+  "license": "CC0"
+ },
+ "wood_table_001": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/wood_table_001",
+  "license": "CC0"
+ },
+ "brushed_concrete": {
+  "type": "texture",
+  "source": "https://polyhaven.com/a/brushed_concrete",
+  "license": "CC0"
+ }
+}
