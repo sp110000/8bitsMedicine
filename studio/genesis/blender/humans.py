@@ -23,7 +23,7 @@ SKINS = {  # (ascendencia, sexo) -> pieles con textura, por edad
 
 
 def make_person(seed: int, name: str, female: bool | None = None, detail: int = 1, hair: str | None = None, skin: str | None = None,
-                eyebrows=True, age=None, rigged=False, eyes_closed=0.0, face_vars=6):
+                eyebrows=True, age=None, rigged=False, eyes_closed=0.0, face_vars=6, clothes=None):
     rng = random.Random(seed)
     female = rng.random() < 0.5 if female is None else female
     w = [rng.random() ** 1.5 for _ in range(3)]; s = sum(w)
@@ -57,8 +57,10 @@ def make_person(seed: int, name: str, female: bool | None = None, detail: int = 
     if eyes_closed > 0:
         tg += [{"target": f"eye-{sd}-closure", "value": eyes_closed} for sd in ("left", "right")]
     info["targets"] = tg
+    if clothes:
+        info["clothes"] = [f"{c}/{c}.mhclo" if "/" not in c else c for c in clothes]
     settings = HumanService.get_default_deserialization_settings()
-    settings.update(subdiv_levels=detail, load_clothes=False)
+    settings.update(subdiv_levels=detail, load_clothes=bool(clothes))
     base = HumanService.deserialize_from_dict(info, settings)
     base.name = name
     arm = base.parent if rigged else None
