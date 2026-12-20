@@ -101,7 +101,25 @@ def node_mat(name):
     return m, m.node_tree.nodes, m.node_tree.links, m.node_tree.nodes["Principled BSDF"]
 
 
+def animate_camera(n, dolly):
+    """Travelling lineal de la cámara a lo largo de su eje de visión (dolly) durante n fotogramas."""
+    sc = bpy.context.scene; cam = sc.camera
+    fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+    if cam.parent: fwd = cam.parent.matrix_world.to_quaternion().inverted() @ fwd
+    sc.frame_start, sc.frame_end = 1, n
+    p0 = cam.location.copy(); cam.location = p0; cam.keyframe_insert("location", frame=1)
+    cam.location = p0 + fwd * dolly; cam.keyframe_insert("location", frame=n)
+    if cam.data.dof.use_dof and cam.data.dof.focus_object is None:
+        f0 = cam.data.dof.focus_distance; cam.data.dof.keyframe_insert("focus_distance", frame=1)
+        cam.data.dof.focus_distance = max(0.01, f0 - dolly); cam.data.dof.keyframe_insert("focus_distance", frame=n)
+    for fc in (cam.animation_data.action.fcurves if cam.animation_data else []):
+        for k in fc.keyframe_points: k.interpolation = "BEZIER"; k.easing = "EASE_IN_OUT"
+    cam.location = p0
+
+
 def render(path, samples=128, time_limit=0, adaptive=0.01):
+    if os.environ.get("GENESIS_ANIM"):
+        return render_anim(path, samples, int(os.environ["GENESIS_ANIM"]), float(os.environ.get("GENESIS_DOLLY", "0")))
     sc = bpy.context.scene; sc.cycles.samples = samples; sc.cycles.adaptive_threshold = adaptive
     if time_limit: sc.cycles.time_limit = time_limit
     sc.render.filepath = path; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
@@ -109,6 +127,23 @@ def render(path, samples=128, time_limit=0, adaptive=0.01):
     print(f"RENDER_DONE {path} {dt:.1f}s device={sc.cycles.device}")
     meta = {"path": path, "seconds": round(dt, 1), "samples": samples, "device": sc.cycles.device}
     json.dump(meta, open(os.path.splitext(path)[0] + ".json", "w"))
+    return dt
+
+
+def render_anim(path, samples, n, dolly):
+    """Renderiza la secuencia; reanuda saltando fotogramas ya existentes (checkpoint)."""
+    sc = bpy.context.scene; sc.cycles.samples = samples; sc.cycles.adaptive_threshold = 0.02
+    animate_camera(n, dolly); base = os.path.splitext(path)[0]
+    sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
+    t0 = time.time(); done = 0
+    for f in range(1, n + 1):
+        out = f"{base}_{f:04d}.png"
+        if os.path.exists(out): continue
+        sc.frame_set(f); sc.render.filepath = out; t = time.time(); bpy.ops.render.render(write_still=True); done += 1
+        print(f"FRAME {out} {time.time() - t:.1f}s", flush=True)
+    dt = time.time() - t0; print(f"RENDER_DONE {base} {n} frames {dt:.1f}s device={sc.cycles.device}")
+    json.dump({"path": base, "frames": n, "rendered": done, "seconds": round(dt, 1), "samples": samples, "dolly": dolly},
+              open(base + ".json", "w"))
     return dt
 
 
