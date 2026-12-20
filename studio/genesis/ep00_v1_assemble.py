@@ -26,7 +26,7 @@ def main():
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(silent)])
     srt = (SRC / "audio/EP00.srt").resolve()
     sub = f"subtitles={srt}:force_style='{STYLE}',"
-    vf = ("
+    vf = (
           "drawtext=fontfile=/usr/share/fonts/opentype/inter/Inter-Light.otf:text='G É N E S I S':fontcolor=white:fontsize=78:"
           "x=(w-tw)/2:y=h*0.22:alpha='if(lt(t,1.2),0,if(lt(t,2.2),t-1.2,if(lt(t,4.6),1,max(0,5.4-t))))',"
           "drawtext=fontfile=/usr/share/fonts/opentype/inter/Inter-Light.otf:text='EP 00 · EL EXPERIMENTO':fontcolor=white@0.8:fontsize=30:"
