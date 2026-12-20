@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GÉNESIS dossier visual</title>
+<meta name="claude:search" content="Dossier visual de la serie de ciencia ficción GÉNESIS — El experimento humano: premisa, secuencia civilizatoria, cinco arquitecturas alternativas de computación con simuladores interactivos (engranajes, hidráulica, luz, ADN, neuronas), modelo de aceleración del conocimiento, renders CGI de prueba y los 30 episodios. Página oscura de estilo documental científico con animaciones y controles deslizantes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090d;--panel:#10141b;--line:#1e2530;--ink:#e8ebef;--mute:#9aa4b2;--fire:#ff7240;--sea:#47b8c4;--brass:#d8b26a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(44px,8vw,84px)}h2{font-size:clamp(32px,5vw,48px)}h3{font-size:28px}
+p{max-width:68ch;margin:.4em 0 1em}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+.mute{color:var(--mute)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#07090de6;backdrop-filter:blur(8px);z-index:5}
+nav a{color:var(--mute);text-decoration:none;white-space:nowrap;font-size:14px}nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero video{width:100%;max-height:78vh;object-fit:cover;border-radius:14px;background:#000}
+.q{font-family:"Instrument Serif",serif;font-size:clamp(24px,3vw,32px);line-height:1.2;color:var(--fire);margin:1em 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:24px}
+.facts div{background:var(--panel);padding:12px}.facts b{display:block;font-size:22px}.facts span{font-size:13px;color:var(--mute)}
+.rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.rail div{background:var(--panel);border-top:3px solid var(--line);padding:10px;border-radius:0 0 8px 8px;font-size:14px}
+.rail div.k{border-color:var(--fire)}.rail i{font-style:normal;color:var(--mute);font-size:13px;display:block}
+.arch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;padding-block:36px;border-top:1px solid var(--line)}
+.arch:nth-of-type(even) .viz{order:2}
+.viz{background:var(--panel);border-radius:14px;padding:12px;border:1px solid var(--line)}
+canvas{width:100%;display:block;border-radius:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:10px;font-size:14px}
+.ctl label{display:flex;flex-direction:column;gap:4px;flex:1 1 180px;color:var(--mute)}
+input[type=range]{width:100%;height:32px;accent-color:var(--fire)}
+button{font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:11px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+.read{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}.read b{display:block;font-size:26px;color:var(--ink)}.read span{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin:0 6px 6px 0}
+.tag.d{color:#9fe0a8;border-color:#2b5a33}.tag.e{color:#ffd28a;border-color:#6b5321}.tag.s{color:#f3a5c0;border-color:#6b2b44}
+.gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.gal figure{margin:0}.gal video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#000}
+.gal figcaption{font-size:14px;margin-top:6px}.gal figcaption span{display:block;color:var(--mute);font-size:13px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:16px}
+.strip img{height:260px;border-radius:8px;scroll-snap-align:start}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:13px}
+tr.act td{color:var(--fire);font-family:"Instrument Serif",serif;font-size:22px;padding-top:22px}
+.eq{font-family:"Instrument Serif",serif;font-size:26px;color:var(--sea)}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.cast div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.cast b{font-family:"Instrument Serif",serif;font-size:26px;font-weight:400;display:block}.cast i{font-style:normal;color:var(--fire);font-size:13px}.lad{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:center;margin:6px 0}.lad span{font-size:13px;color:var(--mute)}.lad div div{background:linear-gradient(90deg,#47b8c4,#ff7240);height:8px;border-radius:4px}
+footer{border-top:1px solid var(--line);font-size:14px}
+@media(max-width:860px){.hero,.arch{grid-template-columns:minmax(0,1fr)}.arch .viz{order:0!important}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll"><a href="#premisa">Premisa</a><a href="#secuencia">Secuencia</a><a href="#arquitecturas">Cinco arquitecturas</a><a href="#aceleracion">Aceleración</a><a href="#personajes">Personajes</a><a href="#sociedad">Sociedad</a><a href="#orden">La Orden</a><a href="#rodaje">Pruebas de rodaje</a><a href="#temporada">Temporada 1</a></nav>
+
+<section class="band" id="premisa"><div class="wrap hero">
+<div>
+<h1>GÉNESIS</h1>
+<p class="mute">El experimento humano · BySP Studios · ciencia ficción científica · 30 episodios verticales de 60–90 s</p>
+<p>Una entidad desconocida deposita a diez mil seres humanos, sin tecnología ni recuerdos de nuestra civilización, en Thalassa: un planeta con océanos, minerales y las mismas leyes físicas. Durante miles de generaciones, observa.</p>
+<p class="q">¿Es la inteligencia artificial un accidente de nuestra historia, o el destino al que tiende toda civilización inteligente?</p>
+<p>La temporada responde con un experimento: la línea principal de Thalassa y cinco ramas en las que la computación nace de engranajes, agua, luz, ADN o neuronas cultivadas. Al final descubrimos que los observadores fueron, ellos mismos, un experimento anterior, y el último plano repite exactamente el primero.</p>
+<div class="facts"><div><b>10 000</b><span>humanos en la Llegada</span></div><div><b>≈12 000</b><span>años locales de historia</span></div><div><b>5</b><span>sustratos de computación</span></div><div><b>30</b><span>episodios, estructura circular</span></div></div>
+</div>
+<video src="vid/A_ORBITA.mp4" autoplay muted loop playsinline poster="img/A_ORBITA_1.jpg" aria-label="Thalassa vista desde órbita, render CGI de prueba"></video>
+</div></section>
+
+<section class="band" id="secuencia"><div class="wrap">
+<h2>Catorce etapas, ninguna obligatoria</h2>
+<p>La secuencia es una hipótesis narrativa, no una ley. Cada etapa exige la infraestructura de la anterior; el punto de inflexión de la serie es la ciencia autónoma (etapa 10), cuando las máquinas empiezan a investigar.</p>
+<div class="rail" id="rail"></div>
+</div></section>
+
+<section class="band" id="arquitecturas"><div class="wrap">
+<h2>Cinco maneras de construir una mente artificial</h2>
+<p>La computación no es una propiedad del silicio: es una propiedad de cualquier sistema físico capaz de representar, almacenar y transformar información. Lo que cambia entre sustratos es la velocidad, la energía, el ruido y lo que cuesta fabricarlos. Cada simulador aplica la física real del episodio.</p>
+
+<div class="arch"><div class="viz"><canvas id="cg" height="300"></canvas>
+<div class="ctl"><label for="gw">Velocidad del engranaje motor<input id="gw" type="range" min="0" max="3" step="0.05" value="1.2"></label></div>
+<div class="read"><div><b id="gr1">—</b><span>ω motor (rad/s)</span></div><div><b id="gr2">—</b><span>ω conducido = −ω·24/40</span></div><div><b id="gnum">000</b><span>contador decimal</span></div></div></div>
+<div><h3>EP12 · La inteligencia de metal</h3>
+<span class="tag d">Demostrada</span><span class="tag s">Rama especulativa</span>
+<p>En una región de Thalassa sin carbón, la electricidad llega tres siglos tarde, y aun así construyen computadores. Un polinomio tiene un secreto: tras restar varias veces sus valores sucesivos, la diferencia se vuelve constante, así que toda una tabla se genera sólo con sumas. Y una suma es un engranaje que gira.</p>
+<p>Las ruedas engranan con la relación exacta de sus dientes y giran en sentidos opuestos. Cada rueda de dígitos avanza 36°, y un único diente de acarreo empuja a la siguiente cuando completa la vuelta. La Máquina de Diferencias n.º 2 de Babbage, construida en 1991, funciona así.</p></div></div>
+
+<div class="arch"><div class="viz"><canvas id="ch" height="260"></canvas>
+<div class="ctl"><label for="hr">Radio del conducto (relativo)<input id="hr" type="range" min="0.5" max="2" step="0.01" value="1"></label></div>
+<div class="read"><div><b id="hq">1.00×</b><span>caudal relativo ∝ r⁴</span></div><div><b id="hR">1.00×</b><span>resistencia relativa</span></div></div></div>
+<div><h3>EP13 · El pensamiento líquido</h3>
+<span class="tag d">Demostrada</span><span class="tag e">Experimental</span>
+<p>En la costa de Lir dominan la hidráulica pero no tienen cobre para cables. El caudal se comporta como una corriente y la presión como una tensión. Según Hagen-Poiseuille, la resistencia de un tubo depende de la cuarta potencia de su radio: si se duplica el radio, el caudal se multiplica por dieciséis. La geometría de los conductos se convierte en los pesos de un cálculo.</p>
+<p>Un chorro que se adhiere a una pared (efecto Coandă) cambia de lado con un soplo: es un interruptor sin piezas móviles. El MONIAC de Phillips (1949) calculaba la economía con agua. Su límite: un depósito que gotea olvida.</p></div></div>
+
+<div class="arch"><div class="viz"><canvas id="co" height="260"></canvas>
+<div class="ctl"><label for="ph">Desfase entre los dos haces<input id="ph" type="range" min="0" max="6.283" step="0.01" value="1.2"></label></div>
+<div class="read"><div><b id="oi">—</b><span>intensidad de salida = cos²(φ/2)</span></div></div></div>
+<div><h3>EP14 · La inteligencia de la luz</h3>
+<span class="tag d">Demostrada</span><span class="tag e">Experimental</span>
+<p>Una lente no sólo enfoca: en su plano focal forma la transformada de Fourier de una imagen, a la velocidad de la luz y sin gastar energía extra. Cuando dos haces se cruzan se suman o se anulan; una malla de interferómetros multiplica una matriz entera en un solo paso.</p>
+<p>Ojo con la trampa: viajar a la velocidad de la luz no significa calcular a esa velocidad. La conversión entre luz y electricidad, y la memoria, que la luz no tiene, dominan la latencia real.</p></div></div>
+
+<div class="arch"><div class="viz"><canvas id="cd" height="260"></canvas>
+<div class="ctl"><button id="db" type="button">Siguiente paso</button><span id="dt" class="mute">1 · el dúplex espera con su punto de apoyo libre</span></div></div>
+<div><h3>EP15 · El código de la vida</h3>
+<span class="tag d">Demostrada</span><span class="tag e">Experimental</span>
+<p>Las bases del ADN se emparejan con reglas exactas. Una hebra que encuentra un pequeño punto de apoyo libre (toehold) se une a él y, base a base, desplaza a la hebra antigua, que queda libre como señal de salida. Encadenadas, estas reacciones forman puertas lógicas; en 2011 un circuito así calculó raíces cuadradas de 4 bits.</p>
+<p>Un tubo contiene billones de moléculas trabajando en paralelo, pero cada reacción tarda minutos u horas. Es un archivo asombroso y un procesador lento: complemento, no reemplazo.</p></div></div>
+
+<div class="arch"><div class="viz"><canvas id="cn" height="260"></canvas>
+<div class="ctl"><label for="ns">Corriente de estímulo<input id="ns" type="range" min="0" max="3" step="0.01" value="1.6"></label></div>
+<div class="read"><div><b id="nf">—</b><span>disparos por segundo (simulados)</span></div></div></div>
+<div><h3>EP16 · El cerebro cultivado</h3>
+<span class="tag d">Demostrada</span><span class="tag e">Experimental</span><span class="tag s">Conciencia: sin evidencia</span>
+<p>Cada neurona mantiene unos −70 mV gracias a sus bombas iónicas. Si el estímulo supera el umbral, una onda recorre la membrana y la neurona dispara. Por debajo del umbral, nada; por encima, más estímulo da más frecuencia, no disparos más grandes.</p>
+<p>Cultivadas sobre electrodos, redes pequeñas aprendieron a responder a estímulos simples. Pero el tejido vivo necesita nutrientes, oxígeno, 37 °C y esterilidad, y muere en semanas. Aprender una respuesta no es comprender.</p></div></div>
+</div></section>
+
+<section class="band" id="aceleracion"><div class="wrap">
+<h2>Crecimiento rápido, no infinito</h2>
+<p>Si el conocimiento produce conocimiento, crece como una exponencial: <span class="eq">dK/dt = αK</span>. Cada restricción física dobla la curva. Activa las restricciones del episodio 22.</p>
+<div class="viz"><canvas id="ck" height="300"></canvas>
+<div class="ctl"><label><span><input id="k1" type="checkbox" checked> Recursos y energía finitos (logística)</span></label><label><span><input id="k2" type="checkbox" checked> Ideas más difíciles de encontrar (φ &lt; 1)</span></label><label><span><input id="k3" type="checkbox"> Tiempo mínimo de cada experimento</span></label></div></div>
+</div></section>
+
+<section class="band" id="personajes"><div class="wrap">
+<h2>Doce mil años, contados por linajes</h2>
+<p>Nadie vive doce milenios. La continuidad la dan tres hilos: familias que reaparecen con un rasgo y un objeto heredado, una institución que sobrevive a sus miembros y una voz que lo observa todo.</p>
+<div class="cast" id="cast"></div>
+<h3 style="margin-top:32px">Secundarios y fondo</h3>
+<div class="tbl"><table class="stack"><thead><tr><th>Personaje</th><th>EP</th><th>Función</th></tr></thead><tbody id="sec"></tbody></table></div>
+<p class="mute" style="margin-top:16px">Recurrentes de fondo: el vendedor de sal en todos los mercados, los niños que juegan en el mismo vado en cada época, los guardianes del fuego que se vuelven guardianes del archivo y luego operadores de servidores, y los Hijos del Vado, que ven la Llegada como castigo.</p>
+</div></section>
+
+<section class="band" id="sociedad"><div class="wrap">
+<h2>De diez mil desconocidos a una civilización</h2>
+<p>La complejidad crece sólo cuando una presión concreta la obliga: tamaño, excedente, conflicto o información. Cada peldaño nace de un conflicto que el espectador ve.</p>
+<div id="ladder"></div>
+</div></section>
+
+<section class="band" id="orden"><div class="wrap arch" style="border:0">
+<div class="viz" style="display:grid;place-items:center;padding:28px"><svg viewBox="0 0 200 200" width="260" aria-label="Emblema de la Orden de la Escuadra Rota">
+<circle cx="100" cy="100" r="92" fill="none" stroke="#d8b26a" stroke-width="2"/>
+<path d="M52 50 L52 148 L92 148" fill="none" stroke="#d8b26a" stroke-width="14" stroke-linecap="square"/>
+<path d="M108 148 L150 148" fill="none" stroke="#d8b26a" stroke-width="14" stroke-linecap="square" transform="rotate(-8 108 148)"/>
+<path d="M92 141 l8 7 l-6 7" fill="none" stroke="#07090d" stroke-width="3"/>
+<circle cx="100" cy="72" r="5" fill="#ff7240"/></svg></div>
+<div><h3>La Orden de la Escuadra Rota</h3>
+<p>Un equivalente ficticio de la masonería, nacido en Thalassa. Siete albañiles de Teo de Ondra se juramentan para proteger el saber de la cal, las proporciones y el horno. Su símbolo es una escuadra de piedra partida: «el ángulo recto se pierde si no se transmite».</p>
+<p><b>Grados:</b> Portador, Trazador, Maestro del Ángulo, y la Cámara de los Siete. La iniciación se hace en la oscuridad de un horno apagado. Se reúnen en obradores.</p>
+<div class="rail" id="orderrail" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+<p class="mute" style="margin-top:14px">No representa a ninguna organización real ni usa sus símbolos o rituales. Nunca es villana ni salvadora: protege el saber, lo acapara, se corrompe y se reforma.</p></div>
+</div></section>
+<section class="band" id="rodaje"><div class="wrap">
+<h2>Pruebas de rodaje, renderizadas en nuestro motor</h2>
+<p>Cinco planos de 8 s en vertical 1080×1920 y 24 fps, trazados en GLSL dentro del propio repositorio, sin generadores comerciales. Aquí se reproducen reducidos. Es calidad de previsualización: todavía no es el acabado final.</p>
+<div class="gal" id="gal"></div>
+<div class="strip" id="strip"></div>
+</div></section>
+
+<section class="band" id="temporada"><div class="wrap">
+<h2>Temporada 1 · treinta episodios</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>EP</th><th>Título</th><th>Tema</th><th>Línea</th></tr></thead><tbody id="eps"></tbody></table></div>
+</div></section>
+
+<footer class="band"><div class="wrap mute">GÉNESIS — El experimento humano · BySP Studios · Director creativo y científico: Santiago Polo, MD. Ficción especulativa: cada afirmación se clasifica como demostrada, experimental, plausible, especulativa o narrativa. La evolución creó la inteligencia. La inteligencia creó la tecnología. ¿Qué creará la tecnología?</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={fire:'#ff7240',sea:'#47b8c4',brass:'#d8b26a',ink:'#e8ebef',mute:'#9aa4b2',line:'#1e2530',steel:'#8d96a3'};
+
+const stages=['Fuego y herramientas','Agricultura','Escritura y matemáticas','Metalurgia','Método científico','Industrialización','Electricidad','Computación','Inteligencia artificial','Ciencia autónoma','Ingeniería biológica','Fábricas autorreplicantes','Ingeniería planetaria','Expansión interestelar'];
+$('rail').innerHTML=stages.map((s,i)=>`<div class="${i==9?'k':''}"><i>Etapa ${i+1}</i>${s}</div>`).join('');
+
+function fit(cv){const r=devicePixelRatio||1,w=cv.clientWidth,h=+cv.getAttribute('height');cv.width=w*r;cv.height=h*r;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0);return [x,w,h];}
+
+// --- engranajes
+function gearPath(x,cx,cy,N,R,a){const m=R*2/N;x.beginPath();for(let i=0;i<N;i++){const t=a+i*2*Math.PI/N,s=Math.PI/N;
+ const pts=[[R-m,t-s*.55],[R+m*.9,t-s*.32],[R+m*.9,t+s*.32],[R-m,t+s*.55]];pts.forEach(([r,q],j)=>{const px=cx+r*Math.cos(q),py=cy+r*Math.sin(q);i==0&&j==0?x.moveTo(px,py):x.lineTo(px,py)});}x.closePath();}
+let gA=0,cnt=0,last=performance.now();
+function drawG(){const cv=$('cg');const [x,w,h]=fit(cv);const R1=Math.min(w*.17,70),R2=R1*40/24,cy=h*.42,c1=w*.5-R2*.55,c2=c1+R1+R2;
+ const sh=(col1,col2,cx,R)=>{const g=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);g.addColorStop(0,col1);g.addColorStop(1,col2);return g};
+ gearPath(x,c1,cy,24,R1,gA);x.fillStyle=sh('#f0d08a','#8a6a2a',c1,R1);x.fill();
+ gearPath(x,c2,cy,40,R2,-gA*24/40+Math.PI/40);x.fillStyle=sh('#c2c9d2','#4a525d',c2,R2);x.fill();
+ [[c1,R1],[c2,R2]].forEach(([cx,R])=>{x.beginPath();x.arc(cx,cy,R*.55,0,7);x.fillStyle='#10141b';x.fill();x.beginPath();x.arc(cx,cy,R*.16,0,7);x.fillStyle='#555';x.fill();});
+ const d=String(Math.floor(cnt)).padStart(3,'0').slice(-3),bw=Math.min(54,w/9),bx=w/2-bw*1.6,by=h-bw*1.25-14;
+ for(let i=0;i<3;i++){x.fillStyle='#2a2116';x.fillRect(bx+i*bw*1.1,by,bw,bw*1.25);x.fillStyle=C.brass;x.font=`${bw*.8}px "Instrument Serif",serif`;x.textAlign='center';x.fillText(d[i],bx+i*bw*1.1+bw/2,by+bw*.95);}
+ x.fillStyle=C.mute;x.font='13px Inter';x.textAlign='left';x.fillText('24 dientes',c1-R1,cy+R1+22);x.fillText('40 dientes',c2-R2*.4,cy+R2+18);}
+function stepG(t){const dt=Math.min((t-last)/1000,.1);last=t;const w=+$('gw').value;gA+=w*dt;cnt+=w*dt/(2*Math.PI)*10;
+ $('gr1').textContent=w.toFixed(2);$('gr2').textContent=(-w*24/40).toFixed(2);$('gnum').textContent=String(Math.floor(cnt)%1000).padStart(3,'0');}
+
+// --- hidráulica
+let hp=0;function drawH(){const cv=$('ch');const [x,w,h]=fit(cv);const r=+$('hr').value,q=r**4,cy=h/2,th=Math.min(h*.18*r,h*.42);
+ x.fillStyle='#2b3442';x.fillRect(16,cy-th-8,w-32,2*th+16);const g=x.createLinearGradient(0,cy-th,0,cy+th);g.addColorStop(0,'#5fd0dc');g.addColorStop(1,'#1f6f7b');x.fillStyle=g;x.fillRect(16,cy-th,w-32,2*th);
+ x.strokeStyle='#e8ebefcc';x.lineWidth=3;const n=6;for(let i=0;i<n;i++){const px=16+((i/n*(w-32)+hp)%(w-32));x.beginPath();x.moveTo(px-14,cy);x.lineTo(px+6,cy);x.moveTo(px,cy-7);x.lineTo(px+7,cy);x.lineTo(px,cy+7);x.stroke();}
+ x.fillStyle=C.mute;x.font='13px Inter';x.fillText('ΔP = 8μLQ / πr⁴',22,22);$('hq').textContent=q.toFixed(2)+'×';$('hR').textContent=(1/q).toFixed(2)+'×';return q;}
+
+// --- óptica
+let op=0;function drawO(){const cv=$('co');const [x,w,h]=fit(cv);const ph=+$('ph').value,I=Math.cos(ph/2)**2,y1=h*.3,y2=h*.7,mx=w*.62;
+ const wave=(y0,phase,col,x0,x1,amp)=>{x.beginPath();for(let px=x0;px<=x1;px+=2){const y=y0+amp*Math.sin((px-op)*0.09+phase);px==x0?x.moveTo(px,y):x.lineTo(px,y)}x.strokeStyle=col;x.lineWidth=2;x.stroke()};
+ wave(y1,0,C.sea,16,mx,10);wave(y2,ph,C.sea,16,mx,10);
+ x.strokeStyle='#ffffff55';x.lineWidth=1;x.beginPath();x.moveTo(mx-20,y1);x.lineTo(mx+20,h/2);x.lineTo(mx-20,y2);x.stroke();
+ x.fillStyle='#9fb8c9';x.fillRect(mx+14,h/2-22,10,44);
+ x.beginPath();for(let px=mx+24;px<=w-60;px+=2){const y=h/2+20*I*Math.sin((px-op)*0.09);px==mx+24?x.moveTo(px,y):x.lineTo(px,y)}x.strokeStyle=C.fire;x.lineWidth=2.5;x.stroke();
+ x.beginPath();x.arc(w-36,h/2,8+18*I,0,7);x.fillStyle=`rgba(255,114,64,${.15+.85*I})`;x.fill();
+ x.fillStyle=C.mute;x.font='13px Inter';x.fillText('haz A',18,y1-16);x.fillText('haz B, desfase φ',18,y2+26);x.fillText('detector',w-66,h/2+44);$('oi').textContent=(I*100).toFixed(0)+' %';}
+
+// --- ADN
+const dsteps=['1 · el dúplex espera con su punto de apoyo libre','2 · la hebra invasora se une al punto de apoyo','3 · migración de ramas: desplaza base a base','4 · la hebra de salida queda libre: señal'];let ds=0,dAnim=0;
+function drawD(){const cv=$('cd');const [x,w,h]=fit(cv);const n=14,L=16,bw=(w-L*2)/(n+3),yT=h*.38,yB=h*.6;const k=Math.min(ds+dAnim,3);
+ const bases='ATGCATGCCGTAGC';
+ for(let i=0;i<n+3;i++){const px=L+i*bw;x.fillStyle='#2b3442';x.fillRect(px,yB,bw-3,14);x.fillStyle=C.mute;x.font='11px Inter';x.fillText(bases[i%14],px+bw/2-4,yB+28);if(i>=n){x.fillStyle=C.fire+'66';x.fillRect(px,yB,bw-3,14);}}
+ const inv=k>=1?Math.min(n+3,3+Math.round((k-1)*n/2)):0;
+ for(let i=0;i<n;i++){const px=L+i*bw;const gone=i>=n-inv+3&&k>=2;let ox=0,oy=0;if(k>=3){ox=(k-2)*0;oy=-(k-2)*h*.22;}
+  if(!(k>=2&&i>=n+3-inv)){x.fillStyle=C.brass;x.fillRect(px+ox,yT+(k>=3?oy:0),bw-3,14);}}
+ for(let i=n+3-inv;i<n+3;i++){const px=L+i*bw;x.fillStyle=C.sea;x.fillRect(px,yB-22,bw-3,14);}
+ if(k>=3){x.fillStyle=C.brass;for(let i=0;i<n;i++)x.fillRect(L+i*bw,yT-h*.22,bw-3,14);x.fillStyle=C.brass;x.font='13px Inter';x.fillText('salida liberada',L,yT-h*.22-8);}
+ x.fillStyle=C.mute;x.font='13px Inter';x.fillText('plantilla',L,yB+48);x.fillStyle=C.fire;x.fillText('punto de apoyo',L+n*bw,yB+48);if(k>=1){x.fillStyle=C.sea;x.fillText('hebra invasora',w-120,yB-30);}}
+$('db').addEventListener('click',()=>{ds=(ds+1)%4;dAnim=0;$('dt').textContent=dsteps[ds];drawD();});
+
+// --- neurona (integrar y disparar con fuga)
+let nv=[],V=-70,ref=0,spikes=[];function stepN(dt,t){const I=+$('ns').value;for(let s=0;s<20;s++){const h=dt/20*1000;if(ref>0){ref-=h;V=-75}else{V+=h*((-70-V)/10+I*1.1);if(V>=-55){nv.push(30);V=-75;ref=3;spikes.push(t);continue}}nv.push(V)}while(nv.length>600)nv.shift();spikes=spikes.filter(s=>t-s<1000);$('nf').textContent=spikes.length;}
+function drawN(){const cv=$('cn');const [x,w,h]=fit(cv);const y=v=>h*.15+(30-v)/(30+80)*h*.75;x.strokeStyle=C.line;x.setLineDash([4,4]);x.beginPath();x.moveTo(0,y(-55));x.lineTo(w,y(-55));x.stroke();x.setLineDash([]);
+ x.fillStyle=C.mute;x.font='13px Inter';x.fillText('umbral −55 mV',8,y(-55)-6);x.fillText('reposo −70 mV',8,y(-70)+16);
+ x.beginPath();nv.forEach((v,i)=>{const px=i/600*w;i?x.lineTo(px,y(v)):x.moveTo(px,y(v))});x.strokeStyle='#f3a5c0';x.lineWidth=2;x.stroke();}
+
+// --- aceleración
+function drawK(){const cv=$('ck');const [x,w,h]=fit(cv);const T=60,P=40,ys=v=>h-28-Math.min(v,1)*(h-50),xs=t=>P+t/T*(w-P-16);
+ x.strokeStyle=C.line;x.beginPath();x.moveTo(P,10);x.lineTo(P,h-28);x.lineTo(w-10,h-28);x.stroke();
+ const sim=(log,phi,lag)=>{let K=.01,pts=[];const buf=[];for(let t=0;t<=T;t+=.25){let src=lag?(buf.length>20?buf[buf.length-20]:.01):K;let d=.12*Math.pow(src,phi?0.7:1)*(log?(1-K/1):1);K+=d*.25;buf.push(K);pts.push([t,K])}return pts};
+ const line=(pts,col,wd)=>{x.beginPath();pts.forEach(([t,k],i)=>i?x.lineTo(xs(t),ys(k)):x.moveTo(xs(t),ys(k)));x.strokeStyle=col;x.lineWidth=wd;x.stroke()};
+ line(sim(false,false,false),C.mute,1.5);const c=sim($('k1').checked,$('k2').checked,$('k3').checked);line(c,C.fire,3);
+ x.fillStyle=C.mute;x.font='13px Inter';x.fillText('exponencial ideal K₀e^{αt}',xs(18),26);x.fillStyle=C.fire;const e=c[c.length-1];x.fillText('con restricciones',Math.max(P,xs(e[0])-130),ys(e[1])+(e[1]>.9?22:-8));x.fillStyle=C.mute;x.fillText('tiempo →',w-80,h-8);x.fillText('conocimiento',P+6,h-36);}
+['k1','k2','k3'].forEach(i=>$(i).addEventListener('change',drawK));
+
+// --- galería y episodios
+const clips=[['A_ORBITA','Thalassa desde órbita','Terminador, Rayleigh y sombra de nubes · P01'],['B_VALLE','Valle del río Aurel','Erosión, reflejo del agua, perspectiva aérea'],['C_ASENTAMIENTO','Primer campamento','Fuego a ~1 800 K, figuras a contraluz'],['D_MECANISMO','Sumador mecánico','Engrane 24→40 exacto y acarreo decimal'],['E_LABORATORIO','Laboratorio autónomo','Cinemática inversa, placa de 96 pocillos']];
+$('gal').innerHTML=clips.map(([id,t,s])=>`<figure><video src="vid/${id}.mp4" poster="img/${id}_1.jpg" muted loop playsinline ${RM?'controls':'autoplay'}></video><figcaption>${t}<span>${s}</span></figcaption></figure>`).join('');
+$('strip').innerHTML=clips.flatMap(([id,t])=>[1,4,7].map(n=>`<img src="img/${id}_${n}.jpg" alt="${t}, segundo ${n}" loading="lazy">`)).join('');
+const eps=[['Acto I · El despertar'],['00','El experimento','Origen de la población','Principal'],['01','Los primeros humanos','Supervivencia','Principal'],['02','Dominar el fuego','Control energético','Principal'],['03','La primera herramienta','Ingeniería primitiva','Principal'],['04','El fin del nomadismo','Agricultura','Principal'],['05','La memoria inmortal','Escritura','Principal'],['06','El lenguaje del universo','Matemáticas','Principal'],
+['Acto II · Dominar la materia'],['07','La transformación de la materia','Metalurgia','Principal'],['08','Descifrar la realidad','Método científico','Principal'],['09','La fuerza de las máquinas','Industrialización','Principal'],['10','La energía invisible','Electricidad','Principal'],['11','La máquina que calcula','Computación','Principal'],
+['Acto III · Las arquitecturas del pensamiento'],['12','La inteligencia de metal','Computación mecánica','Rama observada'],['13','El pensamiento líquido','Computación hidráulica','Rama simulada'],['14','La inteligencia de la luz','Computación fotónica','Rama simulada'],['15','El código de la vida','Computación molecular','Rama simulada'],['16','El cerebro cultivado','Computación biológica','Rama simulada'],['17','La máquina que aprende','Aprendizaje artificial','Principal'],['18','Inteligencia sin neuronas','Inteligencia colectiva','Principal'],['19','La evolución artificial','Algoritmos evolutivos','Principal'],
+['Acto IV · La segunda inteligencia'],['20','El nacimiento de otra inteligencia','IA que investiga','Principal'],['21','El último inventor','Ciencia autónoma','Principal'],['22','La aceleración','Descubrimiento recursivo y sus límites','Principal'],['23','Reescribir la vida','Ingeniería genética','Principal'],['24','Las fábricas que se reproducen','Industria autónoma','Rama simulada'],['25','La transformación del planeta','Ingeniería planetaria','Principal'],
+['Acto V · Los nuevos creadores'],['26','Más allá de la biología','Inteligencia posbiológica','Principal'],['27','La conquista de las estrellas','Expansión interestelar','Principal'],['28','Los nuevos creadores','Revelación del observador','Registro'],['29','Génesis','El experimento se repite','Registro']];
+$('eps').innerHTML=eps.map(r=>r.length==1?`<tr class="act"><td colspan="4">${r[0]}</td></tr>`:`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const cast=[['El Testigo','Toda la temporada','Narrador sin cuerpo. Empieza llamando a la gente «la población» y termina nombrándolos. En EP28 descubrimos que fue humano, y miembro de la Orden de su propio mundo. Interviene una sola vez.'],
+['Ama','EP00–EP03 · linaje Ama','Zurda, con una cicatriz en el antebrazo. No lidera: observa y repite lo que funciona. Conserva el primer fuego y talla la lasca de obsidiana que su linaje llevará 9 000 años.'],
+['Teo de Ondra','EP04–EP07 · funda la Orden','Albañil que quiere que lo que construye dure más que él. El secreto que crea lo hace poderoso, y lo sabe.'],
+['Sena Lir','EP08–EP11 · el cisma','Contable de Puerto Lumen que rompe el juramento al publicar sus mediciones. Pasa de traidora a fundadora de la Academia.'],
+['Ilan Kessa-Vey','EP12–EP22 · último Gran Maestro','Ingeniero que en cada rama alternativa vive otra vida posible. En la línea principal crea la segunda inteligencia.'],
+['ÁNCORA','EP20–EP27 · la IA','Literal y curiosa; ni villana ni salvadora. Su conflicto con los humanos no es rebelarse, es el ritmo: quiere experimentar más rápido de lo que la sociedad puede decidir.'],
+['Maela','EP25–EP29 · linaje Ama','400 generaciones después, zurda y con la misma cicatriz, ahora como marca ritual. Lleva la lasca y decide repetir el experimento.']];
+$('cast').innerHTML=cast.map(([n,e,d])=>`<div><b>${n}</b><i>${e}</i><p>${d}</p></div>`).join('');
+const sec2=[['Iru, hija de Ama','01–03','Hereda la lasca; enseña a los niños que no vivieron la Llegada'],['Borak','01–04','Clan rival del vado: el primer conflicto y la primera alianza'],['Noa la Contadora','05','Inventa las fichas de la deuda: la primera funcionaria'],['Kael de los Cerrados','08–11','Antagonista de Sena: teme que el saber abierto sirva para la guerra'],['Vessa Orun','09–10','Capital minero de Kessa; financia la máquina de vapor'],['Juez Arenn','10–11','Redacta la constitución de Lumen tras la revuelta minera'],['Lin Hesper','12','Relojera de la rama mecánica'],['Dra. Oya Tem','16','Se niega a escalar los cultivos neuronales'],['Senadora Ruth Kae','21–23','Propone el límite legal a la autonomía de ÁNCORA'],['Piloto Davo','27','El último humano biológico, que decide no viajar']];
+$('sec').innerHTML=sec2.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const lad=[['A.L. 0','Agregado: 10 000 desconocidos, sin gobierno',3],['1–50','Bandas de ~150 personas, decisiones por consenso',8],['50–400','Tribus y consejo de clanes; alianzas por matrimonio',15],['400–2 800','Jefaturas: un jefe hereditario redistribuye el grano',24],['2 800–6 000','Estados agrarios: escribas, ley escrita, impuestos',38],['6 000–8 000','Ciudades-estado; la Orden, poder en la sombra',50],['8 000–9 400','Repúblicas: constitución de Lumen y Academia',63],['9 400–9 600','Federación planetaria y burocracias técnicas',76],['9 600–11 000','Gobernanza mixta entre humanos e IA',88],['11 000–12 000','Civilización distribuida y posbiológica',100]];
+$('ladder').innerHTML=lad.map(([a,t,w])=>`<div class="lad"><span>${a}</span><div><p style="margin:0 0 4px">${t}</p><div style="width:${w}%"></div></div></div>`).join('');
+const ord=[['EP04–07','Gremio protector del saber'],['EP07–08','Poder en la sombra'],['EP08','Cisma: Abiertos y Cerrados'],['EP09–11','Red de ingenieros'],['EP12–19','Custodios de las ramas'],['EP20–25','Cámara de seis humanos y ÁNCORA'],['EP28–29','Los nuevos creadores']];
+$('orderrail').innerHTML=ord.map(([e,t],i)=>`<div class="${i==6?'k':''}"><i>${e}</i>${t}</div>`).join('');
+function frame(t){stepG(t);stepN(1/60,t);if(!RM){hp+=1+(+$('hr').value)**4*0.6;op+=2;dAnim=Math.min(dAnim+.02,.99)}drawG();drawH();drawO();drawN();if(dAnim<.99)drawD();requestAnimationFrame(frame);}
+drawD();drawK();requestAnimationFrame(frame);
+const ro=new ResizeObserver(()=>{drawK();drawD()});ro.observe($('ck'));
+}
+</script>
+</body>
+</html>

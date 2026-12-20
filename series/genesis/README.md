@@ -10,6 +10,8 @@ El código de producción vive en `studio/genesis/` (aislado del motor médico 8
 | Documento | Contenido |
 |---|---|
 | [`AUDIT.md`](AUDIT.md) | Fase 0: auditoría del repositorio, capacidades, riesgos, arquitectura |
+| [`CHARACTERS_AND_SOCIETY.md`](CHARACTERS_AND_SOCIETY.md) | Protagonistas, secundarios, terciarios, evolución política y social, la Orden de la Escuadra Rota |
+| [`dossier/`](dossier/) | Dossier visual interactivo (HTML) |
 | [`SERIES_BIBLE.md`](SERIES_BIBLE.md) | Tesis, estructura circular, biblia visual, cámara, formato, sonido |
 | [`WORLD_BIBLE.md`](WORLD_BIBLE.md) | Planeta Thalassa, mapa, recursos, población, culturas, la entidad, gramática de líneas narrativas |
 | [`TIMELINE.json`](TIMELINE.json) | Cronología civilizatoria con nivel de evidencia por hito |
