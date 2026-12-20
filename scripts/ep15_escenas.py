@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 import ep14_escenas as e14
+import embrion_cs16 as cs16
 import ep09_escenas as e9
 from ep08_escenas import (b, W, H, ORO, TINTA, Lapiz, texto, tramo, fondo, etiqueta, celula, pie, ROJO, CEL)
 from ep13_escenas import silueta
@@ -45,15 +46,16 @@ def embrion_c(L, c, s, a, col=EMB):
 # ── E1 ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def E1(t, T):
     sid = "E1"; Te = dur(sid); tr = tv(sid, "y recorramos"); img = fondo(); L = Lapiz()
-    s = 1.3 + 0.2 * tramo(t, 0, Te); embrion_c(L, (560, 960), s, tramo(t, 0.2, 0.9))
+    s = 1.0 + 0.12 * tramo(t, 0, Te); emb = cs16.render(-0.35 + 0.5 * tramo(t, 0, Te), 0.0, (W, H), 430 * s, (540, 930))
+    a_ = tramo(t, 0.2, 0.9); emb.putalpha(emb.getchannel("A").point(lambda v: int(v * a_))); img.paste(emb, (0, 0), emb)
     k = tramo(t, tr, Te - 0.4)
     for i in range(12):                                                                   # reloj que retrocede
         ang = -2 * np.pi * i / 12 - 2 * np.pi * k
         L.circ((540 + 120 * np.cos(ang), 1600 + 120 * np.sin(ang)), 8, ORO, k * (0.3 + 0.7 * (i == 0)))
     img = L.sobre(img)
-    texto(T, (540, 420), "5,5 semanas", 40, ORO, tramo(t, 0.6, 1.2) * (1 - k))
+    texto(T, (540, 300), "5,5 semanas", 40, ORO, tramo(t, 0.6, 1.2) * (1 - k))
     texto(T, (540, 1600), f"semana {5.5 - 3 * k:.1f}".replace(".", ","), 34, ORO, k)
-    pie(T, "esquema")
+    pie(T, cs16.ATRIB)
     return img
 
 
