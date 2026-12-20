@@ -1,0 +1,140 @@
+{
+ "episode": "GENESIS_EP00",
+ "title": "El experimento",
+ "target_duration_s": 75,
+ "fps": 24,
+ "format": "1080x1920",
+ "shots": [
+  {
+   "id": "P01",
+   "t": [
+    0.0,
+    6.0
+   ],
+   "desc": "Thalassa desde órbita, terminador, sin luces artificiales",
+   "scene": "planet",
+   "camera": "aproximación orbital lenta",
+   "line": "REGISTRO",
+   "vo": "¿Qué sucedería si reiniciáramos la civilización humana desde cero?",
+   "status": "RENDER DE PRUEBA (A_ORBITA, fotograma 0 = referencia)",
+   "reference_frame": "GENESIS_EP00_P01"
+  },
+  {
+   "id": "P02",
+   "t": [
+    6.0,
+    13.0
+   ],
+   "desc": "Entrada atmosférica: capa de nubes atravesada, el océano se ensancha",
+   "scene": "planet→landscape (transición multiescala)",
+   "camera": "descenso continuo",
+   "line": "REGISTRO",
+   "vo": "Diez mil seres humanos. Sin tecnología. Sin historia.",
+   "status": "pendiente: transición multiescala"
+  },
+  {
+   "id": "P03",
+   "t": [
+    13.0,
+    22.0
+   ],
+   "desc": "Continentes, océano, valle del Aurel",
+   "scene": "landscape",
+   "camera": "vuelo de establecimiento",
+   "line": "PRINCIPAL",
+   "vo": "Sin recuerdos de nuestra civilización. Un planeta distante, con océanos, continentes, minerales y las mismas leyes físicas…",
+   "status": "RENDER DE PRUEBA (B_VALLE)"
+  },
+  {
+   "id": "P04",
+   "t": [
+    22.0,
+    28.0
+   ],
+   "desc": "Evidencia de presencia tecnológica: motas de sensores que destellan en ángulo imposible sobre la hierba al amanecer",
+   "scene": "landscape (macro)",
+   "camera": "macro con rack focus",
+   "line": "REGISTRO",
+   "vo": "Nadie les explicará cómo transformar la materia.",
+   "status": "pendiente"
+  },
+  {
+   "id": "P05",
+   "t": [
+    28.0,
+    36.0
+   ],
+   "desc": "Aparición de la población: miles de siluetas tumbadas en la pradera, la niebla se retira",
+   "scene": "landscape + multitud instanciada",
+   "camera": "grúa ascendente",
+   "line": "PRINCIPAL",
+   "vo": "Nadie les enseñará matemáticas. Nadie les revelará los secretos de la electricidad.",
+   "status": "pendiente: multitudes"
+  },
+  {
+   "id": "P06",
+   "t": [
+    36.0,
+    44.0
+   ],
+   "desc": "Primer contacto: manos en el agua del río, reflejo",
+   "scene": "landscape (primer plano)",
+   "camera": "plano medio, cámara en mano suave",
+   "line": "PRINCIPAL",
+   "vo": "Durante miles de generaciones tendrán que descubrirlo todo nuevamente.",
+   "status": "pendiente: manos"
+  },
+  {
+   "id": "P07",
+   "t": [
+    44.0,
+    52.0
+   ],
+   "desc": "Supervivencia: el primer fuego, siluetas alrededor",
+   "scene": "settlement",
+   "camera": "dolly a altura de ojos",
+   "line": "PRINCIPAL",
+   "vo": "Pero alguien está observando.",
+   "status": "RENDER DE PRUEBA (C_ASENTAMIENTO)"
+  },
+  {
+   "id": "P08",
+   "t": [
+    52.0,
+    62.0
+   ],
+   "desc": "Futuros posibles: el fuego se funde en forja, engranaje, luz de laboratorio (cortes por emparejamiento de forma)",
+   "scene": "settlement→mechanism→lab",
+   "camera": "transiciones por raccord de forma circular",
+   "line": "RAMA·SIMULADA",
+   "vo": "Porque este experimento… pretende responder una pregunta mucho más profunda. ¿La inteligencia artificial fue un accidente de nuestra historia?",
+   "status": "RENDER DE PRUEBA parcial (D, E)"
+  },
+  {
+   "id": "P09",
+   "t": [
+    62.0,
+    70.0
+   ],
+   "desc": "Entidad: ocultación de estrellas por un objeto lenticular en órbita alta; nunca se ve su forma",
+   "scene": "planet (variante nocturna)",
+   "camera": "fija, larga",
+   "line": "REGISTRO",
+   "vo": "¿O es el destino hacia el que tiende toda civilización inteligente?",
+   "status": "pendiente"
+  },
+  {
+   "id": "P10",
+   "t": [
+    70.0,
+    75.0
+   ],
+   "desc": "Noche en el valle, un único fuego visible desde muy alto; título GÉNESIS",
+   "scene": "landscape nocturno",
+   "camera": "cenital imposible (gramática REGISTRO)",
+   "line": "REGISTRO",
+   "vo": "El experimento acaba de comenzar.",
+   "status": "pendiente"
+  }
+ ]
+}

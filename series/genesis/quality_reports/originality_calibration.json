@@ -1,0 +1,213 @@
+{
+  "thresholds": {
+    "dhash_min": 8,
+    "edge_struct_dist": 0.4
+  },
+  "true_positive_rate": 1.0,
+  "false_positive_rate": 0.0,
+  "positives": [
+    {
+      "clip": "GENESIS_TEST_A_ORBITA_1080x1920",
+      "variant": "recode",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0214,
+      "edge_struct_dist": 0.0066,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_A_ORBITA_1080x1920",
+      "variant": "graded",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.4877,
+      "edge_struct_dist": 0.0069,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_A_ORBITA_1080x1920",
+      "variant": "reframed",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0328,
+      "edge_struct_dist": 0.0589,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_B_VALLE_1080x1920",
+      "variant": "recode",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0365,
+      "edge_struct_dist": 0.0087,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_B_VALLE_1080x1920",
+      "variant": "graded",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.3004,
+      "edge_struct_dist": 0.0103,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_B_VALLE_1080x1920",
+      "variant": "reframed",
+      "dhash_min": 2,
+      "hist_bhattacharyya": 0.0525,
+      "edge_struct_dist": 0.0938,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920",
+      "variant": "recode",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0686,
+      "edge_struct_dist": 0.0016,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920",
+      "variant": "graded",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.4378,
+      "edge_struct_dist": 0.003,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920",
+      "variant": "reframed",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0583,
+      "edge_struct_dist": 0.0722,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_D_MECANISMO_1080x1920",
+      "variant": "recode",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0545,
+      "edge_struct_dist": 0.0091,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_D_MECANISMO_1080x1920",
+      "variant": "graded",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.6555,
+      "edge_struct_dist": 0.0108,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_D_MECANISMO_1080x1920",
+      "variant": "reframed",
+      "dhash_min": 1,
+      "hist_bhattacharyya": 0.0667,
+      "edge_struct_dist": 0.2744,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_E_LABORATORIO_1080x1920",
+      "variant": "recode",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.0421,
+      "edge_struct_dist": 0.0042,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_E_LABORATORIO_1080x1920",
+      "variant": "graded",
+      "dhash_min": 0,
+      "hist_bhattacharyya": 0.4171,
+      "edge_struct_dist": 0.0063,
+      "detected_same": true
+    },
+    {
+      "clip": "GENESIS_TEST_E_LABORATORIO_1080x1920",
+      "variant": "reframed",
+      "dhash_min": 3,
+      "hist_bhattacharyya": 0.052,
+      "edge_struct_dist": 0.1819,
+      "detected_same": true
+    }
+  ],
+  "negatives": [
+    {
+      "a": "GENESIS_TEST_A_ORBITA_1080x1920.mp4",
+      "b": "GENESIS_TEST_B_VALLE_1080x1920.mp4",
+      "dhash_min": 18,
+      "hist_bhattacharyya": 0.6768,
+      "edge_struct_dist": 1.0843,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_A_ORBITA_1080x1920.mp4",
+      "b": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920.mp4",
+      "dhash_min": 21,
+      "hist_bhattacharyya": 0.6714,
+      "edge_struct_dist": 1.097,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_A_ORBITA_1080x1920.mp4",
+      "b": "GENESIS_TEST_D_MECANISMO_1080x1920.mp4",
+      "dhash_min": 19,
+      "hist_bhattacharyya": 0.5495,
+      "edge_struct_dist": 0.7144,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_A_ORBITA_1080x1920.mp4",
+      "b": "GENESIS_TEST_E_LABORATORIO_1080x1920.mp4",
+      "dhash_min": 20,
+      "hist_bhattacharyya": 0.5627,
+      "edge_struct_dist": 0.7626,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_B_VALLE_1080x1920.mp4",
+      "b": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920.mp4",
+      "dhash_min": 25,
+      "hist_bhattacharyya": 0.6573,
+      "edge_struct_dist": 0.8814,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_B_VALLE_1080x1920.mp4",
+      "b": "GENESIS_TEST_D_MECANISMO_1080x1920.mp4",
+      "dhash_min": 20,
+      "hist_bhattacharyya": 0.6635,
+      "edge_struct_dist": 0.9652,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_B_VALLE_1080x1920.mp4",
+      "b": "GENESIS_TEST_E_LABORATORIO_1080x1920.mp4",
+      "dhash_min": 25,
+      "hist_bhattacharyya": 0.7146,
+      "edge_struct_dist": 1.1391,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920.mp4",
+      "b": "GENESIS_TEST_D_MECANISMO_1080x1920.mp4",
+      "dhash_min": 21,
+      "hist_bhattacharyya": 0.5422,
+      "edge_struct_dist": 0.9026,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920.mp4",
+      "b": "GENESIS_TEST_E_LABORATORIO_1080x1920.mp4",
+      "dhash_min": 21,
+      "hist_bhattacharyya": 0.8024,
+      "edge_struct_dist": 0.933,
+      "detected_same": false
+    },
+    {
+      "a": "GENESIS_TEST_D_MECANISMO_1080x1920.mp4",
+      "b": "GENESIS_TEST_E_LABORATORIO_1080x1920.mp4",
+      "dhash_min": 23,
+      "hist_bhattacharyya": 0.7027,
+      "edge_struct_dist": 1.0494,
+      "detected_same": false
+    }
+  ],
+  "note": "5 clips muy distintos entre sí: la tasa de falsos positivos aquí es optimista. Recalibrar con pares difíciles (mismo escenario, distinto plano) cuando existan episodios del mismo acto."
+}
