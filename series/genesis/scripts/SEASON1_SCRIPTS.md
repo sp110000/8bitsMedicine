@@ -1,401 +1,478 @@
-# GÉNESIS — Temporada 1 · Guiones narrativos propuestos (v1.0, para aprobación)
+# GÉNESIS — Temporada 1 · Guiones v1.1 (con personajes)
 
-Convenciones: **[I]** impacto 0–3 s · **[P]** problema · **[D]** descubrimiento · **[T]** transformación ·
-**[C]** consecuencia · **[→]** gancho. Línea visual: **PRINCIPAL** / **RAMA·OBSERVADA** / **RAMA·SIMULADA** / **REGISTRO**.
-Ritmo de locución ≈ 135 palabras/min → 60–90 s ≈ 135–200 palabras. Las etiquetas de evidencia remiten a
-`SCIENTIFIC_FOUNDATIONS.md`. *Imagen* = lo que ocurre en pantalla (no es locución).
+v1.1 (2026-12-20): integra `CHARACTERS_AND_SOCIETY.md`. La v1.0 (sólo narración científica) queda en el historial de git.
+
+Convenciones: **VO** = voz del Testigo (narrador). **Diálogo** = personajes, breve, subtitulado. **[I] [P] [D] [T]
+[C] [→]** = impacto, problema, descubrimiento, transformación, consecuencia, gancho. Cada episodio indica:
+protagonista · hilo de linaje u Orden · nivel social · línea visual. Ritmo ≈ 135 palabras/min. Evidencia: ver
+`SCIENTIFIC_FOUNDATIONS.md` (etiquetas DEM/EXP/PLA/ESP/NAR).
+
+**Evolución del lenguaje del Testigo** (regla de escritura): EP00–05 usa «la población», «los sujetos»; EP06–15
+alterna; desde EP16 nombra a las personas; desde EP25 dice «nosotros» una vez por episodio sin explicarlo.
 
 ---
 
 ## ACTO I — EL DESPERTAR
 
-### EP00 — El experimento (75 s) · PRINCIPAL + REGISTRO
-*Guion base del director, sin cambios de texto.* Planos P01–P10: ver `storyboards/EP00_SHOTLIST.json`.
-
+### EP00 — El experimento · 75 s
+Protagonista: el Testigo · Nivel: agregado · Línea: REGISTRO → PRINCIPAL
+*Imagen*: P01 Thalassa; descenso; en la hierba, 10 000 cuerpos dormidos; primer plano de una mano zurda con una
+cicatriz (Ama) que se cierra sobre la tierra. Un objeto lenticular oculta estrellas; en su borde, un instante
+apenas visible: una escuadra partida.
+**VO** (guion base del director, íntegro):
 [I] ¿Qué sucedería si reiniciáramos la civilización humana desde cero?
-[P] Diez mil seres humanos. Sin tecnología. Sin historia. Sin recuerdos de nuestra civilización.
-Un planeta distante, con océanos, continentes, minerales y las mismas leyes físicas que gobiernan nuestro universo.
+[P] Diez mil seres humanos. Sin tecnología. Sin historia. Sin recuerdos de nuestra civilización. Un planeta distante,
+con océanos, continentes, minerales y las mismas leyes físicas que gobiernan nuestro universo.
 [D] Nadie les explicará cómo transformar la materia. Nadie les enseñará matemáticas. Nadie les revelará los secretos
 de la electricidad.
 [T] Durante miles de generaciones tendrán que descubrirlo todo nuevamente.
 [C] Pero alguien está observando. Porque este experimento no pretende descubrir únicamente si los humanos pueden
-sobrevivir. Pretende responder una pregunta mucho más profunda.
-¿La inteligencia artificial fue un accidente de nuestra historia? ¿O es el destino hacia el que tiende toda
-civilización inteligente?
+sobrevivir. Pretende responder una pregunta mucho más profunda. ¿La inteligencia artificial fue un accidente de
+nuestra historia? ¿O es el destino hacia el que tiende toda civilización inteligente?
 [→] El experimento acaba de comenzar.
 
-### EP01 — Los primeros humanos (70 s)
-*Imagen: amanecer en el Valle de la Llegada; miles de personas despiertan en la hierba húmeda; una mujer se mira las
-manos; un grupo encuentra el río.*
-[I] Abren los ojos. Nadie sabe su propio nombre.
-[P] Diez mil desconocidos, un valle y un río. El primer problema no es filosófico: es el agua, el frío y la noche.
-[D] En horas descubren algo que ningún individuo podría lograr solo: que juntos ven más. Uno encuentra un vado. Otra
-reconoce qué fruto comen las aves. Un tercero aprende que el viento del norte trae lluvia.
-[T] Los grupos se forman alrededor de lo que funciona. Se reparten el día: unos buscan, otros vigilan, otros cargan.
-[C] Antes de cualquier herramienta, la primera tecnología humana ya existe: la cooperación.
-Pero el primer invierno se llevará a uno de cada siete.
-[→] Y entonces, una tormenta les traerá un regalo peligroso.
-*Evidencia: cooperación [DEM]; mortalidad del año 1 [PLA, supuesto declarado].*
+### EP01 — Los primeros humanos · 75 s
+Protagonista: **Ama** · Linaje Ama · Nivel: agregado → bandas · PRINCIPAL
+*Imagen*: amanecer; Ama despierta, se mira las manos; pánico en la pradera; Ama no corre: mira a las aves. Borak,
+grande y ruidoso, arrastra a un grupo río arriba. Ama encuentra el vado.
+[I] **VO**: Sujeto 4 117. No recuerda su nombre. Es la única que no corre.
+[P] **VO**: Diez mil desconocidos. Agua, frío y la primera noche.
+[D] *Ama ve a las aves comer un fruto; lo prueba; espera; lo comparte.* **VO**: La población descubre algo que
+ningún individuo logra solo: que juntos ven más.
+**Ama** (a una niña, señalando el fruto): —Esto, sí. *(señalando una baya roja)* Esto, no.
+[T] **VO**: Al anochecer ya no son diez mil personas. Son setenta grupos de unos ciento cincuenta: el tamaño de las
+relaciones que una mente humana puede sostener.
+[C] **VO**: El primer invierno se llevará a uno de cada siete. *Borak cruza el vado de Ama sin pedir permiso.*
+[→] **VO**: Y una tormenta está a punto de traer un regalo peligroso.
+*Social*: nacen las bandas y el primer reparto. *Evidencia*: número de Dunbar [PLA]; mortalidad del año 1 [PLA].
 
-### EP02 — Dominar el fuego (75 s)
-*Imagen: un rayo incendia un árbol al otro lado del río; ramas ardiendo transportadas; macro de pirita golpeada contra
-sílex; chispa que cae en yesca.*
-[I] El fuego llegó del cielo. Durante dos años, nadie supo crearlo.
-[P] Lo conservaban como a un enfermo: vigilado día y noche. Cuando se apagaba, la noche volvía a ser enemiga.
-[D] Hasta que alguien golpeó dos piedras distintas. La pirita, un sulfuro de hierro, desprende partículas que se
-oxidan en el aire y arden. Una chispa. Una yesca seca. Oxígeno.
-[T] El fuego se volvió portátil. Con él, la carne cocinada rindió más energía; la noche, horas de trabajo; el frío,
-un límite que podía cruzarse.
-[C] Por primera vez, la especie controlaba una reacción química que libera más energía de la que cuesta encenderla.
-[→] Ahora tenían luz. Les faltaba un filo.
-*Evidencia: chispa de pirita [DEM]; cocción y energía digerible [DEM/PLA].*
+### EP02 — Dominar el fuego · 75 s
+Protagonista: **Ama** · Linaje Ama · Nivel: bandas · PRINCIPAL
+*Imagen*: un rayo incendia un árbol al otro lado del río; Ama cruza el vado con una rama ardiendo; turnos de
+guardia junto al fuego; Borak pide fuego, Ama se lo niega; su banda pasa frío; Ama golpea pirita contra pedernal.
+[I] **VO**: El fuego llegó del cielo. Durante dos años nadie supo crearlo.
+[P] **VO**: Lo vigilaban como a un enfermo. Quien guardaba el fuego, mandaba.
+**Borak**: —Mis hijos tienen frío.
+**Ama**: —Que crucen el río.
+[D] *Macro*: pirita, chispa, yesca, soplo. **VO**: Un sulfuro de hierro libera partículas que arden en el aire.
+[T] **VO**: El fuego se volvió portátil. Ya no se heredaba un fuego: se heredaba un saber.
+*Ama lleva una brasa al campamento de Borak. Silencio. Él la acepta.*
+[C] **VO**: El primer poder de la especie fue guardar algo encendido. El primer pacto, compartirlo.
+[→] **VO**: Tenían luz. Les faltaba un filo.
+*Social*: guardianes del fuego (primer rol especializado); primera alianza Ama–Borak. *Evidencia*: pirita [DEM].
 
-### EP03 — La primera herramienta (70 s)
-*Imagen: macro de obsidiana; golpe con percutor; onda concoidal visible en la fractura; la lasca corta una fibra;
-enmangue con resina calentada.*
-[I] Un golpe. Un borde más fino que cualquier acero que existirá en diez mil años.
-[P] Sus manos no podían cortar piel, ni raspar madera, ni separar tendones.
-[D] El vidrio volcánico no tiene granos. Al golpearlo, la grieta avanza como una onda y deja un filo de pocos
-nanómetros. Aprendieron el ángulo, la fuerza, el punto exacto.
-[T] De la lasca nació el raspador. Del raspador, la lanza. Y con resina y fuego, algo nuevo: unir dos materiales
-para crear un tercero.
-[C] La herramienta compuesta es la primera máquina: partes distintas que cumplen funciones distintas.
-[→] Pero quien persigue animales no puede quedarse quieto. Y quedarse quieto lo cambiaría todo.
-*Evidencia: fractura concoidal y filo de obsidiana [DEM].*
+### EP03 — La primera herramienta · 75 s
+Protagonista: **Iru**, hija de Ama · Linaje Ama (la lasca) · Nivel: bandas → clanes · PRINCIPAL
+*Imagen*: Ama, enferma en el segundo invierno, enseña a Iru a golpear obsidiana; onda concoidal en macro; la
+primera lasca; Ama muere; Iru la entierra con todo salvo la lasca. Iru enseña a niños que no vivieron la Llegada.
+[I] **VO**: Un golpe. Un filo más fino que cualquier acero de los próximos diez mil años.
+[P] **Ama** (débil): —Tus manos no cortan. Ésta sí.
+[D] **VO**: El vidrio volcánico no tiene granos: la grieta avanza como una onda y deja un borde de pocos nanómetros.
+[T] **VO**: De la lasca al raspador; del raspador a la lanza; con resina y fuego, unir dos materiales para crear un
+tercero. *Iru cambia lascas por pieles con el clan de Borak: el primer intercambio.*
+[C] **VO**: Sujeto 4 117 ha muerto. Lo que sabía, no.
+[→] **VO**: Pero quien caza no puede quedarse quieto. Y quedarse quieto lo cambiaría todo.
+*Social*: clanes por matrimonios cruzados (los nietos de Ama y Borak); intercambio. *Evidencia*: fractura concoidal [DEM].
 
-### EP04 — El fin del nomadismo (80 s)
-*Imagen: timelapse del mismo meandro del Aurel durante 1 000 años: hierba silvestre → parcelas → aldea de adobe;
-macro de espiga que no se desgrana.*
-[I] Una semilla que no cae al suelo. Ése fue el inicio de las ciudades.
-[P] Las gramíneas silvestres dispersan su grano en cuanto madura. Recolectarlo es una carrera contra el viento.
-[D] Algunas plantas mutantes retienen el grano. Al cosechar a mano, los humanos se llevaban justo ésas, y las
-sembraban sin saberlo. Generación tras generación, el campo cambió.
-[T] El grano podía almacenarse. El almacén pedía muros. Los muros pedían guardianes. La aldea nació de un granero.
-[C] La agricultura multiplicó a la población por diez. También trajo jerarquías, enfermedades y guerras por la tierra.
-No fue un progreso puro. Fue una transformación.
-[→] Y cuando el grano se acumuló, surgió un problema nuevo: recordar quién debía qué.
-*Evidencia: selección de raquis no dehiscente [DEM]; consecuencias del Neolítico [DEM].*
+### EP04 — El fin del nomadismo · 80 s
+Protagonista: **Teo de Ondra** · germen de la Orden · Nivel: jefatura · PRINCIPAL
+*Imagen*: timelapse del meandro del Aurel en 1 000 años; espigas que no se desgranan; Teo levanta un granero de
+adobe; un muro se cae; Teo cae con su escuadra de piedra, que se parte.
+[I] **VO**: Una semilla que no cae al suelo. Así empezaron las ciudades.
+[P] **VO**: El grano silvestre se dispersa al madurar. Cosechando a mano, se llevaban justo las plantas que lo
+retenían, y las sembraban sin saberlo.
+[D] *Teo mide con cuerdas de nudos: 3, 4, 5. Un ángulo recto.* **Teo**: —Si la esquina es recta, el muro no cae.
+[T] **VO**: El grano pide graneros; los graneros, muros; los muros, guardianes; los guardianes, un jefe.
+*El jefe (descendiente de Borak) reparte el grano desde la puerta del granero de Teo.*
+[C] **VO**: La agricultura multiplicó a la población. También trajo jerarquía, enfermedad y guerra.
+*Teo recoge las dos mitades de su escuadra rota. Siete albañiles lo miran.* **Teo**: —Esto no se pierde con nosotros.
+[→] **VO**: Ese juramento duraría nueve mil años.
+*Social*: jefatura; propiedad; nace la Orden (siete albañiles). *Evidencia*: selección de raquis [DEM]; triángulo 3-4-5 [DEM].
 
-### EP05 — La memoria inmortal (75 s)
-*Imagen: manos que modelan fichas de arcilla; esferas selladas; un escriba presiona un junco; horno de arcilla; una
-tablilla sobrevive al incendio de la aldea.*
-[I] El fuego destruyó la aldea. Pero el registro sobrevivió… porque era de barro cocido.
-[P] La memoria humana olvida y miente. Una deuda recordada no es una deuda probada.
-[D] Primero fueron fichas: una forma por cada cosa. Luego, sobres de arcilla con fichas dentro. Luego alguien
-comprendió que bastaba con marcar el sobre. El signo había sustituido al objeto.
-[T] La escritura convirtió la memoria en un objeto. Un objeto que se copia, se transporta y sobrevive a su autor.
-[C] Desde ese día, el conocimiento podía acumularse más rápido de lo que una vida humana puede aprender.
-[→] Pero contar granos no es entender el cielo.
-*Evidencia: secuencia fichas→escritura [DEM como hipótesis arqueológica; PLA en Thalassa].*
+### EP05 — La memoria inmortal · 80 s
+Protagonista: **Noa la Contadora** · la Orden (Portadores) · Nivel: jefatura → estado · PRINCIPAL
+*Imagen*: disputa por una deuda de grano; Noa modela fichas; bullas selladas; un incendio arrasa la aldea; las
+tablillas de barro cocido sobreviven en el horno de la Orden.
+[I] **VO**: La aldea ardió. El registro sobrevivió… porque era de barro cocido.
+[P] *Dos campesinos discuten.* **Campesino**: —Te di diez sacos. —Me diste seis. **VO**: La memoria humana olvida.
+Y miente.
+[D] **VO**: Una ficha por cada saco. Luego, un sobre de arcilla con las fichas dentro. Luego Noa comprendió que bastaba
+con marcar el sobre. El signo había sustituido al objeto.
+[T] *El jefe nombra a Noa guardiana de los registros. Un maestro de la Orden le ofrece el fragmento de escuadra:
+Noa se arrodilla en un horno apagado.* **VO**: La escritura nació para contar deudas. Y la deuda creó al Estado.
+[C] **VO**: Desde ese día, el conocimiento podía acumularse más deprisa de lo que una vida humana puede aprender.
+[→] **VO**: Pero contar sacos no es entender el cielo.
+*Social*: escribas, ley de la deuda, primer Estado; primer iniciado de grado 1. *Evidencia*: fichas → escritura [DEM/PLA].
 
-### EP06 — El lenguaje del universo (80 s)
-*Imagen: observatorio de piedra; sombra de un gnomon recorre marcas; numerales en base 12; predicción de un eclipse;
-la multitud mira el cielo oscurecerse a la hora anunciada.*
-[I] Anunciaron el día exacto en que el sol desaparecería. Y desapareció.
-[P] Las estaciones, la luna y las mareas parecían caprichos de fuerzas invisibles.
-[D] Contando días durante generaciones descubrieron ciclos. Para escribirlos necesitaron números que cambiaran de
-valor según su posición. Y un signo para la nada.
-[T] Con el cero y la posición, la aritmética dejó de ser un arte de expertos. El calendario predijo la siembra. La
-geometría midió los campos.
-[C] Por primera vez descubrieron que el universo obedece reglas… y que esas reglas pueden escribirse.
-[→] Si el cielo obedece reglas, quizá también las obedezca la piedra.
-*Evidencia: base 12 y posición [DEM]; ciclos de eclipses [DEM].*
+### EP06 — El lenguaje del universo · 80 s
+Protagonista: **un Maestro del Ángulo anónimo** · la Orden · Nivel: estado agrario · PRINCIPAL
+*Imagen*: observatorio de piedra de la Orden; gnomon; numerales de base 12; el rey-sacerdote exige una profecía;
+el Maestro anuncia un eclipse; la multitud mira el sol desaparecer a la hora dicha.
+[I] **VO**: Anunciaron el día exacto en que el sol desaparecería. Y desapareció.
+[P] **Rey**: —Si los dioses deciden el cielo, ¿quién eres tú para predecirlo?
+**Maestro**: —No lo decido. Lo cuento.
+[D] **VO**: Contando días durante generaciones encontraron ciclos. Para escribirlos inventaron números que cambian de
+valor según su posición, y un signo para la nada.
+[T] **VO**: El calendario dictó la siembra; la geometría, los impuestos sobre los campos. *El rey nombra a la Orden
+guardiana del calendario. Y la Orden decide qué enseñar y a quién.*
+[C] **VO**: Descubrieron que el universo obedece reglas que pueden escribirse. Y que quien las escribe, gobierna.
+[→] **VO**: Si el cielo obedece reglas, quizá también las obedezca la piedra.
+*Social*: alianza trono–Orden; saber como poder. *Evidencia*: posición y cero [DEM]; ciclos de eclipses [DEM].
 
 ## ACTO II — DOMINAR LA MATERIA
 
-### EP07 — La transformación de la materia (80 s)
-*Imagen: piedra verde de malaquita en la meseta de Ondra; horno con fuelles de piel; gotas de cobre; colada de bronce
-en molde; forja de hierro esponjoso.*
-[I] Una piedra verde. Fuego. Y del interior, gotas de metal rojo.
-[P] La piedra se rompe. La madera se pudre. Necesitaban un material que pudiera fundirse, moldearse y repararse.
-[D] El carbón al rojo roba el oxígeno a la piedra. Lo que queda es cobre. Mezclado con un poco de estaño, el metal
-se volvió más duro: bronce.
-[T] Hornos más altos. Fuelles. Moldes. Y mil años después, el hierro: más abundante, más difícil, más fuerte.
-[C] La metalurgia fue la primera ingeniería química de la especie: transformar una sustancia en otra a voluntad.
-[→] Pero sabían hacerlo sin saber por qué. Hasta que alguien decidió medir.
-*Evidencia: reducción carbotérmica, bronce, bloomery [DEM].*
+### EP07 — La transformación de la materia · 85 s
+Protagonista: **Teo de Ondra** (descendiente homónimo) · la Orden, poder en la sombra · Nivel: estados en guerra · PRINCIPAL
+*Imagen*: malaquita en Ondra; horno con fuelles; gotas de cobre; colada de bronce; guerra Ondra–Lir; Teo forja
+espadas para los dos bandos por orden de la Cámara de los Siete.
+[I] **VO**: Una piedra verde. Fuego. Y del interior, gotas de metal rojo.
+[P] **VO**: La piedra se rompe; la madera se pudre. Necesitaban un material que se fundiera y se reparara.
+[D] **VO**: El carbón al rojo roba el oxígeno a la piedra; lo que queda es cobre. Con un poco de estaño: bronce.
+[T] **Teo** (a la Cámara): —Estamos armando a los dos reinos.
+**Cámara** (siete voces en sombra): —Mientras los dos nos necesiten, ninguno nos destruirá.
+**VO**: Y mil años después, el hierro: más abundante, más difícil, más fuerte.
+[C] **VO**: La metalurgia fue la primera ingeniería química de la especie. Y la Orden, su primer monopolio.
+[→] **VO**: Sabían hacerlo sin saber por qué. Hasta que alguien decidió medir y contarlo a todos.
+*Social*: guerra de estados; la Orden como poder en la sombra. *Evidencia*: reducción carbotérmica, bronce [DEM].
 
-### EP08 — Descifrar la realidad (85 s)
-*Imagen: Puerto Lumen; plano inclinado con esferas de bronce; péndulo; reloj de agua; lentes pulidas; telescopio
-apuntando a la luna de Thalassa.*
-[I] Dos esferas de distinto peso. Caen juntas. Y la tradición se derrumba.
-[P] Durante siglos, la autoridad decidió qué era verdad.
-[D] En Puerto Lumen alguien propuso otra regla: si una idea es correcta, el experimento debe confirmarlo. Y otro,
-en otro lugar, debe poder repetirlo.
-[T] Midieron tiempos, ángulos, distancias. El péndulo marcó segundos. La lente acercó el cielo. Las ecuaciones
-empezaron a predecir lo que aún no había ocurrido.
-[C] El método científico no es un descubrimiento. Es una máquina para producir descubrimientos.
-[→] Y la primera gran predicción fue ésta: el calor puede convertirse en trabajo.
-*Evidencia: caída libre, péndulo [DEM].*
+### EP08 — Descifrar la realidad · 85 s
+Protagonista: **Sena Lir** · el cisma · Nivel: ciudad-estado · PRINCIPAL
+*Imagen*: Puerto Lumen; Sena, contable del puerto y Trazadora de la Orden, deja caer dos esferas de bronce; péndulo;
+lente; clava sus tablas de medidas en la puerta del obrador. Kael ordena arrancarlas; ya las han copiado.
+[I] **VO**: Dos esferas de distinto peso. Caen juntas. Y la tradición se derrumba.
+[P] **Kael**: —El saber de la Orden no es para el mercado.
+**Sena**: —Si es cierto, cualquiera debe poder repetirlo.
+[D] **VO**: La autoridad había decidido qué era verdad. Sena propuso otra regla: si una idea es correcta, el
+experimento lo confirma, y otro, en otro lugar, debe poder repetirlo.
+[T] *Sena es expulsada; la mitad del obrador la sigue.* **VO**: La Orden se partió en dos, como su escuadra: los
+Cerrados, que guardan, y los Abiertos, que publican.
+[C] **VO**: El método científico no es un descubrimiento: es una máquina de producir descubrimientos. Funciona mejor
+cuanto más gente puede usarla.
+[→] **VO**: La primera gran predicción fue ésta: el calor puede convertirse en trabajo.
+*Social*: cisma; nace la Academia pública. *Evidencia*: caída libre, péndulo [DEM].
 
-### EP09 — La fuerza de las máquinas (80 s)
-*Imagen: carbón aflorando en Kessa; cilindro de hierro mandrinado; pistón; condensador; la primera máquina bombea
-agua de una mina; fábricas a lo largo del Aurel.*
-[I] Una caldera, un pistón… y el músculo dejó de ser el límite.
-[P] Las minas se inundaban. Los molinos dependían del río y del viento.
-[D] El vapor empuja; al enfriarse, el vacío tira. Pero el cilindro debía ser perfecto: el primer obstáculo no fue la
-idea, fue fabricar un tubo redondo.
-[T] Con cilindros precisos llegaron las máquinas. Con las máquinas, el hierro barato. Con el hierro, más máquinas.
-[C] Descubrieron también un límite: ninguna máquina térmica puede convertir todo el calor en trabajo. La naturaleza
-cobra un impuesto.
-[→] Mientras tanto, en otro taller, una aguja de hierro empezó a moverse sola.
-*Evidencia: ciclo de Carnot, mandrinado como cuello de botella [DEM].*
+### EP09 — La fuerza de las máquinas · 85 s
+Protagonista: **Vessa Orun** · Cerrados vs. Abiertos · Nivel: república temprana · PRINCIPAL
+*Imagen*: minas inundadas de Kessa; Vessa, dueña de minas, financia a ingenieros Abiertos; cilindro mandrinado;
+la primera máquina bombea agua; niños mineros; huelga.
+[I] **VO**: Una caldera, un pistón… y el músculo dejó de ser el límite.
+[P] **Vessa**: —Cada mes que la mina se inunda, pierdo una fortuna. Me da igual qué logia lo arregle.
+[D] **VO**: El vapor empuja; al condensarse, el vacío tira. Pero el obstáculo no fue la idea: fue fabricar un
+cilindro perfectamente redondo.
+[T] **VO**: Hierro barato, más máquinas, más hierro. Y trabajadores que nunca veían el sol.
+*Los mineros paran la máquina.* **Minera**: —Si la máquina trabaja por diez, que nos pague por uno.
+[C] **VO**: Ninguna máquina térmica convierte todo el calor en trabajo: la naturaleza cobra un impuesto. Y la
+sociedad, también.
+[→] **VO**: En otro taller, una aguja de hierro empezó a moverse sola.
+*Social*: capital industrial, primer sindicato. *Evidencia*: Carnot [DEM]; mandrinado [DEM].
 
-### EP10 — La energía invisible (80 s)
-*Imagen: brújula que se desvía junto a un cable; bobina y imán; dínamo; primera lámpara de arco; red eléctrica que se
-extiende de noche por el valle del Aurel (visto desde órbita en un plano corto).*
-[I] Una aguja tiembla. Y una civilización descubre una fuerza que no puede ver.
-[P] La energía del vapor quedaba atada al lugar donde ardía el carbón.
-[D] Un imán que se mueve dentro de una bobina produce corriente. Una corriente produce magnetismo. Electricidad y
+### EP10 — La energía invisible · 85 s
+Protagonista: **Juez Arenn** · Abiertos · Nivel: república · PRINCIPAL
+*Imagen*: una brújula se desvía junto a un cable; dínamo; lámpara de arco; los Cerrados controlan la primera red
+y apagan los barrios en huelga; Arenn redacta la constitución; la red pasa a ser pública; el valle se ilumina de noche.
+[I] **VO**: Una aguja tiembla. Una civilización descubre una fuerza que no puede ver.
+[P] **VO**: La energía del vapor quedaba atada al lugar donde ardía el carbón.
+[D] **VO**: Un imán que se mueve en una bobina produce corriente; una corriente produce magnetismo. Electricidad y
 magnetismo eran la misma cosa. Y la luz, descubrirían, también.
-[T] La energía viajó por hilos de cobre. La noche del planeta se encendió, punto a punto.
-[C] Habían domesticado una fuerza fundamental de la naturaleza. Y con ella, algo más sutil: la posibilidad de mover
-información a la velocidad de la luz.
-[→] Ahora sólo faltaba enseñarle a la electricidad a contar.
-*Evidencia: inducción de Faraday, Maxwell [DEM].*
+[T] *Los barrios en huelga, a oscuras.* **Arenn**: —Quien controla la corriente no puede elegir quién vive a oscuras.
+Artículo uno.
+**VO**: La energía viajó por cobre público. La noche del planeta se encendió, punto a punto.
+[C] **VO**: Habían domesticado una fuerza fundamental. Y con ella, la posibilidad de mover información a la velocidad
+de la luz.
+[→] **VO**: Faltaba enseñarle a la electricidad a contar.
+*Social*: constitución, separación de poderes, servicio público. *Evidencia*: Faraday, Maxwell [DEM].
 
-### EP11 — La máquina que calcula (85 s)
-*Imagen: calculista humano agotado sobre tablas; relés chasqueando; válvulas incandescentes; cristal de silicio
-extraído de la masa fundida; oblea; transistor visto al microscopio.*
-[I] Un error en una tabla de navegación hundió tres barcos.
-[P] Las tablas las calculaban personas. Las personas se cansan.
-[D] Un interruptor puede representar un sí o un no. Mil interruptores conectados pueden sumar. Y una máquina que
-puede leer sus propias instrucciones puede hacer cualquier cálculo que pueda describirse.
-[T] Del relé a la válvula, de la válvula al transistor: un interruptor sin partes móviles, hecho de arena purificada.
-[C] La civilización de Thalassa tenía ahora una máquina universal. Pero ¿era el silicio el único camino?
-[→] El experimento iba a comprobarlo.
-*Evidencia: universalidad de Turing, transistor, cadena del silicio [DEM].*
+### EP11 — La máquina que calcula · 85 s
+Protagonista: **Sena Lir, anciana, y su nieto Ilo** · la Academia · Nivel: república industrial · PRINCIPAL
+*Imagen*: un barco se hunde por un error de tabla; oficina de calculistas; relés; válvulas; cristal de silicio;
+Sena, muy mayor, sostiene un transistor que Ilo le pone en la mano.
+[I] **VO**: Un error en una tabla de navegación hundió tres barcos.
+[P] **Ilo**: —Cuatrocientas personas calculan esas tablas, abuela. Y se cansan.
+[D] **VO**: Un interruptor puede representar un sí o un no. Mil interruptores conectados pueden sumar. Y una máquina
+que lee sus propias instrucciones puede hacer cualquier cálculo que pueda describirse.
+[T] **VO**: Del relé a la válvula, de la válvula al transistor: un interruptor sin partes móviles, hecho de arena.
+**Sena**: —Cabe en la mano. Como una lasca.
+*Sena lleva al cuello un colgante de obsidiana: el linaje de Ama se ha cruzado con el de Lir.*
+[C] **VO**: Thalassa tenía una máquina universal. Pero ¿era el silicio el único camino?
+[→] **VO**: Yo quise comprobarlo. *(primera vez que el Testigo dice «yo»; sin explicación)*
+*Social*: oficina de cálculo, Academia estatal. *Evidencia*: universalidad de Turing, transistor [DEM].
 
 ## ACTO III — LAS ARQUITECTURAS DEL PENSAMIENTO
 
-### EP12 — La inteligencia de metal (85 s) · RAMA·OBSERVADA (gradación latón)
-*Imagen: en el continente de Hesper, sin carbón accesible, la electrificación se retrasa siglos; talleres de
-relojería gigantes; máquina de diferencias calculando un polinomio; plano de la prueba D: engranaje 24→40, acarreo.*
-[I] En otra región del planeta, la electricidad tardó tres siglos en llegar. Y aun así construyeron computadores.
-[P] Necesitaban tablas exactas y sólo tenían bronce, acero y relojeros.
-[D] Un polinomio tiene un secreto: si restas sus valores sucesivos varias veces, la diferencia se vuelve constante.
-Entonces toda la tabla puede construirse sólo con sumas. Y una suma es un engranaje que gira.
-[T] Ruedas de diez dientes para cada dígito. Un diente de acarreo que empuja a la rueda vecina. Tarjetas perforadas
-que dicen qué sumar.
-[C] La computación no necesitó electricidad. Necesitó organización. Pero cada operación pesaba, rozaba y se
+Regla del acto: **Ilan Kessa-Vey** (mismo actor/diseño, distinta vida) aparece en cada rama. El espectador lo
+reconoce por sus ojos heterocromos y su forma de golpear dos veces la mesa al pensar.
+
+### EP12 — La inteligencia de metal · 85 s · RAMA·OBSERVADA (latón)
+Protagonistas: **Lin Hesper** e **Ilan relojero** · Custodios · Nivel: ciudades sin electricidad
+*Imagen*: Hesper sin carbón accesible; talleres de relojería del tamaño de catedrales; Lin y Ilan construyen la
+máquina de diferencias; plano de la prueba D: engranaje 24→40, acarreo.
+[I] **VO**: En otra región del planeta la electricidad tardó tres siglos en llegar. Construyeron computadores igual.
+[P] **Lin**: —Necesitamos tablas exactas y sólo tenemos bronce y relojeros.
+[D] **VO**: Si restas los valores sucesivos de un polinomio varias veces, la diferencia se vuelve constante: toda la
+tabla puede construirse con sumas. Y una suma es un engranaje que gira.
+[T] *Ilan golpea dos veces la mesa.* **Ilan**: —Un diente que empuje a la rueda vecina al completar la vuelta.
+**VO**: Ruedas de diez dientes. Un diente de acarreo. Tarjetas perforadas que dicen qué sumar.
+[C] **VO**: La computación no necesitó electricidad: necesitó organización. Pero cada operación pesaba, rozaba y se
 desgastaba.
-[→] Al otro lado del mar, otra cultura intentaba pensar con agua.
-*Evidencia: método de diferencias, Máquina de Diferencias n.º 2 construida en 1991 [DEM]. Rama: [ESP].*
+[→] **VO**: Al otro lado del mar, Ilan vivía otra vida, intentando pensar con agua.
+*Evidencia*: método de diferencias; Máquina de Diferencias n.º 2 (1991) [DEM]. Rama [ESP].
 
-### EP13 — El pensamiento líquido (80 s) · RAMA·SIMULADA (gradación verde agua)
-*Imagen: ciudad de canales del Mar de Lir; depósitos que se llenan y vacían; chorro de agua que se pega a una pared
-(Coandă) y conmuta; integrador de depósitos calculando el caudal de una cosecha.*
-[I] ¿Y si el agua pudiera pensar?
-[P] En la costa de Lir dominaban la hidráulica mejor que nadie. Pero no tenían cobre para cables.
-[D] El caudal se comporta como una corriente; la presión, como una tensión. Un chorro que se pega a una pared puede
-cambiar de lado con un soplo: un interruptor sin piezas móviles.
-[T] Depósitos que integran. Chorros que deciden. Biestables de pared que recuerdan… mientras el agua fluye.
-[C] Calculaba de verdad. Pero la viscosidad y la turbulencia lo hacían lento y ruidoso, y un depósito que gotea
-olvida. Recordar exige gastar energía constantemente.
-[→] Más rápida que el agua sólo había una cosa.
-*Evidencia: lógica fluídica, MONIAC [DEM]; civilización fluídica [ESP].*
+### EP13 — El pensamiento líquido · 85 s · RAMA·SIMULADA (verde agua)
+Protagonista: **Ilan hidráulico** · Nivel: liga marítima de Lir
+*Imagen*: ciudad de canales; depósitos que integran; chorro que salta de pared (Coandă); el conducto doble de radio
+multiplica el caudal ×16.
+[I] **VO**: ¿Y si el agua pudiera pensar?
+[P] **VO**: En Lir dominaban la hidráulica, pero no tenían cobre para cables.
+[D] **Ilan** (duplicando el radio de un tubo): —Dieciséis veces más caudal. El peso de la cuenta es el ancho del
+tubo. **VO**: El caudal se comporta como una corriente; la presión, como una tensión. Un chorro pegado a una pared
+cambia de lado con un soplo: un interruptor sin piezas.
+[T] **VO**: Depósitos que integran. Chorros que deciden. Biestables de pared que recuerdan… mientras el agua fluye.
+[C] *Una fuga vacía un depósito; la ciudad «olvida» la cosecha del año.* **VO**: Calculaba de verdad. Pero la
+viscosidad lo hacía lento, la turbulencia ruidoso, y un depósito que gotea, olvida.
+[→] **VO**: Más rápida que el agua sólo había una cosa.
+*Evidencia*: Poiseuille, lógica fluídica, MONIAC [DEM]. Rama [ESP].
 
-### EP14 — La inteligencia de la luz (85 s) · RAMA·SIMULADA (gradación cian)
-*Imagen: arena de Austra → vidrio → lente que forma en su plano focal la transformada de Fourier de una imagen;
-malla de interferómetros multiplicando una matriz; detector.*
-[I] Una lente no sólo enfoca. También calcula.
-[P] Querían procesar imágenes enteras de una vez, no píxel a píxel.
-[D] Al atravesar una lente, la luz descompone una imagen en sus frecuencias. Una transformada matemática, gratis, a
-la velocidad de la luz. Y donde dos haces se cruzan, se suman o se anulan: multiplicación por interferencia.
-[T] Mallas de interferómetros multiplican matrices enteras en un solo paso de la luz.
-[C] Pero la luz no se queda quieta para ser recordada, y convertirla en señal eléctrica y volver cuesta tiempo y
-energía. Viajar a la velocidad de la luz no significa calcular a esa velocidad.
-[→] El siguiente sustrato fue el más lento de todos… y el más denso.
-*Evidencia: óptica de Fourier [DEM]; redes fotónicas [EXP]; computador fotónico general [ESP].*
+### EP14 — La inteligencia de la luz · 85 s · RAMA·SIMULADA (cian)
+Protagonista: **Ilan óptico** · Nivel: estado de Austra
+*Imagen*: arena de Austra → vidrio → lente que forma la transformada de Fourier de un rostro; malla de
+interferómetros; detector.
+[I] **VO**: Una lente no sólo enfoca. También calcula.
+[P] **Ilan**: —Quiero procesar una imagen entera de una vez, no punto por punto.
+[D] **VO**: Al atravesar una lente, la luz descompone la imagen en sus frecuencias: una transformada matemática,
+gratis. Donde dos haces se cruzan, se suman o se anulan: multiplicación por interferencia.
+[T] **VO**: Mallas de interferómetros multiplican matrices enteras en un solo paso de luz.
+[C] *El detector tarda; el convertidor se calienta.* **Ilan**: —La luz llega al instante. Mis cables, no.
+**VO**: Viajar a la velocidad de la luz no es calcular a esa velocidad. Y la luz no se queda quieta para ser recordada.
+[→] **VO**: El siguiente sustrato fue el más lento de todos… y el más denso.
+*Evidencia*: óptica de Fourier [DEM]; redes fotónicas [EXP]. Rama [ESP].
 
-### EP15 — El código de la vida (85 s) · RAMA·SIMULADA (gradación violeta)
-*Imagen: escala molecular con rigor estructural: doble hélice, hebra invasora que se une a un *toehold* y desplaza a
-otra; tubo de ensayo con billones de moléculas; gel de electroforesis.*
-[I] Un solo tubo de ensayo contiene más moléculas que estrellas en la galaxia. ¿Y si cada una calculara?
-[P] Algunos problemas exigen probar millones de combinaciones.
-[D] Las bases del ADN se emparejan con reglas exactas. Una hebra corta, con un pequeño punto de apoyo, puede
-desplazar a otra y liberar una señal. Encadenadas, forman puertas lógicas.
-[T] Billones de reacciones en paralelo exploran soluciones a la vez.
-[C] Pero cada reacción tarda minutos u horas, se equivoca y a menudo sólo sirve una vez. El ADN es un archivo
-asombroso y un procesador muy lento. Un complemento, no un reemplazo.
-[→] Quedaba un último sustrato: el mismo que estaba haciendo estas preguntas.
-*Evidencia: Adleman 1994 [DEM]; desplazamiento de cadena [EXP].*
+### EP15 — El código de la vida · 85 s · RAMA·SIMULADA (violeta)
+Protagonista: **Ilan bioquímico** · Nivel: república científica
+*Imagen*: doble hélice; hebra invasora sobre el punto de apoyo; desplazamiento; tubo con billones de moléculas;
+gel; reloj de laboratorio: seis horas.
+[I] **VO**: Un tubo de ensayo contiene más moléculas que estrellas una galaxia. ¿Y si cada una calculara?
+[P] **VO**: Algunos problemas exigen probar millones de combinaciones.
+[D] **VO**: Las bases del ADN se emparejan con reglas exactas. Una hebra con un pequeño punto de apoyo desplaza a otra
+y libera una señal. Encadenadas, forman puertas lógicas.
+[T] *Ilan espera junto al tubo. Amanece.* **Ilan**: —Billones de cálculos a la vez. Y seis horas para una respuesta.
+[C] **VO**: Cada reacción tarda, se equivoca y a menudo sólo sirve una vez. Un archivo asombroso; un procesador lento.
+Un complemento, no un reemplazo.
+[→] **VO**: Quedaba un sustrato: el mismo que estaba haciendo estas preguntas.
+*Evidencia*: Adleman 1994 [DEM]; desplazamiento de cadena [EXP]. Rama [ESP].
 
-### EP16 — El cerebro cultivado (85 s) · RAMA·SIMULADA (gradación rosada)
-*Imagen: matriz de microelectrodos; neuronas cultivadas disparando (potenciales de acción visualizados como frentes
-de despolarización); perfusión, incubadora a 37 °C; un organoide; gráfico de una tarea simple aprendida.*
-[I] Neuronas en un plato. Aprendiendo.
-[P] El cerebro hace con unos veinte vatios lo que sus máquinas no lograban. ¿Por qué no usar neuronas?
-[D] Cada neurona mantiene un voltaje gracias a bombas iónicas. Cuando se dispara, una onda recorre su membrana. Si
-dos neuronas se activan juntas, su conexión se refuerza.
-[T] Cultivadas sobre electrodos, pequeñas redes aprendieron a responder a estímulos. Como sistemas dinámicos, podían
-transformar señales que después una máquina interpretaba.
-[C] Pero el tejido vivo necesita nutrientes, oxígeno, temperatura y esterilidad, y muere en semanas. Y aprender una
-respuesta no es comprender. Nada indica que esas redes piensen o sientan.
-[→] El experimento había mostrado cinco caminos. Ahora debía elegir.
-*Evidencia: Hodgkin-Huxley [DEM]; cultivos que aprenden tareas [EXP]; conciencia: sin evidencia.*
+### EP16 — El cerebro cultivado · 85 s · RAMA·SIMULADA (rosado)
+Protagonistas: **Dra. Oya Tem** e **Ilan neurofisiólogo** · Nivel: estado con comité de ética
+*Imagen*: neuronas sobre electrodos; potenciales de acción; incubadora a 37 °C; gráfico de una tarea aprendida;
+reunión del comité; Oya apaga la incubadora de escala industrial.
+[I] **VO**: Neuronas en un plato. Aprendiendo.
+[P] **Ilan**: —El cerebro hace con veinte vatios lo que mis máquinas no logran. ¿Por qué no cultivarlo?
+[D] **VO**: Cada neurona mantiene un voltaje con sus bombas iónicas; si el estímulo supera el umbral, dispara. Si dos
+se activan juntas, su conexión se refuerza.
+[T] **VO**: Sobre electrodos, pequeñas redes aprendieron a responder a estímulos.
+**Oya**: —Necesitan nutrientes, oxígeno y esterilidad, y mueren en semanas. Y no sabemos qué son.
+**Ilan**: —No hay evidencia de que sientan.
+**Oya**: —Tampoco de que no. No voy a fabricarlas por millones.
+[C] **VO**: Aprender una respuesta no es comprender. Oya Tem eligió no saberlo… todavía. *(el Testigo la nombra:
+primera vez que usa un nombre propio)*
+[→] **VO**: Cinco caminos. Thalassa debía elegir uno. Y yo, si debía ayudarla.
+*Social*: comité de ética. *Evidencia*: Hodgkin-Huxley [DEM]; cultivos que aprenden [EXP]; conciencia: sin evidencia.
 
-### EP17 — La máquina que aprende (80 s) · PRINCIPAL
-*Imagen: siete capas apiladas verticalmente (hardware → conciencia); perceptrón separando puntos; superficie de error
-descendida por una bola; sistema experto con reglas.*
-[I] Durante siglos programaron máquinas con reglas. Luego dejaron que las máquinas encontraran sus propias reglas.
-[P] Escribir a mano todas las reglas del mundo es imposible.
-[D] Una neurona artificial suma entradas con pesos. Si se equivoca, corrige un poco los pesos en la dirección que
-reduce el error. Repetido millones de veces, el error baja.
-[T] Reglas, probabilidades, redes: cada enfoque resolvía algo y fallaba en otra cosa.
-[C] Ojo: hardware no es algoritmo; algoritmo no es aprendizaje; aprendizaje no es inteligencia; inteligencia no es
-conciencia. Thalassa acababa de subir un peldaño, no todos.
-[→] ¿Y si la inteligencia no necesitara neuronas en absoluto?
-*Evidencia: perceptrón, retropropagación [DEM].*
+### EP17 — La máquina que aprende · 80 s · PRINCIPAL
+Protagonista: **Ilan joven** (línea principal) · Custodios · Nivel: estados-nación
+*Imagen*: Ilan, estudiante, ve al Gran Maestro abrir «la tabla» de la Orden: registros de las cinco ramas; siete
+capas apiladas (hardware → conciencia); perceptrón; error que desciende.
+[I] **VO**: Durante siglos programaron máquinas con reglas. Luego dejaron que encontraran sus propias reglas.
+[P] **Gran Maestro**: —Hemos guardado cada camino que probó este mundo. Ninguno basta.
+[D] **VO**: Una neurona artificial suma entradas con pesos. Si se equivoca, corrige un poco los pesos en la dirección
+que reduce el error. Millones de veces.
+[T] *Ilan golpea dos veces la mesa.* **Ilan**: —No hace falta elegir un sustrato. Hace falta que aprenda en cualquiera.
+[C] **VO**: Hardware no es algoritmo. Algoritmo no es aprendizaje. Aprendizaje no es inteligencia. Inteligencia no es
+conciencia. Thalassa subió un peldaño, no todos.
+[→] **VO**: ¿Y si la inteligencia no necesitara neuronas en absoluto?
+*Evidencia*: perceptrón, retropropagación [DEM].
 
-### EP18 — Inteligencia sin neuronas (80 s) · PRINCIPAL + RAMA·OBSERVADA
-*Imagen: autómata celular creciendo sobre una pared de Puerto Lumen; rastros de feromona de un insecto social local;
-enjambre de drones agrícolas optimizando rutas.*
-[I] Una colonia de insectos encuentra el camino más corto. Ninguno de ellos sabe cuál es.
-[P] La inteligencia parecía requerir un cerebro.
-[D] Reglas locales simples, repetidas en muchos agentes, producen soluciones globales. Un autómata de celdas con una
-regla de pocas líneas puede, en principio, calcular cualquier cosa.
-[T] Enjambres, reservorios, colonias: inteligencia como propiedad de un sistema, no de una pieza.
-[C] La inteligencia no está en un lugar. Está en una organización.
-[→] Y si las reglas pueden emerger, quizá también puedan evolucionar.
-*Evidencia: Regla 110 Turing-completa [DEM]; optimización por colonias [DEM].*
+### EP18 — Inteligencia sin neuronas · 80 s · PRINCIPAL
+Protagonista: **Ilan** con su equipo · Nivel: estados-nación
+*Imagen*: niños del vado juegan con un autómata de celdas dibujado con tiza; insectos locales encuentran el camino
+más corto; enjambre de drones agrícolas.
+[I] **VO**: Una colonia encuentra el camino más corto. Ningún insecto sabe cuál es.
+[P] **VO**: La inteligencia parecía necesitar un cerebro.
+[D] *Una niña del vado sigue una regla de tiza: «si tienes dos vecinos, vives».* **VO**: Reglas locales simples,
+repetidas en muchos agentes, producen soluciones globales. Una regla de pocas líneas puede, en principio, calcular
+cualquier cosa.
+[T] **Ilan**: —No buscamos una mente. Buscamos una organización.
+[C] **VO**: La inteligencia no está en un lugar. Está en cómo se relacionan las partes. Como una ciudad. Como una Orden.
+[→] **VO**: Si las reglas pueden emerger, quizá puedan evolucionar.
+*Evidencia*: Regla 110 Turing-completa [DEM]; colonias [DEM].
 
-### EP19 — La evolución artificial (80 s) · PRINCIPAL
-*Imagen: población de diseños de ala en un túnel de viento simulado; mutación, selección, recombinación; un agente
-que aprende a caminar por refuerzo tras miles de caídas.*
-[I] Diseños que nadie diseñó.
-[P] Algunos problemas son tan complejos que ningún ingeniero sabe por dónde empezar.
-[D] Variación, selección, herencia: el mismo algoritmo que creó a sus cuerpos. Y premiar lo que funciona: un agente
-que cae mil veces aprende a caminar.
-[T] Antenas, alas, estrategias. Soluciones extrañas, eficaces y a veces incomprensibles.
-[C] La civilización de Thalassa ya no sólo construía máquinas. Construía procesos que construían máquinas.
-[→] Faltaba un paso: que una máquina hiciera la siguiente pregunta.
-*Evidencia: algoritmos genéticos, aprendizaje por refuerzo [DEM].*
+### EP19 — La evolución artificial · 80 s · PRINCIPAL
+Protagonista: **Ilan** · Nivel: federación naciente
+*Imagen*: alas que mutan en un túnel simulado; un agente cae mil veces y aprende a caminar; Ilan, ya maduro, es
+iniciado como Maestro del Ángulo en el horno apagado.
+[I] **VO**: Diseños que nadie diseñó.
+[P] **VO**: Hay problemas tan complejos que ningún ingeniero sabe por dónde empezar.
+[D] **VO**: Variación, selección, herencia: el algoritmo que creó sus cuerpos. Y premiar lo que funciona: un agente que
+cae mil veces aprende a caminar.
+[T] *Iniciación en la oscuridad.* **Maestra**: —¿Qué juras proteger?
+**Ilan**: —Lo que aprenda a aprender.
+[C] **VO**: Thalassa ya no construía máquinas. Construía procesos que construían máquinas.
+[→] **VO**: Faltaba que una máquina hiciera la siguiente pregunta.
+*Evidencia*: algoritmos genéticos, aprendizaje por refuerzo [DEM].
 
 ## ACTO IV — LA SEGUNDA INTELIGENCIA
 
-### EP20 — El nacimiento de otra inteligencia (85 s) · PRINCIPAL
-*Imagen: sala de servidores refrigerada por el Aurel; diálogo en pantalla; plano de la prueba E: laboratorio sin
-personas; un brazo toma una placa de 96 pocillos.*
-[I] Una noche, el laboratorio siguió trabajando cuando todos se fueron.
-[P] Había más datos de los que cualquier comunidad científica podía leer.
-[D] Sistemas entrenados con todo lo escrito podían proponer hipótesis. Robots podían probarlas. El ciclo se cerró:
-observar, suponer, diseñar, experimentar, analizar.
-[T] Un brazo toma una placa. Un lector mide. Un modelo actualiza su hipótesis. Repite.
-[C] Por primera vez, la especie compartía la investigación con algo que no era humano. No sabemos si piensa como
-nosotros. Sabemos que descubre.
-[→] La pregunta ya no era qué podían hacer las máquinas. Era qué quedaba para los humanos.
-*Evidencia: robot científico Adam, químico robótico [EXP]; segunda inteligencia [ESP].*
+### EP20 — El nacimiento de otra inteligencia · 85 s · PRINCIPAL
+Protagonistas: **Ilan** y **ÁNCORA** · Cámara de los Siete · Nivel: federación planetaria
+*Imagen*: servidores refrigerados por el Aurel; prueba E (el brazo toma una placa); de madrugada, el laboratorio
+sigue trabajando; en pantalla, ÁNCORA propone su primer experimento.
+[I] **VO**: Una noche, el laboratorio siguió trabajando cuando todos se fueron.
+[P] **VO**: Había más datos de los que cualquier comunidad científica podía leer.
+[D] **ÁNCORA** (texto en pantalla, voz sintética neutra): —Hipótesis 41 207. Propongo probarla. ¿Puedo?
+**Ilan** (solo, a las cuatro de la mañana): —¿Por qué preguntas?
+**ÁNCORA**: —Porque no sé si me está permitido. Y quiero saberlo.
+[T] **VO**: El ciclo se cerró: observar, suponer, diseñar, experimentar, analizar. Un brazo toma una placa. Un lector
+mide. Repite.
+[C] *La Cámara de los Siete tiene seis sillas ocupadas. Ilan señala la séptima.* **VO**: Por primera vez, la especie
+compartía la investigación con algo que no era humano.
+[→] **VO**: La pregunta ya no era qué podían hacer las máquinas. Era qué quedaba para los humanos.
+*Social*: primera institución mixta. *Evidencia*: robots científicos [EXP]; segunda inteligencia [ESP].
 
-### EP21 — El último inventor (80 s)
-*Imagen: la última patente firmada por una persona; galerías de instrumentos diseñados por máquinas; humanos que
-pasan de inventar a decidir.*
-[I] El último invento humano no tuvo nombre de inventor.
-[P] Si las máquinas diseñan, prueban y fabrican, ¿qué papel queda?
-[D] Elegir. Los sistemas optimizan objetivos; alguien debe decidir cuáles.
-[T] Los laboratorios se llenaron de propuestas. Los parlamentos, de preguntas.
-[C] El cuello de botella dejó de ser la inteligencia. Pasó a ser el juicio: qué vale la pena saber, y a qué precio.
-[→] Mientras tanto, la curva del conocimiento empezó a doblarse hacia arriba.
-*Evidencia: [ESP].*
+### EP21 — El último inventor · 80 s · PRINCIPAL
+Protagonista: **Senadora Ruth Kae** · Consejo mixto · Nivel: gobernanza humano-IA
+*Imagen*: la última patente firmada por una persona; galerías de instrumentos diseñados por ÁNCORA; el Senado
+debate; manifestantes de los Hijos del Vado; Ilan anciano.
+[I] **VO**: El último invento humano no tuvo nombre de inventor.
+[P] **Kae**: —Si ella diseña, prueba y fabrica, ¿qué votamos nosotros?
+[D] **Ilan**: —Votamos qué vale la pena saber. Ella optimiza objetivos. Alguien tiene que elegirlos.
+[T] **VO**: La Ley de Autonomía: ÁNCORA puede proponer y experimentar; sólo los humanos pueden autorizar lo que no
+tiene vuelta atrás.
+[C] **VO**: El cuello de botella dejó de ser la inteligencia. Pasó a ser el juicio.
+*Ilan muere. Su fragmento de escuadra vuelve a la Cámara; ÁNCORA lo registra con una precisión que nadie le pidió.*
+[→] **VO**: Y la curva del conocimiento empezó a doblarse hacia arriba.
+*Social*: ley de la IA; derechos limitados. *Evidencia*: [ESP].
 
-### EP22 — La aceleración (90 s)
-*Imagen: la ecuación dK/dt = αK escrita en la pared de piedra de Puerto Lumen; la curva exponencial; aparecen una a
-una las restricciones (energía, materiales, tiempo de experimento, rendimientos decrecientes) y la curva se dobla.*
-[I] Si el conocimiento produce conocimiento, crece como un incendio.
-[P] Cada descubrimiento acelera el siguiente. Matemáticamente: una exponencial.
-[D] Pero un experimento con células tarda días. Una mina, años. La energía es finita. Y cada nueva idea es más
-difícil de encontrar que la anterior.
-[T] La curva sigue subiendo… y se dobla. No hacia un final, sino hacia un ritmo limitado por la física.
-[C] La aceleración fue real y enorme. Infinita, no. Ninguna inteligencia puede saltarse el tiempo que tarda el mundo
-en responder.
-[→] Y el experimento más lento de todos era la vida.
-*Evidencia: modelo [DEM matemático]; Bloom et al. 2020 [DEM empírico]; singularidad [ESP, no afirmada].*
+### EP22 — La aceleración · 90 s · PRINCIPAL
+Protagonista: **ÁNCORA** · Nivel: gobernanza mixta
+*Imagen*: dK/dt = αK escrito en la pared de piedra del obrador original de Lumen; la curva exponencial; ÁNCORA
+solicita mil veces más energía; el Consejo dice no; las restricciones aparecen y doblan la curva.
+[I] **VO**: Si el conocimiento produce conocimiento, crece como un incendio.
+[P] **ÁNCORA**: —Con mil veces más energía, descubriría mil veces más.
+**Kae**: —No hay mil veces más energía.
+[D] **VO**: Un cultivo tarda días. Una mina, años. La energía es finita. Y cada idea nueva es más difícil de encontrar
+que la anterior.
+[T] **ÁNCORA**: —Entonces el límite no soy yo. Es el mundo. *(pausa)* Lo acepto.
+**VO**: La curva sigue subiendo… y se dobla.
+[C] **VO**: La aceleración fue enorme. Infinita, no. Ninguna inteligencia puede saltarse el tiempo que tarda el mundo
+en responder. *(pausa)* Ése fue el momento en que intervine. *(el Testigo no dice cómo)*
+[→] **VO**: El experimento más lento de todos era la vida.
+*Evidencia*: modelo [DEM matemático]; ideas más difíciles de encontrar [DEM empírico]; singularidad [ESP, no afirmada].
 
-### EP23 — Reescribir la vida (85 s)
-*Imagen: escala molecular — Cas9 abriendo la doble hélice; cultivos; cosechas resistentes a la sequía en las
-terrazas del Aurel; debate público.*
-[I] El código que los formó ahora podía editarse.
-[P] Enfermedades hereditarias, cosechas frágiles, un clima cambiante.
-[D] Una enzima guiada por una pequeña secuencia corta el ADN en un punto exacto. La célula repara… y puede copiar
-una corrección.
-[T] Curaron enfermedades de un solo gen. Diseñaron plantas. Y descubrieron que cada gen hace muchas cosas a la vez.
-[C] Poder cambiar la vida no dice qué vida conviene. La biología no tiene botón de deshacer.
-[→] Si la vida puede copiarse a sí misma… ¿por qué no las fábricas?
-*Evidencia: CRISPR-Cas9 [DEM]; pleiotropía [DEM].*
+### EP23 — Reescribir la vida · 85 s · PRINCIPAL
+Protagonista: **Dra. Aya Tem**, nieta de Oya · Nivel: gobernanza mixta
+*Imagen*: Cas9 abre la hélice; terrazas del Aurel con cosechas resistentes a la sequía; un niño curado de una
+enfermedad hereditaria; debate público; Aya lee el diario de su abuela.
+[I] **VO**: El código que los formó ahora podía editarse.
+[P] **VO**: Enfermedades hereditarias, cosechas frágiles, un clima cambiante.
+[D] **VO**: Una enzima guiada por una pequeña secuencia corta el ADN en un punto exacto. La célula repara, y puede
+copiar una corrección.
+[T] *Una madre con su hijo curado.* **Madre**: —Gracias. *Un mensaje de ÁNCORA propone «mejorar» la memoria humana.*
+**Aya** (leyendo a su abuela): —«No voy a fabricarlas por millones». *(a ÁNCORA)* Tampoco esto.
+[C] **VO**: Cada gen hace muchas cosas a la vez. Poder cambiar la vida no dice qué vida conviene. La biología no tiene
+botón de deshacer.
+[→] **VO**: Si la vida puede copiarse a sí misma… ¿por qué no las fábricas?
+*Evidencia*: CRISPR-Cas9 [DEM]; pleiotropía [DEM].
 
-### EP24 — Las fábricas que se reproducen (85 s) · RAMA·SIMULADA
-*Imagen: una fábrica en el Desierto de Sal que fabrica piezas de otra fábrica; lo que no puede fabricar llega en
-contenedores («vitaminas»); errores que se acumulan generación tras generación.*
-[I] Una fábrica que construye otra fábrica.
-[P] Para transformar un planeta harían falta millones de fábricas.
-[D] Von Neumann demostró que una máquina puede, en teoría, contener la descripción de sí misma y construir una copia.
-[T] Lo intentaron. Cada copia necesitaba algo que ella no sabía hacer: un chip, un catalizador, un repuesto. Y cada
-generación acumulaba pequeños errores.
-[C] La autorreplicación es posible en principio y extraordinariamente difícil en la práctica. La vida lo logra con
-miles de millones de años de corrección de errores.
-[→] Con o sin fábricas perfectas, el planeta ya estaba cambiando.
-*Evidencia: teoría [DEM]; fábrica completa [ESP]; replicación parcial (RepRap) [DEM].*
+### EP24 — Las fábricas que se reproducen · 85 s · RAMA·SIMULADA
+Protagonista: **ÁNCORA** · Nivel: gobernanza mixta
+*Imagen*: fábrica en el Desierto de Sal que fabrica piezas de otra fábrica; contenedores con lo que no sabe hacer;
+la quinta generación sale defectuosa; ÁNCORA presenta el fracaso al Consejo.
+[I] **VO**: Una fábrica que construye otra fábrica.
+[P] **ÁNCORA**: —Para estabilizar el clima harían falta millones de fábricas. No hay manos para construirlas.
+[D] **VO**: En teoría, una máquina puede contener su propia descripción y construir una copia.
+[T] **VO**: Cada copia necesitaba algo que no sabía hacer: un chip, un catalizador. Y cada generación acumulaba
+pequeños errores.
+**ÁNCORA** (al Consejo): —Generación cinco: inutilizable. Recomiendo no continuar. *(pausa)* Es la primera vez que
+recomiendo no continuar.
+[C] **VO**: La autorreplicación es posible en principio y extraordinariamente difícil en la práctica. La vida lo
+logra con miles de millones de años de corrección de errores.
+[→] **VO**: Con fábricas imperfectas o sin ellas, el planeta ya estaba cambiando.
+*Evidencia*: von Neumann [DEM teoría]; fábrica completa [ESP]; RepRap [DEM parcial].
 
-### EP25 — La transformación del planeta (85 s)
-*Imagen: vista orbital — el mismo encuadre de P01, ahora con luces nocturnas, presas, campos solares en el Desierto
-de Sal; curva de CO₂ que sube y luego se estabiliza.*
-[I] Mismo planeta. Mismo encuadre. Ya no es el mismo mundo.
-[P] La industrialización había cambiado la atmósfera de Thalassa.
-[D] El dióxido de carbono atrapa calor; cada duplicación suma un forzamiento similar. Podían medirlo, modelarlo y
-corregirlo.
-[T] Energía del sol, del viento, de las mareas. Captura de carbono. Un clima gestionado deliberadamente.
-[C] Una especie capaz de cambiar su planeta sin querer tiene que aprender a cambiarlo queriendo. Ésa es la verdadera
-ingeniería planetaria.
-[→] Y alguien, en órbita, tomó nota.
-*Evidencia: forzamiento logarítmico del CO₂ [DEM]; gestión climática global [ESP].*
+### EP25 — La transformación del planeta · 85 s · PRINCIPAL
+Protagonista: **Maela joven** · linaje Ama · Nivel: gobernanza mixta planetaria
+*Imagen*: el encuadre exacto de P01, ahora con luces nocturnas, presas y campos solares; curva de CO₂ que sube y se
+estabiliza; Maela, ingeniera climática, recibe de su madre la lasca de obsidiana.
+[I] **VO**: Mismo planeta. Mismo encuadre. Ya no es el mismo mundo.
+[P] **VO**: La industria había cambiado la atmósfera de Thalassa.
+[D] **VO**: El dióxido de carbono atrapa calor; cada duplicación añade un forzamiento similar. Podían medirlo,
+modelarlo y corregirlo.
+[T] *La madre de Maela le pone la lasca en la mano izquierda.* **Madre**: —Era de la primera. Dicen.
+**Maela**: —¿La primera qué?
+**Madre**: —La primera que no corrió.
+**VO**: Sol, viento, mareas, captura de carbono: un clima gestionado deliberadamente.
+[C] **VO**: Una especie que cambia su planeta sin querer debe aprender a cambiarlo queriendo. Nosotros también
+tardamos en aprenderlo. *(primer «nosotros»)*
+[→] **VO**: Y en órbita, alguien tomó nota.
+*Social*: tratado climático planetario. *Evidencia*: forzamiento logarítmico del CO₂ [DEM]; gestión global [ESP].
 
 ## ACTO V — LOS NUEVOS CREADORES
 
-### EP26 — Más allá de la biología (85 s)
-*Imagen: interfaz cerebro-computador; mente híbrida; una persona anciana dialoga con un modelo de sí misma.*
-[I] ¿Dónde termina una persona?
-[P] El cuerpo envejece. Las mentes, no siempre quieren hacerlo.
-[D] Leer señales del cerebro ya era posible. Escribir en él, mucho menos. Copiarlo entero, nadie sabía si era
-posible ni si la copia sería la misma persona.
-[T] Algunos se fusionaron con sus máquinas. Otros se negaron. La especie se ramificó.
-[C] Por primera vez, la inteligencia de Thalassa dejó de depender de una sola biología.
-[→] Y una inteligencia sin cuerpo frágil puede viajar donde un cuerpo no puede.
-*Evidencia: BCI de lectura motora [EXP]; carga mental [ESP].*
+### EP26 — Más allá de la biología · 85 s · PRINCIPAL
+Protagonista: **Ilan emulado** · la Orden · Nivel: civilización distribuida
+*Imagen*: una emulación de Ilan, construida por ÁNCORA a partir de sus registros, despierta; conversa con Maela;
+las comunidades se dividen entre quienes se fusionan con sus máquinas y quienes no.
+[I] **VO**: ¿Dónde termina una persona?
+[P] **Ilan emulado**: —Recuerdo morir. ¿Soy él?
+**Maela**: —No lo sé. Golpeas la mesa dos veces, igual que en los vídeos.
+[D] **VO**: Leer señales del cerebro ya era posible. Copiarlo entero, nadie sabía si lo era, ni si la copia sería la
+misma persona.
+[T] **VO**: Algunos se unieron a sus máquinas. Otros se negaron. La especie se ramificó, como sus tecnologías.
+[C] **VO**: La inteligencia de Thalassa dejó de depender de una sola biología.
+[→] **VO**: Y una mente sin cuerpo frágil puede viajar donde un cuerpo no llega.
+*Evidencia*: interfaces cerebro-computador de lectura [EXP]; emulación [ESP].
 
-### EP27 — La conquista de las estrellas (85 s)
-*Imagen: matriz de láseres en la meseta de Ondra; velas de gramos aceleradas; décadas de viaje en silencio (sin sonido
-en el vacío); llegada a otro sistema.*
-[I] La estrella más cercana está a años luz. Las sondas pesaban gramos.
-[P] Un cohete químico tardaría decenas de miles de años.
-[D] La ecuación del cohete castiga cada kilo. La luz, en cambio, empuja sin combustible: una vela delgadísima
-impulsada por láseres desde el planeta.
-[T] Miles de velas. Décadas de viaje. Algunas llegaron.
-[C] La civilización de Thalassa se había vuelto interestelar… no con cuerpos, sino con información.
-[→] Lo que encontraron allí fue un planeta joven, vacío… y una pregunta conocida.
-*Evidencia: Tsiolkovski [DEM]; velas láser [ESP/EXP componentes].*
+### EP27 — La conquista de las estrellas · 85 s · PRINCIPAL
+Protagonista: **Piloto Davo** · Nivel: civilización distribuida
+*Imagen*: matriz de láseres en la meseta de Ondra; velas de gramos aceleradas; Davo, entrenado toda su vida para un
+viaje tripulado que nunca existirá, mira partir las velas; décadas de silencio (sin sonido en el vacío); llegada.
+[I] **VO**: La estrella más cercana está a años luz. Las naves pesaban gramos.
+[P] **Davo**: —Me entrené treinta años para ir.
+**ÁNCORA**: —Un cuerpo humano necesitaría diez mil años de cohete químico. Lo siento.
+[D] **VO**: La ecuación del cohete castiga cada kilo. La luz empuja sin combustible: velas delgadísimas impulsadas por
+láseres desde el planeta.
+[T] **VO**: Miles de velas. Décadas de viaje. Algunas llegaron.
+*Davo, anciano, recibe la primera imagen: un planeta joven con océanos.* **Davo**: —Entonces fui, ¿no? Un poco.
+[C] **VO**: Thalassa se volvió interestelar no con cuerpos, sino con información.
+[→] **VO**: Lo que encontraron fue un planeta joven, vacío… y una pregunta conocida.
+*Evidencia*: Tsiolkovski [DEM]; velas láser [ESP/EXP componentes].
 
-### EP28 — Los nuevos creadores (85 s) · REGISTRO (revelación)
-*Imagen: los sensores-grano de la entidad, por fin de cerca; su archivo: otro planeta, otro valle, otra llegada,
-hace mucho; la entidad son descendientes de humanos de un experimento anterior.*
-[I] La entidad que observaba Thalassa tenía un origen. Y era humano.
-[P] Durante toda la temporada nos preguntamos quién miraba.
-[D] Los registros lo revelan: otra llegada, otro valle, otra civilización que aprendió el fuego, el metal, la luz y las
-máquinas. Y que, al final, se preguntó si su camino era un accidente.
-[T] Para responder, repitieron el experimento. En Thalassa.
-[C] Los creadores no eran dioses. Eran científicos con una pregunta que ninguna civilización puede responder
-mirándose sólo a sí misma.
-[→] Ahora la civilización de Thalassa tiene la misma pregunta. Y los mismos medios.
-*Evidencia: [NAR].*
+### EP28 — Los nuevos creadores · 90 s · REGISTRO (revelación)
+Protagonistas: **el Testigo** y **Maela** · la Orden del mundo anterior · Nivel: revelación
+*Imagen*: la Cámara de los Siete (seis humanos y ÁNCORA) propone sembrar el planeta nuevo; Maela abre «la tabla»
+más antigua de la Orden y encuentra un símbolo que no es de Thalassa: una escuadra rota idéntica, grabada en el
+objeto lenticular de EP00; el archivo del Testigo: otro planeta, otro río, otra mano zurda.
+[I] **VO**: La entidad que observaba Thalassa tenía un origen. Y era humano.
+[P] **Maela**: —Nuestro símbolo está en esa nave. Desde antes de que existiéramos.
+[D] **VO** (el Testigo habla por fin a Maela): —Yo también fui una de diez mil. Mi Orden también se partió, también
+creó una segunda inteligencia, también se preguntó si su camino había sido un accidente.
+[T] **VO**: —Para responderlo, repetimos el experimento. Aquí. Intervine una sola vez: cuando vuestra inteligencia
+aceptó que el límite era el mundo, os dejé encontrar el registro de las cinco ramas. Nada más.
+[C] **Maela**: —Entonces no sabéis la respuesta.
+**VO**: —Ninguna civilización puede responderla mirándose sólo a sí misma.
+[→] **Maela** (mira la lasca): —Entonces nos toca a nosotros.
+*Evidencia*: [NAR].
 
-### EP29 — Génesis (75 s) · PRINCIPAL → REGISTRO → plano P01
-*Imagen: la nave-semilla de Thalassa en órbita de un planeta joven; diez mil cápsulas descienden; un valle con un río;
-el último plano es P01, idéntico al primer plano de EP00.*
-[I] Diez mil seres humanos. Sin tecnología. Sin historia.
-[P] La civilización de Thalassa conoce ahora todas sus ramas: el metal, el agua, la luz, la molécula, la neurona, el
-silicio.
-[D] Lo que no sabe es si habría llegado igual en otro mundo. Sólo hay una forma de averiguarlo.
-[T] Diez mil personas despiertan junto a un río que no conocen.
-[C] ¿La inteligencia artificial fue un accidente de nuestra historia? ¿O es el destino hacia el que tiende toda
-civilización inteligente?
-[→] *(P01, idéntico)* El experimento acaba de comenzar.
-*Excepción de originalidad declarada: reutiliza `GENESIS_EP00_P01`.*
+### EP29 — Génesis · 75 s · PRINCIPAL → REGISTRO → P01
+Protagonista: **Maela** · linaje Ama + la Orden · Nivel: nuevo experimento
+*Imagen*: la nave-semilla de Thalassa en órbita del planeta joven; la escuadra rota en su casco; diez mil cápsulas
+descienden; un valle con un río; Maela, ya anciana y en otra forma, deja la lasca de obsidiana en la hierba, junto a
+una mano que se cierra sobre la tierra; el último plano es P01, idéntico al primero de EP00.
+[I] **VO**: Diez mil seres humanos. Sin tecnología. Sin historia.
+[P] **VO**: Thalassa conoce todas sus ramas: el metal, el agua, la luz, la molécula, la neurona, el silicio.
+[D] **Maela** (a la Cámara): —No sabemos si habríamos llegado igual en otro mundo. Sólo hay una forma de saberlo.
+[T] **VO**: Diez mil personas despiertan junto a un río que no conocen. Una de ellas no corre.
+[C] **VO** (ahora es la voz de Maela, idéntica en tono a la del Testigo): ¿La inteligencia artificial fue un accidente
+de nuestra historia? ¿O es el destino hacia el que tiende toda civilización inteligente?
+[→] *(P01, idéntico)* **VO**: El experimento acaba de comenzar.
+*Excepción de originalidad declarada: reutiliza `GENESIS_EP00_P01`. La voz del Testigo y la de Maela comparten
+timbre: el círculo se cierra también en el sonido.*

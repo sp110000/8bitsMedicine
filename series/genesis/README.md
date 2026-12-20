@@ -16,7 +16,8 @@ El código de producción vive en `studio/genesis/` (aislado del motor médico 8
 | [`WORLD_BIBLE.md`](WORLD_BIBLE.md) | Planeta Thalassa, mapa, recursos, población, culturas, la entidad, gramática de líneas narrativas |
 | [`TIMELINE.json`](TIMELINE.json) | Cronología civilizatoria con nivel de evidencia por hito |
 | [`SCIENTIFIC_FOUNDATIONS.md`](SCIENTIFIC_FOUNDATIONS.md) | Fichas científicas, clasificación DEM/EXP/PLA/ESP/NAR, bibliografía (por verificar) |
-| [`scripts/SEASON1_SCRIPTS.md`](scripts/SEASON1_SCRIPTS.md) | Guiones narrativos propuestos de EP00–EP29 |
+| [`scripts/SEASON1_SCRIPTS.md`](scripts/SEASON1_SCRIPTS.md) | Guiones v1.1 de EP00–EP29 con protagonistas, diálogos y la Orden |
+| [`storyboards/CHARACTER_SHEETS.md`](storyboards/CHARACTER_SHEETS.md) | Hojas visuales de personaje y objetos recurrentes |
 | [`storyboards/EP00_SHOTLIST.json`](storyboards/EP00_SHOTLIST.json) | Lista de planos del piloto P01–P10 |
 | [`PRODUCTION_PLAN.md`](PRODUCTION_PLAN.md) | Estado por fase, arquitectura, ADR, costes, cómo reproducir |
 | [`manifests/phase3_tests.json`](manifests/phase3_tests.json) | Manifiesto reproducible de las 5 pruebas |
