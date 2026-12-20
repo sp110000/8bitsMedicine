@@ -1,0 +1,72 @@
+{
+ "voice": "narrador_es",
+ "engine": "Kokoro-82M (Apache-2.0)",
+ "lines": [
+  {
+   "shot": "P01",
+   "start": 0.6,
+   "dur": 4.58,
+   "slack": 1.22
+  },
+  {
+   "shot": "P02",
+   "start": 6.6,
+   "dur": 5.25,
+   "slack": 1.05
+  },
+  {
+   "shot": "P03",
+   "start": 13.1,
+   "dur": 10.28,
+   "slack": 0.22
+  },
+  {
+   "shot": "P04",
+   "start": 23.8,
+   "dur": 3.45,
+   "slack": 0.95
+  },
+  {
+   "shot": "P05",
+   "start": 28.4,
+   "dur": 6.04,
+   "slack": 1.96
+  },
+  {
+   "shot": "P06",
+   "start": 36.6,
+   "dur": 4.8,
+   "slack": 3.2
+  },
+  {
+   "shot": "P07",
+   "start": 44.8,
+   "dur": 2.34,
+   "slack": 0.26
+  },
+  {
+   "shot": "P08A",
+   "start": 47.6,
+   "dur": 5.91,
+   "slack": 0.69
+  },
+  {
+   "shot": "P08B",
+   "start": 54.4,
+   "dur": 7.76,
+   "slack": 1.04
+  },
+  {
+   "shot": "P09",
+   "start": 63.4,
+   "dur": 4.25,
+   "slack": 2.95
+  },
+  {
+   "shot": "P10",
+   "start": 70.8,
+   "dur": 2.62,
+   "slack": 1.38
+  }
+ ]
+}
