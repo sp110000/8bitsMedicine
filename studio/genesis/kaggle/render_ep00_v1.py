@@ -31,7 +31,8 @@ SHOTS = [("P05", "shot_p05.py", "96 10", "", 8, 0.6), ("P09", "shot_p01.py", "64
          ("P02", "shot_p02.py", "96", "", 7, 10), ("P04", "shot_p04.py", "96", "", 6, 0.08),
          ("P10", "shot_p03.py", "96", "--dawn", 5, 60), ("P08A", "shot_p08a.py", "96", "", 5, 0.1),
          ("P08B", "shot_p08b.py", "96", "", 5, 0.12)]
-FPS = 24; lock = threading.Lock(); queue = list(SHOTS); rep = {}
+FPS = 24; lock = threading.Lock(); ONLY = os.environ.get("ONLY", "")
+queue = [x for x in SHOTS if not ONLY or x[0] in ONLY.split(",")]; rep = {}
 def worker(gpu):
     while True:
         with lock:
