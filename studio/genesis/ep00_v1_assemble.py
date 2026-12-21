@@ -20,6 +20,7 @@ def run(cmd):
 
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     lst = OUT / "concat.txt"
     lst.write_text("".join(f"file '{(OUT / f'GENESIS_EP00_{s}_V1.mp4').resolve()}'\n" for s in ORDER))
     silent = OUT / "ep00_picture.mp4"
