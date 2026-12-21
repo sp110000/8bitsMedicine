@@ -9,7 +9,7 @@ import numpy as np, soundfile as sf
 from studio.tts import synthesize
 from studio.config import SAMPLE_RATE as SR
 
-VOICE = "narrador_es"
+VOICE = "kokoro:em_alex"  # misma voz que la serie de Embriología (petición del productor)
 LINES = [
     ("P01", 0.6, "¿Qué sucedería si reiniciáramos la civilización humana desde cero?"),
     ("P02", 6.6, "Diez mil seres humanos. Sin tecnología. Sin historia."),
