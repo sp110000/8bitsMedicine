@@ -46,7 +46,7 @@ def viseme(p):
             'u':(.32,1,0),'w':(.25,1,0),'j':(.25,0,.75),'s':(.14,0,.7),
             'f':(.12,0,.2),'t':(.2,0,.4)}.get(p[0].lower(),(.3,0,.18))
 
-def track():
+def track(folder='take',starts=None):
     t=(np.arange(720)+.5)/FPS
     views=np.array([i for _,i in CUTS])[np.searchsorted([f for f,_ in CUTS],np.arange(720),side='right')-1]
     pose=np.stack([np.interp(t,*zip(*[(r[0],r[k]) for r in BEATS])) for k in range(1,5)],1)
@@ -56,8 +56,9 @@ def track():
     lips=np.zeros((720,3))
     closures=[]
     for i,(start,who,line) in enumerate(json.loads(Path('key.json').read_text())):
-        events=json.loads(Path(f'take/{i}.json').read_text())
-        with wave.open(f'take/{i}.wav') as w:
+        if starts is not None: start=starts[i]
+        events=json.loads(Path(f'{folder}/{i}.json').read_text())
+        with wave.open(f'{folder}/{i}.wav') as w:
             duration=w.getnframes()/w.getframerate()
         assert events and 0<=events[0][0]<=events[-1][0]<=duration+.002
         for (a,p),(b,_) in zip(events,events[1:]):
