@@ -23,6 +23,9 @@ float sat(float x){return clamp(x,0.f,1.f);}
 float sq(float x){return x*x;}
 float bell(float x){return expf(-x*x);}
 float smooth(float x){x=sat(x);return x*x*(3-2*x);}
+#ifdef BYSP_V3
+#include "v3/expression.hpp"
+#endif
 struct Track {float id,jaw,round,wide,yaw,pitch,roll,brow,blink;};
 struct V {float x,y,z,u,v,lit;};
 struct Frame {
@@ -47,6 +50,11 @@ struct Frame {
     float teeth=smooth((.36f+.26f*a.wide-.22f*a.round-edge-v)*10)*smooth((h-.24f)*4);
     float tone=(id==4?112:86)*teeth*h*(1-.23f*bell(ridge/.07f))*(.87f+.2f*u)*smooth(.2f+v*6);
     float tongue=19*h*bell((v-.84f)/.21f);
+    #ifdef BYSP_V3
+    tone*=.95f-.35f*a.round+.04f*sinf(58*u);
+    tone+=17*h*bell((v-.86f)/.09f)*a.wide;
+    tongue+=18*h*bell((v-.74f)/.17f)*a.jaw*(1-a.round);
+    #endif
     out[k][0]=12+tone+tongue;out[k][1]=4+tone*.86f+tongue*.37f;out[k][2]=4+tone*.73f+tongue*.32f;
    }else{
     u=clamp(u,0.f,W-1.001f);v=clamp(v,0.f,H-1.001f);
@@ -61,6 +69,10 @@ struct Frame {
  void quad(V p,V q,V r,V s,bool oral=false){tri(p,q,s,oral);tri(p,s,r,oral);}
  void render(Track row,int f){
   a=row;t=(f+.5f)/24;id=int(row.id);const Rig &g=rigs[id];
+  #ifdef BYSP_V3
+  Expression e3(t);
+  a.jaw=clamp(a.jaw*(.86f+.06f*e3.threat),0.f,1.f);
+  #endif
   fill(zbuf,zbuf+N,-10000.f);memcpy(out,tex[id].rgb,sizeof out);
   float Y=a.yaw*.017453f,P=a.pitch*.017453f,R=a.roll*.017453f;
   float cy=cosf(Y),sy=sinf(Y),cp=cosf(P),sp=sinf(P),cr=cosf(R),sr=sinf(R);
@@ -99,12 +111,32 @@ struct Frame {
       Z+=s*(12*a.round*local-7*jaw*a.jaw);
       X+=dx*(.18f*a.wide-.39f*a.round)*local+(id==0?1:0)*(9*a.round*local-6*jaw*a.jaw);
       B-=s*3*a.wide*local*u*u;
+      #ifdef BYSP_V3
+      float corner=bell((fabsf(dx)/h-.91f)/.36f)*bell(dy/(29*s));
+      float cheek=bell((fabsf(dx)/h-1.19f)/.52f)*bell((dy+55*s)/(47*s));
+      B+=s*(corner*(5.7f*e3.loss+2.4f*e3.threat-2.9f*u*e3.doubt)
+            -cheek*(5*e3.tension+2*a.wide));
+      X+=s*(corner*u*(2.6f*e3.tension-2.2f*e3.loss)+cheek*u*(3*e3.tension));
+      Z+=s*(cheek*5*e3.tension+3*local*e3.loss);
+      L+=.044f*cheek*e3.tension;
+      if(id==4)L+=.087f*bell((y-482)/115)*e3.threat;
+      #endif
       for(auto e:g.eyes){
        float ex=(x-e.x)/e.w,ey=(y-e.y-(x-e.x)*e.slope)/e.h;
        float lid=bell(ex*.95f)*bell(ey*.58f);
        B-=s*9*a.brow*bell(ex*.82f)*bell((ey+2.35f)*.73f);
        B+=a.blink*e.h*(.38f-clamp(ey,-1.3f,1.3f))*smooth((1.33f-fabsf(ex))/.52f)*smooth((2.6f-fabsf(ey))/1.32f);
+       #ifdef BYSP_V3
+       float sign=e.x<g.cx?1:-1;
+       float brow=bell(ex*.86f)*bell((ey+2.44f)*.85f);
+       float inner=bell((ex-sign*.66f)*1.2f)*bell((ey+2.2f)*.74f);
+       float iris=bell(ex*1.48f)*bell(ey*.88f)*(1-a.blink);
+       X+=s*(iris*e3.lookX+inner*sign*3.4f*e3.doubt);
+       B+=s*(iris*e3.lookY-8*inner*e3.loss-brow*(5*e3.threat+4*sign*e3.doubt)
+               +ey*lid*(4*e3.threat-3*e3.tension)*(1-a.blink));
+       #else
        X+=s*lid*(2.2f*tanhf(5*sinf(t*3.3f))+.34f*a.yaw);
+       #endif
        Z+=s*lid*a.blink*2;
        L-=.4f*a.blink*bell(ey*.9f)*bell(ex);
        B-=s*3.5f*a.brow*lid;
@@ -147,7 +179,12 @@ struct Frame {
  }
 };
 int main(int argc,char**argv){
- vector<Track> rows(720);ifstream file("take/track.txt");
+ vector<Track> rows(720);
+ #ifdef BYSP_V3
+ ifstream file("v3/track.txt");
+ #else
+ ifstream file("take/track.txt");
+ #endif
  for(auto &a:rows)if(!(file>>a.id>>a.jaw>>a.round>>a.wide>>a.yaw>>a.pitch>>a.roll>>a.brow>>a.blink)||!(a.id>=0&&a.id<=5))return 2;
  for(int i=0;i<6;i++){
   if(!ifstream(to_string(i)+".rgb",ios::binary).read((char*)tex[i].rgb,N*3))return 3;
