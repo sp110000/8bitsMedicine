@@ -2,7 +2,7 @@
   "version":"bysp.fiction/1", "series":"la_llave", "fps":24,
   "actors":[
     {"id":"ines","face":"ines_v1","voice":"voz_i_v1","origin":"synthetic","clearance":"pending"},
-    {"id":"leo","face":"leo_v1","voice":"voz_l_v1","origin":"synthetic","clearance":"pending"}
+    {"id":"leo","face":"leo_v1","voice":"voz_l_v1","origin":"licensed","clearance":"pending"}
   ],
   "episodes":[
     {"id":"e01","shots":[
