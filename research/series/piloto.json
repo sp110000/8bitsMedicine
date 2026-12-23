@@ -1,0 +1,19 @@
+{
+  "version":"bysp.fiction/1", "series":"la_llave", "fps":24,
+  "actors":[
+    {"id":"ines","face":"ines_v1","voice":"voz_i_v1","origin":"synthetic","clearance":"pending"},
+    {"id":"leo","face":"leo_v1","voice":"voz_l_v1","origin":"synthetic","clearance":"pending"}
+  ],
+  "episodes":[
+    {"id":"e01","shots":[
+      {"id":"a","cast":["ines","leo"],"speaker":"ines","seconds":5,"camera":"Dos perfiles junto a la puerta","action":"Inés descubre la llave en la mano de Leo.","line":"¿Quién te dio la llave de mi casa?"},
+      {"id":"b","cast":["leo"],"speaker":"leo","seconds":5,"camera":"Primer plano frontal","action":"Leo aprieta la llave y baja la mirada.","line":"Tu mamá. Ayer por la tarde."},
+      {"id":"c","cast":["ines"],"speaker":"ines","seconds":5,"camera":"Tres cuartos desde el pasillo","action":"Inés retrocede un paso y lo mira a los ojos.","line":"Leo, ayer se cumplieron diez años de su entierro."}
+    ]},
+    {"id":"e02","shots":[
+      {"id":"a","cast":["leo","ines"],"speaker":"leo","seconds":5,"camera":"Sobre el hombro de Leo hacia Inés","action":"Leo ofrece el teléfono con la pantalla encendida.","line":"Entonces explícame esta foto."},
+      {"id":"b","cast":["ines"],"speaker":"ines","seconds":5,"camera":"Primer plano frontal iluminado por el teléfono","action":"Inés amplía el fondo de la foto.","line":"Ese espejo lo instalé esta mañana."},
+      {"id":"c","cast":["ines","leo"],"speaker":"ines","seconds":5,"camera":"Plano medio desde dentro de la casa","action":"El picaporte gira. Inés sujeta a Leo del brazo.","line":"No abras."}
+    ]}
+  ]
+}
