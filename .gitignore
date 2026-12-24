@@ -12,3 +12,10 @@ data/externos/**/*.html
 data/externos/**/descarga.bin
 data/externos/**/headers.txt
 data/externos/**/h2.txt
+
+# Pesos de modelos locales (regla de la rama Génesis perdida al unificar)
+/models/
+*.safetensors
+*.ckpt
+*.pth
+*.gguf
