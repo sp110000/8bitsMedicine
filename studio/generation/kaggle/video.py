@@ -5,7 +5,19 @@ M = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"; OUT = "/kaggle/working/video"; os.makedir
 NEG = "bright overexposed, static, frozen, blurred details, subtitles, text, worst quality, low quality, jpeg artifacts, ugly, extra fingers, fused fingers, poorly drawn hands, poorly drawn face, deformed, disfigured, extra limbs, three legs, warping, morphing, cuts, scene change, camera shake"
 if len(sys.argv) < 2:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers", "transformers", "accelerate", "ftfy", "imageio-ffmpeg"], check=True)
-    import torch
+    codigo = __import__("base64").b64decode("__YO__").decode()
+    open("/tmp/w.py", "w").write(codigo)
+    # cada etapa vive en su proceso: al salir libera toda la VRAM (del + empty_cache no bastaba)
+    subprocess.run([sys.executable, "/tmp/w.py", "texto"], check=True)
+    ids = [p["id"] for p in E["planos"]]; g = max(1, len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines())); ps = []
+    print(subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv"], capture_output=True, text=True).stdout, flush=True)
+    for i in range(g):
+        ps.append(subprocess.Popen([sys.executable, "/tmp/w.py", ",".join(ids[i::g])], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(i), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})); time.sleep(120)
+    [p.wait() for p in ps]; faltan = [i for i in ids if not os.path.exists(f"{OUT}/{i}.mp4")]; print("faltan:", faltan)
+    if faltan: raise SystemExit("Planos sin generar: " + ", ".join(faltan))
+import numpy as np, torch
+from PIL import Image, ImageOps
+if sys.argv[1] == "texto":
     from transformers import AutoTokenizer, UMT5EncoderModel
     from huggingface_hub import snapshot_download
     snapshot_download(M, allow_patterns=["*.json", "tokenizer/*", "transformer/*", "vae/*", "text_encoder/*"])
@@ -13,16 +25,8 @@ if len(sys.argv) < 2:
     def emb(t):
         x = tok([t], padding="max_length", max_length=512, truncation=True, return_tensors="pt"); m = x.attention_mask
         with torch.no_grad(): h = te(x.input_ids.to(te.device), m.to(te.device)).last_hidden_state.float().cpu()
-        h[:, int(m.sum()):] = 0; return h
-    torch.save({"neg": emb(NEG), **{p["id"]: emb(E["estilo"] + ". " + p["accion"]) for p in E["planos"]}}, "/tmp/emb.pt")
-    del te; torch.cuda.empty_cache(); print("textos listos", flush=True)
-    codigo = __import__("base64").b64decode("__YO__").decode()
-    open("/tmp/w.py", "w").write(codigo); ids = [p["id"] for p in E["planos"]]; g = max(1, torch.cuda.device_count()); ps = []
-    for i in range(g):
-        ps.append(subprocess.Popen([sys.executable, "/tmp/w.py", ",".join(ids[i::g])], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(i), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})); time.sleep(120)
-    print([p.wait() for p in ps]); print(sorted(os.listdir(OUT))); sys.exit(0)
-import numpy as np, torch
-from PIL import Image, ImageOps
+        assert torch.isfinite(h).all(); h[:, int(m.sum()):] = 0; return h
+    torch.save({"neg": emb(NEG), **{p["id"]: emb(E["estilo"] + ". " + p["accion"]) for p in E["planos"]}}, "/tmp/emb.pt"); print("textos listos", flush=True); sys.exit(0)
 from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanTransformer3DModel
 emb = torch.load("/tmp/emb.pt")
 vae = AutoencoderKLWan.from_pretrained(M, subfolder="vae", torch_dtype=torch.float32); vae.enable_tiling()
@@ -30,6 +34,12 @@ tr = WanTransformer3DModel.from_pretrained(M, subfolder="transformer", torch_dty
 from diffusers import UniPCMultistepScheduler
 pipe = WanImageToVideoPipeline(tokenizer=None, text_encoder=None, vae=vae, scheduler=UniPCMultistepScheduler.from_pretrained(M, subfolder="scheduler"), image_encoder=None, transformer=tr, transformer_2=None, boundary_ratio=None, expand_timesteps=True)
 pipe.enable_model_cpu_offload()
+def generar(**k):
+    try: return pipe(**k).frames
+    except torch.cuda.OutOfMemoryError: print("poca VRAM: transformador por bloques", flush=True)
+    pipe.remove_all_hooks(); pipe.to("cpu"); torch.cuda.empty_cache()
+    tr.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"), offload_type="block_level", num_blocks_per_group=6); vae.to("cuda")
+    k["generator"].manual_seed(7); return pipe(**k).frames
 for pid in sys.argv[1].split(","):
     try:
         if os.path.exists(f"{OUT}/{pid}.mp4"): continue
@@ -37,8 +47,8 @@ for pid in sys.argv[1].split(","):
         im = Image.open(glob.glob(f"/kaggle/input/**/{p['toma']}.png", recursive=True)[0]).convert("RGB")
         if p["espejo"]: im = ImageOps.mirror(im)
         im = ImageOps.fit(im, (E["ancho"], E["alto"]), Image.LANCZOS)
-        lat = pipe(image=im, prompt_embeds=emb[pid].half(), negative_prompt_embeds=emb["neg"].half(), width=E["ancho"], height=E["alto"], num_frames=N, num_inference_steps=PASOS, guidance_scale=5.0,
-                   generator=torch.Generator("cpu").manual_seed(p.get("semilla", 7)), output_type="latent").frames
+        lat = generar(image=im, prompt_embeds=emb[pid].half(), negative_prompt_embeds=emb["neg"].half(), width=E["ancho"], height=E["alto"], num_frames=N, num_inference_steps=PASOS, guidance_scale=5.0,
+                   generator=torch.Generator("cpu").manual_seed(p.get("semilla", 7)), output_type="latent")
         torch.save(lat.cpu(), f"{OUT}/{pid}.pt"); t1 = time.time(); pipe.maybe_free_model_hooks(); torch.cuda.empty_cache(); vae.to("cuda")
         z = lat.to("cuda", torch.float32); me = torch.tensor(vae.config.latents_mean).view(1, -1, 1, 1, 1).to(z); sd = torch.tensor(vae.config.latents_std).view(1, -1, 1, 1, 1).to(z)
         with torch.no_grad(): v = vae.decode(z * sd + me).sample[0].cpu()

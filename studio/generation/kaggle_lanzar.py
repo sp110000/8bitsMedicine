@@ -16,7 +16,7 @@ def codigo(etapa, escena):
         return c
     # el trabajador de cada GPU es este mismo texto: viaja incrustado porque Kaggle no expone la ruta del script
     c = c.replace("__YO__", base64.b64encode(c.encode()).decode(), 1)
-    return c.split("import numpy as np, torch\n")[0].replace("if len(sys.argv) < 2:", "if True:", 1).replace("sys.exit(0)", "")
+    return c.split("import numpy as np, torch\n")[0].replace("if len(sys.argv) < 2:", "if True:", 1)
 
 
 if __name__ == "__main__":

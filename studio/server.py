@@ -55,6 +55,25 @@ def _run_job(jid, project, video, kind="classic", quality="final"):
     except Exception as e:
         job["status"] = "error"; log(f"[error] {e}"); log(traceback.format_exc())
 
+class _Cuerpo:
+    """Cuerpo de una petición con la cuenta de lo pendiente por leer."""
+    def __init__(self, f, n): self.f, self.n = f, n
+    def read(self, k=-1):
+        b = self.f.read(self.n if k is None or k < 0 else min(k, self.n)); self.n -= len(b)
+        return b
+    def vaciar(self, conexion, tope=64 << 20, segundos=5):
+        """Descarta el resto con límite de tamaño y de tiempo, para que un cliente lento no retenga el hilo."""
+        if not self.n or self.n > tope: return
+        fin = time.time() + segundos
+        try:
+            conexion.settimeout(1)
+            while self.n and time.time() < fin:
+                b = self.f.read1(min(1 << 16, self.n))
+                if not b: break
+                self.n -= len(b)
+        except OSError: pass
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def _send(self, code, body, ctype="application/json"):
@@ -199,6 +218,15 @@ class H(BaseHTTPRequestHandler):
         return self._file(WEB / path.lstrip("/"), WEB)
 
     def do_POST(self):
+        """Atiende y consume lo que quede del cuerpo: cerrar con datos sin leer corta la conexión y oculta el 401/400."""
+        try: resto = max(0, int(self.headers.get("Content-Length", 0)))
+        except ValueError: return self._send(400, {"error": "Content-Length no válido"})
+        origen = self.rfile; self.rfile = cuerpo = _Cuerpo(origen, resto)
+        try: self._post()
+        finally:
+            self.rfile = origen; cuerpo.vaciar(self.connection)
+
+    def _post(self):
         if not self._authorized():
             return self._send(401, {"error": "token requerido"})
         path = urlparse(self.path).path

@@ -114,3 +114,15 @@ def test_http(monkeypatch):
         r = json.loads(pedir(f"/api/vs/export/{i}/finish", {})[1]); assert pedir(r["url"])[0] == 200 and pedir(r["url"], tok="x")[0] == 401
     finally:
         srv.shutdown(); srv.server_close()
+
+
+def test_rechazo_no_corta_a_quien_aun_envia():
+    """El 401 debe llegar aunque el cliente siga enviando el cuerpo cuando el servidor ya ha respondido."""
+    import socket, time
+    srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with socket.create_connection(srv.server_address, timeout=10) as c:
+            c.sendall(b"POST /api/vs/perform HTTP/1.1\r\nHost: x\r\nX-Token: malo\r\nContent-Length: 200\r\n\r\n")
+            time.sleep(.2); c.sendall(b"x" * 100); time.sleep(.1); c.sendall(b"x" * 100)
+            assert b" 401 " in c.recv(200)
+    finally: srv.shutdown(); srv.server_close()

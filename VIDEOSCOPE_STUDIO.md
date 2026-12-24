@@ -18,11 +18,11 @@ Hace falta FFmpeg. Abre el enlace `http://127.0.0.1:8000/videoscope/#token=…` 
 | Guion | Importar texto, desglosar en planos, reparto de voces, storyboard PNG | No escribe el guion |
 | Actores | Ficha persistente, referencias sin metadatos, autorización por proyecto, historial, voz | Sin esqueleto ni biblioteca de movimientos |
 | Montaje | Vídeo, diálogo, efectos, música y títulos; arrastrar, recortar, dividir, deshacer; proyectos v1, v2 y ZIP V8 | Una pista de vídeo |
-| Voces | 16 voces locales, tiempos de fonema reales, visemas, pausas, respiraciones, dirección prosódica | La emoción es ritmo, pausa e intensidad, no un modelo emocional |
+| Voces | 16 voces locales disponibles (catálogo de 18), tiempos de fonema reales, visemas, pausas, respiraciones, dirección prosódica | La emoción es ritmo, pausa e intensidad, no un modelo emocional |
 | Generar | Puente ComfyUI (Wan 2.1), lanzador Kaggle por consola, catálogo de modelos con licencia | ComfyUI no se ha validado en hardware real |
 | Color | Exposición, contraste, saturación, temperatura, matiz, sombras, luces, viñeta, grano | Sin LUT ni curvas |
 | Ciencia | Producir BioScenes del repositorio y añadirlas al montaje | La edición profunda sigue en el motor médico |
-| Exportar | 720p, 1080p, 4K; 24, 25, 30, 60 fps; horizontal y vertical; MP4, WebM, PNG; SRT; por plano, escena o todo | 4K es lento en CPU |
+| Exportar | 720p, 1080p, 4K; 24, 25, 30, 60 fps; horizontal y vertical; MP4, WebM, PNG; SRT; por plano, escena o todo | 4K probado desde la interfaz en 3840×2160 y 2160×3840 a 60 fps (30 fotogramas); lento en CPU |
 
 El gesto sobre imagen fija deforma una fotografía para previsualizar. No es actuación.
 
