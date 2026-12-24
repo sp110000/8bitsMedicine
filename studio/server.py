@@ -14,13 +14,14 @@ POST /api/bioscene/produce  {doc, quality: preview|final} → {job}
 GET  /api/mkrs, /api/curriculum, /api/queue
 POST /api/mkr/validate|compile {doc}   (MKR → BioScene 2.0)
 POST /api/curriculum/import {text}      (temario JSON/CSV; no renumera)
+GET|POST /api/vs/*          VideoScope Studio: estado, voces con fonemas, actores, modelos y exportación (vsapi.py)
 POST /api/queue {action: add|start|pause|resume|cancel|retry, src, id}
 
 Seguridad: toda ruta /api y /out exige el token (cabecera X-Token o ?token=).
 El token sale de BITS_TOKEN o se genera aleatoriamente al arrancar y se imprime.
 La interfaz estática (HTML/JS/iconos) no contiene datos y es pública."""
 from __future__ import annotations
-import hmac, io, json, mimetypes, os, secrets, threading, time, traceback, uuid
+import hmac, io, json, mimetypes, os, secrets, shutil, threading, time, traceback, uuid
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import unquote, urlparse, parse_qs
@@ -63,7 +64,9 @@ class H(BaseHTTPRequestHandler):
     def _file(self, p: Path, base: Path):
         p = p.resolve()
         if base.resolve() not in p.parents or not p.is_file(): return self._send(404, {"error": "no encontrado"})
-        self._send(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] or "application/octet-stream")
+        self.send_response(200); self.send_header("Content-Type", mimetypes.guess_type(p.name)[0] or "application/octet-stream")
+        self.send_header("Content-Length", str(p.stat().st_size)); self.send_header("Cache-Control", "no-store"); self.end_headers()
+        with open(p, "rb") as fh: shutil.copyfileobj(fh, self.wfile, 1 << 20)  # un 4K exportado no cabe en RAM
     def _json(self):
         n = int(self.headers.get("Content-Length", 0))
         if n > MAX_BODY: raise ValueError("cuerpo demasiado grande")
@@ -86,6 +89,21 @@ class H(BaseHTTPRequestHandler):
                 if not b: break
                 fh.write(b); left -= len(b)
         return self._send(200, {"path": str(p.relative_to(OUTPUT.parent)), "bytes": n})
+
+    def _vs(self, ruta):
+        from . import vsapi
+        partes = ruta.split("/"); n = int(self.headers.get("Content-Length", 0))
+        if len(partes) == 4 and partes[0] == "export" and partes[2] == "frame" and partes[3].isdigit():
+            from .exportacion import sesion  # cuerpo RGBA crudo: el tamaño exacto lo valida la sesión
+            try: return self._send(200, sesion(partes[1]).cuadro(int(partes[3]), self.rfile.read, n))
+            except ValueError: self.close_connection = True; raise
+        if n > (600 if ruta == "export/start" else 30) * 1024 * 1024:
+            self.close_connection = True; raise ValueError("cuerpo demasiado grande")
+        d = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(d, dict): raise ValueError("se esperaba un objeto JSON")
+        try: return self._send(200, vsapi.post(ruta, d, _url))
+        except LookupError as e:
+            return self._send(400 if isinstance(e, KeyError) else 404, {"error": f"falta o no existe: {e}"})
 
     def _authorized(self):
         q = parse_qs(urlparse(self.path).query)
@@ -142,9 +160,16 @@ class H(BaseHTTPRequestHandler):
             return self._download(self.path.split("?")[0])
         if (path.startswith("/api") or path.startswith("/out")) and not self._authorized():
             return self._send(401, {"error": "token requerido"})
-        # Publicar únicamente los tres recursos del editor, nunca todo docs/.
-        if path in ("/videoscope/", "/videoscope/index.html", "/videoscope/estudio.js", "/videoscope/studio.png"):
+        # Publicar únicamente los recursos del editor, nunca todo docs/.
+        if path in ("/videoscope/", "/videoscope/index.html", "/videoscope/estudio.js", "/videoscope/estudio.css", "/videoscope/studio.png"):
             return self._file(ROOT / "docs" / (path.rsplit("/", 1)[1] or "index.html"), ROOT / "docs")
+        if path.startswith("/api/vs/"):
+            from . import vsapi
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items() if k != "token"}
+            try: r = vsapi.get(path[8:], q)
+            except LookupError: return self._send(404, {"error": "ruta desconocida"})
+            except ValueError as e: return self._send(400, {"error": str(e)})
+            return self._send(200, r, "image/jpeg" if isinstance(r, bytes) else "application/json")
         if path == "/api/bioscenes":
             return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.bioscene.json"))})
         if path in ("/", "/index.html"): return self._file(WEB / "index.html", WEB)
@@ -182,6 +207,8 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/v1/upload":
             return self._upload()
         try:
+            if path.startswith("/api/vs/"):
+                return self._vs(path[8:])
             data = self._json()
             if path == "/mcp" or path.startswith("/mcp/"):
                 from .mcp import handle
@@ -261,6 +288,7 @@ def serve(host="0.0.0.0", port=8000):
     from .ops import recover_jobs; recover_jobs()
     srv = ThreadingHTTPServer((host, port), H)
     print(f"BySP Studios → http://localhost:{port}/?token={TOKEN}")
+    print(f"VideoScope Studio → http://127.0.0.1:{port}/videoscope/#token={TOKEN}")
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     return srv

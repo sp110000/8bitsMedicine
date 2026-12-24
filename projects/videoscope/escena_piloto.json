@@ -1,0 +1,19 @@
+{
+ "titulo": "La llave · escena piloto sintética",
+ "aviso": "Personajes adultos generados, sin parecido buscado con personas reales. No usa retratos ni voces privadas.",
+ "fps": 24, "ancho": 832, "alto": 480,
+ "estilo": "Photorealistic cinematic film still, Latin American telenovela drama, 50mm lens, shallow depth of field, warm tungsten practical lamp and cool blue window light at night, natural skin texture, fine film grain",
+ "personajes": {
+  "ines": {"nombre": "Inés", "voz": "ia_femenina_piper", "referencia": "a 34-year-old Latina woman, oval face, brown eyes, long wavy dark brown hair parted in the middle, small gold stud earrings, burgundy knitted cardigan over a cream blouse"},
+  "leo": {"nombre": "Leo", "voz": "kokoro:em_alex", "referencia": "a 45-year-old Latino man, square face, short black hair greying at the temples, trimmed salt-and-pepper beard, dark green button-up work shirt with rolled sleeves"}
+ },
+ "decorado": "an old wooden kitchen at night, a worn dark oak table, a brass pendant lamp with a warm glow above the table, blue moonlit window behind",
+ "planos": [
+  {"id": "p1", "en_cuadro": ["ines", "leo"], "clave": "Wide two-shot from the side: the woman stands on the left of the table holding a small antique brass key in her right hand, the man sits on the right side of the table looking at her", "accion": "The woman steps to the table, lowers her hand and places the small brass key on the wooden table, then lets go of it and looks at the man. The man leans forward and looks down at the key. Continuous natural acting, static camera.", "dialogo": null},
+  {"id": "p2", "en_cuadro": ["leo"], "habla": "leo", "clave": "Medium close-up of the man seated at the table, face fully visible, three-quarter view looking slightly left, tense expression, mouth closed", "accion": "The man lifts his gaze from the table, frowns, tilts his head slightly and speaks quietly with restrained tension, blinking naturally. Shoulders move with his breath. Static camera.", "dialogo": "¿De dónde sacaste esa llave?"},
+  {"id": "p3", "en_cuadro": ["ines"], "habla": "ines", "clave": "Medium close-up of the woman sitting at the table, face fully visible, three-quarter view looking slightly right, worried expression, mouth closed", "accion": "The woman takes a breath, speaks softly while shaking her head slightly, then looks down for a moment and back up. Natural blinking and shoulder movement. Static camera.", "dialogo": "Estaba en el abrigo de mamá. Con tu nombre."},
+  {"id": "p4", "en_cuadro": ["leo"], "clave": "Close-up of a man's right hand with rolled dark green sleeve reaching toward a small antique brass key lying on the worn oak table, warm lamp light", "accion": "The hand closes its fingers around the brass key, picks it up from the table and slowly turns it between thumb and index finger. Realistic hand with five fingers. Static camera.", "dialogo": null},
+  {"id": "p5", "en_cuadro": ["leo"], "habla": "leo", "clave": "Close-up of the man, face fully visible, almost frontal, eyes slightly wet, mouth closed, holding the brass key near his chest", "accion": "The man looks at the key in his hand, swallows, raises his eyes and speaks slowly with sorrow. Subtle micro-expressions, natural blinking. Static camera.", "dialogo": "Esa puerta lleva veinte años cerrada."},
+  {"id": "p6", "en_cuadro": ["ines"], "habla": "ines", "clave": "Close-up of the woman, face fully visible, three-quarter view looking slightly right, determined expression, mouth closed", "accion": "The woman leans forward toward the camera side, her expression hardens and she speaks firmly, then holds her gaze in silence. Natural blinking. Static camera.", "dialogo": "Entonces la abrimos esta noche."}
+ ]
+}

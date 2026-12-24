@@ -1,0 +1,130 @@
+"""Prueba real del editor completo: navegador + servidor + voces + FFmpeg.
+
+    PYTHONPATH=. python tests/videoscope_e2e.py [carpeta_de_capturas]
+
+Crea material sintético con un código binario por fotograma, monta tres cortes, exporta por la interfaz y mide el archivo.
+"""
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import wave
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+os.environ.setdefault("BYSP_PRIVATE", tempfile.mkdtemp(prefix="vs_privado_"))
+os.environ["BYSP_OUTPUT"] = tempfile.mkdtemp(prefix="vs_salida_")
+from studio import server  # noqa: E402
+
+FPS = 24
+
+
+def ff(*a, **k):
+    return subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True, capture_output=True, **k).stdout
+
+
+def material(d):
+    Image.new("RGB", (1280, 720), (200, 30, 30)).save(d / "rojo.png")
+    Image.new("RGB", (720, 1280), (30, 60, 200)).save(d / "azul_vertical.png")
+    n = 96                                            # clip: 8 barras = número de fotograma en binario
+    f = np.zeros((n, 360, 640, 3), np.uint8)
+    for i in range(n):
+        for b in range(8):
+            if i >> b & 1:
+                f[i, :, b * 80:b * 80 + 80] = 255
+    ff("-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "640x360", "-r", FPS, "-i", "pipe:0", "-c:v", "libvpx", "-b:v", "6M", "-g", 12, d / "clip.webm", input=f.tobytes())
+    t = np.arange(48000) / 48000                       # 1 s: 0,5 s de silencio y 0,5 s de tono
+    with wave.open(str(d / "tono.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)
+        w.writeframes((np.where(t >= .5, .6 * np.sin(2 * np.pi * 1000 * t), 0) * 32767).astype("<i2").tobytes())
+
+
+def cuadros(f, w=1280, h=720):
+    return np.frombuffer(ff("-i", f, "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"), np.uint8).reshape(-1, h, w, 3)
+
+
+def main(capturas=None):
+    srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    d = Path(tempfile.mkdtemp(prefix="vs_e2e_")); material(d); errores = []
+    base = f"http://127.0.0.1:{srv.server_port}/videoscope/"
+    foto = lambda p, n: p.screenshot(path=str(Path(capturas) / f"{n}.png")) if capturas else None
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=os.getenv("VS_BROWSER"), args=["--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
+        p = b.new_page(viewport={"width": 1440, "height": 900}, accept_downloads=True); p.set_default_timeout(20000)
+        p.on("pageerror", lambda e: errores.append(str(e))); p.on("dialog", lambda x: x.accept())
+        p.on("console", lambda m: errores.append(m.text) if m.type == "error" and "400 (Bad" not in m.text else None)
+        estado = lambda t, ms=60000: p.wait_for_function("t=>document.getElementById('status').textContent.includes(t)", arg=t, timeout=ms)
+        valor = lambda i, v: (p.fill(i, str(v)), p.dispatch_event(i, "change"))
+        p.goto(base + "#token=" + server.TOKEN); estado("voces disponibles"); assert "token" not in p.url
+        assert p.locator("#speaker option:disabled").count() == 2            # edge y voz_a
+
+        # montaje: rojo 3 s | clip 4 s con entrada en 0,5 s | azul 3 s = 10 s
+        p.set_input_files("#media", [str(d / "rojo.png"), str(d / "clip.webm"), str(d / "azul_vertical.png")]); estado("3 planos")
+        plano = lambda i: p.locator("#strip .clip").nth(i).click()
+        plano(0); valor("#duration", 3); p.set_input_files("#voice", str(d / "tono.wav")); estado("Voz añadida")
+        plano(1); valor("#trim", 0.5); valor("#duration", 3.5); plano(2); valor("#duration", 3.5)
+        assert p.evaluate("length()") == 10; foto(p, "montaje")
+        p.click("#remove"); assert p.evaluate("shots.length") == 2; p.click("#undo"); assert p.evaluate("shots.length") == 3 and p.evaluate("length()") == 10
+
+        p.click("[data-go=deliver]"); p.select_option("#res", "720"); p.uncheck("#loud"); p.uncheck("#subs"); t0 = time.time()
+        with p.expect_download(timeout=240000) as dl: p.click("#export")
+        f = d / "salida.mp4"; dl.value.save_as(f); print(f"exportación 720p: 240 fotogramas en {time.time() - t0:.1f} s"); estado("verificado")
+        v = cuadros(f); assert len(v) == 240, len(v)
+        assert v[71, 360, 640, 0] > 150 and v[72, 360, 640, 0] - int(v[72, 360, 640, 2]) < 60          # corte exacto en 3,000 s
+        lee = lambda x: sum(1 << k for k in range(8) if x[360, k * 160 + 80].mean() > 127)
+        assert [lee(v[72 + i]) for i in range(84)] == [12 + i for i in range(84)]                          # cada cuadro del clip, sin saltos
+        assert v[155, 360, 640, 2] < 100 or lee(v[155]) == 95; assert v[156, 360, 640, 2] > 150            # corte en 6,5 s
+        a = np.frombuffer(ff("-i", f, "-ac", 1, "-ar", 48000, "-f", "f32le", "pipe:1"), np.float32); ini = np.argmax(np.abs(a) > .1) / 48000
+        assert abs(ini - .5) <= 1 / FPS, ini; assert np.abs(a[int(1.1 * 48000):]).max() < .01; print(f"desfase de audio: {(ini - .5) * 1000:+.1f} ms")
+
+        # vertical, un plano, con voz neuronal, color y marca
+        p.click("[data-go=edit]"); plano(2); valor("#name", "LEO"); valor("#line", "¿De dónde sacaste esa llave?"); p.click("#localVoice summary"); p.select_option("#speaker", "narrador_es_piper")
+        p.select_option("#emotion", "tensa"); p.click("#synthesize"); estado("tiempos de fonema"); assert p.evaluate("shots[2].visemes.length") > 10
+        p.click("[data-go=color]"); p.evaluate("()=>{const g=document.getElementById('g-saturation');g.dispatchEvent(new Event('pointerdown'));g.value=0;g.dispatchEvent(new Event('input'))}"); foto(p, "color")
+        p.click("[data-go=deliver]"); p.select_option("#aspect", "v"); p.select_option("#scope", "one"); p.select_option("#format", "webm"); p.select_option("#res", "1080"); p.check("#subs"); foto(p, "exportar")
+        with p.expect_download(timeout=240000) as dl: p.click("#export")
+        g = d / "v.webm"; dl.value.save_as(g); v = cuadros(g, 1080, 1920); assert len(v) == 84
+        c = v[40, 300, 540].astype(int); assert abs(c[0] - c[2]) < 8, c                                    # color aplicado
+        assert (v[20, 1600:1800] > 230).any() and not (v[20, 60:140] > 200).any()                           # subtítulo sí, marca no
+
+        # cancelar limpia; guardar y abrir conserva
+        p.select_option("#scope", "all"); p.click("#export"); p.wait_for_function("()=>!document.getElementById('cancel').hidden && document.getElementById('status').textContent.startsWith('Fotograma')"); p.click("#cancel"); estado("cancelada"); time.sleep(1)
+        assert not list((server.OUTPUT / "_export").glob("tmp_*"))
+        with p.expect_download() as dl: p.click("#save")
+        j = d / "p.json"; dl.value.save_as(j); antes = p.evaluate("JSON.stringify(shots.map(s=>({...s,m:0,tilt:0})))"); assert json.loads(j.read_text())["version"] == 2
+        p.check("#watermark"); p.click("#new"); assert p.evaluate("shots.length") == 0; p.set_input_files("#project", str(j)); estado("Proyecto abierto")
+        assert p.evaluate("JSON.stringify(shots.map(s=>({...s,m:0,tilt:0})))") == antes and not p.is_checked("#watermark")
+        o = json.loads(j.read_text()); v1 = {"version": 1, "media": o["media"], "shots": [{k: x[k] for k in ("m", "name", "line", "duration", "camera", "gesture", "strength", "size", "mouth", "hand", "offset", "voice", "events")} for x in o["shots"]]}
+        (d / "v1.json").write_text(json.dumps(v1)); p.set_input_files("#project", str(d / "v1.json")); p.wait_for_function("()=>document.getElementById('projectName').value==='v1'"); assert p.evaluate("shots.length") == 3
+
+        # guion → storyboard → voces por personaje
+        p.click("#new"); p.click("[data-go=script]"); p.fill("#script", "INT. COCINA - NOCHE\n\nInés deja una llave sobre la mesa.\n\nLEO: ¿De dónde la sacaste?\n\nINÉS: Estaba en su abrigo. [pausa 0.5] Con tu nombre."); foto(p, "guion"); p.click("#breakdown"); estado("3 planos creados")
+        p.click("[data-go=script]"); s = p.locator("#castVoices select"); assert s.count() == 2; s.nth(0).select_option("narrador_es_piper"); s.nth(1).select_option("ia_femenina_piper")
+        p.click("[data-go=edit]"); p.click("#localVoice summary") if not p.evaluate("document.getElementById('localVoice').open") else None; plano(1); p.click("#synthesizeAll"); estado("2 diálogos generados")
+        assert p.evaluate("shots.filter(s=>s.visemes.length).length") == 2; p.set_input_files("#music", str(d / "tono.wav")); estado("Pista añadida"); p.click("#addTitle"); foto(p, "storyboard"); assert p.evaluate("items.length") == 2
+        with p.expect_download() as dl: p.click("[data-go=deliver]"), p.click("#srt")
+        dl.value.save_as(d / "s.srt"); srt = (d / "s.srt").read_text(); assert "-->" in srt and "pausa" not in srt
+
+        # actores privados
+        p.click("[data-go=cast]"); p.fill("#actorForm [name=name]", "Inés"); p.select_option("#actorForm [name=kind]", "real"); p.click("#actorForm .main"); estado("exige autorización")
+        p.select_option("#actorForm [name=kind]", "synthetic"); p.click("#actorForm .main"); estado("Actor guardado"); p.set_input_files("#actors input[type=file]", str(d / "rojo.png")); estado("Referencia guardada"); p.click("text=Usar aquí"); estado("añadido al proyecto"); foto(p, "actores")
+        for n in ("generate", "science"): p.click(f"[data-go={n}]"); p.wait_for_timeout(900); foto(p, n)
+        assert p.locator("#models tr").count() > 3 and p.locator("#bioscenes .card").count() > 0
+
+        # móvil: sin desbordamiento en ningún módulo
+        p.set_viewport_size({"width": 390, "height": 844})
+        for n in ("script", "cast", "edit", "generate", "color", "science", "deliver"):
+            p.click(f"[data-go={n}]"); assert p.evaluate("document.documentElement.scrollWidth") <= 390, n
+        p.click("[data-go=edit]"); foto(p, "movil"); b.close()
+    srv.shutdown(); assert not errores, errores; print("OK")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else None)
