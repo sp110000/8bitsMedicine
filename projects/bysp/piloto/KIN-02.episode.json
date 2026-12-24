@@ -1,0 +1,543 @@
+{
+ "schema": "bysp.episode/1",
+ "id": "KIN-02",
+ "series": "BYSP-PILOTO-KIN",
+ "title": "El microtúbulo: una vía con dirección",
+ "version": "0.1.0",
+ "status": "draft",
+ "format": "educational_short",
+ "aspect": "9:16",
+ "language": "es",
+ "profile": "cinematic",
+ "narration": {
+  "mode": "tts",
+  "voice": "kokoro:em_alex",
+  "speed": 1.0,
+  "canonical": false,
+  "lead_in": 0.35
+ },
+ "music": {
+  "source": "procedural",
+  "id": "sereno_fa",
+  "gain_db": -28
+ },
+ "brand": {
+  "watermark": false,
+  "end_card": false
+ },
+ "subtitles": {
+  "srt": true,
+  "burn": true
+ },
+ "sources": [
+  {
+   "id": "nogales1999",
+   "citation": "Nogales E, Whittaker M, Milligan RA, Downing KH. High-resolution model of the microtubule. Cell. 1999;96:79–88.",
+   "doi": "10.1016/S0092-8674(00)80961-7"
+  },
+  {
+   "id": "tilney1973",
+   "citation": "Tilney LG, Bryan J, Bush DJ, et al. Microtubules: evidence for 13 protofilaments. J Cell Biol. 1973;59:267–275.",
+   "doi": "10.1083/jcb.59.2.267"
+  },
+  {
+   "id": "hirokawa2009",
+   "citation": "Hirokawa N, Noda Y, Tanaka Y, Niwa S. Kinesin superfamily motor proteins and intracellular transport. Nat Rev Mol Cell Biol. 2009;10:682–696.",
+   "doi": "10.1038/nrm2774"
+  },
+  {
+   "id": "gigant2013",
+   "citation": "Gigant B, Wang W, Dreier B, et al. Structure of a kinesin–tubulin complex and implications for kinesin motility. Nat Struct Mol Biol. 2013;20:1001–1007 (PDB 4HNA).",
+   "doi": "10.1038/nsmb.2624",
+   "license": "coordenadas PDB: CC0 1.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "S1",
+   "title": "Un tubo hueco",
+   "narration": "Un microtúbulo es un tubo hueco de unos veinticinco nanómetros de diámetro.",
+   "shots": [
+    {
+     "id": "KIN02-S1",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": 0
+      }
+     },
+     "duration": 7.5,
+     "t0": 0.0,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": null,
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         345,
+         5,
+         12
+        ],
+        "target": [
+         250,
+         0,
+         0
+        ],
+        "fov": 30
+       },
+       {
+        "t": 7.5,
+        "eye": [
+         322,
+         4,
+         9
+        ],
+        "target": [
+         250,
+         0,
+         0
+        ],
+        "fov": 30
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 8.0,
+      "subject_mm": 2000
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "extremo más",
+       "anchor": "extremo_mas",
+       "t": [
+        1.2,
+        7.2
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Diámetro externo de unos 25 nm, luz hueca.",
+     "basis": "consensus",
+     "sources": [
+      "nogales1999"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Protofilamentos",
+   "narration": "Trece protofilamentos de tubulina alfa y beta, todos orientados en el mismo sentido, forman su pared.",
+   "shots": [
+    {
+     "id": "KIN02-S2",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": 0
+      }
+     },
+     "duration": 9.0,
+     "t0": 7.5,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": null,
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         56,
+         27,
+         27
+        ],
+        "target": [
+         74,
+         13,
+         0
+        ],
+        "fov": 40
+       },
+       {
+        "t": 9.0,
+        "eye": [
+         66,
+         25,
+         23
+        ],
+        "target": [
+         78,
+         13,
+         0
+        ],
+        "fov": 40
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 5.6,
+      "subject_mm": 2000,
+      "focus_on": "tubulina_alfa"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "tubulina alfa",
+       "anchor": "tubulina_alfa",
+       "t": [
+        1.0,
+        8.4
+       ]
+      },
+      {
+       "text": "tubulina beta",
+       "anchor": "tubulina_beta",
+       "t": [
+        1.4,
+        8.4
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "En la mayoría de las células, 13 protofilamentos de heterodímeros αβ alineados cabeza-cola.",
+     "basis": "consensus",
+     "sources": [
+      "tilney1973",
+      "nogales1999"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Polaridad",
+   "narration": "Esa polaridad distingue un extremo más y un extremo menos. La kinesina-1 camina hacia el extremo más.",
+   "shots": [
+    {
+     "id": "KIN02-S3",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": 0
+      }
+     },
+     "duration": 8.5,
+     "t0": 16.5,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         -34,
+         31,
+         40
+        ],
+        "target": [
+         4,
+         21,
+         0
+        ],
+        "fov": 42
+       },
+       {
+        "t": 8.5,
+        "eye": [
+         -16,
+         34,
+         44
+        ],
+        "target": [
+         3,
+         21,
+         0
+        ],
+        "fov": 42
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 5.6,
+      "subject_mm": 2000,
+      "focus_on": "cabeza_unida"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "kinesina-1",
+       "anchor": "cabeza_unida",
+       "t": [
+        0.8,
+        4.2
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      },
+      {
+       "text": "→ extremo más (+)",
+       "t": [
+        4.4,
+        8.2
+       ],
+       "pos": [
+        0.58,
+        0.2
+       ],
+       "size": 0.03
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "La kinesina-1 se dirige al extremo más del microtúbulo.",
+     "basis": "consensus",
+     "sources": [
+      "hirokawa2009"
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "estado": "piloto técnico V11: textos nuevos, pendientes de revisión científica y de dirección",
+  "tiempo": "kinesina in vitro ≈ 100 pasos/s; aquí 1 paso cada 2,2 s"
+ }
+}

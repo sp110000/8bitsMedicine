@@ -1,0 +1,739 @@
+{
+ "_schema": "bysp.materials/1",
+ "_doc": "Biblioteca de materiales biológicos físicamente basados (independiente de las paletas educativas). albedo en sRGB; roughness 0–1; specular 0–1 (F0 = 0,08·specular; tejido húmedo n≈1,4 → specular≈0,35); sss = fracción difusa transmitida bajo la superficie; sss_color = tinte del transporte interno; sss_radius_m = recorrido medio en metros (se convierte con meters_per_unit de la escena) o sss_radius_rel = fracción del tamaño característico de la escena cuando la física de la luz no aplica a esa escala (escala molecular: convención); transmission = transparencia de una capa; emission = sólo fluorescencia/bioluminiscencia declarada. basis: natural = aproximación del aspecto óptico real a esa escala; convention = color de identificación (no es el color real); illustrative = aspecto plausible sin medición directa.",
+ "materials": {
+  "embryo_skin": {
+   "albedo": "#d9a08c",
+   "roughness": 0.52,
+   "specular": 0.35,
+   "sss": 0.55,
+   "sss_color": "#ff7a5c",
+   "sss_radius_m": 0.0006,
+   "basis": "illustrative",
+   "notes": "ectodermo embrionario fijado/vivo: rosado traslúcido; referencia: fotografías de especímenes Carnegie (estilo, no textura)"
+  },
+  "body_wall": {
+   "albedo": "#e3b3a0",
+   "roughness": 0.55,
+   "specular": 0.33,
+   "sss": 0.6,
+   "sss_color": "#ff8a6a",
+   "sss_radius_m": 0.0008,
+   "transmission": 0.55,
+   "basis": "illustrative"
+  },
+  "skin": {
+   "albedo": "#c98f7c",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.5,
+   "sss_color": "#ff6f50",
+   "sss_radius_m": 0.0012,
+   "basis": "illustrative"
+  },
+  "amnion": {
+   "albedo": "#dfe6f2",
+   "roughness": 0.18,
+   "specular": 0.45,
+   "sss": 0.2,
+   "sss_color": "#ffe6dc",
+   "sss_radius_m": 0.0002,
+   "transmission": 0.82,
+   "basis": "illustrative",
+   "notes": "membrana fina casi transparente"
+  },
+  "chorion": {
+   "albedo": "#b98a86",
+   "roughness": 0.6,
+   "specular": 0.3,
+   "sss": 0.45,
+   "sss_color": "#ff806a",
+   "sss_radius_m": 0.001,
+   "basis": "illustrative"
+  },
+  "yolk": {
+   "albedo": "#e9c58a",
+   "roughness": 0.35,
+   "specular": 0.4,
+   "sss": 0.6,
+   "sss_color": "#ffb060",
+   "sss_radius_m": 0.001,
+   "transmission": 0.35,
+   "basis": "illustrative",
+   "notes": "saco vitelino humano: pared vascularizada, no yema amarilla de ave"
+  },
+  "gut": {
+   "albedo": "#e2a98a",
+   "roughness": 0.4,
+   "specular": 0.4,
+   "sss": 0.5,
+   "sss_color": "#ff8a60",
+   "sss_radius_m": 0.0004,
+   "basis": "illustrative"
+  },
+  "mesenchyme": {
+   "albedo": "#d8b0a6",
+   "roughness": 0.62,
+   "specular": 0.3,
+   "sss": 0.6,
+   "sss_color": "#ff9a80",
+   "sss_radius_m": 0.0005,
+   "basis": "illustrative"
+  },
+  "mesen_cell": {
+   "albedo": "#d5a79b",
+   "roughness": 0.55,
+   "specular": 0.32,
+   "sss": 0.55,
+   "sss_color": "#ff9478",
+   "sss_radius_rel": 0.25,
+   "basis": "illustrative"
+  },
+  "epithelium": {
+   "albedo": "#d8968f",
+   "roughness": 0.45,
+   "specular": 0.36,
+   "sss": 0.5,
+   "sss_color": "#ff7c6c",
+   "sss_radius_rel": 0.2,
+   "basis": "illustrative"
+  },
+  "ridge": {
+   "albedo": "#d99aa0",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.5,
+   "sss_color": "#ff8088",
+   "sss_radius_m": 0.0003,
+   "basis": "illustrative"
+  },
+  "vessel": {
+   "albedo": "#b04040",
+   "roughness": 0.4,
+   "specular": 0.38,
+   "sss": 0.5,
+   "sss_color": "#ff3020",
+   "sss_radius_m": 0.0005,
+   "basis": "illustrative"
+  },
+  "endothelium": {
+   "albedo": "#d98b8b",
+   "roughness": 0.35,
+   "specular": 0.4,
+   "sss": 0.4,
+   "sss_color": "#ff6050",
+   "sss_radius_rel": 0.2,
+   "transmission": 0.5,
+   "basis": "illustrative"
+  },
+  "blood": {
+   "albedo": "#8c1418",
+   "roughness": 0.25,
+   "specular": 0.45,
+   "sss": 0.55,
+   "sss_color": "#ff2010",
+   "sss_radius_m": 0.0003,
+   "basis": "natural",
+   "notes": "sangre oxigenada: absorción de la hemoglobina"
+  },
+  "heart": {
+   "albedo": "#b8423e",
+   "roughness": 0.45,
+   "specular": 0.36,
+   "sss": 0.5,
+   "sss_color": "#ff4030",
+   "sss_radius_m": 0.0005,
+   "basis": "illustrative"
+  },
+  "myocardium": {
+   "albedo": "#b8423e",
+   "roughness": 0.45,
+   "specular": 0.36,
+   "sss": 0.5,
+   "sss_color": "#ff4030",
+   "sss_radius_m": 0.0005,
+   "basis": "illustrative"
+  },
+  "neural": {
+   "albedo": "#e8d2cc",
+   "roughness": 0.5,
+   "specular": 0.33,
+   "sss": 0.55,
+   "sss_color": "#ffb0a0",
+   "sss_radius_m": 0.0005,
+   "basis": "illustrative"
+  },
+  "notochord": {
+   "albedo": "#ece6e0",
+   "roughness": 0.35,
+   "specular": 0.4,
+   "sss": 0.6,
+   "sss_color": "#fff0e0",
+   "sss_radius_m": 0.0004,
+   "basis": "illustrative"
+  },
+  "somite": {
+   "albedo": "#d69c94",
+   "roughness": 0.55,
+   "specular": 0.33,
+   "sss": 0.5,
+   "sss_color": "#ff8070",
+   "sss_radius_m": 0.0004,
+   "basis": "illustrative"
+  },
+  "ecm": {
+   "albedo": "#cfc6c0",
+   "roughness": 0.7,
+   "specular": 0.25,
+   "sss": 0.3,
+   "sss_color": "#fff2e8",
+   "sss_radius_rel": 0.1,
+   "transmission": 0.3,
+   "basis": "illustrative"
+  },
+  "coelom": {
+   "albedo": "#2a1a1c",
+   "roughness": 0.8,
+   "specular": 0.1,
+   "basis": "illustrative"
+  },
+  "retina_pigment": {
+   "albedo": "#3b2622",
+   "roughness": 0.55,
+   "specular": 0.3,
+   "basis": "natural",
+   "notes": "melanina del epitelio pigmentario (pigmentación incipiente en CS16); visto a través del ectodermo superficial: marrón oscuro mate, no negro"
+  },
+  "lens": {
+   "albedo": "#b98f82",
+   "roughness": 0.5,
+   "specular": 0.3,
+   "sss": 0.6,
+   "sss_color": "#ffd8c8",
+   "sss_radius_m": 0.0003,
+   "basis": "illustrative",
+   "notes": "vesícula del cristalino bajo el ectodermo: tono de tejido algo más oscuro que la piel (no blanca ni vítrea; evita el «brillo de muñeca»)"
+  },
+  "pgc_peach": {
+   "albedo": "#f2b48c",
+   "roughness": 0.42,
+   "specular": 0.36,
+   "sss": 0.6,
+   "sss_color": "#ffb080",
+   "sss_radius_rel": 0.3,
+   "basis": "convention",
+   "notes": "durazno = color de identidad de las CGP en el Capítulo 01 (aprobado); no es su color real"
+  },
+  "pgc_peach_membrane": {
+   "albedo": "#f6c4a2",
+   "roughness": 0.3,
+   "specular": 0.4,
+   "sss": 0.5,
+   "sss_color": "#ffc090",
+   "sss_radius_rel": 0.2,
+   "transmission": 0.45,
+   "basis": "convention"
+  },
+  "pgc_peach_nucleus": {
+   "albedo": "#6a4a74",
+   "roughness": 0.5,
+   "specular": 0.3,
+   "sss": 0.3,
+   "sss_color": "#c090d0",
+   "sss_radius_rel": 0.15,
+   "basis": "convention"
+  },
+  "nucleolus_peach": {
+   "albedo": "#3a2440",
+   "roughness": 0.5,
+   "specular": 0.3,
+   "basis": "convention"
+  },
+  "c1_citoplasma": {
+   "albedo": "#f2b48c",
+   "roughness": 0.42,
+   "specular": 0.36,
+   "sss": 0.6,
+   "sss_color": "#ffb080",
+   "sss_radius_rel": 0.3,
+   "basis": "convention"
+  },
+  "c1_nucleoplasma": {
+   "albedo": "#7a5884",
+   "roughness": 0.5,
+   "specular": 0.3,
+   "sss": 0.35,
+   "sss_color": "#c898d8",
+   "sss_radius_rel": 0.15,
+   "basis": "convention"
+  },
+  "c1_envoltura": {
+   "albedo": "#8a6890",
+   "roughness": 0.4,
+   "specular": 0.35,
+   "basis": "convention"
+  },
+  "c1_nucleolo": {
+   "albedo": "#3a2440",
+   "roughness": 0.5,
+   "specular": 0.3,
+   "basis": "convention"
+  },
+  "c1_membrana_tejido": {
+   "albedo": "#d8a898",
+   "roughness": 0.5,
+   "specular": 0.33,
+   "sss": 0.5,
+   "sss_color": "#ff9a80",
+   "sss_radius_rel": 0.2,
+   "basis": "illustrative"
+  },
+  "cromatina": {
+   "albedo": "#4a3458",
+   "roughness": 0.6,
+   "specular": 0.25,
+   "basis": "convention"
+  },
+  "tubulin_alpha": {
+   "albedo": "#a9c6e8",
+   "roughness": 0.48,
+   "specular": 0.35,
+   "sss": 0.08,
+   "sss_color": "#c8e0ff",
+   "sss_radius_rel": 0.06,
+   "basis": "convention",
+   "notes": "color de identificación molecular: α-tubulina (azul claro). Las proteínas no tienen color a esta escala"
+  },
+  "tubulin_beta": {
+   "albedo": "#7096cc",
+   "roughness": 0.48,
+   "specular": 0.35,
+   "sss": 0.08,
+   "sss_color": "#a8c8ff",
+   "sss_radius_rel": 0.06,
+   "basis": "convention",
+   "notes": "β-tubulina (azul más oscuro)"
+  },
+  "kinesin_motor": {
+   "albedo": "#f0c06a",
+   "roughness": 0.42,
+   "specular": 0.38,
+   "sss": 0.08,
+   "sss_color": "#ffe0a0",
+   "sss_radius_rel": 0.06,
+   "basis": "convention",
+   "notes": "dominio motor de kinesina-1 (ámbar)"
+  },
+  "kinesin_neck": {
+   "albedo": "#ff8a4a",
+   "roughness": 0.4,
+   "specular": 0.38,
+   "sss": 0.08,
+   "sss_color": "#ffc090",
+   "sss_radius_rel": 0.05,
+   "basis": "convention",
+   "notes": "conector del cuello (neck linker): elemento mecánico clave, resaltado"
+  },
+  "kinesin_stalk": {
+   "albedo": "#e8b060",
+   "roughness": 0.45,
+   "specular": 0.36,
+   "sss": 0.08,
+   "sss_color": "#ffd8a0",
+   "sss_radius_rel": 0.05,
+   "basis": "convention",
+   "notes": "hélice superenrollada (modelo)"
+  },
+  "trak_adaptor": {
+   "albedo": "#b98ad8",
+   "roughness": 0.45,
+   "specular": 0.35,
+   "sss": 0.08,
+   "sss_color": "#e0c0ff",
+   "sss_radius_rel": 0.05,
+   "basis": "convention",
+   "notes": "adaptador TRAK1/2 (Milton) — modelo ilustrativo"
+  },
+  "miro": {
+   "albedo": "#8ad0b0",
+   "roughness": 0.45,
+   "specular": 0.35,
+   "sss": 0.08,
+   "sss_color": "#c0ffe0",
+   "sss_radius_rel": 0.05,
+   "basis": "convention",
+   "notes": "Miro1/2 (RHOT) anclada a la membrana mitocondrial externa — modelo ilustrativo"
+  },
+  "mito_outer_membrane": {
+   "albedo": "#d88a74",
+   "roughness": 0.55,
+   "specular": 0.33,
+   "sss": 0.25,
+   "sss_color": "#ff9a80",
+   "sss_radius_rel": 0.15,
+   "basis": "convention",
+   "notes": "membrana mitocondrial externa; color convencional"
+  },
+  "atp": {
+   "albedo": "#ff5a8a",
+   "roughness": 0.35,
+   "specular": 0.4,
+   "basis": "convention",
+   "notes": "ATP (magenta de identificación)"
+  },
+  "adp_pi": {
+   "albedo": "#c07ae0",
+   "roughness": 0.35,
+   "specular": 0.4,
+   "basis": "convention"
+  },
+  "cytosol_crowder": {
+   "albedo": "#9aa0b0",
+   "roughness": 0.6,
+   "specular": 0.3,
+   "sss": 0.08,
+   "sss_color": "#d0d8e8",
+   "sss_radius_rel": 0.05,
+   "basis": "illustrative",
+   "notes": "macromoléculas del citosol (apiñamiento ~200–300 mg/ml), forma genérica"
+  },
+  "basement_membrane": {
+   "albedo": "#e8dccc",
+   "roughness": 0.6,
+   "specular": 0.3,
+   "sss": 0.4,
+   "sss_color": "#fff0e0",
+   "sss_radius_rel": 0.1,
+   "transmission": 0.35,
+   "basis": "illustrative",
+   "notes": "lámina basal (colágeno IV, laminina)"
+  },
+  "aorta_wall": {
+   "albedo": "#c8706a",
+   "roughness": 0.45,
+   "specular": 0.36,
+   "sss": 0.5,
+   "sss_color": "#ff6050",
+   "sss_radius_m": 0.0003,
+   "basis": "illustrative"
+  },
+  "mesonephros": {
+   "albedo": "#c98a80",
+   "roughness": 0.55,
+   "specular": 0.33,
+   "sss": 0.5,
+   "sss_color": "#ff8070",
+   "sss_radius_m": 0.0004,
+   "basis": "illustrative"
+  },
+  "coelomic_epithelium": {
+   "albedo": "#e0a8a0",
+   "roughness": 0.4,
+   "specular": 0.38,
+   "sss": 0.5,
+   "sss_color": "#ff9a8a",
+   "sss_radius_m": 0.0002,
+   "basis": "illustrative"
+  },
+  "ganglion": {
+   "albedo": "#e2c8b8",
+   "roughness": 0.5,
+   "specular": 0.33,
+   "sss": 0.55,
+   "sss_color": "#ffc0a0",
+   "sss_radius_m": 0.0003,
+   "basis": "illustrative"
+  },
+  "mol_ribosome": {
+   "albedo": "#b8457e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: ribosomas (ARNr + proteínas). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_teal": {
+   "albedo": "#3c9e98",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo A). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_green": {
+   "albedo": "#78ad44",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo B). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_orange": {
+   "albedo": "#d9843a",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo C). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_gold": {
+   "albedo": "#d2aa48",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo D). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_blue": {
+   "albedo": "#4a74c2",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo E). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_pink": {
+   "albedo": "#d4688a",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas solubles (grupo F). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_lipid": {
+   "albedo": "#cbb38e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: bicapa lipídica (cabezas polares). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_membrane_protein": {
+   "albedo": "#8458b4",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas integrales de membrana. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_actin": {
+   "albedo": "#d7a23e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: filamentos de actina. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_clathrin": {
+   "albedo": "#e3c24c",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: jaula de clatrina. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_chromatin": {
+   "albedo": "#3a68a6",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: cromatina (ADN + histonas). A esta escala las moléculas no tienen color propio"
+  },
+  "mol_mito_matrix": {
+   "albedo": "#a84a8e",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: proteínas de la matriz mitocondrial. A esta escala las moléculas no tienen color propio"
+  },
+  "mol_glyco": {
+   "albedo": "#a99ac4",
+   "roughness": 0.58,
+   "specular": 0.28,
+   "sss": 0.1,
+   "sss_color": "#ffffff",
+   "sss_radius_rel": 0.04,
+   "basis": "convention",
+   "notes": "color convencional de ilustración molecular: glicoproteínas extracelulares. A esta escala las moléculas no tienen color propio"
+  },
+  "ecm_hidratada": {
+   "albedo": "#8c7870",
+   "roughness": 0.3,
+   "specular": 0.55,
+   "sss": 0.7,
+   "sss_color": "#ffe6d8",
+   "sss_radius_rel": 0.12,
+   "basis": "illustrative",
+   "notes": "haces y fibrillas de matriz hidratados (fibronectina/colágeno embebidos en gel): brillo húmedo y translucidez; color no real (convención)"
+  },
+  "cpk_c": {
+   "albedo": "#8c8c8c",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "carbono: convención CPK/Jmol"
+  },
+  "cpk_n": {
+   "albedo": "#3050f8",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "nitrógeno: CPK/Jmol"
+  },
+  "cpk_o": {
+   "albedo": "#ff0d0d",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "oxígeno: CPK/Jmol"
+  },
+  "cpk_s": {
+   "albedo": "#ffff30",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "azufre: CPK/Jmol"
+  },
+  "cpk_p": {
+   "albedo": "#ff8000",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "fósforo: CPK/Jmol"
+  },
+  "conv_h3": {
+   "albedo": "#4a80e8",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H3: convención habitual de figuras del nucleosoma (azul)"
+  },
+  "conv_h4": {
+   "albedo": "#46c86c",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H4 (verde)"
+  },
+  "conv_h2a": {
+   "albedo": "#f0d636",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H2A (amarillo)"
+  },
+  "conv_h2b": {
+   "albedo": "#e84848",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "histona H2B (rojo)"
+  },
+  "conv_adn": {
+   "albedo": "#d8d8e2",
+   "roughness": 0.5,
+   "specular": 0.35,
+   "sss": 0.0,
+   "basis": "convention",
+   "notes": "ADN (gris claro)"
+  },
+  "org_proteina": {
+   "albedo": "#d2b29a",
+   "roughness": 0.42,
+   "specular": 0.4,
+   "sss": 0.75,
+   "sss_color": "#ffd2b4",
+   "sss_radius_rel": 0.25,
+   "basis": "illustrative",
+   "notes": "perfil orgánico cinematográfico: color artístico; a escala nm no hay color (estructuras < λ)"
+  },
+  "org_adn": {
+   "albedo": "#8a9ad0",
+   "roughness": 0.38,
+   "specular": 0.42,
+   "sss": 0.7,
+   "sss_color": "#b8c8ff",
+   "sss_radius_rel": 0.25,
+   "basis": "illustrative",
+   "notes": "perfil orgánico: ADN en color artístico"
+  },
+  "er_membrane": {
+   "albedo": "#7a96bc",
+   "roughness": 0.5,
+   "specular": 0.33,
+   "sss": 0.3,
+   "sss_color": "#9ab8e0",
+   "sss_radius_rel": 0.15,
+   "basis": "convention",
+   "notes": "membrana del retículo endoplasmático; color convencional (sin color propio a esta escala)"
+  },
+  "golgi_membrane": {
+   "albedo": "#d0a462",
+   "roughness": 0.5,
+   "specular": 0.33,
+   "sss": 0.3,
+   "sss_color": "#f0c080",
+   "sss_radius_rel": 0.15,
+   "basis": "convention",
+   "notes": "membrana de cisternas del aparato de Golgi; color convencional"
+  },
+  "vesicle_membrane": {
+   "albedo": "#c88cb0",
+   "roughness": 0.45,
+   "specular": 0.35,
+   "sss": 0.3,
+   "sss_color": "#f0b0d8",
+   "sss_radius_rel": 0.15,
+   "basis": "convention",
+   "notes": "vesículas de transporte (COPI/COPII, 50-80 nm); color convencional"
+  },
+  "ruta_luz": {
+   "albedo": "#ffd878",
+   "roughness": 0.6,
+   "specular": 0.1,
+   "sss": 0.0,
+   "sss_color": "#ffd878",
+   "sss_radius_rel": 0.1,
+   "emission": 2.2,
+   "basis": "convention",
+   "notes": "trazado luminoso (ruta migratoria de las CGP, línea media): convención gráfica declarada en pantalla, no es una estructura"
+  }
+ }
+}

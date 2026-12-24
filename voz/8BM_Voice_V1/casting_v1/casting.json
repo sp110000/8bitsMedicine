@@ -1,0 +1,34 @@
+{
+ "jobs": [
+  {
+   "seed": 8,
+   "out": "wav/A_ia_cientifica.wav",
+   "text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "instruct": "A sophisticated adult female artificial intelligence narrator, with a smooth, warm, medium-low vocal register. Calm, intellectually confident, precise and subtly futuristic. Elegant cinematic documentary delivery, natural human prosody, controlled emotional expression, impeccable articulation and neutral Latin American Spanish. She sounds like an advanced scientific intelligence guiding the listener through the complexity of human biology. No robotic distortion, no exaggerated acting, no commercial announcer style."
+  },
+  {
+   "seed": 8,
+   "out": "wav/B_narradora_cinematografica.wav",
+   "text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "instruct": "A cinematic documentary narrator, adult female voice, medium-low register, smooth velvety timbre, neutral Latin American Spanish, impeccable articulation, natural human prosody, no robotic distortion, no exaggerated acting, no commercial announcer style. Deep, measured and immersive, with long elegant phrasing and meaningful pauses, like a prestige science film."
+  },
+  {
+   "seed": 8,
+   "out": "wav/C_docente_universitaria.wav",
+   "text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "instruct": "A university medical professor lecturing, adult female voice, medium-low register, smooth velvety timbre, neutral Latin American Spanish, impeccable articulation, natural human prosody, no robotic distortion, no exaggerated acting, no commercial announcer style. Clear, authoritative and didactic, emphasizing key scientific terms with precise diction, calm and confident."
+  },
+  {
+   "seed": 8,
+   "out": "wav/D_futurista_elegante.wav",
+   "text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "instruct": "An elegant futuristic onboard artificial intelligence, adult female voice, medium-low register, smooth velvety timbre, neutral Latin American Spanish, impeccable articulation, natural human prosody, no robotic distortion, no exaggerated acting, no commercial announcer style. Cool, poised and highly precise, with crisp consonants, perfectly even pacing and a subtle sense of advanced technology, yet fully human-sounding."
+  },
+  {
+   "seed": 8,
+   "out": "wav/E_cientifica_calida.wav",
+   "text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "instruct": "A warm, empathetic female scientist, adult female voice, medium-low register, smooth velvety timbre, neutral Latin American Spanish, impeccable articulation, natural human prosody, no robotic distortion, no exaggerated acting, no commercial announcer style. Gentle, reassuring and intelligent, with a soft smile in the voice, calm and engaging."
+  }
+ ]
+}

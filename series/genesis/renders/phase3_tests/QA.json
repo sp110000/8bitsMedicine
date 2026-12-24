@@ -1,0 +1,240 @@
+{
+  "manifest": "series/genesis/manifests/phase3_tests.json",
+  "shots": {
+    "A_ORBITA": {
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 24.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "frames": 192,
+        "duration": 8.0
+      },
+      "decoded_frames": 192,
+      "black_frames": [],
+      "jumps": [],
+      "mean_luma": 36.63,
+      "median_interframe_diff": 0.882,
+      "checks": {
+        "resolution": true,
+        "fps": true,
+        "duration": true,
+        "codec_h264_yuv420p": true,
+        "full_decode": true,
+        "no_black_frames": true,
+        "no_unjustified_jumps": true
+      },
+      "pass": true
+    },
+    "B_VALLE": {
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 24.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "frames": 192,
+        "duration": 8.0
+      },
+      "decoded_frames": 192,
+      "black_frames": [],
+      "jumps": [],
+      "mean_luma": 102.89,
+      "median_interframe_diff": 1.203,
+      "checks": {
+        "resolution": true,
+        "fps": true,
+        "duration": true,
+        "codec_h264_yuv420p": true,
+        "full_decode": true,
+        "no_black_frames": true,
+        "no_unjustified_jumps": true
+      },
+      "pass": true
+    },
+    "C_ASENTAMIENTO": {
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 24.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "frames": 192,
+        "duration": 8.0
+      },
+      "decoded_frames": 192,
+      "black_frames": [],
+      "jumps": [],
+      "mean_luma": 69.64,
+      "median_interframe_diff": 1.792,
+      "checks": {
+        "resolution": true,
+        "fps": true,
+        "duration": true,
+        "codec_h264_yuv420p": true,
+        "full_decode": true,
+        "no_black_frames": true,
+        "no_unjustified_jumps": true
+      },
+      "pass": true
+    },
+    "D_MECANISMO": {
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 24.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "frames": 192,
+        "duration": 8.0
+      },
+      "decoded_frames": 192,
+      "black_frames": [],
+      "jumps": [],
+      "mean_luma": 47.93,
+      "median_interframe_diff": 5.701,
+      "checks": {
+        "resolution": true,
+        "fps": true,
+        "duration": true,
+        "codec_h264_yuv420p": true,
+        "full_decode": true,
+        "no_black_frames": true,
+        "no_unjustified_jumps": true
+      },
+      "pass": true
+    },
+    "E_LABORATORIO": {
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 24.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "frames": 192,
+        "duration": 8.0
+      },
+      "decoded_frames": 192,
+      "black_frames": [],
+      "jumps": [],
+      "mean_luma": 147.1,
+      "median_interframe_diff": 2.416,
+      "checks": {
+        "resolution": true,
+        "fps": true,
+        "duration": true,
+        "codec_h264_yuv420p": true,
+        "full_decode": true,
+        "no_black_frames": true,
+        "no_unjustified_jumps": true
+      },
+      "pass": true
+    }
+  },
+  "originality": [
+    {
+      "a": "A_ORBITA",
+      "b": "B_VALLE",
+      "dhash_min": 18,
+      "hist_bhattacharyya": 0.6768,
+      "edge_struct_dist": 1.0843,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "A_ORBITA",
+      "b": "C_ASENTAMIENTO",
+      "dhash_min": 21,
+      "hist_bhattacharyya": 0.6714,
+      "edge_struct_dist": 1.097,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "A_ORBITA",
+      "b": "D_MECANISMO",
+      "dhash_min": 19,
+      "hist_bhattacharyya": 0.5495,
+      "edge_struct_dist": 0.7144,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "A_ORBITA",
+      "b": "E_LABORATORIO",
+      "dhash_min": 20,
+      "hist_bhattacharyya": 0.5627,
+      "edge_struct_dist": 0.7626,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "B_VALLE",
+      "b": "C_ASENTAMIENTO",
+      "dhash_min": 25,
+      "hist_bhattacharyya": 0.6573,
+      "edge_struct_dist": 0.8814,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "B_VALLE",
+      "b": "D_MECANISMO",
+      "dhash_min": 20,
+      "hist_bhattacharyya": 0.6635,
+      "edge_struct_dist": 0.9652,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "B_VALLE",
+      "b": "E_LABORATORIO",
+      "dhash_min": 25,
+      "hist_bhattacharyya": 0.7146,
+      "edge_struct_dist": 1.1391,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "C_ASENTAMIENTO",
+      "b": "D_MECANISMO",
+      "dhash_min": 21,
+      "hist_bhattacharyya": 0.5422,
+      "edge_struct_dist": 0.9026,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "C_ASENTAMIENTO",
+      "b": "E_LABORATORIO",
+      "dhash_min": 21,
+      "hist_bhattacharyya": 0.8024,
+      "edge_struct_dist": 0.933,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    },
+    {
+      "a": "D_MECANISMO",
+      "b": "E_LABORATORIO",
+      "dhash_min": 23,
+      "hist_bhattacharyya": 0.7027,
+      "edge_struct_dist": 1.0494,
+      "same_asset": false,
+      "same_shot": false,
+      "verdict": "ORIGINAL"
+    }
+  ],
+  "all_technical_pass": true,
+  "originality_pass": true,
+  "human_review_required": true
+}

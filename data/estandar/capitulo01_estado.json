@@ -1,0 +1,55 @@
+{
+ "_doc": "Registro de aprobación del Capítulo 01 (orden del director, 2026-12-16). Lo consultan los orquestadores: ningún episodio marcado 'experimental_2d' se produce ni se entrega como publicable.",
+ "estandar_requerido": "CGI médico 3D dinámico: mundos biológicos tridimensionales, geometría orgánica, materiales PBR, cámara dentro del tejido; capas 2D solo para rótulos, subtítulos y gráficos",
+ "estandar_aprobado": false,
+ "banco_de_pruebas": "EP06",
+ "produccion_bloqueada": "EP07 y siguientes hasta que el director apruebe el estándar cinematográfico (la arquitectura 3D ya está aprobada; el estándar visual no)",
+ "episodios": {
+  "EP00": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP01": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP02": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP03": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP04": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP05": "aprobado_previo (producción anterior; no se toca sin autorización)",
+  "EP06": "produccion_3d (orden del director 2026-12-17: reactivación de la producción; planos 3D projects/bysp/ep06/final, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP07": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep07/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP08": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep08/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP09": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep09/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP10": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep10/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP11": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep11/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP12": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep12/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP13": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep13/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP14": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep14/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final",
+  "EP15": "produccion_3d (orden del director 2026-12-17: tanda EP07–EP15; planos 3D projects/bysp/ep15/final desde plantillas validadas, guion canónico sin cambios) · pendiente de aprobación final"
+ },
+ "conservado": "guiones (plans/epNN/), scripts epNN_escenas.py, voz A en caché, planos 3D renderizados: se conservan como material experimental, no aprobado para publicación",
+ "arquitectura_3d_aprobada": true,
+ "decisiones_director": [
+  {
+   "fecha": "2026-12-16",
+   "decision": "Aprueba el avance arquitectónico del motor 3D multiescala (demostración de 9,5 s) como base del desarrollo; NO aprueba todavía el estándar visual definitivo para publicación.",
+   "pide": [
+    "realismo celular orgánico fundamentado (sin irregularidades decorativas)",
+    "espacio intercelular con matriz real (no cables ni vacío)",
+    "perfiles de representación molecular y verificación de estructuras",
+    "bicapa, proteínas transmembrana y orgánulos prioritarios para Embriología",
+    "dirección cinematográfica (materiales, luz, sombras, DOF, composición, cámara)",
+    "prueba de continuidad tejido → … → ADN",
+    "optimización: más calidad y menos s/fotograma, sin 2D ni gasto"
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "decision": "Reactiva la producción: completar el EP06 con el guion canónico, desarrollando solo lo que el episodio necesita; EP07+ tras aprobar el EP06.",
+   "pide": [
+    "EP06 completo en MP4 con narración, música, efectos, subtítulos e identidad BySP",
+    "controles científico, visual, narrativo y técnico",
+    "gasto cero; Kaggle dentro de cuotas"
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "decision": "Intro de cada episodio reducida al último segundo de la apertura actual (cap01_entrega.py, apertura_cine_render.py --ultimo 1); producir EP07–EP15; eritroblastos en los vasos para los episodios siguientes; voz A generada en Kaggle (GPU, misma voz y semillas)."
+  }
+ ]
+}

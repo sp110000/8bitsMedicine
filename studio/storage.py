@@ -2,7 +2,8 @@
 
 Diseño
 - Las producciones terminadas se copian a una carpeta persistente: en Colab, Google Drive montado
-  (`/content/drive/MyDrive/8bitsMedicine`). Fuera de Colab puede ser cualquier carpeta (BITS_STORAGE_DIR).
+  (`/content/drive/MyDrive/BySPStudios`, o la histórica `8bitsMedicine` si es la que existe). Fuera de Colab puede ser
+  cualquier carpeta (BYSP_STORAGE_DIR; se acepta el histórico BITS_STORAGE_DIR).
 - Estructura:  8bitsMedicine/<Asignatura>/<Unidad>/EP<nn> - <título>/v<nnn>_<AAAAMMDD-HHMM>/
       video.mp4 · narracion.mp3 · subtitulos.srt · hoja_de_contacto.png · proyecto.json
       informe_tecnico.json · referencias.json · manifest.json
@@ -24,7 +25,8 @@ from pathlib import Path
 from .config import OUTPUT
 
 DRIVE_MOUNT = Path("/content/drive/MyDrive")
-APP = "8bitsMedicine"
+APP = "BySPStudios"            # V11: carpeta raíz de la identidad BySP Studios
+LEGACY_APP = "8bitsMedicine"    # carpeta histórica: se sigue usando si ya existe y la nueva no (no se mueve nada sola)
 DELIVERABLES = {  # nombre en la producción → nombre en Drive
     "video.mp4": "video.mp4", "preview.mp4": "video_preview.mp4", "narracion.mp3": "narracion.mp3",
     "subtitulos.srt": "subtitulos.srt", "hoja_de_contacto.png": "hoja_de_contacto.png",
@@ -61,11 +63,16 @@ def media_duration(path):
 
 def root():
     """Carpeta persistente o None si no hay ninguna configurada/montada."""
-    env = os.environ.get("BITS_STORAGE_DIR")
+    from .config import env as _env
+    env = _env("STORAGE_DIR")
     if env:
         p = Path(env)
     elif DRIVE_MOUNT.is_dir():
+        # Compatibilidad: las producciones previas viven en MyDrive/8bitsMedicine. Renombrar esa carpeta en Drive es una
+        # decisión del titular; mientras no exista BySPStudios se sigue usando la histórica (sin dividir el archivo).
         p = DRIVE_MOUNT / APP
+        if not p.exists() and (DRIVE_MOUNT / LEGACY_APP).is_dir():
+            p = DRIVE_MOUNT / LEGACY_APP
     else:
         return None
     p.mkdir(parents=True, exist_ok=True)
@@ -192,7 +199,8 @@ def drive_id(path, timeout=None):
     2) búsqueda por la API de Drive (requiere la autorización de la celda 1 de Colab);
     se reintenta hasta `timeout` s (BITS_DRIVE_SYNC_TIMEOUT, 120 por defecto) mientras el montaje sube el archivo."""
     path = Path(path)
-    timeout = float(os.environ.get("BITS_DRIVE_SYNC_TIMEOUT", 120)) if timeout is None else timeout
+    from .config import env as _env
+    timeout = float(_env("DRIVE_SYNC_TIMEOUT", 120)) if timeout is None else timeout
     t_end = time.time() + timeout; wait = 1.0
     while True:
         v = _xattr_id(path)
@@ -299,7 +307,8 @@ def persist(outdir, doc=None, job=None, public_links=None, references=None, log=
             if isinstance(d, dict) and d.get("remaster") and "remaster_" + re.sub(r"\W", "_", d.get("id", "")) == o.name:
                 doc = d; break
     em = _episode_meta(doc if doc is not None else {"title": o.name})
-    pub = public_links if public_links is not None else os.environ.get("BITS_PUBLIC_LINKS") == "1"
+    from .config import env as _env
+    pub = public_links if public_links is not None else _env("PUBLIC_LINKS") == "1"
     from .engine.palette import SERIES
     subj = SERIES.get(em["subject"].lower(), {}).get("name", em["subject"]).capitalize()
     epdir = (r / _clean(subj, 30) / _clean(em["unit"], 40)
@@ -425,7 +434,7 @@ def diagnose(timeout=120):
     if rep["backend"] == "folder":
         rep["level"] = "simulated"; rep["detail"].append(f"carpeta {root()} (no es Google Drive)"); return rep
     probe = root() / f".sonda_{int(time.time())}.txt"
-    probe.write_text(f"8bitsMedicine sonda {time.time()}", encoding="utf-8")
+    probe.write_text(f"BySP Studios sonda {time.time()}", encoding="utf-8")
     h, n = sha256(probe), probe.stat().st_size
     t0 = time.time(); fid = drive_id(probe, timeout=timeout)
     rep["sync_seconds"] = round(time.time() - t0, 1)
@@ -479,7 +488,7 @@ def acceptance(phase="escribir", timeout=180):
     reg_dir = r / ACCEPTANCE_DIR; reg_dir.mkdir(parents=True, exist_ok=True); reg = reg_dir / "registro.json"
     if phase == "escribir":
         f = reg_dir / f"aceptacion_{time.strftime('%Y%m%d_%H%M%S')}.txt"
-        f.write_text(f"8bitsMedicine · prueba de aceptación de Drive · {time.time()} · {os.urandom(8).hex()}\n", encoding="utf-8")
+        f.write_text(f"BySP Studios · prueba de aceptación de Drive · {time.time()} · {os.urandom(8).hex()}\n", encoding="utf-8")
         h, n = sha256(f), f.stat().st_size
         t0 = time.time(); fid = drive_id(f, timeout=timeout); rep["sync_seconds"] = round(time.time() - t0, 1)
         res["subida_efectiva"] = res["id_autentico"] = valid_drive_id(fid)

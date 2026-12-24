@@ -1,0 +1,584 @@
+{
+ "schema": "bysp.episode/1",
+ "id": "KIN-01",
+ "series": "BYSP-PILOTO-KIN",
+ "title": "Kinesina-1: un paso de ocho nanómetros",
+ "version": "0.1.0",
+ "status": "draft",
+ "format": "educational_short",
+ "aspect": "9:16",
+ "language": "es",
+ "profile": "cinematic",
+ "narration": {
+  "mode": "tts",
+  "voice": "kokoro:em_alex",
+  "speed": 1.0,
+  "canonical": false,
+  "lead_in": 0.35
+ },
+ "music": {
+  "source": "procedural",
+  "id": "contemplativo_re",
+  "gain_db": -28
+ },
+ "brand": {
+  "watermark": false,
+  "end_card": false
+ },
+ "subtitles": {
+  "srt": true,
+  "burn": true
+ },
+ "sources": [
+  {
+   "id": "hirokawa2009",
+   "citation": "Hirokawa N, Noda Y, Tanaka Y, Niwa S. Kinesin superfamily motor proteins and intracellular transport. Nat Rev Mol Cell Biol. 2009;10:682–696.",
+   "doi": "10.1038/nrm2774"
+  },
+  {
+   "id": "hollenbeck2005",
+   "citation": "Hollenbeck PJ, Saxton WM. The axonal transport of mitochondria. J Cell Sci. 2005;118:5411–5419.",
+   "doi": "10.1242/jcs.02745"
+  },
+  {
+   "id": "rice1999",
+   "citation": "Rice S, Lin AW, Safer D, et al. A structural change in the kinesin motor protein that drives motility. Nature. 1999;402:778–784.",
+   "doi": "10.1038/45483"
+  },
+  {
+   "id": "svoboda1993",
+   "citation": "Svoboda K, Schmidt CF, Schnapp BJ, Block SM. Direct observation of kinesin stepping by optical trapping interferometry. Nature. 1993;365:721–727.",
+   "doi": "10.1038/365721a0"
+  },
+  {
+   "id": "schnitzer1997",
+   "citation": "Schnitzer MJ, Block SM. Kinesin hydrolyses one ATP per 8-nm step. Nature. 1997;388:386–390.",
+   "doi": "10.1038/41111"
+  },
+  {
+   "id": "yildiz2004",
+   "citation": "Yildiz A, Tomishige M, Vale RD, Selvin PR. Kinesin walks hand-over-hand. Science. 2004;303:676–678.",
+   "doi": "10.1126/science.1093753"
+  },
+  {
+   "id": "gigant2013",
+   "citation": "Gigant B, Wang W, Dreier B, et al. Structure of a kinesin–tubulin complex and implications for kinesin motility. Nat Struct Mol Biol. 2013;20:1001–1007 (PDB 4HNA).",
+   "doi": "10.1038/nsmb.2624",
+   "license": "coordenadas PDB: CC0 1.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "S1",
+   "title": "La carga",
+   "narration": "Dentro de una neurona, la kinesina-1 arrastra una mitocondria a lo largo de un microtúbulo.",
+   "shots": [
+    {
+     "id": "KIN01-S1",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": 0
+      }
+     },
+     "duration": 8.0,
+     "t0": 0.0,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         -95,
+         75,
+         130
+        ],
+        "target": [
+         30,
+         58,
+         0
+        ],
+        "fov": 40
+       },
+       {
+        "t": 8.0,
+        "eye": [
+         -62,
+         46,
+         84
+        ],
+        "target": [
+         16,
+         36,
+         0
+        ],
+        "fov": 40
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 5.6,
+      "subject_mm": 2000,
+      "focus_on": "cabeza_unida"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "mitocondria",
+       "anchor": "membrana_mitocondrial",
+       "t": [
+        1.0,
+        7.6
+       ]
+      },
+      {
+       "text": "microtúbulo",
+       "anchor": "microtubulo",
+       "t": [
+        2.2,
+        7.6
+       ]
+      },
+      {
+       "text": "kinesina-1",
+       "anchor": "cabeza_unida",
+       "t": [
+        3.4,
+        7.6
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "La kinesina-1 transporta mitocondrias a lo largo de microtúbulos.",
+     "basis": "consensus",
+     "sources": [
+      "hirokawa2009",
+      "hollenbeck2005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "El golpe de fuerza",
+   "narration": "Cuando la cabeza unida capta un ATP, su conector del cuello se acopla y lanza la otra cabeza hacia delante.",
+   "shots": [
+    {
+     "id": "KIN01-S2",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": 0
+      }
+     },
+     "duration": 10.5,
+     "t0": 8.0,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         -38,
+         31,
+         38
+        ],
+        "target": [
+         5,
+         21,
+         0
+        ],
+        "fov": 42
+       },
+       {
+        "t": 5.0,
+        "eye": [
+         -22,
+         30,
+         40
+        ],
+        "target": [
+         3,
+         20,
+         0
+        ],
+        "fov": 40
+       },
+       {
+        "t": 10.5,
+        "eye": [
+         -8,
+         33,
+         44
+        ],
+        "target": [
+         3,
+         20,
+         0
+        ],
+        "fov": 40
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 5.6,
+      "subject_mm": 2000,
+      "focus_on": "cabeza_unida"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "ATP",
+       "anchor": "atp",
+       "t": [
+        0.85,
+        2.1
+       ]
+      },
+      {
+       "text": "conector del cuello",
+       "anchor": "conector_cuello",
+       "t": [
+        1.4,
+        3.4
+       ]
+      },
+      {
+       "text": "cabeza libre",
+       "anchor": "cabeza_libre",
+       "t": [
+        3.2,
+        4.8
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "La unión de ATP a la cabeza unida acopla el conector del cuello y desplaza la cabeza trasera hacia delante.",
+     "basis": "simplified_mechanistic",
+     "sources": [
+      "rice1999"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Mano sobre mano",
+   "narration": "Así avanza: ocho nanómetros por cada ATP, alternando las cabezas, mano sobre mano.",
+   "shots": [
+    {
+     "id": "KIN01-S3",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": 0
+      }
+     },
+     "duration": 7.5,
+     "t0": 18.5,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         10,
+         36,
+         48
+        ],
+        "target": [
+         3,
+         21,
+         0
+        ],
+        "fov": 42
+       },
+       {
+        "t": 7.5,
+        "eye": [
+         26,
+         30,
+         58
+        ],
+        "target": [
+         0,
+         20,
+         0
+        ],
+        "fov": 44
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 5.6,
+      "subject_mm": 2000,
+      "focus_on": "cabeza_unida"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Un paso de 8 nm por ATP hidrolizado.",
+     "basis": "consensus",
+     "sources": [
+      "svoboda1993",
+      "schnitzer1997"
+     ]
+    },
+    {
+     "text": "Las cabezas alternan: mecanismo mano sobre mano.",
+     "basis": "consensus",
+     "sources": [
+      "yildiz2004"
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "estado": "piloto técnico V11: textos nuevos, pendientes de revisión científica y de dirección",
+  "tiempo": "kinesina in vitro ≈ 100 pasos/s; aquí 1 paso cada 2,2 s"
+ }
+}

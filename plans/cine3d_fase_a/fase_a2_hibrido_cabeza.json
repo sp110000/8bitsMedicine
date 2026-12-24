@@ -1,0 +1,762 @@
+{
+ "engine": "cine3d",
+ "title": "Fase A2 prototipo hibrido cabeza CS16",
+ "look": "neutro",
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "subtitles": false,
+ "evidence_required": true,
+ "scenes": {
+  "A": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "B0": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "head_volume": "cs16_cabeza_idavuelta_n128"
+     }
+    }
+   ],
+   "detail": 0.0
+  },
+  "B2": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "head_volume": "cs16_cabeza_esculpida_n128"
+     }
+    }
+   ],
+   "detail": 0.0
+  }
+ },
+ "shots": [
+  {
+   "id": "N_lateral_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "lateral · neutra · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_lateral_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "lateral · neutra · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_lateral_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "lateral · neutra · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_lateral_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "lateral · Atlas v2 · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_lateral_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "lateral · Atlas v2 · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_lateral_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "lateral · Atlas v2 · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_oblicua_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "oblicua · neutra · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_oblicua_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "oblicua · neutra · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_oblicua_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "oblicua · neutra · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_oblicua_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "oblicua · Atlas v2 · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_oblicua_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "oblicua · Atlas v2 · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_oblicua_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 50,
+    "yaw": -30,
+    "pitch": 15,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "oblicua · Atlas v2 · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_frontal_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "frontal · neutra · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_frontal_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "frontal · neutra · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_frontal_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "frontal · neutra · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_frontal_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "frontal · Atlas v2 · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_frontal_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "frontal · Atlas v2 · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "A_frontal_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.face",
+    "dist": 36,
+    "yaw": -75,
+    "pitch": -25,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "frontal · Atlas v2 · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5
+  },
+  {
+   "id": "N_detalle_nasolagrimal_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.eye",
+    "dist": 20,
+    "yaw": -35,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "detalle_nasolagrimal · neutra · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.25
+  },
+  {
+   "id": "N_detalle_nasolagrimal_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.eye",
+    "dist": 20,
+    "yaw": -35,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "detalle_nasolagrimal · neutra · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.25
+  },
+  {
+   "id": "N_detalle_nasolagrimal_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.eye",
+    "dist": 20,
+    "yaw": -35,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "detalle_nasolagrimal · neutra · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.25
+  },
+  {
+   "id": "A_detalle_nasolagrimal_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.eye",
+    "dist": 20,
+    "yaw": -35,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "detalle_nasolagrimal · Atlas v2 · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.25
+  },
+  {
+   "id": "A_detalle_nasolagrimal_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.eye",
+    "dist": 20,
+    "yaw": -35,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "detalle_nasolagrimal · Atlas v2 · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.25
+  },
+  {
+   "id": "A_detalle_nasolagrimal_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.eye",
+    "dist": 20,
+    "yaw": -35,
+    "pitch": -5,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "detalle_nasolagrimal · Atlas v2 · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.25
+  },
+  {
+   "id": "N_corte_sagital_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "corte_sagital · neutra · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5,
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0
+   }
+  },
+  {
+   "id": "N_corte_sagital_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "corte_sagital · neutra · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5,
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0
+   }
+  },
+  {
+   "id": "N_corte_sagital_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "neutro",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "corte_sagital · neutra · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5,
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0
+   }
+  },
+  {
+   "id": "A_corte_sagital_A",
+   "scene": "A",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "corte_sagital · Atlas v2 · A: SDF analítica v1.1",
+   "scale_bar_mm": 0.5,
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0
+   }
+  },
+  {
+   "id": "A_corte_sagital_B0",
+   "scene": "B0",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "corte_sagital · Atlas v2 · B0: volumen horneado (ida y vuelta)",
+   "scale_bar_mm": 0.5,
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0
+   }
+  },
+  {
+   "id": "A_corte_sagital_B2",
+   "scene": "B2",
+   "dur": 1,
+   "camera": {
+    "target": "e.head",
+    "dist": 52,
+    "yaw": 0,
+    "pitch": 0,
+    "fov": 40
+   },
+   "look": "atlas_v2",
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology UNSW, Carnegie Stage 16"
+    ]
+   },
+   "intent": "corte_sagital · Atlas v2 · B2: volumen esculpido por guion",
+   "scale_bar_mm": 0.5,
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.0
+   }
+  }
+ ]
+}

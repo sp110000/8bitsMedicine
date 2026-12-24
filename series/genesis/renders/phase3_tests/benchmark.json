@@ -1,0 +1,112 @@
+{
+  "A_ORBITA": {
+    "frames": 192,
+    "resumed": 0,
+    "rendered": 192,
+    "sec_per_frame_mean": 0.31,
+    "sec_per_frame_max": 0.351,
+    "internal_res": [
+      540,
+      960
+    ],
+    "shader_sha1": "42f439bc2ecf",
+    "wall_sec": 82.7,
+    "mp4": "GENESIS_TEST_A_ORBITA_1080x1920.mp4",
+    "mp4_bytes": 12382531,
+    "gl": {
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+      "gpu": false
+    },
+    "cpu_count": 4,
+    "preview": false
+  },
+  "B_VALLE": {
+    "frames": 192,
+    "resumed": 0,
+    "rendered": 192,
+    "sec_per_frame_mean": 0.77,
+    "sec_per_frame_max": 1.936,
+    "internal_res": [
+      432,
+      768
+    ],
+    "shader_sha1": "6e61dd95b15f",
+    "wall_sec": 180.9,
+    "mp4": "GENESIS_TEST_B_VALLE_1080x1920.mp4",
+    "mp4_bytes": 21555506,
+    "gl": {
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+      "gpu": false
+    },
+    "cpu_count": 4,
+    "preview": false
+  },
+  "C_ASENTAMIENTO": {
+    "frames": 192,
+    "resumed": 0,
+    "rendered": 192,
+    "sec_per_frame_mean": 0.901,
+    "sec_per_frame_max": 1.046,
+    "internal_res": [
+      432,
+      768
+    ],
+    "shader_sha1": "fc6cc891804b",
+    "wall_sec": 212.1,
+    "mp4": "GENESIS_TEST_C_ASENTAMIENTO_1080x1920.mp4",
+    "mp4_bytes": 28163423,
+    "gl": {
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+      "gpu": false
+    },
+    "cpu_count": 4,
+    "preview": false
+  },
+  "D_MECANISMO": {
+    "frames": 192,
+    "resumed": 0,
+    "rendered": 192,
+    "sec_per_frame_mean": 1.203,
+    "sec_per_frame_max": 2.235,
+    "internal_res": [
+      540,
+      960
+    ],
+    "shader_sha1": "14815580dc8f",
+    "wall_sec": 258.3,
+    "mp4": "GENESIS_TEST_D_MECANISMO_1080x1920.mp4",
+    "mp4_bytes": 18586877,
+    "gl": {
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+      "gpu": false
+    },
+    "cpu_count": 4,
+    "preview": false
+  },
+  "E_LABORATORIO": {
+    "frames": 192,
+    "resumed": 0,
+    "rendered": 192,
+    "sec_per_frame_mean": 0.728,
+    "sec_per_frame_max": 0.861,
+    "internal_res": [
+      540,
+      960
+    ],
+    "shader_sha1": "e8c40263ce25",
+    "wall_sec": 165.2,
+    "mp4": "GENESIS_TEST_E_LABORATORIO_1080x1920.mp4",
+    "mp4_bytes": 12632939,
+    "gl": {
+      "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+      "gpu": false
+    },
+    "cpu_count": 4,
+    "preview": false
+  }
+}

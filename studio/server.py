@@ -28,7 +28,8 @@ from .config import OUTPUT, ROOT
 
 WEB = Path(__file__).parent / "web"
 JOBS: dict = {}
-TOKEN = os.environ.get("BITS_TOKEN") or secrets.token_urlsafe(18)
+from .config import env as _env  # noqa: E402
+TOKEN = _env("TOKEN") or secrets.token_urlsafe(18)
 MAX_BODY = 4 * 1024 * 1024
 LOCK = threading.Lock()  # un render a la vez: protege RAM en Colab gratuito
 
@@ -259,7 +260,7 @@ def serve(host="0.0.0.0", port=8000):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     from .ops import recover_jobs; recover_jobs()
     srv = ThreadingHTTPServer((host, port), H)
-    print(f"8bitsMedicine Studio → http://localhost:{port}/?token={TOKEN}")
+    print(f"BySP Studios → http://localhost:{port}/?token={TOKEN}")
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     return srv

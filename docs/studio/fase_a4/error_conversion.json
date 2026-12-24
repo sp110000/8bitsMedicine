@@ -1,0 +1,50 @@
+{
+ "nih3d_cs16_n128": {
+  "voxel_um": 82.3,
+  "media_um": 31.3,
+  "p95_um": 67.6,
+  "hausdorff_um": 291.0,
+  "normal_media_grados": 5.15,
+  "normal_p95_grados": 12.22,
+  "curvatura_p95_original_rel": 4.07,
+  "curvatura_p95_volumen_rel": 1.77,
+  "vertices_superficie_volumen": 38206,
+  "nota": "distancias a V\u00c9RTICES del original (arista media \u2248 77 \u00b5m): suelo de medida \u2248 20\u201330 \u00b5m; curvatura relativa no comparable entre teselaciones"
+ },
+ "nih3d_cs16_n192": {
+  "voxel_um": 54.7,
+  "media_um": 31.0,
+  "p95_um": 66.8,
+  "hausdorff_um": 192.5,
+  "normal_media_grados": 4.58,
+  "normal_p95_grados": 10.36,
+  "curvatura_p95_original_rel": 4.07,
+  "curvatura_p95_volumen_rel": 1.79,
+  "vertices_superficie_volumen": 86700,
+  "nota": "distancias a V\u00c9RTICES del original (arista media \u2248 77 \u00b5m): suelo de medida \u2248 20\u201330 \u00b5m; curvatura relativa no comparable entre teselaciones"
+ },
+ "nih3d_cs16_paridad_n192": {
+  "voxel_um": 54.7,
+  "media_um": 30.9,
+  "p95_um": 66.2,
+  "hausdorff_um": 192.5,
+  "normal_media_grados": 4.29,
+  "normal_p95_grados": 10.19,
+  "curvatura_p95_original_rel": 4.07,
+  "curvatura_p95_volumen_rel": 1.79,
+  "vertices_superficie_volumen": 86468,
+  "nota": "distancias a V\u00c9RTICES del original (arista media \u2248 77 \u00b5m): suelo de medida \u2248 20\u201330 \u00b5m; curvatura relativa no comparable entre teselaciones"
+ },
+ "nih3d_cs16_exacta_n192": {
+  "voxel_um": 54.7,
+  "media_um": 30.7,
+  "p95_um": 66.3,
+  "hausdorff_um": 195.5,
+  "normal_media_grados": 2.53,
+  "normal_p95_grados": 6.74,
+  "curvatura_p95_original_rel": 4.07,
+  "curvatura_p95_volumen_rel": 1.87,
+  "vertices_superficie_volumen": 86469,
+  "nota": "distancias a V\u00c9RTICES del original (arista media \u2248 77 \u00b5m): suelo de medida \u2248 20\u201330 \u00b5m; curvatura relativa no comparable entre teselaciones"
+ }
+}

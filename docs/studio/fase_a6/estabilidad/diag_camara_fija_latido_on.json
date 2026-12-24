@@ -1,0 +1,30 @@
+{
+ "fotogramas": 48,
+ "rejilla": [
+  270,
+  480
+ ],
+ "px": 4,
+ "cambio_medio": 0.0107,
+ "cambio_max": 0.0316,
+ "reversion_media": 0.00094,
+ "reversion_max": 0.00771,
+ "reversion_p95": 0.00392,
+ "aislados_medio_por_fotograma": 3.17,
+ "aislados_max": 24,
+ "saltos_cuantizacion": [],
+ "por_segundo": [
+  {
+   "s": 0,
+   "cambio": 0.0118,
+   "reversion": 0.00105,
+   "aislados": 3.33
+  },
+  {
+   "s": 1,
+   "cambio": 0.0095,
+   "reversion": 0.00082,
+   "aislados": 3.0
+  }
+ ]
+}

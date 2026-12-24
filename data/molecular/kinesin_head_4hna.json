@@ -1,0 +1,92 @@
+{
+ "source": {
+  "database": "RCSB PDB",
+  "id": "4HNA",
+  "chains": "K",
+  "file_sha256": "e2a1075af339fd75db74acf62dd47b6b9f7fe393a9c2d2710e282147f2d1095f",
+  "title": "KINESIN MOTOR DOMAIN IN THE ADP-MG-ALFX STATE IN COMPLEX WITH TUBULIN AND A DARPIN",
+  "method": "X-RAY DIFFRACTION",
+  "resolution_A": 3.19,
+  "license": {
+   "id": "CC0-1.0",
+   "holder": "wwPDB / RCSB PDB",
+   "policy": "https://www.rcsb.org/pages/usage-policy"
+  }
+ },
+ "frame": {
+  "definition": "x = centroide α→β (extremo +); y = hacia la kinesina, girado roll_deg alrededor de x",
+  "roll_deg": -16.0,
+  "units": "nm"
+ },
+ "bound_center_in_dimer_frame_nm": [
+  0.8176,
+  3.8694,
+  -1.1631
+ ],
+ "anchors_nm": {
+  "nl_start": [
+   -0.2982,
+   0.0979,
+   1.8423
+  ],
+  "nl_end_docked": [
+   3.2266,
+   0.2139,
+   1.2545
+  ],
+  "nucleotide_pocket": [
+   -1.141,
+   -0.076,
+   -0.697
+  ]
+ },
+ "recipe": {
+  "kind": "pdb",
+  "pdb": "4HNA",
+  "chains": "K",
+  "max_res": 323,
+  "labels": {
+   "K": 0
+  },
+  "label_names": [
+   "núcleo motor"
+  ],
+  "spacing": 0.12,
+  "sigma": 0.2
+ },
+ "bake": {
+  "mass_da": 35552.7,
+  "target_volume_nm3": 43.02,
+  "volume_nm3": 43.02,
+  "threshold": 0.6307734574163035,
+  "shape_zyx": [
+   56,
+   62,
+   74
+  ],
+  "spacing_nm": 0.12,
+  "sigma_nm": 0.2,
+  "vbar_A3_per_Da": 1.21,
+  "h_factor": 1.075,
+  "atoms": 2499
+ },
+ "fidelity": "estructura experimental (4HNA, estado ADP·AlFx ≈ transición de la hidrólisis); el conector del cuello se modela aparte para poder animar su acoplamiento",
+ "entity": "dominio motor de kinesina-1 humana (KIF5B 5–323)",
+ "label_names": [
+  "núcleo motor"
+ ],
+ "classification": "estructura experimental",
+ "built": "2026-12-16T03:19:13Z",
+ "name": "kinesin_head_4hna",
+ "lo": [
+  -4.3538,
+  -3.5664,
+  -2.9512
+ ],
+ "hi": [
+  4.4062,
+  3.7536,
+  3.6488
+ ],
+ "grid_sha256": "b5bfb3d6e88a69d760a7151f5ae955f7b37627c167d08754cf0c0f9d95b3db5c"
+}

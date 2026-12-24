@@ -1,0 +1,198 @@
+{
+ "id": "EP06-A",
+ "title": "EP06 · prueba A: embrión humano completo ≈ CS16 (órbita 8 s)",
+ "profile": "cinematic",
+ "world": {
+  "type": "cine3d_compose",
+  "params": {
+   "entities": [
+    {
+     "id": "emb",
+     "type": "embryo_cs16",
+     "params": {
+      "size": 1.0,
+      "heartbeat": false
+     }
+    }
+   ]
+  }
+ },
+ "duration": 8.0,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 2,
+ "steps": 200,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     -1.2,
+     6.0,
+     150
+    ],
+    "target": [
+     -1.2,
+     2.5,
+     0
+    ],
+    "fov": 30
+   },
+   {
+    "t": 4.0,
+    "eye": [
+     -55,
+     12.0,
+     140
+    ],
+    "target": [
+     -1.5,
+     2.5,
+     0
+    ],
+    "fov": 30
+   },
+   {
+    "t": 8.0,
+    "eye": [
+     -95,
+     18.0,
+     115
+    ],
+    "target": [
+     -2.0,
+     2.0,
+     0
+    ],
+    "fov": 30
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 100,
+  "fstop": 11,
+  "subject_mm": 3000,
+  "focus_on": "emb.heart"
+ },
+ "env": {
+  "fog_density": 0.002,
+  "fog_rgb": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "bg": [
+   0.02,
+   0.028,
+   0.04
+  ],
+  "sun": [
+   -0.35,
+   0.8,
+   0.5
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.1
+  ],
+  "sky_top": [
+   0.18,
+   0.2,
+   0.24
+  ],
+  "sky_bot": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.45,
+   0.5,
+   0.6
+  ],
+  "rim": [
+   0.4,
+   0.3,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.75,
+   0.75,
+   0.85
+  ]
+ },
+ "grade": {
+  "exposure": 1.3,
+  "saturation": 1.02
+ },
+ "labels": [
+  {
+   "text": "ojo (copa óptica)",
+   "anchor": "emb.eye",
+   "t": [
+    1.0,
+    4.0
+   ]
+  },
+  {
+   "text": "prominencia cardíaca",
+   "anchor": "emb.heart",
+   "t": [
+    1.4,
+    4.4
+   ]
+  },
+  {
+   "text": "esbozo del miembro superior",
+   "anchor": "emb.hand_plate",
+   "t": [
+    3.8,
+    7.4
+   ]
+  },
+  {
+   "text": "esbozo del miembro inferior",
+   "anchor": "emb.foot_plate",
+   "t": [
+    4.2,
+    7.6
+   ]
+  },
+  {
+   "text": "cordón umbilical",
+   "anchor": "emb.cord",
+   "t": [
+    4.6,
+    7.8
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "recreación CGI · geometría esquemática · ≈ CS16 (5,5–6 semanas) · longitud ≈ 10 mm",
+   "t": [
+    0.3,
+    7.8
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.019
+  }
+ ],
+ "notes": {
+  "science": "Activo maestro embryo_cs16 v1.1 (fuentes y limitaciones en studio/cine3d/masters/embryo_cs16.py); pendiente de validación del director médico.",
+  "limits": "Sin latido en esta prueba (no se afirma frecuencia); superficie esquemática; proporciones de referencias de atlas, no segmentación."
+ },
+ "t0": 0.0
+}

@@ -4,7 +4,7 @@ Editor web en docs/index.html, docs/estudio.js y docs/studio.png. El servidor an
 
 ## Publicación por el propietario
 
-En Settings → Pages selecciona Deploy from a branch, rama ccr-1b54ca19-wp4dvd, carpeta /docs y Save. En Custom domain guarda studio.historiasclinicas.net y activa Enforce HTTPS cuando GitHub emita el certificado. El CNAME DNS de studio apunta a sp110000.github.io. Este método sirve todo docs, incluida la documentación pública. No añadas material privado. El dominio no debe quedar asignado a otro sitio de Pages.
+En Settings → Pages selecciona Deploy from a branch, rama Main, carpeta /docs y Save. En Custom domain guarda studio.historiasclinicas.net y activa Enforce HTTPS cuando GitHub emita el certificado. El CNAME DNS de studio apunta a sp110000.github.io. Este método sirve todo docs, incluida la documentación pública. No añadas material privado. El dominio no debe quedar asignado a otro sitio de Pages.
 
 ## Modo local
 

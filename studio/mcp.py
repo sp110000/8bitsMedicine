@@ -9,7 +9,8 @@ from __future__ import annotations
 import json
 
 PROTOCOL = "2025-06-18"
-SERVER = {"name": "8bitsmedicine-studio", "version": "8.1.3"}
+SERVER = {"name": "bysp-studios", "version": "11.0.0-dev"}
+LEGACY_SERVER_NAMES = ("8bitsmedicine-studio",)   # nombre anterior (clientes ya configurados siguen funcionando: la URL no cambia)
 INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kokoro. Flujo: validate_project → "
                 "render_preview (revisar) → render_video → get_render_status (repetir hasta done) → get_render_result y entrega al usuario el enlace downloads.mp4.url "
                 "(HTTPS, firmado, caduca). Para vídeos ya hechos usa list_renders → get_render_result, sin volver a renderizar. "
@@ -21,7 +22,7 @@ INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kok
                 "V8.1 (motor 3D): get_capabilities_3d → escribe un plan de rodaje (engine cine3d, docs/v81/DIRECCION_3D.md) → "
                 "validate_plan (lee missing_capabilities y comunícalas) → preview_plan (inspecciona los PNG) → ajusta → render_plan "
                 "(profile 'auto' elige según el hardware; get_render_profiles lo muestra; look por defecto: atlas = Cinematic Atlas). "
-                "Identidad 8bitsMedicine Studios (marca de agua + cierre de 1,8 s incluido en la duración; sin introducción): "
+                "Identidad BySP Studios (marca de agua + cierre de 1,8 s incluido en la duración; sin introducción): "
                 "se añade sola; get_brand / set_brand / preview_brand. "
                 "drive_acceptance certifica la persistencia real en dos fases.")
 
@@ -83,7 +84,7 @@ def handle(msg):
         import base64
         uri = msg.get("params", {}).get("uri", "")
         try:
-            fid = uri.split("/dl/", 1)[1].split("/", 2)[2] if "/dl/" in uri else uri.replace("8bm://", "")
+            fid = uri.split("/dl/", 1)[1].split("/", 2)[2] if "/dl/" in uri else uri.replace("bysp://", "").replace("8bm://", "")
             from urllib.parse import unquote
             p = delivery.resolve_file_id(unquote(fid))
             if p.stat().st_size > 8_000_000:

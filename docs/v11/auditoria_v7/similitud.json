@@ -1,0 +1,951 @@
+{
+ "episodios": [
+  "07",
+  "08",
+  "09",
+  "10",
+  "11",
+  "12",
+  "13"
+ ],
+ "matriz_equivalencia": [
+  [
+   0.0,
+   0.233,
+   0.158,
+   0.053,
+   0.0,
+   0.15,
+   0.256
+  ],
+  [
+   0.205,
+   0.0,
+   0.274,
+   0.322,
+   0.0,
+   0.116,
+   0.233
+  ],
+  [
+   0.08,
+   0.254,
+   0.0,
+   0.181,
+   0.051,
+   0.094,
+   0.246
+  ],
+  [
+   0.038,
+   0.491,
+   0.34,
+   0.0,
+   0.138,
+   0.151,
+   0.516
+  ],
+  [
+   0.0,
+   0.0,
+   0.044,
+   0.262,
+   0.0,
+   0.888,
+   0.256
+  ],
+  [
+   0.105,
+   0.091,
+   0.14,
+   0.224,
+   0.776,
+   0.0,
+   0.301
+  ],
+  [
+   0.267,
+   0.354,
+   0.41,
+   0.571,
+   0.13,
+   0.18,
+   0.0
+  ]
+ ],
+ "matriz_solo_cromatico": [
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "planos_compartidos": [
+  {
+   "plano": "EP07-E4",
+   "otro_ep": "08",
+   "plano_par": "EP08-E7",
+   "fraccion": 0.79,
+   "segundos": 10.7,
+   "ssim_bordes": 0.79,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP07-E5",
+   "otro_ep": "08",
+   "plano_par": "EP08-E4",
+   "fraccion": 0.67,
+   "segundos": 10.3,
+   "ssim_bordes": 0.76,
+   "ssim_luz": 0.93
+  },
+  {
+   "plano": "EP07-E6",
+   "otro_ep": "08",
+   "plano_par": "EP08-E7",
+   "fraccion": 0.67,
+   "segundos": 6.2,
+   "ssim_bordes": 0.76,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP07-E4",
+   "otro_ep": "09",
+   "plano_par": "EP09-E1",
+   "fraccion": 0.71,
+   "segundos": 9.8,
+   "ssim_bordes": 0.67,
+   "ssim_luz": 0.86
+  },
+  {
+   "plano": "EP07-E6",
+   "otro_ep": "09",
+   "plano_par": "EP09-E1",
+   "fraccion": 0.56,
+   "segundos": 5.2,
+   "ssim_bordes": 0.63,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP07-E5",
+   "otro_ep": "10",
+   "plano_par": "EP10-E1",
+   "fraccion": 0.4,
+   "segundos": 6.2,
+   "ssim_bordes": 0.57,
+   "ssim_luz": 0.84
+  },
+  {
+   "plano": "EP07-E4",
+   "otro_ep": "12",
+   "plano_par": "EP12-E6",
+   "fraccion": 0.86,
+   "segundos": 11.7,
+   "ssim_bordes": 0.82,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP07-E6",
+   "otro_ep": "12",
+   "plano_par": "EP12-E6",
+   "fraccion": 0.89,
+   "segundos": 8.3,
+   "ssim_bordes": 0.88,
+   "ssim_luz": 0.98
+  },
+  {
+   "plano": "EP07-E1",
+   "otro_ep": "13",
+   "plano_par": "EP13-E4",
+   "fraccion": 1.0,
+   "segundos": 15.9,
+   "ssim_bordes": 0.93,
+   "ssim_luz": 0.99
+  },
+  {
+   "plano": "EP07-E4",
+   "otro_ep": "13",
+   "plano_par": "EP13-E1",
+   "fraccion": 0.86,
+   "segundos": 11.7,
+   "ssim_bordes": 0.79,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP07-E6",
+   "otro_ep": "13",
+   "plano_par": "EP13-E1",
+   "fraccion": 0.67,
+   "segundos": 6.2,
+   "ssim_bordes": 0.8,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP08-E1",
+   "otro_ep": "07",
+   "plano_par": "EP07-E6",
+   "fraccion": 0.6,
+   "segundos": 5.5,
+   "ssim_bordes": 0.67,
+   "ssim_luz": 0.89
+  },
+  {
+   "plano": "EP08-E4",
+   "otro_ep": "07",
+   "plano_par": "EP07-E5",
+   "fraccion": 0.48,
+   "segundos": 13.2,
+   "ssim_bordes": 0.65,
+   "ssim_luz": 0.88
+  },
+  {
+   "plano": "EP08-E7",
+   "otro_ep": "07",
+   "plano_par": "EP07-E6",
+   "fraccion": 0.75,
+   "segundos": 6.4,
+   "ssim_bordes": 0.81,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP08-E1",
+   "otro_ep": "09",
+   "plano_par": "EP09-E1",
+   "fraccion": 0.5,
+   "segundos": 4.6,
+   "ssim_bordes": 0.67,
+   "ssim_luz": 0.91
+  },
+  {
+   "plano": "EP08-E3",
+   "otro_ep": "09",
+   "plano_par": "EP09-E5",
+   "fraccion": 0.9,
+   "segundos": 17.5,
+   "ssim_bordes": 0.84,
+   "ssim_luz": 0.91
+  },
+  {
+   "plano": "EP08-E6",
+   "otro_ep": "09",
+   "plano_par": "EP09-E2",
+   "fraccion": 0.31,
+   "segundos": 7.9,
+   "ssim_bordes": 0.53,
+   "ssim_luz": 0.76
+  },
+  {
+   "plano": "EP08-E7",
+   "otro_ep": "09",
+   "plano_par": "EP09-E1",
+   "fraccion": 0.62,
+   "segundos": 5.4,
+   "ssim_bordes": 0.71,
+   "ssim_luz": 0.94
+  },
+  {
+   "plano": "EP08-E2",
+   "otro_ep": "10",
+   "plano_par": "EP10-E2",
+   "fraccion": 0.33,
+   "segundos": 13.2,
+   "ssim_bordes": 0.45,
+   "ssim_luz": 0.73
+  },
+  {
+   "plano": "EP08-E3",
+   "otro_ep": "10",
+   "plano_par": "EP10-E4",
+   "fraccion": 1.0,
+   "segundos": 19.4,
+   "ssim_bordes": 0.91,
+   "ssim_luz": 0.97
+  },
+  {
+   "plano": "EP08-E4",
+   "otro_ep": "10",
+   "plano_par": "EP10-E1",
+   "fraccion": 0.37,
+   "segundos": 10.2,
+   "ssim_bordes": 0.58,
+   "ssim_luz": 0.84
+  },
+  {
+   "plano": "EP08-E1",
+   "otro_ep": "12",
+   "plano_par": "EP12-E6",
+   "fraccion": 0.8,
+   "segundos": 7.4,
+   "ssim_bordes": 0.77,
+   "ssim_luz": 0.88
+  },
+  {
+   "plano": "EP08-E7",
+   "otro_ep": "12",
+   "plano_par": "EP12-E6",
+   "fraccion": 1.0,
+   "segundos": 8.6,
+   "ssim_bordes": 0.95,
+   "ssim_luz": 0.99
+  },
+  {
+   "plano": "EP08-E1",
+   "otro_ep": "13",
+   "plano_par": "EP13-E1",
+   "fraccion": 0.8,
+   "segundos": 7.4,
+   "ssim_bordes": 0.78,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP08-E3",
+   "otro_ep": "13",
+   "plano_par": "EP13-E3",
+   "fraccion": 0.9,
+   "segundos": 17.5,
+   "ssim_bordes": 0.83,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP08-E7",
+   "otro_ep": "13",
+   "plano_par": "EP13-E1",
+   "fraccion": 0.88,
+   "segundos": 7.5,
+   "ssim_bordes": 0.8,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP09-E1",
+   "otro_ep": "07",
+   "plano_par": "EP07-E6",
+   "fraccion": 0.89,
+   "segundos": 7.2,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.97
+  },
+  {
+   "plano": "EP09-E1",
+   "otro_ep": "08",
+   "plano_par": "EP08-E1",
+   "fraccion": 0.67,
+   "segundos": 5.4,
+   "ssim_bordes": 0.73,
+   "ssim_luz": 0.94
+  },
+  {
+   "plano": "EP09-E5",
+   "otro_ep": "08",
+   "plano_par": "EP08-E3",
+   "fraccion": 0.95,
+   "segundos": 21.1,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP09-E7",
+   "otro_ep": "08",
+   "plano_par": "EP08-E2",
+   "fraccion": 0.43,
+   "segundos": 3.0,
+   "ssim_bordes": 0.5,
+   "ssim_luz": 0.85
+  },
+  {
+   "plano": "EP09-E5",
+   "otro_ep": "10",
+   "plano_par": "EP10-E4",
+   "fraccion": 1.0,
+   "segundos": 22.1,
+   "ssim_bordes": 0.89,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP09-E4",
+   "otro_ep": "11",
+   "plano_par": "EP11-E2",
+   "fraccion": 0.4,
+   "segundos": 6.1,
+   "ssim_bordes": 0.56,
+   "ssim_luz": 0.7
+  },
+  {
+   "plano": "EP09-E1",
+   "otro_ep": "12",
+   "plano_par": "EP12-E6",
+   "fraccion": 0.89,
+   "segundos": 7.2,
+   "ssim_bordes": 0.75,
+   "ssim_luz": 0.87
+  },
+  {
+   "plano": "EP09-E1",
+   "otro_ep": "13",
+   "plano_par": "EP13-E1",
+   "fraccion": 0.89,
+   "segundos": 7.2,
+   "ssim_bordes": 0.79,
+   "ssim_luz": 0.88
+  },
+  {
+   "plano": "EP09-E5",
+   "otro_ep": "13",
+   "plano_par": "EP13-E3",
+   "fraccion": 1.0,
+   "segundos": 22.1,
+   "ssim_bordes": 0.88,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP10-E1",
+   "otro_ep": "07",
+   "plano_par": "EP07-E5",
+   "fraccion": 0.46,
+   "segundos": 5.6,
+   "ssim_bordes": 0.6,
+   "ssim_luz": 0.85
+  },
+  {
+   "plano": "EP10-E1",
+   "otro_ep": "08",
+   "plano_par": "EP08-E4",
+   "fraccion": 0.85,
+   "segundos": 10.3,
+   "ssim_bordes": 0.79,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP10-E2",
+   "otro_ep": "08",
+   "plano_par": "EP08-E2",
+   "fraccion": 0.36,
+   "segundos": 10.2,
+   "ssim_bordes": 0.52,
+   "ssim_luz": 0.79
+  },
+  {
+   "plano": "EP10-E4",
+   "otro_ep": "08",
+   "plano_par": "EP08-E3",
+   "fraccion": 1.0,
+   "segundos": 53.3,
+   "ssim_bordes": 0.86,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP10-E4",
+   "otro_ep": "09",
+   "plano_par": "EP09-E5",
+   "fraccion": 0.96,
+   "segundos": 51.3,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP10-E3",
+   "otro_ep": "11",
+   "plano_par": "EP11-E2",
+   "fraccion": 0.31,
+   "segundos": 4.8,
+   "ssim_bordes": 0.4,
+   "ssim_luz": 0.53
+  },
+  {
+   "plano": "EP10-E7",
+   "otro_ep": "11",
+   "plano_par": "EP11-E3",
+   "fraccion": 0.81,
+   "segundos": 17.4,
+   "ssim_bordes": 0.75,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP10-E7",
+   "otro_ep": "12",
+   "plano_par": "EP12-E3",
+   "fraccion": 0.95,
+   "segundos": 20.5,
+   "ssim_bordes": 0.76,
+   "ssim_luz": 0.91
+  },
+  {
+   "plano": "EP10-E3",
+   "otro_ep": "13",
+   "plano_par": "EP13-E5",
+   "fraccion": 0.31,
+   "segundos": 4.8,
+   "ssim_bordes": 0.49,
+   "ssim_luz": 0.64
+  },
+  {
+   "plano": "EP10-E4",
+   "otro_ep": "13",
+   "plano_par": "EP13-E3",
+   "fraccion": 0.98,
+   "segundos": 52.3,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP10-E6",
+   "otro_ep": "13",
+   "plano_par": "EP13-E2",
+   "fraccion": 1.0,
+   "segundos": 10.1,
+   "ssim_bordes": 0.89,
+   "ssim_luz": 0.97
+  },
+  {
+   "plano": "EP10-E7",
+   "otro_ep": "13",
+   "plano_par": "EP13-E6",
+   "fraccion": 0.71,
+   "segundos": 15.4,
+   "ssim_bordes": 0.71,
+   "ssim_luz": 0.87
+  },
+  {
+   "plano": "EP11-E2",
+   "otro_ep": "09",
+   "plano_par": "EP09-E4",
+   "fraccion": 0.38,
+   "segundos": 4.9,
+   "ssim_bordes": 0.5,
+   "ssim_luz": 0.64
+  },
+  {
+   "plano": "EP11-E3",
+   "otro_ep": "10",
+   "plano_par": "EP10-E7",
+   "fraccion": 0.76,
+   "segundos": 24.9,
+   "ssim_bordes": 0.7,
+   "ssim_luz": 0.86
+  },
+  {
+   "plano": "EP11-E7",
+   "otro_ep": "10",
+   "plano_par": "EP10-E7",
+   "fraccion": 0.83,
+   "segundos": 10.5,
+   "ssim_bordes": 0.73,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP11-E1",
+   "otro_ep": "12",
+   "plano_par": "EP12-E5",
+   "fraccion": 1.0,
+   "segundos": 31.7,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP11-E2",
+   "otro_ep": "12",
+   "plano_par": "EP12-E2",
+   "fraccion": 0.54,
+   "segundos": 6.9,
+   "ssim_bordes": 0.54,
+   "ssim_luz": 0.66
+  },
+  {
+   "plano": "EP11-E3",
+   "otro_ep": "12",
+   "plano_par": "EP12-E3",
+   "fraccion": 0.94,
+   "segundos": 30.9,
+   "ssim_bordes": 0.86,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP11-E4",
+   "otro_ep": "12",
+   "plano_par": "EP12-E1",
+   "fraccion": 1.0,
+   "segundos": 39.2,
+   "ssim_bordes": 0.85,
+   "ssim_luz": 0.97
+  },
+  {
+   "plano": "EP11-E6",
+   "otro_ep": "12",
+   "plano_par": "EP12-E4",
+   "fraccion": 1.0,
+   "segundos": 19.0,
+   "ssim_bordes": 0.9,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP11-E7",
+   "otro_ep": "12",
+   "plano_par": "EP12-E3",
+   "fraccion": 1.0,
+   "segundos": 12.6,
+   "ssim_bordes": 0.76,
+   "ssim_luz": 0.92
+  },
+  {
+   "plano": "EP11-E3",
+   "otro_ep": "13",
+   "plano_par": "EP13-E6",
+   "fraccion": 0.82,
+   "segundos": 26.9,
+   "ssim_bordes": 0.68,
+   "ssim_luz": 0.86
+  },
+  {
+   "plano": "EP11-E7",
+   "otro_ep": "13",
+   "plano_par": "EP13-E6",
+   "fraccion": 0.67,
+   "segundos": 8.4,
+   "ssim_bordes": 0.68,
+   "ssim_luz": 0.87
+  },
+  {
+   "plano": "EP12-E6",
+   "otro_ep": "07",
+   "plano_par": "EP07-E6",
+   "fraccion": 0.88,
+   "segundos": 15.0,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.98
+  },
+  {
+   "plano": "EP12-E6",
+   "otro_ep": "08",
+   "plano_par": "EP08-E1",
+   "fraccion": 0.76,
+   "segundos": 13.0,
+   "ssim_bordes": 0.8,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP12-E6",
+   "otro_ep": "09",
+   "plano_par": "EP09-E1",
+   "fraccion": 0.82,
+   "segundos": 14.0,
+   "ssim_bordes": 0.74,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP12-E3",
+   "otro_ep": "10",
+   "plano_par": "EP10-E7",
+   "fraccion": 0.88,
+   "segundos": 27.8,
+   "ssim_bordes": 0.74,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP12-E1",
+   "otro_ep": "11",
+   "plano_par": "EP11-E4",
+   "fraccion": 1.0,
+   "segundos": 23.1,
+   "ssim_bordes": 0.88,
+   "ssim_luz": 0.98
+  },
+  {
+   "plano": "EP12-E2",
+   "otro_ep": "11",
+   "plano_par": "EP11-E2",
+   "fraccion": 0.4,
+   "segundos": 10.3,
+   "ssim_bordes": 0.48,
+   "ssim_luz": 0.6
+  },
+  {
+   "plano": "EP12-E3",
+   "otro_ep": "11",
+   "plano_par": "EP11-E3",
+   "fraccion": 1.0,
+   "segundos": 31.8,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP12-E4",
+   "otro_ep": "11",
+   "plano_par": "EP11-E6",
+   "fraccion": 1.0,
+   "segundos": 16.8,
+   "ssim_bordes": 0.93,
+   "ssim_luz": 0.97
+  },
+  {
+   "plano": "EP12-E5",
+   "otro_ep": "11",
+   "plano_par": "EP11-E1",
+   "fraccion": 1.0,
+   "segundos": 28.2,
+   "ssim_bordes": 0.9,
+   "ssim_luz": 0.97
+  },
+  {
+   "plano": "EP12-E3",
+   "otro_ep": "13",
+   "plano_par": "EP13-E6",
+   "fraccion": 0.75,
+   "segundos": 23.9,
+   "ssim_bordes": 0.7,
+   "ssim_luz": 0.87
+  },
+  {
+   "plano": "EP12-E6",
+   "otro_ep": "13",
+   "plano_par": "EP13-E1",
+   "fraccion": 0.82,
+   "segundos": 14.0,
+   "ssim_bordes": 0.81,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP13-E1",
+   "otro_ep": "07",
+   "plano_par": "EP07-E6",
+   "fraccion": 0.8,
+   "segundos": 11.3,
+   "ssim_bordes": 0.82,
+   "ssim_luz": 0.94
+  },
+  {
+   "plano": "EP13-E4",
+   "otro_ep": "07",
+   "plano_par": "EP07-E1",
+   "fraccion": 1.0,
+   "segundos": 30.7,
+   "ssim_bordes": 0.96,
+   "ssim_luz": 0.99
+  },
+  {
+   "plano": "EP13-E1",
+   "otro_ep": "08",
+   "plano_par": "EP08-E1",
+   "fraccion": 0.73,
+   "segundos": 10.3,
+   "ssim_bordes": 0.75,
+   "ssim_luz": 0.9
+  },
+  {
+   "plano": "EP13-E3",
+   "otro_ep": "08",
+   "plano_par": "EP08-E3",
+   "fraccion": 0.9,
+   "segundos": 46.2,
+   "ssim_bordes": 0.84,
+   "ssim_luz": 0.94
+  },
+  {
+   "plano": "EP13-E1",
+   "otro_ep": "09",
+   "plano_par": "EP09-E1",
+   "fraccion": 0.8,
+   "segundos": 11.3,
+   "ssim_bordes": 0.7,
+   "ssim_luz": 0.88
+  },
+  {
+   "plano": "EP13-E3",
+   "otro_ep": "09",
+   "plano_par": "EP09-E5",
+   "fraccion": 0.98,
+   "segundos": 50.2,
+   "ssim_bordes": 0.85,
+   "ssim_luz": 0.95
+  },
+  {
+   "plano": "EP13-E2",
+   "otro_ep": "10",
+   "plano_par": "EP10-E6",
+   "fraccion": 1.0,
+   "segundos": 22.6,
+   "ssim_bordes": 0.9,
+   "ssim_luz": 0.98
+  },
+  {
+   "plano": "EP13-E3",
+   "otro_ep": "10",
+   "plano_par": "EP10-E4",
+   "fraccion": 1.0,
+   "segundos": 51.2,
+   "ssim_bordes": 0.87,
+   "ssim_luz": 0.96
+  },
+  {
+   "plano": "EP13-E6",
+   "otro_ep": "10",
+   "plano_par": "EP10-E7",
+   "fraccion": 0.76,
+   "segundos": 13.0,
+   "ssim_bordes": 0.74,
+   "ssim_luz": 0.89
+  },
+  {
+   "plano": "EP13-E6",
+   "otro_ep": "11",
+   "plano_par": "EP11-E3",
+   "fraccion": 0.94,
+   "segundos": 16.0,
+   "ssim_bordes": 0.76,
+   "ssim_luz": 0.91
+  },
+  {
+   "plano": "EP13-E1",
+   "otro_ep": "12",
+   "plano_par": "EP12-E6",
+   "fraccion": 0.8,
+   "segundos": 11.3,
+   "ssim_bordes": 0.81,
+   "ssim_luz": 0.92
+  },
+  {
+   "plano": "EP13-E6",
+   "otro_ep": "12",
+   "plano_par": "EP12-E3",
+   "fraccion": 0.71,
+   "segundos": 12.0,
+   "ssim_bordes": 0.73,
+   "ssim_luz": 0.89
+  }
+ ],
+ "plantillas": {
+  "ep06/final/E1/0_EP06-E1-0.shot.json": [
+   "EP07-E1",
+   "EP13-E4"
+  ],
+  "tejido3d/A2_organica.shot.json": [
+   "EP07-E2",
+   "EP08-E5",
+   "EP10-E5"
+  ],
+  "tejido3d/A_migracion.shot.json": [
+   "EP07-E3",
+   "EP08-E6",
+   "EP09-E2"
+  ],
+  "ep06/produccion/E8b_microentorno.shot.json": [
+   "EP07-E4",
+   "EP07-E6",
+   "EP08-E1",
+   "EP08-E7",
+   "EP09-E1",
+   "EP12-E6",
+   "EP13-E1"
+  ],
+  "ep06/final/E6/0_EP06-E6.shot.json": [
+   "EP07-E5",
+   "EP08-E4",
+   "EP10-E1"
+  ],
+  "ep06/final/E4/0_EP06-E4.shot.json": [
+   "EP08-E2",
+   "EP09-E7",
+   "EP10-E2"
+  ],
+  "estilo/paisaje_molecular_celula.shot.json": [
+   "EP08-E3",
+   "EP09-E5",
+   "EP10-E4",
+   "EP13-E3"
+  ],
+  "molecular/O1_mitocondria.shot.json": [
+   "EP09-E3"
+  ],
+  "transicion/T2_membrana_nucleo.shot.json": [
+   "EP09-E4",
+   "EP10-E3",
+   "EP11-E2",
+   "EP11-E5",
+   "EP12-E2",
+   "EP13-E5"
+  ],
+  "ep06/final/E7/0_EP06-E7.shot.json": [
+   "EP09-E6"
+  ],
+  "ep06/final/E1/3_EP06-E1-3.shot.json": [
+   "EP10-E6",
+   "EP13-E2"
+  ],
+  "motor3d/M4_cromatina.shot.json": [
+   "EP10-E7",
+   "EP11-E3",
+   "EP11-E7",
+   "EP12-E3",
+   "EP13-E6"
+  ],
+  "motor3d/V4_A.shot.json": [
+   "EP11-E1",
+   "EP12-E5"
+  ],
+  "motor3d/V4_B.shot.json": [
+   "EP11-E4",
+   "EP12-E1"
+  ],
+  "motor3d/V4_C.shot.json": [
+   "EP11-E6",
+   "EP12-E4"
+  ]
+ },
+ "metodo": "dHash 64b + SSIM gris 36×64 + SSIM de bordes; muestreo 1.0 fps; excluye apertura y créditos. Las cifras describen parecido; no certifican originalidad."
+}

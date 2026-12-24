@@ -1,0 +1,575 @@
+{
+ "series": "GENESIS — El experimento humano",
+ "phase": "Fase 4 — piloto EP00 v0",
+ "prefix": "GENESIS_EP00",
+ "output_dir": "output/genesis/ep00",
+ "notes": "Piloto v0 con el motor CPU existente. Multitudes (P05) y rostros pendientes del pipeline Blender aprobado; se declaran como sustituciones en el informe.",
+ "shots": [
+  {
+   "id": "P01",
+   "scene": "planet",
+   "duration": 6.0,
+   "internal": [
+    540,
+    960
+   ],
+   "ss": 2,
+   "time_offset": 0.0,
+   "look": {
+    "exposure": 0.1,
+    "grain": 0.01,
+    "vignette": 0.18,
+    "sat": 1.05
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      2.2,
+      1.0,
+      4.6
+     ],
+     "target": [
+      0,
+      -0.35,
+      0
+     ],
+     "fov": 32,
+     "roll": -0.1
+    },
+    {
+     "t": 6,
+     "eye": [
+      1.72,
+      0.84,
+      3.82
+     ],
+     "target": [
+      0,
+      -0.33,
+      0
+     ],
+     "fov": 32,
+     "roll": -0.145
+    }
+   ],
+   "reference_frame": "GENESIS_EP00_P01"
+  },
+  {
+   "id": "P02",
+   "scene": "planet",
+   "duration": 7.0,
+   "internal": [
+    540,
+    960
+   ],
+   "ss": 2,
+   "time_offset": 6.0,
+   "look": {
+    "exposure": 0.15,
+    "grain": 0.01,
+    "vignette": 0.2,
+    "sat": 1.05
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      1.6,
+      0.8,
+      3.5
+     ],
+     "target": [
+      0,
+      -0.32,
+      0
+     ],
+     "fov": 32,
+     "roll": -0.15
+    },
+    {
+     "t": 7,
+     "eye": [
+      0.62,
+      0.55,
+      1.25
+     ],
+     "target": [
+      0.15,
+      -0.1,
+      0.2
+     ],
+     "fov": 40,
+     "roll": -0.05,
+     "ease": true
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "scene": "landscape",
+   "duration": 9.0,
+   "internal": [
+    432,
+    768
+   ],
+   "time_offset": 0.0,
+   "look": {
+    "exposure": 0.25,
+    "grain": 0.012,
+    "vignette": 0.22,
+    "sat": 1.08,
+    "gain": [
+     1.02,
+     1.0,
+     0.97
+    ]
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      -60,
+      165,
+      0
+     ],
+     "target": [
+      60,
+      35,
+      700
+     ],
+     "fov": 55
+    },
+    {
+     "t": 9,
+     "eye": [
+      -20,
+      112,
+      280
+     ],
+     "target": [
+      85,
+      20,
+      980
+     ],
+     "fov": 52
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "scene": "landscape",
+   "duration": 6.0,
+   "internal": [
+    432,
+    768
+   ],
+   "time_offset": 20.0,
+   "look": {
+    "exposure": 0.35,
+    "grain": 0.014,
+    "vignette": 0.3,
+    "sat": 1.0,
+    "gain": [
+     1.05,
+     0.98,
+     0.92
+    ],
+    "focus": 650,
+    "aperture": 0.25,
+    "dof_px": 8
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      -18,
+      110,
+      290
+     ],
+     "target": [
+      80,
+      22,
+      930
+     ],
+     "fov": 20
+    },
+    {
+     "t": 6,
+     "eye": [
+      -14,
+      108,
+      300
+     ],
+     "target": [
+      84,
+      20,
+      960
+     ],
+     "fov": 16
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "scene": "landscape",
+   "duration": 8.0,
+   "internal": [
+    432,
+    768
+   ],
+   "time_offset": 5.0,
+   "look": {
+    "exposure": 0.3,
+    "grain": 0.012,
+    "vignette": 0.22,
+    "sat": 1.04,
+    "gain": [
+     1.03,
+     1.0,
+     0.95
+    ]
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      10,
+      80,
+      350
+     ],
+     "target": [
+      60,
+      40,
+      700
+     ],
+     "fov": 50
+    },
+    {
+     "t": 8,
+     "eye": [
+      -30,
+      190,
+      250
+     ],
+     "target": [
+      70,
+      30,
+      900
+     ],
+     "fov": 56,
+     "ease": true
+    }
+   ]
+  },
+  {
+   "id": "P06",
+   "scene": "settlement",
+   "duration": 8.0,
+   "internal": [
+    432,
+    768
+   ],
+   "time_offset": 0.0,
+   "look": {
+    "exposure": 0.15,
+    "grain": 0.018,
+    "vignette": 0.32,
+    "sat": 1.0,
+    "focus": 3.2,
+    "aperture": 0.45,
+    "dof_px": 7
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      5.0,
+      1.4,
+      3.0
+     ],
+     "target": [
+      0,
+      0.7,
+      -0.3
+     ],
+     "fov": 36
+    },
+    {
+     "t": 8,
+     "eye": [
+      4.3,
+      1.25,
+      2.9
+     ],
+     "target": [
+      0,
+      0.65,
+      -0.3
+     ],
+     "fov": 34
+    }
+   ]
+  },
+  {
+   "id": "P07",
+   "scene": "settlement",
+   "duration": 8.0,
+   "internal": [
+    432,
+    768
+   ],
+   "time_offset": 8.0,
+   "look": {
+    "exposure": 0.6,
+    "grain": 0.018,
+    "vignette": 0.3,
+    "sat": 1.0,
+    "focus": 5.5,
+    "aperture": 0.35,
+    "dof_px": 6
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      -0.5,
+      1.2,
+      7.6
+     ],
+     "target": [
+      0.15,
+      0.75,
+      -2.0
+     ],
+     "fov": 40
+    },
+    {
+     "t": 8,
+     "eye": [
+      -1.0,
+      1.05,
+      5.3
+     ],
+     "target": [
+      0.25,
+      0.7,
+      -2.0
+     ],
+     "fov": 38
+    }
+   ]
+  },
+  {
+   "id": "P08A",
+   "scene": "mechanism",
+   "duration": 5.0,
+   "internal": [
+    540,
+    960
+   ],
+   "ss": 2,
+   "time_offset": 2.0,
+   "look": {
+    "exposure": 0.2,
+    "grain": 0.01,
+    "vignette": 0.28,
+    "sat": 0.95,
+    "focus": 15.0,
+    "aperture": 0.12,
+    "dof_px": 6
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      6.0,
+      4.0,
+      15.0
+     ],
+     "target": [
+      3.5,
+      0.0,
+      -0.5
+     ],
+     "fov": 34
+    },
+    {
+     "t": 5,
+     "eye": [
+      4.2,
+      -1.0,
+      13.0
+     ],
+     "target": [
+      2.0,
+      -4.0,
+      -1.8
+     ],
+     "fov": 34,
+     "ease": true
+    }
+   ]
+  },
+  {
+   "id": "P08B",
+   "scene": "lab",
+   "duration": 5.0,
+   "internal": [
+    540,
+    960
+   ],
+   "time_offset": 0.0,
+   "look": {
+    "exposure": -1.3,
+    "grain": 0.008,
+    "vignette": 0.2,
+    "sat": 0.9,
+    "gain": [
+     0.97,
+     1.0,
+     1.04
+    ],
+    "focus": 1.9,
+    "aperture": 0.15,
+    "dof_px": 5
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      -0.55,
+      1.62,
+      1.9
+     ],
+     "target": [
+      -0.4,
+      0.98,
+      0.25
+     ],
+     "fov": 46
+    },
+    {
+     "t": 5,
+     "eye": [
+      0.2,
+      1.68,
+      1.87
+     ],
+     "target": [
+      -0.1,
+      0.98,
+      0.4
+     ],
+     "fov": 45
+    }
+   ]
+  },
+  {
+   "id": "P09",
+   "scene": "planet",
+   "duration": 8.0,
+   "internal": [
+    540,
+    960
+   ],
+   "ss": 2,
+   "time_offset": 40.0,
+   "look": {
+    "exposure": -0.2,
+    "grain": 0.012,
+    "vignette": 0.3,
+    "sat": 0.8,
+    "gain": [
+     0.8,
+     0.9,
+     1.15
+    ]
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      4.4,
+      0.5,
+      -1.0
+     ],
+     "target": [
+      0,
+      0.9,
+      0
+     ],
+     "fov": 30,
+     "roll": 0.08
+    },
+    {
+     "t": 8,
+     "eye": [
+      4.1,
+      0.7,
+      -1.8
+     ],
+     "target": [
+      0,
+      0.95,
+      0
+     ],
+     "fov": 30,
+     "roll": 0.12
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "scene": "landscape",
+   "duration": 5.0,
+   "internal": [
+    432,
+    768
+   ],
+   "time_offset": 0.0,
+   "look": {
+    "exposure": -1.6,
+    "grain": 0.016,
+    "vignette": 0.38,
+    "sat": 0.6,
+    "gain": [
+     0.75,
+     0.85,
+     1.2
+    ]
+   },
+   "camera": [
+    {
+     "t": 0,
+     "eye": [
+      -25,
+      118,
+      250
+     ],
+     "target": [
+      85,
+      20,
+      950
+     ],
+     "fov": 52
+    },
+    {
+     "t": 5,
+     "eye": [
+      -22,
+      122,
+      255
+     ],
+     "target": [
+      85,
+      60,
+      950
+     ],
+     "fov": 52,
+     "ease": true
+    }
+   ]
+  }
+ ]
+}

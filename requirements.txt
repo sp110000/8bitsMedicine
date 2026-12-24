@@ -17,3 +17,7 @@ scikit-image>=0.22            # BSD-3: marching cubes para exportar mallas OBJ (
 # bpy>=4.2                    # GPL-3.0, OPCIONAL y NO requerido: Blender como módulo, sólo para la comparativa/exportación
 #                             # (tools/compare_engines.py). No se distribuye con el estudio.
 google-api-python-client>=2.0 # Apache-2.0: verificación de archivos con la API de Drive (Colab ya lo incluye)
+# --- V11 (BySP Studios)
+# pymupdf>=1.24               # AGPL-3.0, OPCIONAL: sólo ingesta bibliográfica (studio/biblio). Uso interno sin redistribuir
+#                             # ni ofrecer como servicio de red; si eso cambia, sustituir por pypdf (BSD) o licencia comercial.
+# pytest>=8                   # MIT: pruebas

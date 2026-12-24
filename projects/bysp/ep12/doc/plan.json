@@ -1,0 +1,214 @@
+[
+ {
+  "E": "E1",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.61,
+  "chip": "impronta genómica"
+ },
+ {
+  "E": "E1",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.61
+ },
+ {
+  "E": "E1",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.61,
+  "chip": "ICR"
+ },
+ {
+  "E": "E1",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.61,
+  "chip": "alelo materno"
+ },
+ {
+  "E": "E1",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.61,
+  "chip": "alelo paterno"
+ },
+ {
+  "E": "E2",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 5.166,
+  "chip": "borrado"
+ },
+ {
+  "E": "E2",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.166
+ },
+ {
+  "E": "E2",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 5.166,
+  "chip": "reescritura"
+ },
+ {
+  "E": "E2",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 5.166,
+  "chip": "borrado"
+ },
+ {
+  "E": "E2",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 5.166,
+  "chip": "reescritura"
+ },
+ {
+  "E": "E3",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 5.303,
+  "chip": "22 ICR"
+ },
+ {
+  "E": "E3",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 5.303
+ },
+ {
+  "E": "E3",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 5.303,
+  "chip": "IGF2R"
+ },
+ {
+  "E": "E3",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 5.303,
+  "chip": "PEG10"
+ },
+ {
+  "E": "E3",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 5.303,
+  "chip": "embriones humanos"
+ },
+ {
+  "E": "E3",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 5.305,
+  "chip": "22 ICR"
+ },
+ {
+  "E": "E4",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 5.59,
+  "chip": "remetilación"
+ },
+ {
+  "E": "E4",
+  "j": 1,
+  "tipo": "datos",
+  "dur": 5.59
+ },
+ {
+  "E": "E4",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 5.59,
+  "chip": "remetilación"
+ },
+ {
+  "E": "E5",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.693,
+  "chip": "15q11-q13"
+ },
+ {
+  "E": "E5",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.693
+ },
+ {
+  "E": "E5",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.693,
+  "chip": "Prader-Willi"
+ },
+ {
+  "E": "E5",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.693,
+  "chip": "Angelman"
+ },
+ {
+  "E": "E5",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.693,
+  "chip": "11p15"
+ },
+ {
+  "E": "E5",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.695,
+  "chip": "Beckwith-Wiedemann"
+ },
+ {
+  "E": "E6",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 5.68,
+  "chip": "hipótesis"
+ },
+ {
+  "E": "E6",
+  "j": 1,
+  "tipo": "hipotesis",
+  "dur": 5.68
+ },
+ {
+  "E": "E6",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 5.68,
+  "chip": "hipótesis"
+ }
+]

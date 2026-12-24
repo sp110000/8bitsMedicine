@@ -1,0 +1,272 @@
+{
+  "series": "GENESIS — The Human Experiment",
+  "phase": "Fase 3 — pruebas cinematográficas",
+  "prefix": "GENESIS_TEST",
+  "output_dir": "output/genesis/phase3",
+  "notes": "Render interno a resolución reducida y reescalado Lanczos a 1080x1920 (decisión de coste en CPU, declarada). Fotogramas PNG reanudables en output_dir (no versionados); MP4 y hojas de contacto se copian a series/genesis/renders/phase3_tests/.",
+  "shots": [
+    {
+      "id": "A_ORBITA",
+      "title": "Thalassa desde órbita (P01 de referencia)",
+      "scene": "planet",
+      "duration": 8.0,
+      "internal": [
+        540,
+        960
+      ],
+      "ss": 2,
+      "time_offset": 0.0,
+      "camera": [
+        {
+          "t": 0.0,
+          "eye": [
+            2.2,
+            1.0,
+            4.6
+          ],
+          "target": [
+            0.0,
+            -0.35,
+            0.0
+          ],
+          "fov": 32,
+          "roll": -0.1
+        },
+        {
+          "t": 8.0,
+          "eye": [
+            1.55,
+            0.78,
+            3.55
+          ],
+          "target": [
+            0.0,
+            -0.32,
+            0.0
+          ],
+          "fov": 32,
+          "roll": -0.16
+        }
+      ],
+      "look": {
+        "exposure": 0.1,
+        "grain": 0.01,
+        "vignette": 0.18,
+        "sat": 1.05
+      },
+      "camera_rationale": "Aproximación lenta: es el punto de vista de la entidad que llega. El primer fotograma es la referencia exacta P01 que EP29 reproducirá.",
+      "reference_frame": "GENESIS_EP00_P01"
+    },
+    {
+      "id": "B_VALLE",
+      "title": "Valle del río Aurel, hora dorada",
+      "scene": "landscape",
+      "duration": 8.0,
+      "internal": [
+        432,
+        768
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "eye": [
+            -60,
+            165,
+            0
+          ],
+          "target": [
+            60,
+            35,
+            700
+          ],
+          "fov": 55
+        },
+        {
+          "t": 8.0,
+          "eye": [
+            -25,
+            118,
+            250
+          ],
+          "target": [
+            85,
+            20,
+            950
+          ],
+          "fov": 52
+        }
+      ],
+      "look": {
+        "exposure": 0.25,
+        "grain": 0.012,
+        "vignette": 0.22,
+        "sat": 1.08,
+        "gain": [
+          1.02,
+          1.0,
+          0.97
+        ]
+      },
+      "camera_rationale": "Vuelo de establecimiento siguiendo el cauce: el río es el eje geográfico que reaparece en toda la temporada (asentamiento, molinos, presas)."
+    },
+    {
+      "id": "C_ASENTAMIENTO",
+      "title": "Primer campamento junto al fuego",
+      "scene": "settlement",
+      "duration": 8.0,
+      "internal": [
+        432,
+        768
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "eye": [
+            -0.5,
+            1.2,
+            7.6
+          ],
+          "target": [
+            0.15,
+            0.75,
+            -2.0
+          ],
+          "fov": 40
+        },
+        {
+          "t": 8.0,
+          "eye": [
+            -1.0,
+            1.05,
+            5.3
+          ],
+          "target": [
+            0.25,
+            0.7,
+            -2.0
+          ],
+          "fov": 38
+        }
+      ],
+      "look": {
+        "exposure": 0.6,
+        "grain": 0.018,
+        "vignette": 0.3,
+        "sat": 1.0,
+        "focus": 5.5,
+        "aperture": 0.35,
+        "dof_px": 6
+      },
+      "camera_rationale": "Dolly lento a la altura de los ojos, por detrás del círculo: las personas quedan en contraluz del fuego (luz motivada, sin rostros de maniquí) mientras dos recolectores regresan desde el fondo con la última luz."
+    },
+    {
+      "id": "D_MECANISMO",
+      "title": "Sumador mecánico con acarreo",
+      "scene": "mechanism",
+      "duration": 8.0,
+      "internal": [
+        540,
+        960
+      ],
+      "ss": 2,
+      "time_offset": 2.0,
+      "camera": [
+        {
+          "t": 0.0,
+          "eye": [
+            6.0,
+            4.0,
+            15.0
+          ],
+          "target": [
+            3.5,
+            0.0,
+            -0.5
+          ],
+          "fov": 34
+        },
+        {
+          "t": 8.0,
+          "eye": [
+            3.2,
+            -3.2,
+            12.0
+          ],
+          "target": [
+            1.2,
+            -6.2,
+            -2.6
+          ],
+          "fov": 34,
+          "ease": true
+        }
+      ],
+      "look": {
+        "exposure": 0.2,
+        "grain": 0.01,
+        "vignette": 0.28,
+        "sat": 0.95,
+        "focus": 15.0,
+        "aperture": 0.12,
+        "dof_px": 6
+      },
+      "camera_rationale": "Grúa descendente del engrane motor (causa) a las ruedas de dígitos (efecto): el acarreo de unidades a decenas ocurre en cuadro hacia t≈5 s.",
+      "science": "ω2 = −ω1·N1/N2 (24→40 dientes); 36° por dígito; un diente de acarreo por vuelta."
+    },
+    {
+      "id": "E_LABORATORIO",
+      "title": "Laboratorio autónomo: el brazo toma una placa",
+      "scene": "lab",
+      "duration": 8.0,
+      "internal": [
+        540,
+        960
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "eye": [
+            -0.55,
+            1.62,
+            1.9
+          ],
+          "target": [
+            -0.4,
+            0.98,
+            0.25
+          ],
+          "fov": 46
+        },
+        {
+          "t": 8.0,
+          "eye": [
+            0.5,
+            1.7,
+            1.85
+          ],
+          "target": [
+            0.02,
+            0.98,
+            0.45
+          ],
+          "fov": 44
+        }
+      ],
+      "look": {
+        "exposure": 0.0,
+        "grain": 0.008,
+        "vignette": 0.2,
+        "sat": 0.9,
+        "gain": [
+          0.97,
+          1.0,
+          1.04
+        ],
+        "focus": 1.9,
+        "aperture": 0.15,
+        "dof_px": 5
+      },
+      "camera_rationale": "Travelling lateral que acompaña al efector: estante -> lector. Sin humanos en cuadro: la ausencia es el mensaje del Acto IV."
+    }
+  ]
+}

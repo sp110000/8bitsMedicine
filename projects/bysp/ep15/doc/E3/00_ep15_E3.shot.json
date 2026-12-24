@@ -1,0 +1,205 @@
+{
+ "id": "EP15-E3-0",
+ "title": "EP15 · E3 · 0",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": true,
+   "pgc_stage": "ruta",
+   "ruta_luz": true
+  }
+ },
+ "duration": 5.402,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     670.129,
+     -357.636,
+     1525.167
+    ],
+    "target": [
+     0,
+     -420,
+     250
+    ],
+    "fov": 31.56
+   },
+   {
+    "t": 1.247,
+    "eye": [
+     577.697,
+     -27.678,
+     1349.282
+    ],
+    "target": [
+     0,
+     -120,
+     250
+    ],
+    "fov": 31.56
+   },
+   {
+    "t": 2.355,
+    "eye": [
+     554.589,
+     237.093,
+     1305.311
+    ],
+    "target": [
+     0,
+     100,
+     250
+    ],
+    "fov": 31.56
+   },
+   {
+    "t": 3.463,
+    "eye": [
+     512.178,
+     377.028,
+     1296.068
+    ],
+    "target": [
+     -60,
+     220,
+     250
+    ],
+    "fov": 31.56
+   },
+   {
+    "t": 4.432,
+    "eye": [
+     431.315,
+     241.875,
+     1363.147
+    ],
+    "target": [
+     -120,
+     60,
+     250
+    ],
+    "fov": 31.56
+   },
+   {
+    "t": 5.402,
+    "eye": [
+     1086.071,
+     329.409,
+     2316.65
+    ],
+    "target": [
+     0,
+     80,
+     250
+    ],
+    "fov": 33.56
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "saco vitelino",
+   "t": [
+    0.4,
+    5.1
+   ],
+   "pos": [
+    0.07,
+    0.18
+   ],
+   "size": 0.03
+  },
+  {
+   "text": "recreación CGI · ruta resaltada en color convencional",
+   "t": [
+    0.2,
+    5.2
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 2.66,
+ "notes": {
+  "guion": "narración canónica EP15 E3 (sin cambios)",
+  "visual_guion": "Ruta completa: saco vitelino → intestino posterior → mesenterio dorsal → crestas.",
+  "plantilla": "RUTA",
+  "direccion": "documental"
+ }
+}

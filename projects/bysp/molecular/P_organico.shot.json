@@ -1,0 +1,171 @@
+{
+ "id": "MOL-P-organico",
+ "title": "Perfiles moleculares · Orgánico cinematográfico (nucleosoma 1KX5)",
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 200,
+ "far": 120,
+ "prepass": 4,
+ "world": {
+  "type": "perfiles_moleculares",
+  "params": {
+   "perfil": "organico",
+   "spin_deg_s": 24.0,
+   "tilt_deg": 18.0,
+   "phase_deg": 0.0
+  }
+ },
+ "duration": 2.5,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0,
+    "eye": [
+     0.0,
+     2.0,
+     46.0
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 34
+   }
+  ]
+ },
+ "env": {
+  "sun": [
+   -0.45,
+   0.65,
+   0.6
+  ],
+  "sun_rgb": [
+   3.8,
+   3.3,
+   2.9
+  ],
+  "fill": [
+   0.7,
+   -0.1,
+   0.6
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.66
+  ],
+  "rim": [
+   0.3,
+   0.4,
+   -0.85
+  ],
+  "rim_rgb": [
+   1.3,
+   1.15,
+   1.2
+  ],
+  "sky_top": [
+   0.32,
+   0.32,
+   0.4
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.09
+  ],
+  "fog_rgb": [
+   0.07,
+   0.075,
+   0.12
+  ],
+  "fog_density": 0.01,
+  "fog_g": 0.55,
+  "bg": [
+   0.018,
+   0.02,
+   0.035
+  ],
+  "shadow_k": 24.0,
+  "shadow_far": 20.0,
+  "normal_eps": 0.03,
+  "shadow_bias": 0.2,
+  "shadow_step": 0.05
+ },
+ "grade": {
+  "exposure": 1.1,
+  "contrast": 1.1,
+  "saturation": 1.05
+ },
+ "notes": {
+  "science": "Nucleosoma: estructura experimental PDB 1KX5 (Davey et al. 2002, J Mol Biol 319:1097). Verificación de organismo e identidad: data/molecular/verificacion_estructuras.json.",
+  "limits": "Colores convencionales o artísticos; giro de presentación (no es un movimiento molecular)."
+ },
+ "lens": {
+  "focal_mm": 50,
+  "subject_mm": 3000,
+  "focus_on": "centro",
+  "fstop": 2.8
+ },
+ "captions": [
+  {
+   "text": "Perfil: Orgánico cinematográfico",
+   "t": [
+    0,
+    2.5
+   ],
+   "pos": [
+    0.06,
+    0.035
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "Forma global (~7 Å) · material y color artísticos",
+   "t": [
+    0,
+    2.5
+   ],
+   "pos": [
+    0.06,
+    0.078
+   ],
+   "size": 0.019
+  },
+  {
+   "text": "Misma estructura: nucleosoma, PDB 1KX5 (histonas de Xenopus, 94–100 % idénticas a las humanas)",
+   "t": [
+    0,
+    2.5
+   ],
+   "pos": [
+    0.06,
+    0.915
+   ],
+   "size": 0.0165
+  },
+  {
+   "text": "A esta escala no hay color: todos los colores son convenciones",
+   "t": [
+    0,
+    2.5
+   ],
+   "pos": [
+    0.06,
+    0.945
+   ],
+   "size": 0.0165
+  }
+ ]
+}

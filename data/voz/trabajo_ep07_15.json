@@ -1,0 +1,1173 @@
+{
+ "frases": [
+  {
+   "clave": "4e0aae2b6a2bc6eb2c36",
+   "n": 18,
+   "plano": "EP07-E6",
+   "capa1": "Moverse, sin embargo, no basta.",
+   "capa2": "Moverse, sin embargo, no basta."
+  },
+  {
+   "clave": "563497be775a5f09868d",
+   "n": 19,
+   "plano": "EP07-E6",
+   "capa1": "Para llegar al destino correcto, la célula necesita orientarse.",
+   "capa2": "Para llegar al destino correcto, la célula necesita orientarse."
+  },
+  {
+   "clave": "0190f925fde4c8b78156",
+   "n": 1,
+   "plano": "EP08-E1",
+   "capa1": "Orientarse dentro de un embrión significa leer gradientes químicos.",
+   "capa2": "Orientarse dentro de un embrión significa leer gradientes químicos."
+  },
+  {
+   "clave": "d9f397726538eae56a5e",
+   "n": 2,
+   "plano": "EP08-E1",
+   "capa1": "Este proceso se llama quimiotaxis.",
+   "capa2": "Este proceso se llama quimiotaxis."
+  },
+  {
+   "clave": "40643804800b0e80c022",
+   "n": 3,
+   "plano": "EP08-E2",
+   "capa1": "El eje mejor estudiado es el de la quimiocina CXCL12 y su receptor CXCR4.",
+   "capa2": "El eje mejor estudiado es el de la quimiocina CXCL12 y su receptor CXCR4."
+  },
+  {
+   "clave": "4edcfa9adb0e4e38a71b",
+   "n": 4,
+   "plano": "EP08-E2",
+   "capa1": "En el ratón, CXCL12 se expresa en los tejidos dorsales y en el mesonefros, y las células germinales expresan CXCR4.",
+   "capa2": "En el ratón, CXCL12 se expresa en los tejidos dorsales y en el mesonefros, y las células germinales expresan CXCR4."
+  },
+  {
+   "clave": "addfdfca36c16b39c986",
+   "n": 5,
+   "plano": "EP08-E2",
+   "capa1": "Cuando se añade CXCL12 de manera uniforme a cortes de intestino en cultivo, las células salen del intestino, pero quedan dispersas en la línea media:",
+   "capa2": "Cuando se añade CXCL12 de manera uniforme a cortes de intestino en cultivo, las células salen del intestino, pero quedan dispersas en la línea media:"
+  },
+  {
+   "clave": "362db5218760c8274707",
+   "n": 6,
+   "plano": "EP08-E2",
+   "capa1": "pierden la dirección.",
+   "capa2": "pierden la dirección."
+  },
+  {
+   "clave": "cef26f21a7d2ed2c9ccd",
+   "n": 7,
+   "plano": "EP08-E2",
+   "capa1": "En ratones y peces cebra sin el ligando o sin el receptor, la migración hacia la gónada se altera.",
+   "capa2": "En ratones y peces cebra sin el ligando o sin el receptor, la migración hacia la gónada se altera."
+  },
+  {
+   "clave": "6e20116c716a0ffd67d8",
+   "n": 8,
+   "plano": "EP08-E3",
+   "capa1": "¿Y en el ser humano?",
+   "capa2": "¿Y en el ser humano?"
+  },
+  {
+   "clave": "eb5732777cba410aa763",
+   "n": 9,
+   "plano": "EP08-E3",
+   "capa1": "Las células humanas semejantes a las germinales expresan intensamente CXCR4, y al exponerlas a CXCL12 activan genes de migración y de supervivencia.",
+   "capa2": "Las células humanas semejantes a las germinales expresan intensamente CXCR4, y al exponerlas a CXCL12 activan genes de migración y de supervivencia."
+  },
+  {
+   "clave": "56ea2728b0c4ea0d1f91",
+   "n": 10,
+   "plano": "EP08-E3",
+   "capa1": "Es una evidencia sólida, pero procede de modelos celulares.",
+   "capa2": "Es una evidencia sólida, pero procede de modelos celulares."
+  },
+  {
+   "clave": "77475ec5c0f6f3fd8492",
+   "n": 11,
+   "plano": "EP08-E4",
+   "capa1": "El segundo eje es KIT, el receptor que ya identificamos en la membrana de estas células, y su ligando, KITLG, también llamado factor de células madre.",
+   "capa2": "El segundo eje es kit, el receptor que ya identificamos en la membrana de estas células, y su ligando, KITLG, también llamado factor de células madre."
+  },
+  {
+   "clave": "11da1ed18ae4a233fb44",
+   "n": 12,
+   "plano": "EP08-E4",
+   "capa1": "En embriones humanos, este ligando se detecta en el epitelio del intestino posterior y a lo largo de la ruta migratoria.",
+   "capa2": "En embriones humanos, este ligando se detecta en el epitelio del intestino posterior y a lo largo de la ruta migratoria."
+  },
+  {
+   "clave": "d99b33a9fe8b98e18439",
+   "n": 13,
+   "plano": "EP08-E4",
+   "capa1": "Su función quimiotáctica en humanos se propone, pero no se ha demostrado.",
+   "capa2": "Su función quimiotáctica en humanos se propone, pero no se ha demostrado."
+  },
+  {
+   "clave": "6c7f41f2be04235ee248",
+   "n": 14,
+   "plano": "EP08-E5",
+   "capa1": "Un tercer eje, descrito en el ratón, es WNT5A, que actúa sobre el receptor ROR2:",
+   "capa2": "Un tercer eje, descrito en el ratón, es WNT5A, que actúa sobre el receptor ROR2:"
+  },
+  {
+   "clave": "623e9fcd719b3a17e00b",
+   "n": 15,
+   "plano": "EP08-E5",
+   "capa1": "sin WNT5A, las células germinales quedan retenidas en el intestino posterior.",
+   "capa2": "sin WNT5A, las células germinales quedan retenidas en el intestino posterior."
+  },
+  {
+   "clave": "e4a60e4ff15e8351bd2b",
+   "n": 16,
+   "plano": "EP08-E6",
+   "capa1": "Existe además una controversia.",
+   "capa2": "Existe además una controversia."
+  },
+  {
+   "clave": "d069e00a0ddf65af387d",
+   "n": 17,
+   "plano": "EP08-E6",
+   "capa1": "En embriones humanos, a partir de la sexta semana, se observaron células germinales a lo largo de fibras nerviosas simpáticas, y se propuso que los nervios las guiaran.",
+   "capa2": "En embriones humanos, a partir de la sexta semana, se observaron células germinales a lo largo de fibras nerviosas simpáticas, y se propuso que los nervios las guiaran."
+  },
+  {
+   "clave": "db1281715787e1d7376f",
+   "n": 18,
+   "plano": "EP08-E6",
+   "capa1": "Sin embargo, en otros primates y en el ratón, los nervios llegan después que las células germinales.",
+   "capa2": "Sin embargo, en otros primates y en el ratón, los nervios llegan después que las células germinales."
+  },
+  {
+   "clave": "db5c9a52b356396fa6b8",
+   "n": 19,
+   "plano": "EP08-E6",
+   "capa1": "La pregunta sigue abierta.",
+   "capa2": "La pregunta sigue abierta."
+  },
+  {
+   "clave": "c4d052c6f027eb4c2827",
+   "n": 20,
+   "plano": "EP08-E7",
+   "capa1": "Seguir las señales tiene una consecuencia:",
+   "capa2": "Seguir las señales tiene una consecuencia:"
+  },
+  {
+   "clave": "2db01861d3866960f352",
+   "n": 21,
+   "plano": "EP08-E7",
+   "capa1": "la célula que se aparta de ellas queda expuesta.",
+   "capa2": "la célula que se aparta de ellas queda expuesta."
+  },
+  {
+   "clave": "ca5c7a1dd5e581e37a8e",
+   "n": 6,
+   "plano": "EP09-E3",
+   "capa1": "En el ratón, cuando una célula se aleja de la ruta y pierde el contacto con KITLG, activa la apoptosis, la muerte celular programada, a través de la proteína Bax.",
+   "capa2": "En el ratón, cuando una célula se aleja de la ruta y pierde el contacto con KITLG, activa la apoptosis, la muerte celular programada, a través de la proteína Bax."
+  },
+  {
+   "clave": "8021d23575aea434506a",
+   "n": 7,
+   "plano": "EP09-E3",
+   "capa1": "Allí, las células germinales de la línea media presentan casi cuatro veces más apoptosis que las situadas lateralmente.",
+   "capa2": "Allí, las células germinales de la línea media presentan casi cuatro veces más apoptosis que las situadas lateralmente."
+  },
+  {
+   "clave": "1c7aa6775a49befb31a9",
+   "n": 8,
+   "plano": "EP09-E3",
+   "capa1": "Si se elimina Bax específicamente en las células germinales, aumenta el número de células ectópicas, aunque con el tiempo también desaparecen, por mecanismos aún desconocidos.",
+   "capa2": "Si se elimina Bax específicamente en las células germinales, aumenta el número de células ectópicas, aunque con el tiempo también desaparecen, por mecanismos aún desconocidos."
+  },
+  {
+   "clave": "5b820b62889ece0e8492",
+   "n": 9,
+   "plano": "EP09-E3",
+   "capa1": "Otras proteínas, como NANOS3, protegen a las que migran correctamente.",
+   "capa2": "Otras proteínas, como NANOS3, protegen a las que migran correctamente."
+  },
+  {
+   "clave": "96848832b49ed8eb518d",
+   "n": 10,
+   "plano": "EP09-E4",
+   "capa1": "En las células humanas semejantes a las germinales, CXCL12 induce genes antiapoptóticos, lo que sugiere que orientación y supervivencia también están conectadas en nuestra especie.",
+   "capa2": "En las células humanas semejantes a las germinales, CXCL12 induce genes antiapoptóticos, lo que sugiere que orientación y supervivencia también están conectadas en nuestra especie."
+  },
+  {
+   "clave": "77b22f85cbe24dfe8252",
+   "n": 11,
+   "plano": "EP09-E5",
+   "capa1": "Mientras migran, las células germinales se dividen, pero a ritmos muy distintos según la especie.",
+   "capa2": "Mientras migran, las células germinales se dividen, pero a ritmos muy distintos según la especie."
+  },
+  {
+   "clave": "b275abb6e654efed3c8f",
+   "n": 12,
+   "plano": "EP09-E5",
+   "capa1": "En el ser humano, una célula germinal tarda unos seis días en duplicarse;",
+   "capa2": "En el ser humano, una célula germinal tarda unos seis días en duplicarse;"
+  },
+  {
+   "clave": "bbada441078a9781fa38",
+   "n": 13,
+   "plano": "EP09-E5",
+   "capa1": "en el ratón, unas doce horas.",
+   "capa2": "en el ratón, unas doce horas."
+  },
+  {
+   "clave": "54ac2e29f00988a5eb03",
+   "n": 14,
+   "plano": "EP09-E5",
+   "capa1": "Esta lentitud será decisiva cuando veamos cómo se borra su memoria epigenética.",
+   "capa2": "Esta lentitud será decisiva cuando veamos cómo se borra su memoria epigenética."
+  },
+  {
+   "clave": "d04c373fdd103552d897",
+   "n": 15,
+   "plano": "EP09-E6",
+   "capa1": "El balance entre proliferación y apoptosis determina cuántas células llegan a la gónada.",
+   "capa2": "El balance entre proliferación y apoptosis determina cuántas células llegan a la gónada."
+  },
+  {
+   "clave": "9a1fd7faf05882abab9c",
+   "n": 16,
+   "plano": "EP09-E6",
+   "capa1": "En el ratón, casi todas las células extraviadas mueren;",
+   "capa2": "En el ratón, casi todas las células extraviadas mueren;"
+  },
+  {
+   "clave": "4ed2627967ada354b87e",
+   "n": 17,
+   "plano": "EP09-E6",
+   "capa1": "en el ser humano se supone algo semejante, aunque no se ha observado directamente.",
+   "capa2": "en el ser humano se supone algo semejante, aunque no se ha observado directamente."
+  },
+  {
+   "clave": "381f45cff537bca845ac",
+   "n": 18,
+   "plano": "EP09-E7",
+   "capa1": "Las que permanecen en la ruta, en cambio, alcanzan su destino.",
+   "capa2": "Las que permanecen en la ruta, en cambio, alcanzan su destino."
+  },
+  {
+   "clave": "f85d6f922e2282a62b34",
+   "n": 1,
+   "plano": "EP10-E1",
+   "capa1": "Hacia la quinta semana, las células germinales alcanzan la región de las gónadas primitivas, y durante la sexta invaden las crestas gonadales.",
+   "capa2": "Hacia la quinta semana, las células germinales alcanzan la región de las gónadas primitivas, y durante la sexta invaden las crestas gonadales."
+  },
+  {
+   "clave": "ae1d9f9a40415f2c824b",
+   "n": 2,
+   "plano": "EP10-E2",
+   "capa1": "La gónada no la construyen ellas.",
+   "capa2": "La gónada no la construyen ellas."
+  },
+  {
+   "clave": "f65b641f613f9d0f6a8e",
+   "n": 3,
+   "plano": "EP10-E2",
+   "capa1": "La cresta gonadal se forma a partir del epitelio que reviste la cavidad corporal y del tejido que hay bajo él, y en ratones se desarrolla aunque falten las células germinales.",
+   "capa2": "La cresta gonadal se forma a partir del epitelio que reviste la cavidad corporal y del tejido que hay bajo él, y en ratones se desarrolla aunque falten las células germinales."
+  },
+  {
+   "clave": "53bef317c1606fd59aaf",
+   "n": 4,
+   "plano": "EP10-E2",
+   "capa1": "Los libros de texto describen que su llegada estimula al epitelio vecino.",
+   "capa2": "Los libros de texto describen que su llegada estimula al epitelio vecino."
+  },
+  {
+   "clave": "0622a46a06566fdbcceb",
+   "n": 5,
+   "plano": "EP10-E2",
+   "capa1": "Lo demostrado en el ratón es que, sin ellas, el ovario no forma folículos y degenera.",
+   "capa2": "Lo demostrado en el ratón es que, sin ellas, el ovario no forma folículos y degenera."
+  },
+  {
+   "clave": "3f8c4a71c1290b8a2375",
+   "n": 6,
+   "plano": "EP10-E3",
+   "capa1": "Dentro de la gónada activan genes germinales tardíos, y su destino como precursoras de gametos se consolida.",
+   "capa2": "Dentro de la gónada activan genes germinales tardíos, y su destino como precursoras de gametos se consolida."
+  },
+  {
+   "clave": "f2ccc62f433abcc22ac3",
+   "n": 7,
+   "plano": "EP10-E3",
+   "capa1": "Aun así, hasta la séptima semana la gónada no muestra si será ovario o testículo.",
+   "capa2": "Aun así, hasta la séptima semana la gónada no muestra si será ovario o testículo."
+  },
+  {
+   "clave": "8e7daae2729a253130e4",
+   "n": 8,
+   "plano": "EP10-E4",
+   "capa1": "¿Qué decide si una célula germinal entrará en meiosis?",
+   "capa2": "¿Qué decide si una célula germinal entrará en meiosis?"
+  },
+  {
+   "clave": "72f0ab24964d728a09f1",
+   "n": 9,
+   "plano": "EP10-E4",
+   "capa1": "En el ratón, las que quedan fuera de la gónada entran en meiosis, sean XX o XY.",
+   "capa2": "En el ratón, las que quedan fuera de la gónada entran en meiosis, sean XX o XY."
+  },
+  {
+   "clave": "71cc4284faf373eddc1e",
+   "n": 10,
+   "plano": "EP10-E4",
+   "capa1": "En el testículo, las células de Sertoli lo impiden;",
+   "capa2": "En el testículo, las células de Sertoli lo impiden;"
+  },
+  {
+   "clave": "3f5fd57cdedb0a2310d1",
+   "n": 11,
+   "plano": "EP10-E4",
+   "capa1": "entre otros mecanismos, su enzima CYP26B1 degrada el ácido retinoico.",
+   "capa2": "entre otros mecanismos, su enzima CYP26B1 degrada el ácido retinoico."
+  },
+  {
+   "clave": "7535f8e853d1f68e6cf3",
+   "n": 12,
+   "plano": "EP10-E4",
+   "capa1": "Se pensaba que esta molécula desencadenaba la meiosis;",
+   "capa2": "Se pensaba que esta molécula desencadenaba la meiosis;"
+  },
+  {
+   "clave": "d48237730071b4bd5619",
+   "n": 13,
+   "plano": "EP10-E4",
+   "capa1": "pero en ratones sin sus receptores, o sin las enzimas que la fabrican, las células germinales del ovario fetal siguen activando STRA8, un gen clave para entrar en meiosis, y la inician.",
+   "capa2": "pero en ratones sin sus receptores, o sin las enzimas que la fabrican, las células germinales del ovario fetal siguen activando STRA8, un gen clave para entrar en meiosis, y la inician."
+  },
+  {
+   "clave": "d232816f769aecf62de7",
+   "n": 14,
+   "plano": "EP10-E4",
+   "capa1": "En ovarios fetales humanos en cultivo, el ácido retinoico la estimula, pero no basta por sí solo.",
+   "capa2": "En ovarios fetales humanos en cultivo, el ácido retinoico la estimula, pero no basta por sí solo."
+  },
+  {
+   "clave": "eaf7f45d26d4aa39c6b5",
+   "n": 15,
+   "plano": "EP10-E4",
+   "capa1": "Su papel exacto sigue en estudio.",
+   "capa2": "Su papel exacto sigue en estudio."
+  },
+  {
+   "clave": "7dc2922f3df764ea4b39",
+   "n": 16,
+   "plano": "EP10-E5",
+   "capa1": "En el ovario humano, a partir del tercer mes, algunas ovogonias inician la meiosis, y hacia el quinto mes el número de células germinales alcanza su máximo.",
+   "capa2": "En el ovario humano, a partir del tercer mes, algunas ovogonias inician la meiosis, y hacia el quinto mes el número de células germinales alcanza su máximo."
+  },
+  {
+   "clave": "cec88211add9ff5598d3",
+   "n": 17,
+   "plano": "EP10-E5",
+   "capa1": "En el testículo permanecen en reposo durante el resto de la vida fetal.",
+   "capa2": "En el testículo permanecen en reposo durante el resto de la vida fetal."
+  },
+  {
+   "clave": "bb151958c89ffa0fe32b",
+   "n": 18,
+   "plano": "EP10-E6",
+   "capa1": "La meiosis, la formación de los gametos y la determinación del sexo se estudian en los capítulos siguientes.",
+   "capa2": "La meiosis, la formación de los gametos y la determinación del sexo se estudian en los capítulos siguientes."
+  },
+  {
+   "clave": "93a9458ae9cea10c755f",
+   "n": 19,
+   "plano": "EP10-E7",
+   "capa1": "Pero estas células no llegan a la gónada iguales a como partieron.",
+   "capa2": "Pero estas células no llegan a la gónada iguales a como partieron."
+  },
+  {
+   "clave": "79a8308e854859c2e2b0",
+   "n": 20,
+   "plano": "EP10-E7",
+   "capa1": "Mientras migraban y se dividían, se estaba produciendo otra transformación, invisible al microscopio.",
+   "capa2": "Mientras migraban y se dividían, se estaba produciendo otra transformación, invisible al microscopio."
+  },
+  {
+   "clave": "05f14b87f38353e2d7eb",
+   "n": 21,
+   "plano": "EP10-E7",
+   "capa1": "Para verla, debemos volver unas semanas atrás y descender hasta su ADN.",
+   "capa2": "Para verla, debemos volver unas semanas atrás y descender hasta su a de ene."
+  },
+  {
+   "clave": "141026f6c8821e024468",
+   "n": 1,
+   "plano": "EP11-E1",
+   "capa1": "Cada célula del cuerpo guarda una memoria química sobre su ADN.",
+   "capa2": "Cada célula del cuerpo guarda una memoria química sobre su a de ene."
+  },
+  {
+   "clave": "c33f277222cf70d3265e",
+   "n": 2,
+   "plano": "EP11-E1",
+   "capa1": "Una de sus formas principales es la metilación:",
+   "capa2": "Una de sus formas principales es la metilación:"
+  },
+  {
+   "clave": "c91a651b2d1513efbc29",
+   "n": 3,
+   "plano": "EP11-E1",
+   "capa1": "la adición de grupos metilo a las citosinas, que contribuye a mantener genes silenciados.",
+   "capa2": "la adición de grupos metilo a las citosinas, que contribuye a mantener genes silenciados."
+  },
+  {
+   "clave": "7d5e7384366246cb1813",
+   "n": 4,
+   "plano": "EP11-E1",
+   "capa1": "En el estudio que seguiremos, las poblaciones de comparación, células somáticas de una gónada femenina de siete semanas y una línea de células madre embrionarias humanas, superan el setenta y nueve por ciento.",
+   "capa2": "En el estudio que seguiremos, las poblaciones de comparación, células somáticas de una gónada femenina de siete semanas y una línea de células madre embrionarias humanas, superan el setenta y nueve por ciento."
+  },
+  {
+   "clave": "943ac822adf40e064773",
+   "n": 5,
+   "plano": "EP11-E2",
+   "capa1": "La línea germinal no puede transmitir esa memoria tal cual.",
+   "capa2": "La línea germinal no puede transmitir esa memoria tal cual."
+  },
+  {
+   "clave": "f1fdd1696a1fc61fd6a1",
+   "n": 6,
+   "plano": "EP11-E2",
+   "capa1": "Debe borrarla, y lo hace durante el mismo periodo en que migra y coloniza la gónada.",
+   "capa2": "Debe borrarla, y lo hace durante el mismo periodo en que migra y coloniza la gónada."
+  },
+  {
+   "clave": "00d7c3b60d4bc5bf040f",
+   "n": 7,
+   "plano": "EP11-E3",
+   "capa1": "En células germinales humanas de embriones de cinco a nueve semanas, la metilación cae de forma drástica.",
+   "capa2": "En células germinales humanas de embriones de cinco a nueve semanas, la metilación cae de forma drástica."
+  },
+  {
+   "clave": "8062b2428d2b5bb7da56",
+   "n": 8,
+   "plano": "EP11-E3",
+   "capa1": "Tomando la mediana de pequeños tramos del genoma, en células femeninas de cinco semanas y media es del dieciséis por ciento.",
+   "capa2": "Tomando la mediana de pequeños tramos del genoma, en células femeninas de cinco semanas y media es del dieciséis por ciento."
+  },
+  {
+   "clave": "f38f5c902c9cffceec79",
+   "n": 9,
+   "plano": "EP11-E3",
+   "capa1": "A las siete semanas desciende al cuatro coma cinco por ciento, y se mantiene así de baja a las nueve, en ambos sexos.",
+   "capa2": "A las siete semanas desciende al cuatro coma cinco por ciento, y se mantiene así de baja a las nueve, en ambos sexos."
+  },
+  {
+   "clave": "d1c6e09922929e2d70e1",
+   "n": 10,
+   "plano": "EP11-E3",
+   "capa1": "Para sus autores, es la ola de desmetilación más completa conocida en el ser humano.",
+   "capa2": "Para sus autores, es la ola de desmetilación más completa conocida en el ser humano."
+  },
+  {
+   "clave": "83464cc9900e9d75c087",
+   "n": 11,
+   "plano": "EP11-E4",
+   "capa1": "¿Cómo ocurre?",
+   "capa2": "¿Cómo ocurre?"
+  },
+  {
+   "clave": "56a2ebe1c8d53258a4d8",
+   "n": 12,
+   "plano": "EP11-E4",
+   "capa1": "Las células germinales apagan la maquinaria que copia la metilación en cada división:",
+   "capa2": "Las células germinales apagan la maquinaria que copia la metilación en cada división:"
+  },
+  {
+   "clave": "b49edcd00fdfca26bb60",
+   "n": 13,
+   "plano": "EP11-E4",
+   "capa1": "la proteína UHRF1 se vuelve indetectable, y las metiltransferasas DNMT3A y DNMT3B se reprimen.",
+   "capa2": "la proteína UHRF1 se vuelve indetectable, y las metiltransferasas DNMT3A y DNMT3B se reprimen."
+  },
+  {
+   "clave": "488d66ea2ddbf6a6de79",
+   "n": 14,
+   "plano": "EP11-E4",
+   "capa1": "Al mismo tiempo aumentan las enzimas TET1 y TET2, que oxidan los grupos metilo.",
+   "capa2": "Al mismo tiempo aumentan las enzimas TET1 y TET2, que oxidan los grupos metilo."
+  },
+  {
+   "clave": "c34bd962a51eb0db257c",
+   "n": 15,
+   "plano": "EP11-E4",
+   "capa1": "Los autores proponen que la metilación se diluye división tras división.",
+   "capa2": "Los autores proponen que la metilación se diluye división tras división."
+  },
+  {
+   "clave": "1651327db2c57266dc99",
+   "n": 16,
+   "plano": "EP11-E4",
+   "capa1": "Y como cada división humana tarda unos seis días, el proceso se prolonga unas cuatro semanas, frente a unos cinco días en el ratón.",
+   "capa2": "Y como cada división humana tarda unos seis días, el proceso se prolonga unas cuatro semanas, frente a unos cinco días en el ratón."
+  },
+  {
+   "clave": "bcbea664241a967e0e93",
+   "n": 17,
+   "plano": "EP11-E5",
+   "capa1": "En las células femeninas, el cromosoma X inactivo pierde una marca represiva característica, lo que indica su reactivación.",
+   "capa2": "En las células femeninas, el cromosoma X inactivo pierde una marca represiva característica, lo que indica su reactivación."
+  },
+  {
+   "clave": "cc63e2f8798b9b4c671b",
+   "n": 18,
+   "plano": "EP11-E6",
+   "capa1": "Pero el borrado no es total.",
+   "capa2": "Pero el borrado no es total."
+  },
+  {
+   "clave": "245918bfd33d11ccab3e",
+   "n": 19,
+   "plano": "EP11-E6",
+   "capa1": "Más de cien mil regiones resisten, la mayoría ricas en secuencias repetidas, quizá para impedir que estos elementos se movilicen.",
+   "capa2": "Más de cien mil regiones resisten, la mayoría ricas en secuencias repetidas, quizá para impedir que estos elementos se movilicen."
+  },
+  {
+   "clave": "31f581db49425e7a0f8c",
+   "n": 20,
+   "plano": "EP11-E6",
+   "capa1": "Que algunas transmitan información entre generaciones es, por ahora, una hipótesis.",
+   "capa2": "Que algunas transmitan información entre generaciones es, por ahora, una hipótesis."
+  },
+  {
+   "clave": "58ebe87d5c2268b02156",
+   "n": 21,
+   "plano": "EP11-E7",
+   "capa1": "Esta evidencia procede de pocos embriones.",
+   "capa2": "Esta evidencia procede de pocos embriones."
+  },
+  {
+   "clave": "ac8ac80cd2db2f734161",
+   "n": 22,
+   "plano": "EP11-E7",
+   "capa1": "Y entre las memorias que se borran, una exige un tratamiento especial:",
+   "capa2": "Y entre las memorias que se borran, una exige un tratamiento especial:"
+  },
+  {
+   "clave": "4beb4e3c0e7185277922",
+   "n": 23,
+   "plano": "EP11-E7",
+   "capa1": "la impronta genómica.",
+   "capa2": "la impronta genómica."
+  },
+  {
+   "clave": "62e2bde39491fa5fc2e1",
+   "n": 1,
+   "plano": "EP12-E1",
+   "capa1": "Para la mayoría de los genes da igual si la copia procede de la madre o del padre.",
+   "capa2": "Para la mayoría de los genes da igual si la copia procede de la madre o del padre."
+  },
+  {
+   "clave": "fce1ffded20122845bd6",
+   "n": 2,
+   "plano": "EP12-E1",
+   "capa1": "Pero en un grupo de genes no:",
+   "capa2": "Pero en un grupo de genes no:"
+  },
+  {
+   "clave": "1263e5bb190596f05067",
+   "n": 3,
+   "plano": "EP12-E1",
+   "capa1": "solo se expresa una de las dos copias, según su origen parental.",
+   "capa2": "solo se expresa una de las dos copias, según su origen parental."
+  },
+  {
+   "clave": "239866d731f374881ba7",
+   "n": 4,
+   "plano": "EP12-E1",
+   "capa1": "Este fenómeno se llama impronta genómica, y se controla mediante regiones de control cuya metilación difiere entre el alelo materno y el paterno.",
+   "capa2": "Este fenómeno se llama impronta genómica, y se controla mediante regiones de control cuya metilación difiere entre el alelo materno y el paterno."
+  },
+  {
+   "clave": "1caf724cd52bc81c1064",
+   "n": 5,
+   "plano": "EP12-E2",
+   "capa1": "Pensemos en el problema que esto plantea a la línea germinal.",
+   "capa2": "Pensemos en el problema que esto plantea a la línea germinal."
+  },
+  {
+   "clave": "0313d64c40af29e88ff9",
+   "n": 6,
+   "plano": "EP12-E2",
+   "capa1": "Una mujer hereda de su padre improntas paternas;",
+   "capa2": "Una mujer hereda de su padre improntas paternas;"
+  },
+  {
+   "clave": "aadc7c1d5c3a9c14d440",
+   "n": 7,
+   "plano": "EP12-E2",
+   "capa1": "sin embargo, todos sus óvulos deberán llevar improntas maternas.",
+   "capa2": "sin embargo, todos sus óvulos deberán llevar improntas maternas."
+  },
+  {
+   "clave": "1d9b0d2eeded8cf3d73b",
+   "n": 8,
+   "plano": "EP12-E2",
+   "capa1": "En el varón ocurre lo mismo, a la inversa.",
+   "capa2": "En el varón ocurre lo mismo, a la inversa."
+  },
+  {
+   "clave": "d0cbd2490e6bb43dc860",
+   "n": 9,
+   "plano": "EP12-E2",
+   "capa1": "La única solución es borrar las improntas y volver a escribirlas según el sexo de quien formará los gametos.",
+   "capa2": "La única solución es borrar las improntas y volver a escribirlas según el sexo de quien formará los gametos."
+  },
+  {
+   "clave": "deb1227fbb397b077ca9",
+   "n": 10,
+   "plano": "EP12-E3",
+   "capa1": "En las células germinales humanas, el borrado ocurre temprano.",
+   "capa2": "En las células germinales humanas, el borrado ocurre temprano."
+  },
+  {
+   "clave": "9bb147f335be95d2d5b6",
+   "n": 11,
+   "plano": "EP12-E3",
+   "capa1": "A las cinco semanas y media, de veintidós regiones de control examinadas, solo seis conservaban más del veinte por ciento de metilación.",
+   "capa2": "A las cinco semanas y media, de veintidós regiones de control examinadas, solo seis conservaban más del veinte por ciento de metilación."
+  },
+  {
+   "clave": "00462be2301b2b5fe267",
+   "n": 12,
+   "plano": "EP12-E3",
+   "capa1": "Hacia la séptima semana casi todas se han borrado;",
+   "capa2": "Hacia la séptima semana casi todas se han borrado;"
+  },
+  {
+   "clave": "71f7effa8c6401567d7f",
+   "n": 13,
+   "plano": "EP12-E3",
+   "capa1": "las excepciones observadas fueron IGF2R y PEG10.",
+   "capa2": "las excepciones observadas fueron IGF2R y PEG10."
+  },
+  {
+   "clave": "3569538b75f890d725ef",
+   "n": 14,
+   "plano": "EP12-E3",
+   "capa1": "En humanos, por tanto, la mayor parte del borrado ocurre alrededor de la colonización de la gónada, antes que en el ratón.",
+   "capa2": "En humanos, por tanto, la mayor parte del borrado ocurre alrededor de la colonización de la gónada, antes que en el ratón."
+  },
+  {
+   "clave": "ee62387cdcb72898db4c",
+   "n": 15,
+   "plano": "EP12-E4",
+   "capa1": "La reescritura llega más tarde y depende del sexo.",
+   "capa2": "La reescritura llega más tarde y depende del sexo."
+  },
+  {
+   "clave": "abcd448f37a1da921410",
+   "n": 16,
+   "plano": "EP12-E4",
+   "capa1": "En la línea masculina, la remetilación se observa desde el segundo trimestre, y el espermatozoide maduro alcanza alrededor del ochenta y siete por ciento de metilación.",
+   "capa2": "En la línea masculina, la remetilación se observa desde el segundo trimestre, y el espermatozoide maduro alcanza alrededor del ochenta y siete por ciento de metilación."
+  },
+  {
+   "clave": "a532b9cba26f64962e61",
+   "n": 17,
+   "plano": "EP12-E5",
+   "capa1": "La impronta explica por qué algunas enfermedades dependen del progenitor que transmite la alteración.",
+   "capa2": "La impronta explica por qué algunas enfermedades dependen del progenitor que transmite la alteración."
+  },
+  {
+   "clave": "45abe9368185ae3ad080",
+   "n": 18,
+   "plano": "EP12-E5",
+   "capa1": "Una misma pequeña deleción del cromosoma quince produce el síndrome de Prader-Willi si afecta a la copia paterna, y el síndrome de Angelman si afecta a la materna.",
+   "capa2": "Una misma pequeña deleción del cromosoma quince produce el síndrome de Prader-Willi si afecta a la copia paterna, y el síndrome de Angelman si afecta a la materna."
+  },
+  {
+   "clave": "e20fd020aaa2b2fd8350",
+   "n": 19,
+   "plano": "EP12-E5",
+   "capa1": "Las alteraciones de la región 11p15 causan el síndrome de Beckwith-Wiedemann, con sobrecrecimiento.",
+   "capa2": "Las alteraciones de la región 11p15 causan el síndrome de Beckwith-Wiedemann, con sobrecrecimiento."
+  },
+  {
+   "clave": "8c355bc39dcf574581e1",
+   "n": 20,
+   "plano": "EP12-E6",
+   "capa1": "Borrar la memoria vuelve a estas células excepcionalmente flexibles.",
+   "capa2": "Borrar la memoria vuelve a estas células excepcionalmente flexibles."
+  },
+  {
+   "clave": "a809a1629d449fc2fa05",
+   "n": 21,
+   "plano": "EP12-E6",
+   "capa1": "Esa flexibilidad es necesaria.",
+   "capa2": "Esa flexibilidad es necesaria."
+  },
+  {
+   "clave": "87625ef01fa0606c78a3",
+   "n": 22,
+   "plano": "EP12-E6",
+   "capa1": "Pero se ha propuesto que también podría entrañar un riesgo, cuando una célula se extravía y sobrevive.",
+   "capa2": "Pero se ha propuesto que también podría entrañar un riesgo, cuando una célula se extravía y sobrevive."
+  },
+  {
+   "clave": "77e5ca7a8280dbc902e6",
+   "n": 1,
+   "plano": "EP13-E1",
+   "capa1": "Normalmente, las células germinales que se extravían mueren.",
+   "capa2": "Normalmente, las células germinales que se extravían mueren."
+  },
+  {
+   "clave": "a7fc673cdb4de0d90406",
+   "n": 2,
+   "plano": "EP13-E1",
+   "capa1": "Pero si alguna sobrevive en el lugar equivocado, podría originar un tumor de células germinales fuera de la gónada.",
+   "capa2": "Pero si alguna sobrevive en el lugar equivocado, podría originar un tumor de células germinales fuera de la gónada."
+  },
+  {
+   "clave": "db5fd89736a2fc6eb234",
+   "n": 3,
+   "plano": "EP13-E2",
+   "capa1": "Estos tumores extragonadales no aparecen al azar:",
+   "capa2": "Estos tumores extragonadales no aparecen al azar:"
+  },
+  {
+   "clave": "653abb4d836d063d8656",
+   "n": 4,
+   "plano": "EP13-E2",
+   "capa1": "se concentran en la línea media del cuerpo, el mismo eje que recorren las células germinales durante su viaje.",
+   "capa2": "se concentran en la línea media del cuerpo, el mismo eje que recorren las células germinales durante su viaje."
+  },
+  {
+   "clave": "8e5a7312411af69d0580",
+   "n": 5,
+   "plano": "EP13-E2",
+   "capa1": "En niños predominan en la región sacrococcígea y en el cráneo;",
+   "capa2": "En niños predominan en la región sacrococcígea y en el cráneo;"
+  },
+  {
+   "clave": "29c877749b5a05df64ed",
+   "n": 6,
+   "plano": "EP13-E2",
+   "capa1": "en adultos, en el mediastino, el retroperitoneo y el cráneo.",
+   "capa2": "en adultos, en el mediastino, el retroperitoneo y el cráneo."
+  },
+  {
+   "clave": "8e763916b3fcd8d4b6a6",
+   "n": 7,
+   "plano": "EP13-E3",
+   "capa1": "La patología distingue tipos según la edad y el origen.",
+   "capa2": "La patología distingue tipos según la edad y el origen."
+  },
+  {
+   "clave": "9ce14ff9d6e8cf6ea236",
+   "n": 8,
+   "plano": "EP13-E3",
+   "capa1": "Los de tipo uno aparecen en la primera infancia:",
+   "capa2": "Los de tipo uno aparecen en la primera infancia:"
+  },
+  {
+   "clave": "adca0ca33676623f1462",
+   "n": 9,
+   "plano": "EP13-E3",
+   "capa1": "son los teratomas y los tumores del saco vitelino prepuberales.",
+   "capa2": "son los teratomas y los tumores del saco vitelino prepuberales."
+  },
+  {
+   "clave": "15a6488ff5de7c0118ef",
+   "n": 10,
+   "plano": "EP13-E3",
+   "capa1": "Aquí se incluye el teratoma sacrococcígeo, el tumor más frecuente del recién nacido:",
+   "capa2": "Aquí se incluye el teratoma sacrococcígeo, el tumor más frecuente del recién nacido:"
+  },
+  {
+   "clave": "a4e9fbad517cafea83ef",
+   "n": 11,
+   "plano": "EP13-E3",
+   "capa1": "su frecuencia se estima en torno a uno de cada treinta y cinco mil nacimientos, con diferencias entre poblaciones, y es unas tres a cuatro veces más común en niñas.",
+   "capa2": "su frecuencia se estima en torno a uno de cada treinta y cinco mil nacimientos, con diferencias entre poblaciones, y es unas tres a cuatro veces más común en niñas."
+  },
+  {
+   "clave": "9a44317944af468e2dc7",
+   "n": 12,
+   "plano": "EP13-E3",
+   "capa1": "Los de tipo dos aparecen desde la adolescencia;",
+   "capa2": "Los de tipo dos aparecen desde la adolescencia;"
+  },
+  {
+   "clave": "4ee694f46850d1fde208",
+   "n": 13,
+   "plano": "EP13-E3",
+   "capa1": "incluyen seminomas y carcinomas embrionarios, y en el testículo derivan de una lesión precursora llamada neoplasia de células germinales in situ, o GCNIS.",
+   "capa2": "incluyen seminomas y carcinomas embrionarios, y en el testículo derivan de una lesión precursora llamada neoplasia de células germinales in situ, o GCNIS."
+  },
+  {
+   "clave": "65682e5931bceaeb3eac",
+   "n": 14,
+   "plano": "EP13-E3",
+   "capa1": "Los tumores germinales mediastínicos de adolescentes y adultos se clasifican en este segundo tipo.",
+   "capa2": "Los tumores germinales mediastínicos de adolescentes y adultos se clasifican en este segundo tipo."
+  },
+  {
+   "clave": "8cca76afeb83a6b060f9",
+   "n": 15,
+   "plano": "EP13-E4",
+   "capa1": "La explicación más aceptada para su localización en la línea media es la teoría de la célula germinal:",
+   "capa2": "La explicación más aceptada para su localización en la línea media es la teoría de la célula germinal:"
+  },
+  {
+   "clave": "60c8d44a73e358b40c62",
+   "n": 16,
+   "plano": "EP13-E4",
+   "capa1": "células germinales primordiales que no alcanzaron la gónada, no fueron eliminadas y quedaron detenidas en su maduración.",
+   "capa2": "células germinales primordiales que no alcanzaron la gónada, no fueron eliminadas y quedaron detenidas en su maduración."
+  },
+  {
+   "clave": "431009e9870133130337",
+   "n": 17,
+   "plano": "EP13-E4",
+   "capa1": "Pero incluso los libros de texto discrepan:",
+   "capa2": "Pero incluso los libros de texto discrepan:"
+  },
+  {
+   "clave": "b08d2c32dde910925167",
+   "n": 18,
+   "plano": "EP13-E4",
+   "capa1": "para el teratoma sacrococcígeo, uno propone su origen en células germinales extraviadas, y otro, en restos de la estría primitiva.",
+   "capa2": "para el teratoma sacrococcígeo, uno propone su origen en células germinales extraviadas, y otro, en restos de la estría primitiva."
+  },
+  {
+   "clave": "ed9f046fc94d07b1f667",
+   "n": 19,
+   "plano": "EP13-E5",
+   "capa1": "Existen además otras alternativas:",
+   "capa2": "Existen además otras alternativas:"
+  },
+  {
+   "clave": "30b4a6d6071b0c2c657f",
+   "n": 20,
+   "plano": "EP13-E5",
+   "capa1": "células madre embrionarias desplazadas durante la gastrulación, células madre neurales o, para los tumores intracraneales, poblaciones residentes en la hipófisis.",
+   "capa2": "células madre embrionarias desplazadas durante la gastrulación, células madre neurales o, para los tumores intracraneales, poblaciones residentes en la hipófisis."
+  },
+  {
+   "clave": "5891d9e410841d9e310e",
+   "n": 21,
+   "plano": "EP13-E5",
+   "capa1": "Y hay una objeción importante:",
+   "capa2": "Y hay una objeción importante:"
+  },
+  {
+   "clave": "4645da4982e20f74e7e8",
+   "n": 22,
+   "plano": "EP13-E5",
+   "capa1": "no se han demostrado células germinales primordiales en el cerebro fetal humano.",
+   "capa2": "no se han demostrado células germinales primordiales en el cerebro fetal humano."
+  },
+  {
+   "clave": "f970aef996a8865b3b8f",
+   "n": 23,
+   "plano": "EP13-E6",
+   "capa1": "La teoría germinal es plausible y predominante, pero sigue siendo una hipótesis.",
+   "capa2": "La teoría germinal es plausible y predominante, pero sigue siendo una hipótesis."
+  },
+  {
+   "clave": "77a6054efb31a05dd1eb",
+   "n": 24,
+   "plano": "EP13-E6",
+   "capa1": "Para ponerla a prueba, necesitamos un puente entre la biología del desarrollo y la patología:",
+   "capa2": "Para ponerla a prueba, necesitamos un puente entre la biología del desarrollo y la patología:"
+  },
+  {
+   "clave": "fa5ab9e3ca9132387d29",
+   "n": 25,
+   "plano": "EP13-E6",
+   "capa1": "los marcadores moleculares.",
+   "capa2": "los marcadores moleculares."
+  },
+  {
+   "clave": "5cb5fdfd4c81ef18c624",
+   "n": 1,
+   "plano": "EP14-E1",
+   "capa1": "Las células germinales primordiales y algunos tumores germinales comparten un lenguaje molecular.",
+   "capa2": "Las células germinales primordiales y algunos tumores germinales comparten un lenguaje molecular."
+  },
+  {
+   "clave": "436ff9cf0c91fad3e644",
+   "n": 2,
+   "plano": "EP14-E1",
+   "capa1": "Conocerlo ayuda a entender su parentesco, pero exige no confundir semejanza con origen.",
+   "capa2": "Conocerlo ayuda a entender su parentesco, pero exige no confundir semejanza con origen."
+  },
+  {
+   "clave": "f67da6b2509cda419bb7",
+   "n": 3,
+   "plano": "EP14-E2",
+   "capa1": "En el diagnóstico patológico ya se usan algunos de estos marcadores:",
+   "capa2": "En el diagnóstico patológico ya se usan algunos de estos marcadores:"
+  },
+  {
+   "clave": "1929afd00d02f19987e0",
+   "n": 4,
+   "plano": "EP14-E2",
+   "capa1": "SOX17 ayuda a reconocer el seminoma, mientras que SOX2 y CD30 se expresan en el carcinoma embrionario, siempre interpretados junto con la morfología y otros marcadores.",
+   "capa2": "sox diecisiete ayuda a reconocer el seminoma, mientras que sox dos y CD30 se expresan en el carcinoma embrionario, siempre interpretados junto con la morfología y otros marcadores."
+  },
+  {
+   "clave": "e909a09d0f8238c64e46",
+   "n": 5,
+   "plano": "EP14-E2",
+   "capa1": "CD38 es distinto:",
+   "capa2": "ce de treinta y ocho es distinto:"
+  },
+  {
+   "clave": "9298cf53d17b6304575a",
+   "n": 6,
+   "plano": "EP14-E2",
+   "capa1": "una línea celular de seminoma, TCam-2, lo expresa junto con SOX17, igual que las células humanas semejantes a las germinales;",
+   "capa2": "una línea celular de seminoma, TCam-2, lo expresa junto con sox diecisiete, igual que las células humanas semejantes a las germinales;"
+  },
+  {
+   "clave": "47086fcda8d629cb429c",
+   "n": 7,
+   "plano": "EP14-E2",
+   "capa1": "pero su utilidad diagnóstica es, por ahora, un hallazgo experimental.",
+   "capa2": "pero su utilidad diagnóstica es, por ahora, un hallazgo experimental."
+  },
+  {
+   "clave": "5ab38dbf2e0abe2f865c",
+   "n": 8,
+   "plano": "EP14-E3",
+   "capa1": "Otro dato clave:",
+   "capa2": "Otro dato clave:"
+  },
+  {
+   "clave": "7b697e2d0c88019cf204",
+   "n": 9,
+   "plano": "EP14-E3",
+   "capa1": "en el testículo, la lesión precursora GCNIS no presenta el isocromosoma del brazo corto del cromosoma doce, la alteración característica de los tumores invasivos pospuberales.",
+   "capa2": "en el testículo, la lesión precursora GCNIS no presenta el isocromosoma del brazo corto del cromosoma doce, la alteración característica de los tumores invasivos pospuberales."
+  },
+  {
+   "clave": "f88342f95ccbfc07e273",
+   "n": 10,
+   "plano": "EP14-E3",
+   "capa1": "Se piensa que esta alteración aparece durante la progresión hacia el tumor invasivo.",
+   "capa2": "Se piensa que esta alteración aparece durante la progresión hacia el tumor invasivo."
+  },
+  {
+   "clave": "a64779ec1c7ebd5dc760",
+   "n": 11,
+   "plano": "EP14-E3",
+   "capa1": "Los teratomas y los tumores del saco vitelino prepuberales, en cambio, no se asocian a GCNIS.",
+   "capa2": "Los teratomas y los tumores del saco vitelino prepuberales, en cambio, no se asocian a GCNIS."
+  },
+  {
+   "clave": "1d30563e0e2640c6f32b",
+   "n": 12,
+   "plano": "EP14-E4",
+   "capa1": "Y volvemos a una distinción del comienzo:",
+   "capa2": "Y volvemos a una distinción del comienzo:"
+  },
+  {
+   "clave": "d5c7c20f8f805252a3bc",
+   "n": 13,
+   "plano": "EP14-E4",
+   "capa1": "expresión no es función.",
+   "capa2": "expresión no es función."
+  },
+  {
+   "clave": "560754d5035e5a23fd0f",
+   "n": 14,
+   "plano": "EP14-E4",
+   "capa1": "Que una célula germinal exprese OCT4 y NANOG no demuestra que sea pluripotente.",
+   "capa2": "Que una célula germinal exprese oc-tó cuatro y nánog no demuestra que sea pluripotente."
+  },
+  {
+   "clave": "be96b33d4edf43ced15b",
+   "n": 15,
+   "plano": "EP14-E4",
+   "capa1": "La pluripotencia se comprueba con pruebas funcionales, como la capacidad de diferenciarse en las tres capas germinales.",
+   "capa2": "La pluripotencia se comprueba con pruebas funcionales, como la capacidad de diferenciarse en las tres capas germinales."
+  },
+  {
+   "clave": "96918ecda82020afcdc1",
+   "n": 16,
+   "plano": "EP14-E4",
+   "capa1": "Las células germinales primordiales están comprometidas con un destino.",
+   "capa2": "Las células germinales primordiales están comprometidas con un destino."
+  },
+  {
+   "clave": "b2604965cfbb94d8410b",
+   "n": 17,
+   "plano": "EP14-E4",
+   "capa1": "Sin embargo, en cultivo pueden reprogramarse:",
+   "capa2": "Sin embargo, en cultivo pueden reprogramarse:"
+  },
+  {
+   "clave": "91b88c14b7c168f07838",
+   "n": 18,
+   "plano": "EP14-E4",
+   "capa1": "a partir de células humanas semejantes a las germinales se han obtenido líneas que sí se diferencian en las tres capas.",
+   "capa2": "a partir de células humanas semejantes a las germinales se han obtenido líneas que sí se diferencian en las tres capas."
+  },
+  {
+   "clave": "8e5d54f33c587b3c7ad7",
+   "n": 19,
+   "plano": "EP14-E4",
+   "capa1": "Esa capacidad latente es una de las razones por las que se propone que una célula germinal extraviada podría originar un tumor con tejidos muy diversos.",
+   "capa2": "Esa capacidad latente es una de las razones por las que se propone que una célula germinal extraviada podría originar un tumor con tejidos muy diversos."
+  },
+  {
+   "clave": "60bb2bce49e6ab64996b",
+   "n": 20,
+   "plano": "EP14-E5",
+   "capa1": "Sabemos que la ruta existe y que los tumores extragonadales siguen la línea media.",
+   "capa2": "Sabemos que la ruta existe y que los tumores extragonadales siguen la línea media."
+  },
+  {
+   "clave": "5315a06df4449355d909",
+   "n": 21,
+   "plano": "EP14-E5",
+   "capa1": "Sospechamos que muchos derivan de células germinales extraviadas.",
+   "capa2": "Sospechamos que muchos derivan de células germinales extraviadas."
+  },
+  {
+   "clave": "95fa80f5f57cdcb9d036",
+   "n": 22,
+   "plano": "EP14-E5",
+   "capa1": "Y todavía no sabemos por qué unas pocas escapan a la apoptosis.",
+   "capa2": "Y todavía no sabemos por qué unas pocas escapan a la apoptosis."
+  },
+  {
+   "clave": "6a1f3fb5f6de986108ce",
+   "n": 23,
+   "plano": "EP14-E6",
+   "capa1": "Con estas piezas podemos, por fin, recorrer el viaje completo.",
+   "capa2": "Con estas piezas podemos, por fin, recorrer el viaje completo."
+  },
+  {
+   "clave": "a2a6102a6c57a28ec7a9",
+   "n": 1,
+   "plano": "EP15-E1",
+   "capa1": "Volvamos al embrión de cinco semanas y media del comienzo, y recorramos el viaje que lo trajo hasta aquí.",
+   "capa2": "Volvamos al embrión de cinco semanas y media del comienzo, y recorramos el viaje que lo trajo hasta aquí."
+  },
+  {
+   "clave": "cadf9eb3245e6091c7e8",
+   "n": 2,
+   "plano": "EP15-E2",
+   "capa1": "Hacia la segunda o tercera semana, en la región posterior del embrión, un pequeño grupo de células adquiere el destino germinal.",
+   "capa2": "Hacia la segunda o tercera semana, en la región posterior del embrión, un pequeño grupo de células adquiere el destino germinal."
+  },
+  {
+   "clave": "0d4668db70b306514746",
+   "n": 3,
+   "plano": "EP15-E2",
+   "capa1": "Necesita la señal BMP durante una breve ventana de competencia, y en las células humanas el trío formado por SOX17, TFAP2C y BLIMP1 establece su identidad y silencia los programas somáticos.",
+   "capa2": "Necesita la señal be eme pe durante una breve ventana de competencia, y en las células humanas el trío formado por sox diecisiete, te efe a pe dos ce y blimp uno establece su identidad y silencia los programas somáticos."
+  },
+  {
+   "clave": "64a8d95bdfc55878af0b",
+   "n": 4,
+   "plano": "EP15-E3",
+   "capa1": "Se reconocen en la pared del saco vitelino.",
+   "capa2": "Se reconocen en la pared del saco vitelino."
+  },
+  {
+   "clave": "7e0e103d1e9b4f814f93",
+   "n": 5,
+   "plano": "EP15-E3",
+   "capa1": "El plegamiento las lleva al intestino posterior.",
+   "capa2": "El plegamiento las lleva al intestino posterior."
+  },
+  {
+   "clave": "011debc07ed34715517f",
+   "n": 6,
+   "plano": "EP15-E3",
+   "capa1": "Atraviesan el mesenterio dorsal, guiadas, según los modelos, por señales químicas, y hacia la quinta semana llegan a las crestas gonadales, donde una gónada en formación las espera.",
+   "capa2": "Atraviesan el mesenterio dorsal, guiadas, según los modelos, por señales químicas, y hacia la quinta semana llegan a las crestas gonadales, donde una gónada en formación las espera."
+  },
+  {
+   "clave": "dff0c6cf05845b07cd14",
+   "n": 7,
+   "plano": "EP15-E4",
+   "capa1": "Mientras viajan, borran casi toda la metilación de su ADN y la memoria de sus improntas.",
+   "capa2": "Mientras viajan, borran casi toda la metilación de su a de ene y la memoria de sus improntas."
+  },
+  {
+   "clave": "0fe4cb458a356eeb5e4b",
+   "n": 8,
+   "plano": "EP15-E4",
+   "capa1": "Las que se extravían suelen morir;",
+   "capa2": "Las que se extravían suelen morir;"
+  },
+  {
+   "clave": "e62358644829540725f7",
+   "n": 9,
+   "plano": "EP15-E4",
+   "capa1": "algunas, quizá, sobreviven en la línea media.",
+   "capa2": "algunas, quizá, sobreviven en la línea media."
+  },
+  {
+   "clave": "c28823ef8eecffb4d0e7",
+   "n": 10,
+   "plano": "EP15-E5",
+   "capa1": "De su origen exacto en el embrión humano, de las señales que las guían y del destino de las que se pierden, aún sabemos poco.",
+   "capa2": "De su origen exacto en el embrión humano, de las señales que las guían y del destino de las que se pierden, aún sabemos poco."
+  },
+  {
+   "clave": "479317bbf0fc9a5a499e",
+   "n": 11,
+   "plano": "EP15-E5",
+   "capa1": "Esas preguntas siguen abiertas.",
+   "capa2": "Esas preguntas siguen abiertas."
+  },
+  {
+   "clave": "1d1b2ab1c4e2ebb818c7",
+   "n": 12,
+   "plano": "EP15-E6",
+   "capa1": "Cada uno de nosotros procede de dos linajes germinales.",
+   "capa2": "Cada uno de nosotros procede de dos linajes germinales."
+  },
+  {
+   "clave": "61a874af086514658930",
+   "n": 13,
+   "plano": "EP15-E6",
+   "capa1": "Uno recorrió el embrión que llegaría a ser nuestra madre;",
+   "capa2": "Uno recorrió el embrión que llegaría a ser nuestra madre;"
+  },
+  {
+   "clave": "ef0b9800e6d9729a8084",
+   "n": 14,
+   "plano": "EP15-E6",
+   "capa1": "el otro, el que llegaría a ser nuestro padre.",
+   "capa2": "el otro, el que llegaría a ser nuestro padre."
+  },
+  {
+   "clave": "c4616ec85c837e9d19de",
+   "n": 15,
+   "plano": "EP15-E6",
+   "capa1": "Sus células atravesaron un cuerpo diminuto, borraron gran parte de su memoria epigenética y alcanzaron su destino.",
+   "capa2": "Sus células atravesaron un cuerpo diminuto, borraron gran parte de su memoria epigenética y alcanzaron su destino."
+  },
+  {
+   "clave": "65f55c03ef86691c1ecd",
+   "n": 16,
+   "plano": "EP15-E6",
+   "capa1": "Mucho antes de que se diferenciaran los ovarios y los testículos, el embrión ya estaba preparando el comienzo de otra generación.",
+   "capa2": "Mucho antes de que se diferenciaran los ovarios y los testículos, el embrión ya estaba preparando el comienzo de otra generación."
+  },
+  {
+   "clave": "2e73f4ef488db28166ba",
+   "n": 17,
+   "plano": "EP15-E6",
+   "capa1": "Este fue el viaje de las células germinales primordiales.",
+   "capa2": "Este fue el viaje de las células germinales primordiales."
+  }
+ ]
+}

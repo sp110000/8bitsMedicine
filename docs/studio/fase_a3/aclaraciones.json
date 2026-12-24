@@ -1,0 +1,55 @@
+{
+ "gl": {
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "gpu": false
+ },
+ "normales": {
+  "cs16_cabeza_idavuelta_n128": {
+   "medio_grados": 1.58,
+   "p95_grados": 3.98,
+   "max_grados": 24.75,
+   "muestras": 40000
+  },
+  "cs16_cabeza_esculpida_n128": {
+   "medio_grados": 2.01,
+   "p95_grados": 5.13,
+   "max_grados": 50.19,
+   "muestras": 40000
+  }
+ },
+ "costura": {
+  "puntos": 3325,
+  "salto_distancia_medio_um": 4.7,
+  "salto_distancia_max_um": 13.9,
+  "salto_normal_medio_grados": 1.47,
+  "salto_normal_max_grados": 11.6
+ },
+ "resolucion": {
+  "A_analitica": {
+   "s_fotograma_270x480_ss1": 0.161,
+   "bytes_textura": 0
+  },
+  "B_n64": {
+   "s_fotograma_270x480_ss1": 0.162,
+   "bytes_textura_f32": 1048576,
+   "bytes_disco_f16": 524288,
+   "voxel_um": 108.3,
+   "rejilla_gpu_s": 0.04
+  },
+  "B_n128": {
+   "s_fotograma_270x480_ss1": 0.162,
+   "bytes_textura_f32": 8388608,
+   "bytes_disco_f16": 4194304,
+   "voxel_um": 53.7,
+   "rejilla_gpu_s": 0.09
+  },
+  "B_n192": {
+   "s_fotograma_270x480_ss1": 0.169,
+   "bytes_textura_f32": 28311552,
+   "bytes_disco_f16": 14155776,
+   "voxel_um": 35.7,
+   "rejilla_gpu_s": 0.29
+  }
+ }
+}

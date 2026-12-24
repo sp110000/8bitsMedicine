@@ -1,0 +1,219 @@
+{
+ "id": "EP09-E7-0",
+ "title": "EP09 · E7 · 0",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": false
+  }
+ },
+ "duration": 7.11,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     1671.268,
+     792.013,
+     3862.224
+    ],
+    "target": [
+     0,
+     150,
+     250
+    ],
+    "fov": 36.04
+   },
+   {
+    "t": 0.954,
+    "eye": [
+     608.834,
+     22.411,
+     1556.352
+    ],
+    "target": [
+     0,
+     -40,
+     250
+    ],
+    "fov": 34.04
+   },
+   {
+    "t": 1.908,
+    "eye": [
+     572.222,
+     297.769,
+     1372.817
+    ],
+    "target": [
+     0,
+     260,
+     250
+    ],
+    "fov": 34.04
+   },
+   {
+    "t": 2.861,
+    "eye": [
+     123.764,
+     208.673,
+     1459.828
+    ],
+    "target": [
+     -330,
+     150,
+     250
+    ],
+    "fov": 34.04
+   },
+   {
+    "t": 3.989,
+    "eye": [
+     90.385,
+     53.294,
+     836.326
+    ],
+    "target": [
+     -200,
+     30,
+     250
+    ],
+    "fov": 32.04
+   },
+   {
+    "t": 5.029,
+    "eye": [
+     -4.285,
+     42.897,
+     674.726
+    ],
+    "target": [
+     -190,
+     10,
+     250
+    ],
+    "fov": 30.04
+   },
+   {
+    "t": 5.983,
+    "eye": [
+     561.983,
+     384.785,
+     933.415
+    ],
+    "target": [
+     60,
+     360,
+     250
+    ],
+    "fov": 32.04
+   },
+   {
+    "t": 7.11,
+    "eye": [
+     1189.843,
+     148.889,
+     2251.862
+    ],
+    "target": [
+     0,
+     120,
+     250
+    ],
+    "fov": 34.04
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "recreación CGI · corte transversal aprox. CS16 · esquemático · colores convencionales",
+   "t": [
+    0.2,
+    6.91
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 4.77,
+ "notes": {
+  "guion": "narración canónica EP09 E7 (sin cambios)",
+  "visual_guion": "Las que siguen la ruta llegan a la cresta.",
+  "plantilla": "CORTE",
+  "direccion": "documental"
+ }
+}

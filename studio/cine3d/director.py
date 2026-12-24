@@ -41,7 +41,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from .library import compose, catalog, embryo_cut_plane, ENTITIES, LibraryError
-from .looks import LOOKS
+from .looks import LOOKS, NAMES, INDEX
 from .mechanisms import MECHANISMS
 
 SHOT_TYPES = {"plano_general", "plano_medio", "primer_plano", "detalle", "macro", "cenital", "contrapicado", "subjetivo"}
@@ -49,7 +49,7 @@ MOVES = {"orbita", "dolly", "travelling", "grua", "seguimiento", "fijo", "ruta"}
 EASES = {"lineal", "suave", "entrada", "salida"}
 TRANSITIONS = {"corte", "disolucion", "fundido", "zoom_a_traves"}
 LIMITS = {"shots": 40, "dur": 30.0, "total": 180.0, "labels": 8, "text": 64, "scenes": 12, "fps": (6, 60),
-          "size": (96, 1080), "caption": 140, "narration": 600}
+          "size": (96, 1920), "caption": 140, "narration": 600}
 
 
 class PlanError(ValueError):
@@ -86,6 +86,8 @@ def validate(plan):
     P["fps"] = int(_num(P.get("fps", 24), *LIMITS["fps"], "fps"))
     sz = P.get("size", [540, 960])
     P["size"] = [int(_num(sz[0], *LIMITS["size"], "ancho")), int(_num(sz[1], *LIMITS["size"], "alto"))]
+    if "upscale" in P:  # Fase A.5: factor entero de escalado final (vecino más próximo)
+        P["upscale"] = int(_num(P["upscale"], 1, 8, "upscale"))
     scenes = P.get("scenes") or {}
     if not scenes or len(scenes) > LIMITS["scenes"]:
         raise PlanError("el plan necesita 1–12 escenas")
@@ -97,6 +99,20 @@ def validate(plan):
         except LibraryError as e:
             missing.append({"escena": name, "falta": str(e)}); A = {}
         anchors_by_scene[name] = A
+        if "render" in sc:  # Fase A.4 · opciones de render opt-in de la escena (multicapa, revelación selectiva)
+            ro = sc["render"]
+            if not isinstance(ro, dict) or set(ro) - RENDER_KEYS:
+                raise PlanError(f"escena {name}.render: claves válidas {', '.join(sorted(RENDER_KEYS))}")
+            _num(ro.get("layers", 1), 1, 4, f"escena {name}.render.layers")
+            from .looks import INDEX as _IX
+            for k in ("band", "cut_ao", "cut_l", "lift"):
+                if k in ro: _num(ro[k], 0, 50, f"escena {name}.render.{k}")
+            for mname, v in (ro.get("hist") or {}).items():
+                _num(v, 0, 20, f"escena {name}.render.hist.{mname}")
+            for mname in list((ro.get("trans") or {})) + list((ro.get("hist") or {})) + [ro.get(k) for k in ("focus", "envelope") if ro.get(k)] + \
+                    [x for kv in (ro.get("inner") or {}).items() for x in kv]:
+                if mname not in _IX:
+                    raise PlanError(f"escena {name}.render: material '{mname}' no existe")
         if "detail" in sc:
             _num(sc["detail"], 0, 4, f"{name}.detail")
     shots = P.get("shots") or []
@@ -146,6 +162,18 @@ def validate(plan):
         mech = (s.get("mechanism") or {}).get("type", "ninguno")
         if mech not in MECHANISMS:
             missing.append({"plano": s.get("id", i), "falta": f"mecanismo '{mech}' no implementado"})
+        elif "evidence" in s or P.get("evidence_required") or "time_scale" in (s.get("mechanism") or {}).get("params", {}):
+            # Fase A: una animación no puede transmitir más certeza que su fuente (studio/evidence.py)
+            from studio import evidence
+            mp = (s.get("mechanism") or {}).get("params", {})
+            decl = MECHANISMS[mech].get("evidence_by", {}).get(str(mp.get("estado")), MECHANISMS[mech].get("evidence"))
+            errs = evidence.check_shot(s, decl, bool(P.get("evidence_required")))
+            if errs:
+                raise PlanError(f"{w}: evidencia — " + "; ".join(errs))
+        if "scale_bar_mm" in s:
+            _num(s["scale_bar_mm"], 0.001, 1000, f"{w}.scale_bar_mm")
+            if not any(str(k).endswith("mm_per_unit") for k in A):
+                missing.append({"plano": s.get("id", i), "falta": "barra de escala calibrada sin entidad con `mm_per_unit`"})
         labels = s.get("labels", [])
         if len(labels) > LIMITS["labels"]:
             raise PlanError(f"{w}: máximo {LIMITS['labels']} rótulos")
@@ -156,9 +184,35 @@ def validate(plan):
                 missing.append({"plano": s.get("id", i), "falta": f"rótulo '{lb.get('text')}': ancla '{an}' no existe"})
         if "narration" in s:
             _txt(s["narration"], LIMITS["narration"], f"{w}.narration")
+        for k in ("title", "placeholder"):  # EP00: título académico / tarjeta de previsualización (recurso pendiente)
+            if k in s:
+                _txt(s[k], 200, f"{w}.{k}")
         for k in ("caption", "scale_bar", "time_note", "intent"):
             if k in s:
                 _txt(s[k], 400 if k == "intent" else LIMITS["caption"], f"{w}.{k}")
+        if "reuso" in s:  # principio de originalidad: reutilizar un plano de otro episodio exige razón pedagógica explícita
+            ru = s["reuso"]
+            if not isinstance(ru, dict) or not str(ru.get("de", "")).strip() or not str(ru.get("razon", "")).strip():
+                raise PlanError(f"{w}.reuso: requiere {{'de': plano de origen, 'razon': recapitulación | comparación científica | …}}")
+            _txt(ru["razon"], 300, f"{w}.reuso.razon")
+        if "animate" in s:  # Fase A.6
+            an = s["animate"]
+            if not isinstance(an, dict):
+                raise PlanError(f"{w}.animate: objeto")
+            from .looks import INDEX as _IX
+            for k, v in an.items():
+                if k == "ease":
+                    if v not in EASES: raise PlanError(f"{w}.animate.ease desconocida")
+                    continue
+                if k.startswith("trans."):
+                    mn = k[6:]
+                    if mn not in _IX or mn not in ((scenes[s["scene"]].get("render") or {}).get("trans") or {}):
+                        raise PlanError(f"{w}.animate.{k}: material no declarado translúcido en la escena")
+                elif k not in ("key_i", "fill_i", "rim_i", "ambient", "lift", "dim", "ghost", "band"):
+                    raise PlanError(f"{w}.animate: clave '{k}' no válida")
+                vv = v if isinstance(v, list) else [v]
+                if not 1 <= len(vv) <= 8: raise PlanError(f"{w}.animate.{k}: 1–8 valores")
+                [_num(x, 0, 4, f"{w}.animate.{k}") for x in vv]
         lt = s.get("lighting") or {}
         if lt.get("key", "mundo") not in ("mundo", "camara"):
             raise PlanError(f"{w}.lighting.key: mundo | camara")
@@ -199,7 +253,21 @@ def validate(plan):
               "narrated_shots": sum(1 for x in shots if x.get("narration")),
               "missing_capabilities": missing, "complete": not missing,
               "library": {k: v for k, v in catalog().items() if k in ("by_scale", "missing_by_scale")}}
+    report["ritmo"] = ritmo([{"id": x.get("id"), "dur": float(x.get("dur", 0)), "justificacion": x.get("justificacion") or x.get("intent")}
+                             for x in shots])
     return P, report
+
+
+def ritmo(planos, objetivo=4.5, lo=3.0, hi=8.0):
+    """Ritmo documental de COMPRENSIÓN (directriz del director 2026-12-18, sustituye a 1,5–3 s): cada plano dura lo
+    necesario para que un espectador atento lo entienda. Mínimo 3 s; texto en pantalla: 2 s + 1 s por cada 2,5 palabras;
+    más de 8 s exige justificación. Media orientativa 4,5 s."""
+    d = [p["dur"] for p in planos] or [0.0]
+    minimo = {p["id"]: max(lo, 2.0 + len(str(p.get("texto", "")).split()) / 2.5) for p in planos}
+    largos = [p["id"] for p in planos if p["dur"] > hi and not p.get("justificacion")]
+    cortos = [p["id"] for p in planos if p["dur"] < minimo[p["id"]]]
+    return {"planos": len(planos), "media_s": round(sum(d) / len(d), 2), "objetivo_s": objetivo,
+            "largos_sin_justificar": largos, "cortos": cortos, "cumple": not largos and not cortos}
 
 
 # ----------------------------------------------------------------------------------------- cámara
@@ -300,11 +368,66 @@ def zoom_nn(img, z, center=None):
     return img[ys][:, xs]
 
 
+def layout_labels(items, W, H, measure, lh, reserved=(), safe=None, gap=10):
+    """Fase A.1 · disposición reutilizable de rótulos sin colisiones.
+    items: [(texto, (x, y))] con el punto EXACTO de la estructura. Para cada rótulo prueba posiciones candidatas
+    (8 direcciones × 4 distancias) y elige la de menor coste (longitud de la línea + cruces) que: no solapa otros
+    rótulos ni zonas reservadas (con separación mínima `gap`), queda dentro de la zona segura y no tapa los puntos
+    de anclaje de los demás. Devuelve [(texto, ancla, caja(x0,y0,x1,y1), extremo_de_línea)] o caja None si no cabe."""
+    sx0, sy0, sx1, sy1 = safe or (int(W * 0.04), int(H * 0.08), int(W * 0.96), int(H * 0.84))
+    boxes = [tuple(b) for b in reserved]; placed = []; anchors = [p for _, p in items]
+    order = sorted(range(len(items)), key=lambda i: anchors[i][1])
+    out = [None] * len(items)
+    def hit(b):
+        return any(not (b[2] + gap <= o[0] or b[0] - gap >= o[2] or b[3] + gap <= o[1] or b[1] - gap >= o[3]) for o in boxes)
+    def covers(b, me):
+        return any(b[0] - 4 <= ax <= b[2] + 4 and b[1] - 4 <= ay <= b[3] + 4 for j, (ax, ay) in enumerate(anchors) if j != me)
+    def cross(a0, a1, lines):
+        def ccw(A, B, C): return (C[1] - A[1]) * (B[0] - A[0]) > (B[1] - A[1]) * (C[0] - A[0])
+        return sum(1 for (b0, b1) in lines if ccw(a0, b0, b1) != ccw(a1, b0, b1) and ccw(a0, a1, b0) != ccw(a0, a1, b1))
+    lines = []
+    for i in order:
+        txt, (x, y) = items[i]; tw = measure(txt) + 24; best = None
+        for dist in (70, 120, 180, 260):
+            for ang in (-30, -150, 30, 150, -60, -120, 60, 120, 0, 180):
+                a = math.radians(ang); ex, ey = x + dist * math.cos(a), y + dist * math.sin(a)
+                bx0 = ex if math.cos(a) >= 0 else ex - tw
+                b = (bx0, ey - lh / 2, bx0 + tw, ey + lh / 2)
+                if b[0] < sx0 or b[2] > sx1 or b[1] < sy0 or b[3] > sy1 or hit(b) or covers(b, i):
+                    continue
+                end = (b[0] if math.cos(a) >= 0 else b[2], ey)
+                cost = dist + 400 * cross((x, y), end, lines)
+                if best is None or cost < best[0]:
+                    best = (cost, b, end)
+            if best and best[0] < 1000:
+                break
+        if best:
+            boxes.append(best[1]); lines.append(((x, y), best[2])); out[i] = (txt, (x, y), best[1], best[2])
+        else:
+            out[i] = (txt, (x, y), None, None)
+    return out
+
+
+# Fase A.4/A.5 · opciones de render de escena (todas opt-in)
+RENDER_KEYS = {"layers", "trans", "focus", "inner", "tau", "ghost", "dim", "band", "envelope", "cut_ao", "cut_l", "lift", "hist"}
+
+
+PAUSA_ROTULOS, PASO_ROTULOS, FUNDIDO_ROTULOS = 0.45, 0.40, 0.30  # s (norma BySP: rótulos sólo con el plano en reposo)
+
+
+def _ventana(s, i, lb):
+    """Ventana [t0, t1] (fracción del plano) de un rótulo. Con `reposo` (fracción en que termina el movimiento de cámara),
+    los rótulos aparecen tras una pausa y de forma secuencial, y permanecen hasta el final del plano."""
+    if not s.get("reposo"): return lb.get("t", [0.0, 1.0])
+    return [s["reposo"] + (PAUSA_ROTULOS + PASO_ROTULOS * i) / s["dur"], 1.0]
+
+
 def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=None):
     """Rótulos, barra de escala, nota temporal y subtítulo a resolución final (×k), con tipografía nítida."""
     from studio.engine.render import font
     H, W = img.shape[0] * k, img.shape[1] * k
-    im = Image.fromarray(img).resize((W, H), Image.NEAREST)
+    im = Image.fromarray(img).resize((W, H), Image.LANCZOS if shot.get("_rotulado") else Image.NEAREST)
+    if shot.get("_limpio") is not None: shot["_limpio"].append(np.asarray(im))  # máster sin texto (misma pasada)
     d = ImageDraw.Draw(im); d.fontmode = "1"
     if subtitle:  # independiente del fundido de rótulos: la voz no se interrumpe en las transiciones
         from studio.engine.render import wrap
@@ -315,10 +438,42 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
             tw = fsub.getlength(ln)
             d.text(((W - tw) / 2, y + i * lh), ln, font=fsub, fill=(250, 244, 230), stroke_width=max(2, W // 360),
                    stroke_fill=(8, 6, 18))
+    if shot.get("_rotulado") == "bysp":  # formato aprobado: minúsculas, una familia, líneas finas, sin cajas ni distintivos
+        from . import anotaciones as an
+        vis = [(t, (p[0] * k, p[1] * k)) for (t, p, t0, t1) in labels_px if p is not None and t0 <= u <= t1] if alpha > 0.02 else []
+        bar = (shot["_bar_px"] * k, f"{shot['scale_bar_mm']:g} mm".replace(".", ",")) if shot.get("_bar_px") else None
+        if shot.get("reposo") and alpha > 0.02:  # todos los rótulos dispuestos a la vez (posiciones estables); alfa secuencial
+            todos = [(t_, (p_[0] * k, p_[1] * k), max(0.0, min(1.0, (u - t0_) * shot["dur"] / FUNDIDO_ROTULOS)))
+                     for (t_, p_, t0_, t1_) in labels_px if p_ is not None and u <= t1_]
+            out = an.draw(np.asarray(im), todos if any(x[2] > 0 for x in todos) else [], scale=bar, alpha=max(alpha, 0.0)) \
+                if (todos or bar) else np.asarray(im)
+        else:
+            out = an.draw(np.asarray(im), vis, scale=bar, alpha=max(alpha, 0.0)) if (vis or bar) else np.asarray(im)
+        notas = [x for x in (shot.get("caption"), shot.get("time_note")) if x]
+        if notas:  # leyenda superior discreta (la evidencia queda en metadatos, no en pantalla)
+            lay = an._layer(W, H); dd = ImageDraw.Draw(lay); f = an.font(W * 0.03)
+            from studio.engine.render import wrap
+            lineas = [l for x in notas for l in wrap(an.minus(x), f, int(W * 0.86))]
+            for i, x in enumerate(lineas):
+                dd.text((W * 0.07, H * 0.06 + i * f.size * 1.45), x, font=f, fill=an.INK + (int(225 * max(alpha, 0.3)),))
+            out = np.asarray(an._composite(out, lay))
+        return out
     if alpha <= 0.02: return np.asarray(im)
-    fl, fs = font("bold", 26), font("reg", 22)
+    movil = shot.get("label_style") == "movil"  # EP00: tipografía proporcional al ancho, legible en móvil (opt-in)
+    fl, fs = (font("bold", int(W * 0.036)), font("reg", int(W * 0.03))) if movil else (font("bold", 26), font("reg", 22))
     ink, shade, accent = (244, 236, 222), (8, 6, 18), (255, 214, 120)
     boxes = [tuple(reserved)] if reserved else []  # marca de agua: los rótulos se apartan de ella
+    if shot.get("label_style") in ("v2", "movil"):  # Fase A.1: rótulos legibles en móvil, sin colisiones (opcional por plano)
+        fl2 = font("bold", int(W * 0.042)) if movil else font("bold", max(22, int(W * 0.034))); lh = int(fl2.size * 1.5)
+        vis = [(t, (p[0] * k, p[1] * k)) for (t, p, t0, t1) in labels_px if p is not None and t0 <= u <= t1
+               and 0 <= p[0] * k < W and 0 <= p[1] * k < H]
+        for txt, (x, y), b, end in layout_labels(vis, W, H, fl2.getlength, lh, boxes):
+            if b is None: continue
+            d.line([(x, y), end], fill=shade, width=6); d.line([(x, y), end], fill=accent, width=2)
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=accent, outline=shade, width=2)
+            d.rectangle(b, fill=(14, 10, 28), outline=accent, width=2)
+            d.text((b[0] + 12, b[1] + (lh - fl2.size) / 2 - 2), txt, font=fl2, fill=ink)
+        labels_px = []
     for (txt, p, t0, t1) in labels_px:
         if p is None or not (t0 <= u <= t1): continue
         x, y = p[0] * k, p[1] * k
@@ -339,27 +494,58 @@ def overlay(img, shot, u, labels_px, k=2, alpha=1.0, subtitle=None, reserved=Non
     y0 = H - 150
     if shot.get("caption"):
         from studio.engine.render import wrap
-        lines = wrap(shot["caption"], fl, W - 80)[:3]
+        lines = wrap(shot["caption"], fl, W - 80)[:3]; cl = int(fl.size * 1.38) if movil else 36
         for i, ln in enumerate(lines):
-            d.text((40 + 2, 96 + i * 36 + 2), ln, font=fl, fill=shade); d.text((40, 96 + i * 36), ln, font=fl, fill=ink)
+            d.text((40 + 2, 96 + i * cl + 2), ln, font=fl, fill=shade); d.text((40, 96 + i * cl), ln, font=fl, fill=ink)
     if shot.get("scale_bar"):
         d.rectangle([40, y0, 200, y0 + 10], fill=ink, outline=shade, width=2)
         d.text((40, y0 + 18), shot["scale_bar"], font=fs, fill=ink)
     if shot.get("time_note"):
         tw = fs.getlength(shot["time_note"])
         d.text((W - 40 - tw, y0 + 18), shot["time_note"], font=fs, fill=accent)
+    if shot.get("_bar_px"):  # Fase A: barra calibrada (longitud real) en lugar del rectángulo fijo
+        bl = int(round(shot["_bar_px"] * k)); yb = y0 - 46
+        d.rectangle([40, yb, 40 + max(bl, 2), yb + 6], fill=ink, outline=shade, width=1)
+        mm = shot["scale_bar_mm"]; d.text((40, yb + 10), f"{mm:g} mm".replace(".", ","), font=fs, fill=ink)
+    if shot.get("evidence"):  # Fase A: distintivo del registro de evidencia
+        from studio.evidence import badge
+        fe = font("reg", int(W * 0.026) if movil else 20); txt = badge(shot["evidence"]); tw = fe.getlength(txt)
+        if movil: y0 -= int(W * 0.012)
+        d.text((W - 40 - tw + 1, y0 - 34 + 1), txt, font=fe, fill=shade); d.text((W - 40 - tw, y0 - 34), txt, font=fe, fill=(200, 210, 236))
+    return np.asarray(im)
+
+
+CARD_BG = (16, 20, 44)
+
+
+def card_text(img, shot, ts):
+    """EP00 · texto centrado a resolución final: `placeholder` (aviso de previsualización, fijo) o `title`
+    (título académico: aparece y desaparece con fundido de 0,6 s). Es apertura NARRATIVA, no identidad corporativa."""
+    from studio.engine.render import font, wrap
+    im = Image.fromarray(img); d = ImageDraw.Draw(im); d.fontmode = "1"; W, H = im.size
+    if shot.get("placeholder"):
+        f = font("bold", int(W * 0.04)); lines = wrap(shot["placeholder"], f, int(W * 0.8))[:6]; lh = int(f.size * 1.4)
+        y = H // 2 - len(lines) * lh // 2; col = (190, 200, 228)
+        d.rectangle([W * 0.06, y - lh, W * 0.94, y + len(lines) * lh + lh // 2], outline=(120, 130, 170), width=max(2, W // 400))
+    else:
+        f = font("bold", int(W * 0.06)); lines = wrap(shot["title"], f, int(W * 0.84))[:4]; lh = int(f.size * 1.3)
+        a = min(1.0, ts / 0.6, max(0.0, (shot["dur"] - ts) / 0.6)); y = int(H * 0.42) - len(lines) * lh // 2
+        col = tuple(int(c * a) for c in (244, 236, 222))
+    for i, ln in enumerate(lines):
+        tw = f.getlength(ln); d.text(((W - tw) / 2, y + i * lh), ln, font=f, fill=col)
     return np.asarray(im)
 
 
 # ----------------------------------------------------------------------------------------- render
 class Director:
     def __init__(self, plan, look=None, ss=2, size=None, fps=None, steps=110):
+        self._bar_px = {}
         self.plan, self.report = validate(plan)
         if look: self.plan["look"] = look
         if size: self.plan["size"] = list(size)
         if fps: self.plan["fps"] = int(fps)
         self.ss, self.steps = ss, steps
-        self._scenes = {}; self._rend = {}; self.cues = []
+        self._scenes = {}; self._rend = {}; self.cues = []; self.text_track = []
 
     def scene(self, name):
         if name not in self._scenes:
@@ -371,7 +557,12 @@ class Director:
         if key not in self._rend:
             from .renderer import Renderer3D
             root = self.scene(name)[0]; w, h = self.plan["size"]
-            self._rend[key] = Renderer3D(root, w, h, look, ss=self.ss, steps=self.steps)
+            ro = self.plan["scenes"][name].get("render") or {}  # Fase A.4: multicapa opt-in por escena
+            kw = {"layers": int(ro.get("layers", 1)), "trans_override": ro.get("trans"), "inner": ro.get("inner"),
+                  "focus": ro.get("focus"), "envelope": ro.get("envelope"),
+                  **{k: float(ro[k]) for k in ("tau", "ghost", "dim", "band", "cut_ao", "cut_l", "lift") if k in ro}} if ro else {}
+            if ro.get("hist"): kw["hist"] = ro["hist"]  # EP00 v3: textura histológica (sólo look documental)
+            self._rend[key] = Renderer3D(root, w, h, look, ss=self.ss, steps=self.steps, **kw)
         return self._rend[key]
 
     def timeline(self):
@@ -381,37 +572,86 @@ class Director:
         return out, t
 
     def _shot_frame(self, s, ts, look):
+        fps = self.plan["fps"]; r = s.get("reposo")
+        kb = int(round(min(ts / (r * s["dur"]), 1.0) * (s["dur"] * fps - 1))) if r else int(round(ts * fps))
+        bl = _blender_frame(self.plan, s, kb)
+        if bl:  # Blender Cycles (renderizador complementario): imagen + anclas NIH proyectadas; mismo overlay del motor
+            W, H = self.plan["size"]; img = np.asarray(Image.open(bl[0]).convert("RGB").resize((W, H), Image.LANCZOS))
+            J = json.loads(bl[1].read_text(encoding="utf-8")) if bl[1].exists() else {}
+            labels = [(lb["text"], (J[k][0] * W, J[k][1] * H) if (k := lb["anchor"].split(".")[-1]) in J else None,
+                       *_ventana(s, i, lb)) for i, lb in enumerate(s.get("labels", []))]
+            if "scale_bar_mm" in s and J.get("px_por_mm_x"): self._bar_px[s["id"]] = float(s["scale_bar_mm"]) * J["px_por_mm_x"] * W
+            return img, labels
         """Fotograma de un plano en su tiempo local ts (puede exceder dur: continuidad para transiciones)."""
+        if s.get("placeholder"):  # EP00: recurso inexistente → tarjeta neutra rotulada, nunca una imagen que lo aparente
+            W, H = self.plan["size"]; return np.zeros((H, W, 3), np.uint8) + np.array(CARD_BG, np.uint8), []
         name = s["scene"]; root, A, _ = self.scene(name); R = self.renderer(name, s.get("look", look))
         u = ts / s["dur"]; mech = s.get("mechanism") or {"type": "ninguno"}
         m = MECHANISMS[mech["type"]]
         inst = m["fn"](mech.get("params", {}), ts, set(R.groups))
         for g in R.groups:
             R.set_instances(g, inst.get(g, []))
-        eye, tgt, fov, roll, up = camera_at(s["camera"], min(u, 1.15), A, inst, ts)
+        eye, tgt, fov, roll, up = camera_at(s["camera"], min(u / s["reposo"], 1.0) if s.get("reposo") else min(u, 1.15), A, inst, ts)
         cut = None
         if "cut" in s:
-            c = s["cut"]; off = _track(c.get("offset", 0), _ease(min(u, 1.0), c.get("ease", "suave")))
+            c = s["cut"]; off = _track(c.get("offset", 0), _ease(min(u / s["reposo"] if s.get("reposo") else u, 1.0), c.get("ease", "suave")))
             if "normal" in c:  # corte genérico: se elimina lo que queda del lado de la normal (dot(p,n) > w + offset)
                 nrm = np.asarray(c["normal"], float); nrm /= np.linalg.norm(nrm)
                 cut = [*nrm.tolist(), float(c.get("w", 0.0)) + off]
+                if "sphere" in c:  # Fase A.4: corte local (centro: ancla o [x,y,z]; radio) — sólo en escenas multicapa
+                    sp = c["sphere"]; cc = _resolve(sp["center"], A, inst)
+                    cut += [*np.asarray(cc, float).tolist(), float(sp["r"])]
             else:
                 pl = A.get(c["plane"], {"theta": -35.0})
                 cut = embryo_cut_plane({"R": A.get(c["plane"].split(".")[0] + ".R", 16.0)}, pl.get("theta", -35.0), off)[0]
         sc = self.plan["scenes"][name]
+        self._animate(R, s, u)  # A.6: pistas de uniformes por plano (luz, transparencia, revelado), opt-in
         key = None
-        if (s.get("lighting") or {}).get("key") == "camara":  # luz clave ligada a la cámara (arriba-izquierda, ¾ frontal)
+        if (s.get("lighting") or {}).get("key") == "camara" or LOOKS[s.get("look", look)].get("camera_key"):  # luz clave ligada a la cámara (arriba-izquierda, ¾ frontal)
             fw = (tgt - eye) / np.linalg.norm(tgt - eye); rt = np.cross(fw, up / np.linalg.norm(up)); rt /= np.linalg.norm(rt)
             u2 = np.cross(rt, fw); key = (-fw * 0.8 + u2 * 0.75 - rt * 0.55).tolist()
         img = R.render(ts, eye.tolist(), tgt.tolist(), fov=fov, roll=roll, cut=cut, up=up.tolist(),
                        detail=float(sc.get("detail", 0.5)), fog=sc.get("fog"), key=key)
         W, H = self.plan["size"]; labels = []
-        for lb in s.get("labels", []):
+        for i, lb in enumerate(s.get("labels", [])):
             an = lb.get("anchor")
             P = _resolve(an, A, inst) if an is not None else None
             labels.append((lb["text"], project(P, eye, tgt, fov, roll, up, W, H) if P is not None else None,
-                           *lb.get("t", [0.0, 1.0])))
+                           *_ventana(s, i, lb)))
+        mpu = next((v for k, v in A.items() if str(k).endswith("mm_per_unit")), None)
+        if "scale_bar_mm" in s and mpu:  # barra calibrada: longitud real proyectada en el blanco
+            fw = (tgt - eye) / np.linalg.norm(tgt - eye); rt = np.cross(fw, up / np.linalg.norm(up)); rt /= np.linalg.norm(rt)
+            L = float(s["scale_bar_mm"]) / float(mpu)
+            a, b = project(tgt, eye, tgt, fov, roll, up, W, H), project(tgt + rt * L, eye, tgt, fov, roll, up, W, H)
+            if a is not None and b is not None:
+                self._bar_px[s["id"]] = math.hypot(b[0] - a[0], b[1] - a[1])
         return img, labels
+
+    def _animate(self, R, s, u):
+        """Fase A.6 · `animate` del plano: valores escalares o listas de claves equiespaciadas sobre u (curva `ease`).
+        Claves: key_i fill_i rim_i ambient (multiplican el valor del look), lift dim ghost band (absolutos),
+        trans.<material> (sólo materiales declarados translúcidos en la escena). Sin `animate` no cambia nada;
+        al cambiar de plano se restauran los valores base del renderer."""
+        base = getattr(R, "_base_anim", None)
+        if base is None:
+            L = LOOKS[R.look]; ro = self.plan["scenes"][s["scene"]].get("render") or {}
+            base = {"uKeyI": L["key_i"], "uFillI": L["fill_i"], "uRimI": L["rim_i"], "uAmb": L["ambient"],
+                    "uLift": float(ro.get("lift", 0.0)), "uDim": float(ro.get("dim", 0.6)), "uGhost": float(ro.get("ghost", 0.25)),
+                    "uBand": float(ro.get("band", 0.0)), "uTrans": [float(R.see.get(n, 0.0)) for n in NAMES]}
+            R._base_anim = base
+        an = s.get("animate") or {}
+        e = _ease(u, an.get("ease", "suave"))
+        mul = {"key_i": "uKeyI", "fill_i": "uFillI", "rim_i": "uRimI", "ambient": "uAmb"}
+        ab = {"lift": "uLift", "dim": "uDim", "ghost": "uGhost", "band": "uBand"}
+        for k, un in mul.items():
+            R._set(un, float(base[un]) * (_track(an[k], e) if k in an else 1.0))
+        for k, un in ab.items():
+            R._set(un, _track(an[k], e) if k in an else float(base[un]))
+        tr = list(base["uTrans"])
+        for k, v in an.items():
+            if k.startswith("trans."):
+                tr[INDEX[k[6:]]] = _track(v, e)
+        R._set("uTrans", tr)
 
     def frame(self, t, look=None):
         """Fotograma final (resolución ×2 con rótulos) en el tiempo global t."""
@@ -437,7 +677,21 @@ class Director:
         if self.cues and self.plan.get("subtitles", True):
             from .voice import cue_at
             sub = cue_at(self.cues, t)
-        return overlay(img, s, ts / s["dur"], labels if fade_lab > 0.5 else [], 2, fade_lab, sub, self.reserved()), (i, s["id"])
+        so = dict(s, _bar_px=self._bar_px[s["id"]]) if s["id"] in self._bar_px else s
+        if self.plan.get("rotulado"): so = dict(so, _rotulado=self.plan["rotulado"])
+        self.limpio = []; so = dict(so, _limpio=self.limpio) if self.plan.get("rotulado") else so
+        k = int(self.plan.get("upscale", 2))  # Fase A.5: escalado entero por vecino más próximo (2 por defecto)
+        if self.plan.get("textos_quemados", True) is False:  # BySP · máster biológico sin texto (versiones por idioma)
+            self.text_track.append({"t": round(t, 4), "plano": s["id"], "u": round(ts / s["dur"], 4), "alpha": round(fade_lab, 3),
+                                    "rotulos": [{"texto": x[0], "xy": None if x[1] is None else [x[1][0] * k, x[1][1] * k],
+                                                 "t": [x[2], x[3]]} for x in labels],
+                                    "barra_px": so.get("_bar_px", 0) * k if so.get("_bar_px") else None,
+                                    "subtitulo": (sub or {}).get("text") if isinstance(sub, dict) else sub})
+            return np.repeat(np.repeat(img, k, 0), k, 1), (i, s["id"])
+        out = overlay(img, so, ts / s["dur"], labels if fade_lab > 0.5 else [], k, fade_lab, sub, self.reserved())
+        if s.get("placeholder") or s.get("title"):
+            out = card_text(out, s, ts)
+        return out, (i, s["id"])
 
     def brand_cfg(self):
         from studio import brand
@@ -446,7 +700,8 @@ class Director:
     def reserved(self):
         if not hasattr(self, "_reserved"):
             from studio import brand
-            W, H = self.plan["size"]; self._reserved = brand.reserved_rect(W * 2, H * 2, self.brand_cfg())
+            W, H = self.plan["size"]; k = int(self.plan.get("upscale", 2))
+            self._reserved = brand.reserved_rect(W * k, H * k, self.brand_cfg())
         return self._reserved
 
 
@@ -463,6 +718,7 @@ def shot_hashes(plan, look, ss, steps=110):
     code = _code_hash(); out = []; prev = None
     narr = [plan.get("voice"), plan.get("speed"), plan.get("subtitles", True)] if any(x.get("narration") for x in plan["shots"]) else []
     from studio import brand  # la marca de agua aparta los rótulos: su caja forma parte de la huella
+    narr += [sorted((plan.get("blender") or {}).get("planos", []))]  # planos servidos por Blender Cycles
     narr += [brand.reserved_rect(plan["size"][0] * 2, plan["size"][1] * 2, brand.config(plan.get("brand")))]
     for s in plan["shots"]:
         h = hashlib.sha256(json.dumps([s, plan["scenes"][s["scene"]], prev, prev and plan["scenes"][prev["scene"]],
@@ -474,6 +730,18 @@ def shot_hashes(plan, look, ss, steps=110):
 
 def plan_hash(plan, look, size, fps, ss, steps=110):
     return hashlib.sha256(("|".join(shot_hashes(plan, look, ss, steps)) + f"{size}{fps}").encode()).hexdigest()[:16]
+
+
+def _blender_frame(plan, shot, k):
+    """Fotograma externo de Blender Cycles (renderizador complementario) si el plan lo declara: plan["blender"] =
+    {"dir": ruta, "planos": [ids]}. Devuelve (png, json de anclas proyectadas) o None (se usa el motor)."""
+    b = plan.get("blender") or {}
+    if shot["id"] not in b.get("planos", []): return None
+    dd = Path(os.path.expandvars(b["dir"])) / shot["id"]; png = dd / f"{k:05d}.png"
+    if not png.exists():  # transiciones: más allá del final del plano se usa su último fotograma conservado
+        n = int(round(float(shot["dur"]) * float(plan.get("fps", 24))))
+        png = dd / f"{n - 1:05d}.png" if k >= n else png
+    return (png, png.with_suffix(".json")) if png.exists() else None
 
 
 def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=True, upscale=2, crf=16,
@@ -493,7 +761,7 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     if t_range:
         f0, f1 = int(t_range[0] * fps), min(n, int(t_range[1] * fps))
     starts = [int(round(t0 * fps)) for (t0, _, _) in tl]
-    seq = out / f"seq_{look}"; seq.mkdir(parents=True, exist_ok=True)
+    seq = Path(os.environ.get("BYSP_SEQ_DIR", out)) / f"seq_{look}"; seq.mkdir(parents=True, exist_ok=True)  # local en Colab
     for q in seq.glob("*.png"): q.unlink()
     t_start = time.time(); done = 0; skipped = 0
     for f in range(f0, f1):
@@ -542,11 +810,18 @@ def render_plan(plan, out_dir, look=None, ss=2, size=None, fps=None, master_png=
     cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-start_number", str(f0), "-i", str(fr / "%05d.png"),
            *aud, *b_in, "-filter_complex", filt, "-map", b_out, *(["-map", "1:a", "-c:a", "aac", "-b:a", "192k"] if aud else []),
            "-frames:v", str(f1 - f0), "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
-           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)]
+           "-tune", "animation", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+           "-metadata", f"artist={D.brand_cfg().get('author', 'Santiago Polo, MD')}", "-metadata", f"title={plan.get('title', '')}",
+           "-metadata", "comment=Cinematic Atlas", str(mp4)]
     subprocess.run(cmd, check=True)
     meta["mp4"] = str(mp4); meta["mp4_bytes"] = mp4.stat().st_size
     for q in seq.glob("*.png"): q.unlink()
     if not master_png:
         import shutil; shutil.rmtree(base, ignore_errors=True)
+    if D.text_track:  # capa de textos independiente: rótulos (posición por fotograma), barra, subtítulos, títulos
+        meta["capa_textos"] = str(out / f"capa_textos_{look}.json")
+        Path(meta["capa_textos"]).write_text(json.dumps({"plan": D.plan.get("id"), "fps": fps, "fotogramas": D.text_track,
+            "titulos": {x["id"]: {k: x[k] for k in ("title", "caption", "time_note", "scale_bar_mm") if k in x} for x in D.plan["shots"]}},
+            ensure_ascii=False))
     (out / f"render_{look}.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False, default=str))
     return meta

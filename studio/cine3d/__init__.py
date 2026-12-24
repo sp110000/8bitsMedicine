@@ -1,8 +1,8 @@
-"""8bitsMedicine V8.1 — motor cinematográfico 3D en píxel («cine3d»).
+"""BySP Studios (antes 8bitsMedicine) V8.1 — motor cinematográfico 3D en píxel («cine3d»).
 
 Geometría 3D por campos de distancia con signo (SDF) generados desde DATOS (escena JSON → GLSL con plantillas
 de una lista blanca; nunca código libre), trazado de rayos en GPU con ModernGL (OpenGL 3.3+; en CPU mediante
-Mesa llvmpipe si no hay GPU), y el pipeline de píxel de 8bitsMedicine: material + luz por píxel → rampas de
+Mesa llvmpipe si no hay GPU), y el pipeline de píxel heredado (8bitsMedicine): material + luz por píxel → rampas de
 paleta por material, contornos por discontinuidad de profundidad/material, reducción por cobertura
 (supermuestreo temporalmente estable).
 

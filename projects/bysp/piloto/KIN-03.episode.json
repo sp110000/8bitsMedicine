@@ -1,0 +1,569 @@
+{
+ "schema": "bysp.episode/1",
+ "id": "KIN-03",
+ "series": "BYSP-PILOTO-KIN",
+ "title": "Mitocondrias en marcha por el axón",
+ "version": "0.1.0",
+ "status": "draft",
+ "format": "educational_short",
+ "aspect": "9:16",
+ "language": "es",
+ "profile": "cinematic",
+ "narration": {
+  "mode": "tts",
+  "voice": "kokoro:em_alex",
+  "speed": 1.0,
+  "canonical": false,
+  "lead_in": 0.35
+ },
+ "music": {
+  "source": "procedural",
+  "id": "mecanico_la",
+  "gain_db": -28
+ },
+ "brand": {
+  "watermark": false,
+  "end_card": false
+ },
+ "subtitles": {
+  "srt": true,
+  "burn": true
+ },
+ "sources": [
+  {
+   "id": "hollenbeck2005",
+   "citation": "Hollenbeck PJ, Saxton WM. The axonal transport of mitochondria. J Cell Sci. 2005;118:5411–5419.",
+   "doi": "10.1242/jcs.02745"
+  },
+  {
+   "id": "hirokawa2009",
+   "citation": "Hirokawa N, Noda Y, Tanaka Y, Niwa S. Kinesin superfamily motor proteins and intracellular transport. Nat Rev Mol Cell Biol. 2009;10:682–696.",
+   "doi": "10.1038/nrm2774"
+  },
+  {
+   "id": "glater2006",
+   "citation": "Glater EE, Megeath LJ, Stowers RS, Schwarz TL. Axonal transport of mitochondria requires milton to recruit kinesin heavy chain and is light chain independent. J Cell Biol. 2006;173:545–557.",
+   "doi": "10.1083/jcb.200601067"
+  },
+  {
+   "id": "vanspronsen2013",
+   "citation": "van Spronsen M, Mikhaylova M, Lipka J, et al. TRAK/Milton motor-adaptor proteins steer mitochondrial trafficking to axons and dendrites. Neuron. 2013;77:485–502.",
+   "doi": "10.1016/j.neuron.2012.11.027"
+  },
+  {
+   "id": "schnitzer1997",
+   "citation": "Schnitzer MJ, Block SM. Kinesin hydrolyses one ATP per 8-nm step. Nature. 1997;388:386–390.",
+   "doi": "10.1038/41111"
+  },
+  {
+   "id": "gigant2013",
+   "citation": "Gigant B, Wang W, Dreier B, et al. Structure of a kinesin–tubulin complex and implications for kinesin motility. Nat Struct Mol Biol. 2013;20:1001–1007 (PDB 4HNA).",
+   "doi": "10.1038/nsmb.2624",
+   "license": "coordenadas PDB: CC0 1.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "S1",
+   "title": "Escala",
+   "narration": "En el axón, la kinesina-1 lleva mitocondrias hacia la terminal: es el transporte anterógrado.",
+   "shots": [
+    {
+     "id": "KIN03-S1",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": -12,
+       "crowd_z0": -640.0
+      }
+     },
+     "duration": 8.5,
+     "t0": 0.0,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         -320,
+         240,
+         560
+        ],
+        "target": [
+         40,
+         200,
+         0
+        ],
+        "fov": 40
+       },
+       {
+        "t": 8.5,
+        "eye": [
+         -220,
+         150,
+         380
+        ],
+        "target": [
+         20,
+         120,
+         0
+        ],
+        "fov": 40
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 11.0,
+      "subject_mm": 4000,
+      "focus_on": "trak_miro"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "mitocondria",
+       "anchor": "membrana_mitocondrial",
+       "t": [
+        1.0,
+        8.0
+       ]
+      },
+      {
+       "text": "kinesina-1",
+       "anchor": "cabeza_unida",
+       "t": [
+        3.0,
+        8.0
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "La kinesina-1 media el transporte anterógrado de mitocondrias en el axón.",
+     "basis": "consensus",
+     "sources": [
+      "hollenbeck2005",
+      "hirokawa2009"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Adaptadores",
+   "narration": "No se une directamente: las proteínas TRAK y Miro conectan su cola con la membrana externa de la mitocondria.",
+   "shots": [
+    {
+     "id": "KIN03-S2",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": -12,
+       "crowd_z0": -640.0
+      }
+     },
+     "duration": 9.5,
+     "t0": 8.5,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         -52,
+         64,
+         110
+        ],
+        "target": [
+         -14,
+         46,
+         0
+        ],
+        "fov": 42
+       },
+       {
+        "t": 9.5,
+        "eye": [
+         -42,
+         58,
+         98
+        ],
+        "target": [
+         -12,
+         44,
+         0
+        ],
+        "fov": 42
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 8.0,
+      "subject_mm": 2000,
+      "focus_on": "trak_miro"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "TRAK y Miro",
+       "anchor": "trak_miro",
+       "t": [
+        1.0,
+        8.8
+       ]
+      },
+      {
+       "text": "membrana mitocondrial externa",
+       "anchor": "membrana_mitocondrial",
+       "t": [
+        2.0,
+        8.8
+       ]
+      },
+      {
+       "text": "kinesina-1",
+       "anchor": "cabeza_unida",
+       "t": [
+        3.0,
+        8.8
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "TRAK (Milton) une la cadena pesada de kinesina a Miro, anclada en la membrana mitocondrial externa.",
+     "basis": "consensus",
+     "sources": [
+      "glater2006",
+      "vanspronsen2013"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Paso a paso",
+   "narration": "Paso a paso, un ATP por cada avance, la mitocondria llega a donde la neurona necesita energía.",
+   "shots": [
+    {
+     "id": "KIN03-S3",
+     "profile": "cinematic",
+     "world": {
+      "type": "kinesin_transport",
+      "params": {
+       "step_s": 2.2,
+       "start_site": -12,
+       "crowd_z0": -640.0
+      }
+     },
+     "duration": 8.0,
+     "t0": 18.0,
+     "fps": 24,
+     "size": [
+      1080,
+      1920
+     ],
+     "ss": 2,
+     "steps": 200,
+     "camera": {
+      "follow": "com",
+      "up": [
+       0,
+       1,
+       0
+      ],
+      "keys": [
+       {
+        "t": 0,
+        "eye": [
+         -36,
+         30,
+         40
+        ],
+        "target": [
+         5,
+         21,
+         0
+        ],
+        "fov": 42
+       },
+       {
+        "t": 8.0,
+        "eye": [
+         4,
+         40,
+         56
+        ],
+        "target": [
+         2,
+         24,
+         0
+        ],
+        "fov": 44
+       }
+      ]
+     },
+     "lens": {
+      "focal_mm": 85,
+      "fstop": 5.6,
+      "subject_mm": 2000,
+      "focus_on": "cabeza_unida"
+     },
+     "env": {
+      "fog_density": 0.004,
+      "fog_rgb": [
+       0.05,
+       0.07,
+       0.11
+      ],
+      "bg": [
+       0.012,
+       0.016,
+       0.03
+      ],
+      "sun": [
+       -0.3,
+       0.75,
+       -0.55
+      ],
+      "sun_rgb": [
+       5.5,
+       5.1,
+       4.6
+      ],
+      "sky_top": [
+       0.16,
+       0.19,
+       0.25
+      ],
+      "sky_bot": [
+       0.05,
+       0.04,
+       0.045
+      ],
+      "fill_rgb": [
+       0.5,
+       0.6,
+       0.8
+      ],
+      "rim": [
+       0.5,
+       0.2,
+       0.8
+      ],
+      "rim_rgb": [
+       0.7,
+       0.75,
+       0.95
+      ],
+      "bump": 0.08,
+      "bump_freq": 1.2
+     },
+     "grade": {
+      "exposure": 1.9,
+      "saturation": 1.08
+     },
+     "labels": [
+      {
+       "text": "ATP",
+       "anchor": "atp",
+       "t": [
+        0.3,
+        1.6
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "text": "recreación CGI · modelo mecanístico simplificado · tiempo ralentizado unas 220 veces",
+       "pos": [
+        0.07,
+        0.955
+       ],
+       "size": 0.019
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Un ATP por paso de 8 nm.",
+     "basis": "consensus",
+     "sources": [
+      "schnitzer1997"
+     ]
+    },
+    {
+     "text": "Las mitocondrias se acumulan en regiones de alta demanda energética, como las sinapsis.",
+     "basis": "consensus",
+     "sources": [
+      "hollenbeck2005"
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "estado": "piloto técnico V11: textos nuevos, pendientes de revisión científica y de dirección",
+  "tiempo": "kinesina in vitro ≈ 100 pasos/s; aquí 1 paso cada 2,2 s"
+ }
+}

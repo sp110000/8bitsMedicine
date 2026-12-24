@@ -1,0 +1,240 @@
+{
+ "id": "EP08-E4",
+ "title": "EP08 · E4",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "celular": true,
+   "pgc": true,
+   "pgc_stage": "ruta",
+   "ruta_luz": true
+  }
+ },
+ "duration": 27.48,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     0,
+     -500,
+     1700
+    ],
+    "target": [
+     0,
+     -420,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 6.342,
+    "eye": [
+     0,
+     -150,
+     1500
+    ],
+    "target": [
+     0,
+     -120,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 11.978,
+    "eye": [
+     0,
+     120,
+     1450
+    ],
+    "target": [
+     0,
+     100,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 17.615,
+    "eye": [
+     -40,
+     260,
+     1450
+    ],
+    "target": [
+     -60,
+     220,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 22.548,
+    "eye": [
+     -150,
+     120,
+     1500
+    ],
+    "target": [
+     -120,
+     60,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 27.48,
+    "eye": [
+     0,
+     100,
+     2600
+    ],
+    "target": [
+     0,
+     80,
+     250
+    ],
+    "fov": 36
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "KITLG",
+   "t": [
+    0.6,
+    27.28
+   ],
+   "pos": [
+    0.07,
+    0.175
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "KIT",
+   "t": [
+    0.95,
+    27.28
+   ],
+   "pos": [
+    0.07,
+    0.213
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "embrión humano",
+   "t": [
+    1.3,
+    27.28
+   ],
+   "pos": [
+    0.07,
+    0.251
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "propuesto",
+   "t": [
+    1.65,
+    27.28
+   ],
+   "pos": [
+    0.07,
+    0.289
+   ],
+   "size": 0.026
+  },
+  {
+   "text": "recreación CGI · ruta resaltada en color convencional",
+   "t": [
+    0.3,
+    27.28
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 0.0,
+ "notes": {
+  "guion": "narración canónica EP08 sin cambios (plans/ep08/ep08_narracion.json)",
+  "visual_guion": "KITLG en el intestino posterior y la ruta (embrión humano); KIT en la CGP.",
+  "plantilla": "ep06/final/E6/0_EP06-E6.shot.json"
+ }
+}

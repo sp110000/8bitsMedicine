@@ -1,0 +1,46 @@
+{
+ "episodio": {
+  "id": "EP04",
+  "titulo": "Señalización BMP"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración V4.1.1 sin cambios de texto.",
+ "shots": [
+  {
+   "id": "E1",
+   "dur": 6.0,
+   "narration": "Esa señal es la proteína morfogenética ósea, conocida como BMP. En moscas, gusanos o ranas, la línea germinal se hereda a través de un citoplasma especial del óvulo. En los mamíferos estudiados, en cambio, se induce, y BMP es una de las señales principales, aunque no la única."
+  },
+  {
+   "id": "E2",
+   "dur": 6.0,
+   "narration": "En el ratón, BMP procede de los tejidos extraembrionarios vecinos al epiblasto. Al unirse a sus receptores en la membrana, estos fosforilan a las proteínas SMAD uno, cinco y ocho. Las SMAD fosforiladas entran en el núcleo y activan los genes que inician el destino germinal. El equilibrio entre BMP y otra señal, NODAL, induce además a WNT3."
+  },
+  {
+   "id": "E3",
+   "dur": 6.0,
+   "narration": "Pero la señal sola no basta. La célula debe ser competente, es decir, capaz de responder. Y la competencia es una ventana transitoria."
+  },
+  {
+   "id": "E4",
+   "dur": 6.0,
+   "narration": "En embriones de cerdo cultivados, el epiblasto de la fase bilaminar temprana no responde a las señales inductoras. Responde con eficacia justo antes de que aparezca la estría primitiva, y esa capacidad disminuye cuando comienza la gastrulación. Si se bloquea la señal BMP, la inducción desaparece: ninguno de cinco explantes tratados formó células germinales."
+  },
+  {
+   "id": "E5",
+   "dur": 6.0,
+   "narration": "En los modelos celulares humanos ocurre algo semejante. Las células madre se orientan primero hacia un estado precursor del mesendodermo. Hacia las doce horas alcanzan su máxima competencia germinal, y hacia las dieciocho ya la están perdiendo, a medida que se dirigen hacia endodermo y mesodermo. Para adquirir esa competencia hacen falta, además, WNT y ACTIVINA o NODAL. Si se inhibe BMP, la formación de células germinales cae drásticamente."
+  },
+  {
+   "id": "E6",
+   "dur": 6.0,
+   "narration": "Un matiz esencial: el papel de BMP en el embrión humano vivo no se ha demostrado directamente. Lo inferimos del ratón, del cerdo y de los modelos celulares humanos."
+  },
+  {
+   "id": "E7",
+   "dur": 6.0,
+   "narration": "Dentro del núcleo, la señal enciende un circuito de genes. Y en el ser humano ese circuito no es el mismo que en el ratón."
+  }
+ ]
+}

@@ -1,0 +1,284 @@
+{
+ "version": "1.0",
+ "units": "años locales desde la Llegada (A.L.); 1 año local = 382 días de 25,7 h",
+ "evidence_levels": [
+  "DEM",
+  "EXP",
+  "PLA",
+  "ESP",
+  "NAR"
+ ],
+ "events": [
+  {
+   "al": 0,
+   "event": "La Llegada: 10 000 humanos en el Valle de la Llegada (río Aurel)",
+   "ep": [
+    "EP00",
+    "EP01"
+   ],
+   "population": 10000,
+   "level": "NAR"
+  },
+  {
+   "al": 1,
+   "event": "Primer invierno; mortalidad ~14 %",
+   "ep": [
+    "EP01"
+   ],
+   "population": 8600,
+   "level": "PLA"
+  },
+  {
+   "al": 2,
+   "event": "Fuego producido a voluntad (pirita + sílex, luego fricción)",
+   "ep": [
+    "EP02"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 50,
+   "event": "Industria lítica de obsidiana del Arco Ígneo; herramientas compuestas",
+   "ep": [
+    "EP03"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 300,
+   "event": "Bandas regionales; población ~25 000",
+   "population": 25000,
+   "level": "PLA"
+  },
+  {
+   "al": 400,
+   "event": "Inicio del cultivo de gramíneas del Aurel; domesticación del ovar",
+   "ep": [
+    "EP04"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 1500,
+   "event": "Aldeas permanentes de adobe; ~400 000 habitantes",
+   "ep": [
+    "EP04"
+   ],
+   "population": 400000,
+   "level": "PLA"
+  },
+  {
+   "al": 2800,
+   "event": "Fichas de arcilla → escritura contable",
+   "ep": [
+    "EP05"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 3200,
+   "event": "Numeración posicional base 12 con cero; predicción de eclipses",
+   "ep": [
+    "EP06"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 3600,
+   "event": "Fundición de cobre (meseta de Ondra)",
+   "ep": [
+    "EP07"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 3900,
+   "event": "Bronce Cu-Sn",
+   "ep": [
+    "EP07"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 4500,
+   "event": "Hierro por reducción directa",
+   "ep": [
+    "EP07"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 6000,
+   "event": "Estados agrarios; ~60 M",
+   "population": 60000000,
+   "level": "PLA"
+  },
+  {
+   "al": 7900,
+   "event": "Escuela experimental de Puerto Lumen: método científico",
+   "ep": [
+    "EP08"
+   ],
+   "level": "NAR"
+  },
+  {
+   "al": 9100,
+   "event": "Máquina de vapor con carbón de Kessa",
+   "ep": [
+    "EP09"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 9350,
+   "event": "Electromagnetismo, dínamo, primeras redes",
+   "ep": [
+    "EP10"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 9400,
+   "event": "Industrialización; ~900 M",
+   "population": 900000000,
+   "level": "PLA"
+  },
+  {
+   "al": 9480,
+   "event": "Computación: mecánica → relés → válvulas → transistor de silicio",
+   "ep": [
+    "EP11"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 9480,
+   "branch": "RAMA·OBSERVADA Hesper",
+   "event": "Computación mecánica avanzada sin electrificación",
+   "ep": [
+    "EP12"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 9490,
+   "branch": "RAMA·SIMULADA Lir",
+   "event": "Computación fluídica",
+   "ep": [
+    "EP13"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 9500,
+   "branch": "RAMA·SIMULADA",
+   "event": "Computación fotónica",
+   "ep": [
+    "EP14"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 9510,
+   "branch": "RAMA·SIMULADA",
+   "event": "Computación molecular",
+   "ep": [
+    "EP15"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 9520,
+   "branch": "RAMA·SIMULADA",
+   "event": "Computación con neuronas cultivadas",
+   "ep": [
+    "EP16"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 9530,
+   "event": "Aprendizaje automático",
+   "ep": [
+    "EP17",
+    "EP18",
+    "EP19"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 9560,
+   "event": "Segunda inteligencia; laboratorios autónomos",
+   "ep": [
+    "EP20",
+    "EP21"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 9600,
+   "event": "Aceleración con límites físicos; ~3,5 G",
+   "ep": [
+    "EP22"
+   ],
+   "population": 3500000000,
+   "level": "ESP"
+  },
+  {
+   "al": 9650,
+   "event": "Edición genética",
+   "ep": [
+    "EP23"
+   ],
+   "level": "PLA"
+  },
+  {
+   "al": 9900,
+   "event": "Intentos de fábricas autorreplicantes",
+   "ep": [
+    "EP24"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 10400,
+   "event": "Gestión climática planetaria",
+   "ep": [
+    "EP25"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 11000,
+   "event": "Inteligencias posbiológicas",
+   "ep": [
+    "EP26"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 11300,
+   "event": "Velas láser interestelares",
+   "ep": [
+    "EP27"
+   ],
+   "level": "ESP"
+  },
+  {
+   "al": 11900,
+   "event": "Revelación del origen de la entidad",
+   "ep": [
+    "EP28"
+   ],
+   "level": "NAR"
+  },
+  {
+   "al": 12000,
+   "event": "Thalassa inicia un nuevo experimento",
+   "ep": [
+    "EP29"
+   ],
+   "level": "NAR"
+  }
+ ]
+}

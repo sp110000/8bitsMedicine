@@ -1,0 +1,41 @@
+{
+ "episodio": {
+  "id": "EP01",
+  "titulo": "La línea germinal"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración V4.1.1; norma narrativa: eliminada «Una aclaración importante.» (E5).",
+ "shots": [
+  {
+   "id": "E1",
+   "dur": 6.0,
+   "narration": "Casi todas las células de un organismo pertenecen a la línea somática. Forman la piel, los músculos, el corazón o el cerebro, y su historia termina con la vida del individuo."
+  },
+  {
+   "id": "E2",
+   "dur": 6.0,
+   "narration": "Solo una pequeña población sigue un camino distinto: la línea germinal. Es la única capaz de formar gametos y, por tanto, de transmitir el genoma a la siguiente generación."
+  },
+  {
+   "id": "E3",
+   "dur": 6.0,
+   "narration": "Las fundadoras de ese linaje son las células germinales primordiales. Aparecen muy temprano, mucho antes que las gónadas que las albergarán. Durante semanas recorrerán el embrión hasta alcanzar las crestas gonadales, donde darán origen a las precursoras de los óvulos o de los espermatozoides."
+  },
+  {
+   "id": "E4",
+   "dur": 6.0,
+   "narration": "¿Cómo se reconocen? En el embrión humano expresan una combinación característica de proteínas: OCT4 y NANOG, asociadas a la pluripotencia; SOX17 y TFAP2C, propias del programa germinal humano; el receptor KIT en su membrana; y la enzima fosfatasa alcalina. Ningún marcador aislado basta: es la combinación la que define su identidad."
+  },
+  {
+   "id": "E5",
+   "dur": 6.0,
+   "narration": "Que una célula exprese OCT4 o NANOG no significa que sea pluripotente. Las células germinales primordiales están comprometidas con un destino: formar gametos. Ese destino se consolida de forma progresiva, sobre todo después de colonizar la gónada, cuando activan genes germinales tardíos como DAZL."
+  },
+  {
+   "id": "E6",
+   "dur": 6.0,
+   "narration": "Para seguir a estas células necesitamos, antes que nada, un calendario fiable."
+  }
+ ]
+}

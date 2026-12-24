@@ -1,11 +1,45 @@
-# 8bitsMedicine Studios — Studio V8.1.3, listo para producción
+# BySP Studios — V11 (en desarrollo): estudio científico cinematográfico autónomo
+
+> **BySP Studios** (antes *8bitsMedicine*). Identificadores: `BySP Studios` · `BySPStudios` · `bysp-studios`.
+> Los nombres antiguos siguen funcionando como alias (`8bm://`, `BITS_TOKEN`, el notebook `8bitsMedicine_Studio_Colab.ipynb`).
+> Detalle: [`docs/v11/MIGRACION_IDENTIDAD.md`](docs/v11/MIGRACION_IDENTIDAD.md).
+
+**Estado V11:** la máquina de producción existe y está probada; la capacidad industrial (300 Shorts / 14 días) aún
+**no** está demostrada: se mide con pilotos progresivos 3 → 10 → 30 → 100 → 300. Estado y cifras medidas:
+[`docs/v11/ESTADO.md`](docs/v11/ESTADO.md) · informe: [`docs/v11/INFORME_V11.md`](docs/v11/INFORME_V11.md) ·
+guía para agentes: [`CLAUDE.md`](CLAUDE.md).
+
+| Pieza V11 | Dónde |
+|---|---|
+| Manifiestos declarativos versionados (`bysp.shot/1`, `bysp.episode/1`, `bysp.series/1`) con JSON Schema | `data/schemas/v11/`, `studio/production/manifest.py` |
+| Compilador de episodios → plan de trabajos; cola persistente SQLite (WAL, arrendamientos, reintentos); caché CAS | `studio/production/` |
+| Mundos V11 (IR biológico separado del render) | `studio/worlds/` (`kinesin_transport`, `trunk_cross_section`, `pgc_microenvironment`, `cell_landscape`, `cine3d_compose`) |
+| Render SDF PBR (perfil CINEMATIC), capa de rótulos separada del máster, adaptador Cycles (MASTER), microscopía simulada (MICROSCOPY) | `studio/render/` |
+| Biblioteca molecular con procedencia y licencia (PDB/UniProt) | `studio/molecular/`, `data/molecular/` |
+| Ingesta bibliográfica con procedencia + recuperación selectiva + compilador de temario | `studio/biblio/` |
+
+```bash
+python3 -m studio.production validate projects/bysp/kinesina/prueba_F_animacion.shot.json
+python3 -m studio.production compile  projects/bysp/piloto/KIN-01.episode.json --quality draft
+python3 -m studio.production enqueue  projects/bysp/piloto/KIN-0*.episode.json --quality draft --batch piloto
+python3 -m studio.production work --max 20          # trabajador local (sin nube, sin coste)
+python3 -m studio.production status --batch piloto
+python3 -m studio.biblio.ingest libro.pdf --license "CC BY 4.0" --title "…"   # índice local, nunca se publica
+python3 -m pytest tests/test_v11_*.py -q
+```
+
+Todo lo anterior a V11 se conserva intacto (motores V5–V8.1, BioScene, cine3d, MCP, Drive).
+
+---
+
+# Studio V8.1.3 (8bitsMedicine), listo para producción
 
 **Estado: listo para producir episodios.** Look por defecto *Cinematic Atlas*. El mismo motor funciona en Colab
 gratuito, CPU, GPU dedicada o servidor (`profile: "auto"`). Los planes 3D admiten narración Kokoro con subtítulos,
 y las piezas completas se guardan solas en Google Drive (mismo mecanismo verificado de V7.3/V8.1.1).
 Identidad corporativa (marca de agua + cierre) automática: [`docs/MARCA.md`](docs/MARCA.md).
 Capacidades para ChatGPT, Claude y cualquier cliente MCP: [`docs/MCP_CAPACIDADES.md`](docs/MCP_CAPACIDADES.md).
-Notebook: [abrir en Colab](https://colab.research.google.com/github/sp110000/8bitsMedicine/blob/ccr-1b54ca19-wp4dvd/8bitsMedicine_Studio_Colab.ipynb).
+Notebook: `BySPStudios_Colab.ipynb` (el nombre antiguo `8bitsMedicine_Studio_Colab.ipynb` se mantiene como alias).
 
 ---
 

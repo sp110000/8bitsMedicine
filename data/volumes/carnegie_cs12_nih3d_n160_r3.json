@@ -1,0 +1,35 @@
+{
+ "name": "carnegie_cs12_nih3d_n160_r3",
+ "lo": [
+  -21.000000000000004,
+  -21.0,
+  -21.0
+ ],
+ "hi": [
+  20.999999999999996,
+  21.0,
+  21.0
+ ],
+ "n": 160,
+ "dtype": "float16",
+ "bytes": 8192000,
+ "sha256": "daf67ed9d5d1184ccfca4780f720a6ba5257812b23230d2fc38196355872b217",
+ "created": "2026-12-17 18:35:44",
+ "license": "CC-BY-4.0",
+ "source": "Carnegie Human Embryo Stage 12, NIH 3D (3DPX-016955), creado por kbrowne; segmentación del embrión de estadio 12 de la Carnegie Collection of Embryology, Human Developmental Anatomy Center, National Museum of Health and Medicine. CC BY 4.0.",
+ "url": "https://3d.nih.gov/api/entries/16955",
+ "stage": "Carnegie 12",
+ "sha256_stl_original": "a9df4b8de5879b897397ef10bee211d87263ccf2c7ed26d12104731285138164",
+ "cambios": "centrado + escala uniforme (lado mayor 40.0 u); malla→SDF (signo paridad, exacta True); ; reparación volumétrica r3 (componente mayor, cierre, relleno de cavidades, suavizado; sin añadir anatomía)",
+ "reparacion": {
+  "islas_eliminadas": 6,
+  "voxeles_corregidos": 63467,
+  "cierre_vox": 2,
+  "suavizado_vox": 1.2,
+  "extremos_truncados_redondeados": [
+   155,
+   4
+  ]
+ },
+ "triangulos": 162962
+}

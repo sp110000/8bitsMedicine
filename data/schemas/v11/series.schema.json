@@ -1,0 +1,30 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bysp:series:1",
+ "title": "BySP Studios · manifiesto maestro de serie (Asignatura → Capítulo → Unidad → Episodio)",
+ "type": "object",
+ "required": ["schema", "id", "title", "version", "chapters"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"const": "bysp.series/1"},
+  "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+  "title": {"type": "string"},
+  "subject": {"type": "string"},
+  "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+  "status": {"enum": ["draft", "review", "approved", "locked"]},
+  "defaults": {"type": "object"},
+  "sources": {"type": "array", "items": {"type": "object", "required": ["id", "citation"]}},
+  "chapters": {"type": "array", "items": {"type": "object", "required": ["id", "title", "units"], "properties": {
+    "id": {"type": "string"}, "title": {"type": "string"},
+    "units": {"type": "array", "items": {"type": "object", "required": ["id", "title", "episodes"], "properties": {
+      "id": {"type": "string"}, "title": {"type": "string"},
+      "episodes": {"type": "array", "items": {"type": "object", "required": ["id", "title"], "properties": {
+        "id": {"type": "string"}, "title": {"type": "string"}, "manifest": {"type": "string", "pattern": "^projects/[A-Za-z0-9_./-]+\\.json$"},
+        "status": {"enum": ["proposed", "draft", "review", "approved", "locked", "produced"]},
+        "format": {"type": "string"}, "learning_objectives": {"type": "array", "items": {"type": "string"}},
+        "entities": {"type": "array", "items": {"type": "string"}}, "mechanisms": {"type": "array", "items": {"type": "string"}},
+        "source_refs": {"type": "array", "items": {"type": "object"}}}}}}}}}}},
+  "approvals": {"type": "array", "items": {"type": "object"}},
+  "provenance": {"type": "object"}
+ }
+}

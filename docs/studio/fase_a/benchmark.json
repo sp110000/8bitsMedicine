@@ -1,0 +1,39 @@
+{
+ "cpu": 4,
+ "python": "3.13.18",
+ "frames": 6,
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "runs": {
+  "ss1": {
+   "warmup_s": 0.93,
+   "s_per_frame_mean": 0.449,
+   "s_per_frame_max": 0.493,
+   "per_frame": [
+    0.437,
+    0.43,
+    0.444,
+    0.445,
+    0.447,
+    0.493
+   ]
+  },
+  "ss2": {
+   "warmup_s": 2.41,
+   "s_per_frame_mean": 1.737,
+   "s_per_frame_max": 1.797,
+   "per_frame": [
+    1.703,
+    1.711,
+    1.797,
+    1.691,
+    1.761,
+    1.759
+   ]
+  }
+ },
+ "gl": "desconocido"
+}

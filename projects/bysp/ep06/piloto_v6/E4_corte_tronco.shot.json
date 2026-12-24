@@ -1,0 +1,196 @@
+{
+ "id": "EP06-P6-E4",
+ "title": "EP06 piloto v6 · E4 corte transversal del tronco (prueba de estándar)",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "pgc": true
+  }
+ },
+ "duration": 8.0,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     -2600,
+     2300,
+     5000
+    ],
+    "target": [
+     0,
+     20,
+     0
+    ],
+    "fov": 38
+   },
+   {
+    "t": 4.0,
+    "eye": [
+     -1000,
+     900,
+     4100
+    ],
+    "target": [
+     0,
+     150,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 8.0,
+    "eye": [
+     -420,
+     320,
+     2300
+    ],
+    "target": [
+     -110,
+     70,
+     250
+    ],
+    "fov": 34
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 8,
+  "subject_mm": 2000,
+  "focus_on": "mesenterio_dorsal"
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.1,
+  "saturation": 1.12
+ },
+ "labels": [
+  {
+   "text": "intestino",
+   "anchor": "intestino",
+   "t": [
+    0.6,
+    7.7
+   ]
+  },
+  {
+   "text": "mesenterio dorsal",
+   "anchor": "mesenterio_dorsal",
+   "t": [
+    1.5,
+    7.7
+   ]
+  },
+  {
+   "text": "aorta dorsal",
+   "anchor": "aorta_dorsal",
+   "t": [
+    2.4,
+    7.7
+   ]
+  },
+  {
+   "text": "mesonefros",
+   "anchor": "mesonefros",
+   "t": [
+    3.3000000000000003,
+    7.7
+   ]
+  },
+  {
+   "text": "cresta gonadal",
+   "anchor": "cresta_gonadal",
+   "t": [
+    4.2,
+    7.7
+   ]
+  },
+  {
+   "text": "epitelio celómico",
+   "anchor": "epitelio_celomico",
+   "t": [
+    5.1,
+    7.7
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "recreación CGI · geometría esquemática · ≈ CS16 (5,5–6 semanas)",
+   "t": [
+    0.3,
+    7.8
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.019
+  }
+ ],
+ "notes": {
+  "science": "Corte transversal ≈ T10 en CS16; proporciones de Langman 15.ª fig. 16-19 y Larsen 6.ª fig. 16.1 (redibujadas, no copiadas).",
+  "limits": "Geometría esquemática; hígado y vísceras ventrales omitidos; CGP ilustrativas, sin densidad cuantitativa.",
+  "level": "El texto «intestino posterior» se usa por coherencia con el guion de EP06; a nivel torácico bajo el segmento visible es la transición intestino medio/posterior: revisar con dirección científica."
+ },
+ "t0": 0.0
+}

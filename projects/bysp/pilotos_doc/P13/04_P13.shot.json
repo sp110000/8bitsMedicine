@@ -1,0 +1,189 @@
+{
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "far": 260,
+ "prepass": 4,
+ "id": "DOC-P13-04",
+ "title": "P13 · plano 04",
+ "duration": 4.0,
+ "world": {
+  "type": "teratoma_seccion",
+  "params": {
+   "t0": 4.5
+  }
+ },
+ "env": {
+  "sun": [
+   0.1,
+   0.8,
+   0.6
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.5
+  ],
+  "fill": [
+   -0.7,
+   0.1,
+   0.6
+  ],
+  "fill_rgb": [
+   0.42,
+   0.36,
+   0.42
+  ],
+  "rim": [
+   0.2,
+   0.4,
+   -0.9
+  ],
+  "rim_rgb": [
+   0.6,
+   0.55,
+   0.7
+  ],
+  "sky_top": [
+   0.3,
+   0.25,
+   0.32
+  ],
+  "sky_bot": [
+   0.12,
+   0.08,
+   0.12
+  ],
+  "fog_rgb": [
+   0.32,
+   0.24,
+   0.3
+  ],
+  "fog_density": 0.007,
+  "fog_g": 0.45,
+  "bg": [
+   0.22,
+   0.15,
+   0.2
+  ],
+  "bump": 0.05,
+  "bump_freq": 1.0,
+  "shadow_k": 10.0,
+  "shadow_far": 60.0,
+  "shadow_translucent": 0.3
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 0.9,
+  "contrast": 1.05
+ },
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     10.0,
+     8.0,
+     20.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 36
+   },
+   {
+    "t": 1.0,
+    "eye": [
+     9.531,
+     7.688,
+     19.375
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 36
+   },
+   {
+    "t": 2.0,
+    "eye": [
+     8.5,
+     7.0,
+     18.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 36
+   },
+   {
+    "t": 3.0,
+    "eye": [
+     7.469,
+     6.312,
+     16.625
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 36
+   },
+   {
+    "t": 4.0,
+    "eye": [
+     7.0,
+     6.0,
+     16.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 36
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 50,
+  "fstop": 5.6,
+  "subject_mm": 3000,
+  "focus_on": "masa"
+ },
+ "labels": [
+  {
+   "text": "una sobrevive (hipótesis)",
+   "anchor": "cgp",
+   "t": [
+    0.25,
+    3.85
+   ]
+  }
+ ],
+ "captions": [],
+ "notes": {
+  "science": "apoptosis de CGP extraviadas (ratón: Runyan 2006, Stallock 2003); supervivencia y transformación de una CGP = HIPÓTESIS de la célula germinal, no demostrada en humanos; crecimiento acelerado (meses → segundos)",
+  "limits": "escala de la masa comprimida respecto de las células; tiempo acelerado ≈ 10^6×",
+  "guion": "EP13 E1, E3–E4 (narración canónica sin cambios)",
+  "piloto": "V7",
+  "concepto": "Hipótesis de la célula germinal: una CGP sobrevive",
+  "recurso": "CGI 3D · primer plano"
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "1.1": {
+  "neural": {
+   "n": 9,
+   "fuera": 0,
+   "holgura_min_u": 1.084,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.274
+  },
+  "notochord": {
+   "n": 9,
+   "fuera": 0,
+   "holgura_min_u": 2.399,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.606
+  },
+  "vessel": {
+   "n": 7,
+   "fuera": 0,
+   "holgura_min_u": 2.995,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.757
+  },
+  "mesen_cell": {
+   "n": 7,
+   "fuera": 0,
+   "holgura_min_u": 3.113,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.786
+  },
+  "gut": {
+   "n": 9,
+   "fuera": 0,
+   "holgura_min_u": 2.509,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.634
+  },
+  "epithelium": {
+   "n": 12,
+   "fuera": 0,
+   "holgura_min_u": 2.016,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.509
+  },
+  "ridge": {
+   "n": 10,
+   "fuera": 0,
+   "holgura_min_u": 3.563,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.9
+  },
+  "myocardium": {
+   "n": 1200,
+   "fuera": 1,
+   "holgura_min_u": -0.006,
+   "frac_fuera": 0.0008,
+   "holgura_min_mm": -0.002
+  },
+  "retina_pigment": {
+   "n": 800,
+   "fuera": 473,
+   "holgura_min_u": -0.784,
+   "frac_fuera": 0.5913,
+   "holgura_min_mm": -0.198
+  },
+  "lens": {
+   "n": 800,
+   "fuera": 688,
+   "holgura_min_u": -0.737,
+   "frac_fuera": 0.86,
+   "holgura_min_mm": -0.186
+  }
+ },
+ "1.2": {
+  "neural": {
+   "n": 9,
+   "fuera": 0,
+   "holgura_min_u": 1.991,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.475
+  },
+  "notochord": {
+   "n": 9,
+   "fuera": 0,
+   "holgura_min_u": 2.348,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.561
+  },
+  "vessel": {
+   "n": 7,
+   "fuera": 0,
+   "holgura_min_u": 2.951,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.705
+  },
+  "mesen_cell": {
+   "n": 7,
+   "fuera": 0,
+   "holgura_min_u": 3.089,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.738
+  },
+  "gut": {
+   "n": 9,
+   "fuera": 0,
+   "holgura_min_u": 2.488,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.594
+  },
+  "epithelium": {
+   "n": 12,
+   "fuera": 0,
+   "holgura_min_u": 1.986,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.474
+  },
+  "ridge": {
+   "n": 10,
+   "fuera": 0,
+   "holgura_min_u": 3.5,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.836
+  },
+  "myocardium": {
+   "n": 1200,
+   "fuera": 0,
+   "holgura_min_u": 0.234,
+   "frac_fuera": 0.0,
+   "holgura_min_mm": 0.056
+  },
+  "retina_pigment": {
+   "n": 800,
+   "fuera": 477,
+   "holgura_min_u": -0.791,
+   "frac_fuera": 0.5962,
+   "holgura_min_mm": -0.189
+  },
+  "lens": {
+   "n": 800,
+   "fuera": 699,
+   "holgura_min_u": -0.755,
+   "frac_fuera": 0.8738,
+   "holgura_min_mm": -0.18
+  }
+ },
+ "nota": "myocardium = cavidades cardíacas (elipsoides; el corazón va por fuera de `nest` y debe quedar bajo la pared); retina_pigment/lens = ojos, que se APOYAN sobre la superficie (su fracción «fuera» es esperable); el resto = ejes de los tubos internos. Holgura negativa = sobresale."
+}

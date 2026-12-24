@@ -1,0 +1,43 @@
+{
+ "archivo": "data/externos/nih3d_3DPX-016953/original/stage_16-repaired-nih3d.stl",
+ "bytes": 4554884,
+ "sha256": "88a3a5b0995cbc0041a5b425319b79c313fc9f559c43999ff565a0f5c7d8a5cf",
+ "md5": "ec245166bcb857dbfaf016e39a5f9a55",
+ "cabecera_stl": "",
+ "triangulos": 91096,
+ "vertices_soldados": 45548,
+ "triangulos_degenerados": 0,
+ "aristas": 136644,
+ "aristas_borde_(abiertas)": 0,
+ "aristas_no_manifold_(>2)": 0,
+ "aristas_dirigidas_repetidas_(orientacion_inconsistente)": 0,
+ "componentes": 1,
+ "triangulos_por_componente_top10": [
+  91096
+ ],
+ "volumen_firmado_unidades3": 1850841.6167521544,
+ "normales_apuntan_afuera": true,
+ "normales_guardadas_coinciden_con_orden_vertices": 1.0,
+ "area_total_unidades2": 120811.83667428912,
+ "arista_media": 1.9971441979486904,
+ "arista_p5_p95": [
+  0.7646837839631969,
+  4.243703982204742
+ ],
+ "bbox_min": [
+  -94.23007202148438,
+  -129.25479125976562,
+  -55.96174621582031
+ ],
+ "bbox_max": [
+  116.97925567626953,
+  130.38552856445312,
+  47.48576354980469
+ ],
+ "extension_ejes_principales": [
+  259.93765417797556,
+  209.333756300736,
+  103.20048626948984
+ ],
+ "autointersecciones": "no medidas aquí; NIH 3D declara 382 en el archivo de entrada (metadatos)"
+}

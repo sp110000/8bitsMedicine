@@ -50,7 +50,7 @@ def compile_mkr(doc, graph=None, log=print):
         "meta": {"series": ep["series"], "unit": ep.get("unit", ""), "episode": ep["number"], "topic": ep["topic"],
                  "title": ep["title"], "lang": ep.get("lang", "es"), "compiled_from": f"MKR {doc['mkr']}",
                  "version": ep.get("version", "1.0.0")},
-        "cta": ep.get("cta", "Sigue a @8bitsMedicine"),
+        "cta": ep.get("cta", "Sigue a BySP Studios"),
         "science": {"objective": "; ".join(ep.get("objectives", [])), "audience": ep.get("audience", ""),
                     "mechanism": " → ".join(b.get("outcome", b["id"]) for b in doc["mechanism"]),
                     "claims": [{"text": c["text"], "evidence": c["evidence"], "refs": c.get("refs", [])} for c in doc["claims"]],

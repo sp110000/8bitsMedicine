@@ -1,0 +1,34 @@
+{
+ "name": "carnegie_cs14_nih3d_n160_r3",
+ "lo": [
+  -21.0,
+  -21.0,
+  -21.0
+ ],
+ "hi": [
+  21.0,
+  21.0,
+  21.0
+ ],
+ "n": 160,
+ "dtype": "float16",
+ "bytes": 8192000,
+ "sha256": "a8007bda7743d298717a543c2018bf1dc6a905ef496293b123b33f3b78e505ae",
+ "created": "2026-12-17 18:34:51",
+ "license": "CC-BY-4.0",
+ "source": "Carnegie Human Embryo Stage 14, NIH 3D (3DPX-016954), creado por kbrowne; Carnegie Collection of Embryology, HDAC, NMHM. CC BY 4.0.",
+ "url": "https://3d.nih.gov/api/entries/16954",
+ "stage": "Carnegie 14",
+ "sha256_stl_original": "6c84b36a119d16082095b5518fa0c345a1a6102ec9e6c4a573f3a4fda4028ea9",
+ "cambios": "centrado + escala uniforme (lado mayor 40.0 u); malla→SDF (signo paridad, exacta True); ; reparación volumétrica r3 (componente mayor, cierre, relleno de cavidades, suavizado; sin añadir anatomía)",
+ "reparacion": {
+  "islas_eliminadas": 0,
+  "voxeles_corregidos": 9303,
+  "cierre_vox": 2,
+  "suavizado_vox": 1.2,
+  "extremos_truncados_redondeados": [
+   155
+  ]
+ },
+ "triangulos": 112970
+}

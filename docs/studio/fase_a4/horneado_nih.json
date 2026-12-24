@@ -1,0 +1,37 @@
+{
+ "128": {
+  "malla_a_sdf_s": 68.0,
+  "voxel_u": 0.3257868156772716,
+  "bytes_f16": 4194304,
+  "bytes_textura_f32": 8388608,
+  "sha256": "eb540ac75ec81ed2c5feac67eed89d09d409c9a15d18c4321da6a74455a66bdf"
+ },
+ "192": {
+  "malla_a_sdf_s": 673.5,
+  "voxel_u": 0.21662264707336906,
+  "bytes_f16": 14155776,
+  "bytes_textura_f32": 28311552,
+  "sha256": "48419b3abfa02eaf2174b3e108e7e1b126c85ab5957f490e3db344b7294d5d90"
+ },
+ "nih3d_cs16_paridad_n192": {
+  "malla_a_sdf_s": 601.3,
+  "voxel_u": 0.21662264707336906,
+  "bytes_f16": 14155776,
+  "bytes_textura_f32": 28311552,
+  "sha256": "ba7cba1e4cce3b4df527c43b83d8e1f34e73ea1f54014917b80dc3826a5290d4"
+ },
+ "nih3d_cs16_exacta_n192": {
+  "malla_a_sdf_s": 661.7,
+  "voxel_u": 0.21662264707336906,
+  "bytes_f16": 14155776,
+  "bytes_textura_f32": 28311552,
+  "sha256": "205c8eda1e2ce9e2e8449e9aedb3dbd72a4ffc4dddfd8490dc3ce2a830a21b4b"
+ },
+ "nih3d_cs16_devanado_exacta_n192": {
+  "malla_a_sdf_s": 601.9,
+  "voxel_u": 0.21662264707336906,
+  "bytes_f16": 14155776,
+  "bytes_textura_f32": 28311552,
+  "sha256": "4df7177301cb20a7677dd127360fb9d7f193391c2b913e649b1715a1f9243997"
+ }
+}

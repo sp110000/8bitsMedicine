@@ -1,0 +1,179 @@
+{
+ "id": "EP06-E1-2",
+ "title": "EP06 · EP06-E1-2",
+ "profile": "cinematic",
+ "world": {
+  "type": "cine3d_compose",
+  "params": {
+   "entities": [
+    {
+     "id": "emb",
+     "type": "embryo_mesh",
+     "params": {
+      "name": "carnegie_cs14_nih3d"
+     }
+    }
+   ]
+  }
+ },
+ "duration": 2.75,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     68.82917236212552,
+     20,
+     98.29824531467902
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 1.375,
+    "eye": [
+     101.20697349754629,
+     20,
+     64.47595300161886
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 34
+   },
+   {
+    "t": 2.75,
+    "eye": [
+     108.756934444398,
+     20,
+     50.714191408883934
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 34
+   }
+  ]
+ },
+ "env": {
+  "fog_density": 0.002,
+  "fog_rgb": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "bg": [
+   0.02,
+   0.028,
+   0.04
+  ],
+  "sun": [
+   -0.35,
+   0.8,
+   0.5
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.1
+  ],
+  "sky_top": [
+   0.18,
+   0.2,
+   0.24
+  ],
+  "sky_bot": [
+   0.06,
+   0.05,
+   0.05
+  ],
+  "fill_rgb": [
+   0.45,
+   0.5,
+   0.6
+  ],
+  "rim": [
+   0.4,
+   0.3,
+   -0.85
+  ],
+  "rim_rgb": [
+   0.75,
+   0.75,
+   0.85
+  ]
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 1.05
+ },
+ "lens": {
+  "focal_mm": 85,
+  "fstop": 11,
+  "subject_mm": 3000,
+  "focus_on": "target"
+ },
+ "labels": [],
+ "captions": [
+  {
+   "text": "3–6 semanas",
+   "t": [
+    0,
+    2.75
+   ],
+   "pos": [
+    0.07,
+    0.05
+   ],
+   "size": 0.034
+  },
+  {
+   "text": "estadio de Carnegie 14 · edad estimada aprox. 32 días",
+   "t": [
+    0,
+    2.75
+   ],
+   "pos": [
+    0.07,
+    0.085
+   ],
+   "size": 0.022
+  },
+  {
+   "text": "reconstrucción de cortes seriados, Carnegie Collection (NIH 3D, CC BY 4.0) · escala normalizada",
+   "t": [
+    0,
+    2.75
+   ],
+   "pos": [
+    0.07,
+    0.94
+   ],
+   "size": 0.018
+  }
+ ],
+ "t0": 0.0,
+ "notes": {
+  "guion": "narración canónica EP06 V4.1.1 sin cambios (plans/ep06/ep06_narracion.json)"
+ }
+}

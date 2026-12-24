@@ -1,0 +1,56 @@
+{
+ "episodio": {
+  "id": "EP02",
+  "titulo": "Cronología del desarrollo"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración V4.1.1 sin cambios de texto.",
+ "shots": [
+  {
+   "id": "E1",
+   "dur": 6.0,
+   "narration": "Fechar el desarrollo humano exige elegir un reloj. Los embriólogos cuentan desde la fecundación; la obstetricia, desde la última menstruación, unas dos semanas antes. Aquí usaremos siempre semanas después de la fecundación, aunque algunos libros las llamen «semanas de gestación»."
+  },
+  {
+   "id": "E2",
+   "dur": 6.0,
+   "narration": "Existe además un tercer sistema: los estadios de Carnegie, que clasifican al embrión por su forma. Por eso, toda equivalencia entre estadio, días y longitud es solo aproximada."
+  },
+  {
+   "id": "E3",
+   "dur": 6.0,
+   "narration": "Con esa advertencia, ordenemos los hechos."
+  },
+  {
+   "id": "E4",
+   "dur": 6.0,
+   "narration": "Hacia la segunda o tercera semana se especifican las células germinales primordiales. En la segunda semana el embrión es un disco plano de dos capas; durante la tercera, la gastrulación lo convierte en un disco de tres. Los libros de texto sitúan su origen en la capa superior, el epiblasto. Pero en el ser humano este momento no se ha observado directamente: se infiere de modelos celulares y animales."
+  },
+  {
+   "id": "E5",
+   "dur": 6.0,
+   "narration": "Entre la tercera y la cuarta semana, se reconocen en la pared del saco vitelino, una bolsa unida a la cara ventral del embrión, cerca de la base del alantoides. Durante la cuarta semana, el embrión se pliega sobre sí mismo, y ese plegamiento las incorpora al epitelio del intestino posterior."
+  },
+  {
+   "id": "E6",
+   "dur": 6.0,
+   "narration": "Entre la cuarta y la sexta semana, abandonan el intestino, atraviesan el mesenterio dorsal y alcanzan las crestas gonadales. A las cuatro semanas y media ya se observan en el mesenterio; a las cinco y media, en la región gonadal."
+  },
+  {
+   "id": "E7",
+   "dur": 6.0,
+   "narration": "Al mismo tiempo, su genoma pierde metilación: en embriones humanos, su nivel típico baja de alrededor del dieciséis por ciento a las cinco semanas y media a cerca del cinco por ciento entre la séptima y la novena."
+  },
+  {
+   "id": "E8",
+   "dur": 6.0,
+   "narration": "A partir del tercer mes, algunas células germinales femeninas entran en meiosis; las masculinas permanecen en reposo durante el resto de la vida fetal."
+  },
+  {
+   "id": "E9",
+   "dur": 6.0,
+   "narration": "Este calendario será nuestro mapa. Pero su primera fecha es la más incierta: dónde y cuándo nace una célula germinal humana."
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "fotogramas": 264,
+ "rejilla": [
+  270,
+  480
+ ],
+ "px": 4,
+ "cambio_medio": 0.0332,
+ "cambio_max": 0.0658,
+ "reversion_media": 0.00148,
+ "reversion_max": 0.00752,
+ "reversion_p95": 0.0044,
+ "aislados_medio_por_fotograma": 42.84,
+ "aislados_max": 119,
+ "saltos_cuantizacion": [],
+ "por_segundo": [
+  {
+   "s": 0,
+   "cambio": 0.0028,
+   "reversion": 0.00011,
+   "aislados": 0.92
+  },
+  {
+   "s": 1,
+   "cambio": 0.0133,
+   "reversion": 0.00027,
+   "aislados": 2.46
+  },
+  {
+   "s": 2,
+   "cambio": 0.0254,
+   "reversion": 0.0005,
+   "aislados": 8.46
+  },
+  {
+   "s": 3,
+   "cambio": 0.0421,
+   "reversion": 0.00061,
+   "aislados": 13.71
+  },
+  {
+   "s": 4,
+   "cambio": 0.0531,
+   "reversion": 0.00125,
+   "aislados": 28.79
+  },
+  {
+   "s": 5,
+   "cambio": 0.0496,
+   "reversion": 0.00209,
+   "aislados": 56.92
+  },
+  {
+   "s": 6,
+   "cambio": 0.0538,
+   "reversion": 0.00272,
+   "aislados": 63.04
+  },
+  {
+   "s": 7,
+   "cambio": 0.0492,
+   "reversion": 0.00272,
+   "aislados": 75.04
+  },
+  {
+   "s": 8,
+   "cambio": 0.034,
+   "reversion": 0.00241,
+   "aislados": 81.42
+  },
+  {
+   "s": 9,
+   "cambio": 0.0231,
+   "reversion": 0.00186,
+   "aislados": 80.75
+  },
+  {
+   "s": 10,
+   "cambio": 0.0177,
+   "reversion": 0.0018,
+   "aislados": 61.27
+  }
+ ]
+}

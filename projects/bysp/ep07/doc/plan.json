@@ -1,0 +1,206 @@
+[
+ {
+  "E": "E1",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "EPI",
+  "dur": 5.317,
+  "chip": "transporte pasivo"
+ },
+ {
+  "E": "E1",
+  "j": 1,
+  "tipo": "piloto",
+  "dur": 5.317
+ },
+ {
+  "E": "E1",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "MEDIA",
+  "dur": 5.316,
+  "chip": "transporte pasivo"
+ },
+ {
+  "E": "E2",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "EPI",
+  "dur": 5.013,
+  "chip": "membrana basal"
+ },
+ {
+  "E": "E2",
+  "j": 1,
+  "tipo": "hipotesis",
+  "dur": 5.013
+ },
+ {
+  "E": "E2",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "SACO",
+  "dur": 5.013,
+  "chip": "hipótesis"
+ },
+ {
+  "E": "E2",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CORTE",
+  "dur": 5.013,
+  "chip": "membrana basal"
+ },
+ {
+  "E": "E2",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "EPI",
+  "dur": 5.013,
+  "chip": "hipótesis"
+ },
+ {
+  "E": "E2",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "RUTA",
+  "dur": 5.013,
+  "chip": "membrana basal"
+ },
+ {
+  "E": "E2",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "MEDIA",
+  "dur": 5.012,
+  "chip": "hipótesis"
+ },
+ {
+  "E": "E3",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.828,
+  "chip": "pseudópodos"
+ },
+ {
+  "E": "E3",
+  "j": 1,
+  "tipo": "piloto",
+  "dur": 4.828
+ },
+ {
+  "E": "E3",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 4.828,
+  "chip": "integrina β1"
+ },
+ {
+  "E": "E3",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 4.828,
+  "chip": "matriz extracelular"
+ },
+ {
+  "E": "E3",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 4.828,
+  "chip": "laminina"
+ },
+ {
+  "E": "E3",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "CORTE",
+  "dur": 4.828,
+  "chip": "tenascina"
+ },
+ {
+  "E": "E3",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "SACO",
+  "dur": 4.828,
+  "chip": "modelo: ratón"
+ },
+ {
+  "E": "E3",
+  "j": 7,
+  "tipo": "3d",
+  "plantilla": "MIGR",
+  "dur": 4.828,
+  "chip": "pseudópodos"
+ },
+ {
+  "E": "E3",
+  "j": 8,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 4.826,
+  "chip": "integrina β1"
+ },
+ {
+  "E": "E4",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 4.55,
+  "chip": "modelo celular humano"
+ },
+ {
+  "E": "E4",
+  "j": 1,
+  "tipo": "piloto",
+  "dur": 4.55
+ },
+ {
+  "E": "E4",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 4.55,
+  "chip": "in vitro"
+ },
+ {
+  "E": "E5",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 5.16,
+  "chip": "pasivo"
+ },
+ {
+  "E": "E5",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.16
+ },
+ {
+  "E": "E5",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "MIGR_ADH",
+  "dur": 5.16,
+  "chip": "activo"
+ },
+ {
+  "E": "E6",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 4.65,
+  "chip": null
+ },
+ {
+  "E": "E6",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.65
+ }
+]

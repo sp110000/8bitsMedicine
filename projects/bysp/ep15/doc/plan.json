@@ -1,0 +1,182 @@
+[
+ {
+  "E": "E1",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "EMB16",
+  "dur": 4.69,
+  "chip": null
+ },
+ {
+  "E": "E1",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.69
+ },
+ {
+  "E": "E2",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MEDIA",
+  "dur": 5.064,
+  "chip": "BMP"
+ },
+ {
+  "E": "E2",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.064
+ },
+ {
+  "E": "E2",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 5.064,
+  "chip": "SOX17"
+ },
+ {
+  "E": "E2",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 5.064,
+  "chip": "TFAP2C"
+ },
+ {
+  "E": "E2",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "SACO",
+  "dur": 5.064,
+  "chip": "BLIMP1"
+ },
+ {
+  "E": "E3",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "RUTA",
+  "dur": 5.402,
+  "chip": "saco vitelino"
+ },
+ {
+  "E": "E3",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 5.402
+ },
+ {
+  "E": "E3",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 5.402,
+  "chip": "intestino posterior"
+ },
+ {
+  "E": "E3",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 5.404,
+  "chip": "mesenterio dorsal"
+ },
+ {
+  "E": "E4",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.863,
+  "chip": "desmetilación"
+ },
+ {
+  "E": "E4",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.863
+ },
+ {
+  "E": "E4",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "TERAT",
+  "dur": 4.864,
+  "chip": "impronta"
+ },
+ {
+  "E": "E5",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "MICRO",
+  "dur": 4.577,
+  "chip": "incertidumbre"
+ },
+ {
+  "E": "E5",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.577
+ },
+ {
+  "E": "E5",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "QUIMIO",
+  "dur": 4.576,
+  "chip": "incertidumbre"
+ },
+ {
+  "E": "E6",
+  "j": 0,
+  "tipo": "3d",
+  "plantilla": "CORTE",
+  "dur": 4.817,
+  "chip": null
+ },
+ {
+  "E": "E6",
+  "j": 1,
+  "tipo": "concepto",
+  "dur": 4.817
+ },
+ {
+  "E": "E6",
+  "j": 2,
+  "tipo": "3d",
+  "plantilla": "CROM_A",
+  "dur": 4.817,
+  "chip": null
+ },
+ {
+  "E": "E6",
+  "j": 3,
+  "tipo": "3d",
+  "plantilla": "CROM_B",
+  "dur": 4.817,
+  "chip": null
+ },
+ {
+  "E": "E6",
+  "j": 4,
+  "tipo": "3d",
+  "plantilla": "CROM_C",
+  "dur": 4.817,
+  "chip": null
+ },
+ {
+  "E": "E6",
+  "j": 5,
+  "tipo": "3d",
+  "plantilla": "CROM",
+  "dur": 4.817,
+  "chip": null
+ },
+ {
+  "E": "E6",
+  "j": 6,
+  "tipo": "3d",
+  "plantilla": "NUCLEO",
+  "dur": 4.818,
+  "chip": null
+ }
+]

@@ -1,4 +1,4 @@
-"""8bitsMedicine Studio V8 — Biomedical Cinematic Engine (motor «cine»).
+"""BySP Studios (antes 8bitsMedicine Studio) V8 — Biomedical Cinematic Engine (motor «cine»).
 
 Pipeline por fotograma (resolución interna 540×960, escalado entero ×2 → 1080×1920):
   mundo (geometría procedural, simulación) → cámara (encuadre, parallax, enfoque)

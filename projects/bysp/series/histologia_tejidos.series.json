@@ -1,0 +1,236 @@
+{
+ "schema": "bysp.series/1",
+ "id": "histologia-tejidos-v0",
+ "title": "Histología: los cuatro tejidos (propuesta desde OpenStax A&P 2e, cap. 4)",
+ "subject": "Histología",
+ "version": "0.1.0",
+ "status": "draft",
+ "defaults": {
+  "format": "educational_short",
+  "aspect": "9:16",
+  "language": "es"
+ },
+ "sources": [
+  {
+   "id": "aa2e577b2083",
+   "citation": "Anatomy and Physiology 2e (OpenStax), 2e (2022)",
+   "license": "CC BY 4.0",
+   "url": "https://openstax.org/details/books/anatomy-and-physiology-2e"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "HIS04",
+   "title": "Chapter 4 The Tissue Level of Organization",
+   "units": [
+    {
+     "id": "HIS04-U01",
+     "title": "4.1 Types of Tissues",
+     "episodes": [
+      {
+       "id": "HIS04-U01-E01",
+       "title": "4.1 Types of Tissues",
+       "status": "proposed",
+       "format": "educational_short",
+       "learning_objectives": [
+        "Identify the four main tissue types",
+        "Discuss the functions of each tissue type",
+        "Relate the structure of each tissue type to their function",
+        "Discuss the embryonic origin of tissue",
+        "Identify the three major germ layers",
+        "Identify the main types of tissue membranes"
+       ],
+       "source_refs": [
+        {
+         "doc": "aa2e577b2083",
+         "title": "Anatomy and Physiology 2e (OpenStax)",
+         "license": "CC BY 4.0",
+         "pages": [
+          146,
+          149
+         ],
+         "section": "4.1 Types of Tissues"
+        }
+       ],
+       "entities": [],
+       "mechanisms": []
+      }
+     ]
+    },
+    {
+     "id": "HIS04-U02",
+     "title": "4.2 Epithelial Tissue",
+     "episodes": [
+      {
+       "id": "HIS04-U02-E01",
+       "title": "4.2 Epithelial Tissue",
+       "status": "proposed",
+       "format": "educational_short",
+       "learning_objectives": [
+        "Explain the structure and function of epithelial tissue",
+        "Distinguish between tight junctions, anchoring junctions, and gap junctions",
+        "Distinguish between simple epithelia and stratified epithelia, as well as between squamous, cuboidal, and columnar epithelia",
+        "Describe the structure and function of endocrine and exocrine glands and their respective secretions"
+       ],
+       "source_refs": [
+        {
+         "doc": "aa2e577b2083",
+         "title": "Anatomy and Physiology 2e (OpenStax)",
+         "license": "CC BY 4.0",
+         "pages": [
+          150,
+          159
+         ],
+         "section": "4.2 Epithelial Tissue"
+        }
+       ],
+       "entities": [],
+       "mechanisms": []
+      }
+     ]
+    },
+    {
+     "id": "HIS04-U03",
+     "title": "4.3 Connective Tissue Supports and Protects",
+     "episodes": [
+      {
+       "id": "HIS04-U03-E01",
+       "title": "4.3 Connective Tissue Supports and Protects",
+       "status": "proposed",
+       "format": "educational_short",
+       "learning_objectives": [
+        "Identify and distinguish between the types of connective tissue: proper, supportive, and fluid",
+        "Explain the functions of connective tissues"
+       ],
+       "source_refs": [
+        {
+         "doc": "aa2e577b2083",
+         "title": "Anatomy and Physiology 2e (OpenStax)",
+         "license": "CC BY 4.0",
+         "pages": [
+          160,
+          166
+         ],
+         "section": "4.3 Connective Tissue Supports and Protects"
+        }
+       ],
+       "entities": [],
+       "mechanisms": []
+      }
+     ]
+    },
+    {
+     "id": "HIS04-U04",
+     "title": "4.4 Muscle Tissue and Motion",
+     "episodes": [
+      {
+       "id": "HIS04-U04-E01",
+       "title": "4.4 Muscle Tissue and Motion",
+       "status": "proposed",
+       "format": "educational_short",
+       "learning_objectives": [
+        "Identify the three types of muscle tissue",
+        "Compare and contrast the functions of each muscle tissue type",
+        "Explain how muscle tissue can enable motion"
+       ],
+       "source_refs": [
+        {
+         "doc": "aa2e577b2083",
+         "title": "Anatomy and Physiology 2e (OpenStax)",
+         "license": "CC BY 4.0",
+         "pages": [
+          167,
+          168
+         ],
+         "section": "4.4 Muscle Tissue and Motion"
+        }
+       ],
+       "entities": [],
+       "mechanisms": []
+      }
+     ]
+    },
+    {
+     "id": "HIS04-U05",
+     "title": "4.5 Nervous Tissue Mediates Perception and Response",
+     "episodes": [
+      {
+       "id": "HIS04-U05-E01",
+       "title": "4.5 Nervous Tissue Mediates Perception and Response",
+       "status": "proposed",
+       "format": "educational_short",
+       "learning_objectives": [
+        "Identify the classes of cells that make up nervous tissue",
+        "Discuss how nervous tissue mediates perception and response"
+       ],
+       "source_refs": [
+        {
+         "doc": "aa2e577b2083",
+         "title": "Anatomy and Physiology 2e (OpenStax)",
+         "license": "CC BY 4.0",
+         "pages": [
+          169,
+          170
+         ],
+         "section": "4.5 Nervous Tissue Mediates Perception and Response"
+        }
+       ],
+       "entities": [],
+       "mechanisms": []
+      }
+     ]
+    },
+    {
+     "id": "HIS04-U06",
+     "title": "4.6 Tissue Injury and Aging",
+     "episodes": [
+      {
+       "id": "HIS04-U06-E01",
+       "title": "4.6 Tissue Injury and Aging",
+       "status": "proposed",
+       "format": "educational_short",
+       "learning_objectives": [
+        "Identify the cardinal signs of inflammation",
+        "List the body’s response to tissue injury",
+        "Explain the process of tissue repair",
+        "Discuss the progressive impact of aging on tissue",
+        "Describe cancerous mutations’ effect on tissue"
+       ],
+       "source_refs": [
+        {
+         "doc": "aa2e577b2083",
+         "title": "Anatomy and Physiology 2e (OpenStax)",
+         "license": "CC BY 4.0",
+         "pages": [
+          171,
+          174
+         ],
+         "section": "4.6 Tissue Injury and Aging"
+        }
+       ],
+       "entities": [],
+       "mechanisms": []
+      }
+     ]
+    }
+   ],
+   "learning_objectives": [
+    "Identify the main tissue types and discuss their roles in the human body",
+    "Identify the four types of tissue membranes and the characteristics of each that make them functional",
+    "Explain the functions of various epithelial tissues and how their forms enable their functions",
+    "Explain the functions of various connective tissues and how their forms enable their functions",
+    "Describe the characteristics of muscle tissue and how these enable function",
+    "Discuss the characteristics of nervous tissue and how these enable information processing and control of muscular and glandular activities"
+   ]
+  }
+ ],
+ "provenance": {
+  "generated_by": "studio.biblio.curriculum",
+  "source_doc": "aa2e577b2083c343f4d57b38f00dd935dd2d98befdb38c0f368d72d636d0ff46",
+  "chapter_pages": [
+   145,
+   182
+  ],
+  "note": "títulos y objetivos en el idioma de la fuente; traducción y guion son pasos editoriales posteriores"
+ }
+}

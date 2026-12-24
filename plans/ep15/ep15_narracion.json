@@ -1,0 +1,68 @@
+{
+ "episodio": {
+  "id": "EP15",
+  "titulo": "Síntesis y conclusión"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP15_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Volvamos al embrión de cinco semanas y media del comienzo, y recorramos el viaje que lo trajo hasta aquí.",
+   "visual": "Embrión de 5,5 semanas del EP00.",
+   "labels": [],
+   "camera": "Órbita que se detiene."
+  },
+  {
+   "id": "E2",
+   "narration": "Hacia la segunda o tercera semana, en la región posterior del embrión, un pequeño grupo de células adquiere el destino germinal. Necesita la señal BMP durante una breve ventana de competencia, y en las células humanas el trío formado por SOX17, TFAP2C y BLIMP1 establece su identidad y silencia los programas somáticos.",
+   "visual": "Retroceso a 2-3 semanas: región posterior; BMP; trío SOX17-TFAP2C-BLIMP1.",
+   "labels": [
+    "BMP",
+    "SOX17",
+    "TFAP2C",
+    "BLIMP1"
+   ],
+   "camera": "Viaje temporal hacia atrás."
+  },
+  {
+   "id": "E3",
+   "narration": "Se reconocen en la pared del saco vitelino. El plegamiento las lleva al intestino posterior. Atraviesan el mesenterio dorsal, guiadas, según los modelos, por señales químicas, y hacia la quinta semana llegan a las crestas gonadales, donde una gónada en formación las espera.",
+   "visual": "Ruta completa: saco vitelino → intestino posterior → mesenterio dorsal → crestas.",
+   "labels": [
+    "saco vitelino",
+    "intestino posterior",
+    "mesenterio dorsal",
+    "crestas gonadales"
+   ],
+   "camera": "Recorrido continuo."
+  },
+  {
+   "id": "E4",
+   "narration": "Mientras viajan, borran casi toda la metilación de su ADN y la memoria de sus improntas. Las que se extravían suelen morir; algunas, quizá, sobreviven en la línea media.",
+   "visual": "Desmetilación e impronta; extraviadas que mueren o quizá sobreviven.",
+   "labels": [
+    "desmetilación",
+    "impronta"
+   ],
+   "camera": "Encadenado de escalas."
+  },
+  {
+   "id": "E5",
+   "narration": "De su origen exacto en el embrión humano, de las señales que las guían y del destino de las que se pierden, aún sabemos poco. Esas preguntas siguen abiertas.",
+   "visual": "Zonas inciertas difusas (origen, guía, extraviadas).",
+   "labels": [
+    "incertidumbre"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E6",
+   "narration": "Cada uno de nosotros procede de dos linajes germinales. Uno recorrió el embrión que llegaría a ser nuestra madre; el otro, el que llegaría a ser nuestro padre. Sus células atravesaron un cuerpo diminuto, borraron gran parte de su memoria epigenética y alcanzaron su destino. Mucho antes de que se diferenciaran los ovarios y los testículos, el embrión ya estaba preparando el comienzo de otra generación. Este fue el viaje de las células germinales primordiales.",
+   "visual": "Dos linajes germinales a través de generaciones; cierre sobre el embrión.",
+   "labels": [],
+   "camera": "Movimiento final lento; sin rótulos."
+  }
+ ]
+}

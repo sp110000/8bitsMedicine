@@ -1,0 +1,28 @@
+{
+ "jobs": [
+  {
+   "seed": 8,
+   "out": "wav/B2_narradora_cinematografica_femenina.wav",
+   "text": "Las células germinales primordiales constituyen los precursores del linaje germinal. Durante el desarrollo embrionario, experimentan procesos de especificación, migración y reprogramación epigenética que permiten establecer las bases celulares de la reproducción humana.",
+   "instruct": "A cinematic documentary narrator, adult woman, female voice, medium-low feminine register, smooth velvety timbre, neutral Latin American Spanish, impeccable articulation, natural human prosody, long elegant phrasing and meaningful pauses, like a prestige science film. No robotic distortion, no exaggerated acting, no commercial announcer style."
+  },
+  {
+   "seed": 8,
+   "out": "pruebas/A_design_estabilidad.wav",
+   "text": "Durante la cuarta semana, el plegamiento del embrión incorpora la pared del saco vitelino al intestino posterior. Desde allí, las células germinales abandonan el epitelio y avanzan por el mesenterio dorsal.",
+   "instruct": "A sophisticated adult female artificial intelligence narrator, with a smooth, warm, medium-low vocal register. Calm, intellectually confident, precise and subtly futuristic. Elegant cinematic documentary delivery, natural human prosody, controlled emotional expression, impeccable articulation and neutral Latin American Spanish. She sounds like an advanced scientific intelligence guiding the listener through the complexity of human biology. No robotic distortion, no exaggerated acting, no commercial announcer style."
+  },
+  {
+   "seed": 8,
+   "out": "pruebas/A_design_pron_cientifico.wav",
+   "text": "Las células germinales primordiales cruzan el mesenterio dorsal hacia la cresta gonadal. Las que se desvían hacia la región sacrococcígea suelen morir. En la línea germinal ocurre una reprogramación epigenética con pérdida de la metilación del ADN. SOX17 y PRDM1 especifican el linaje, junto con TFAP2C, tras la señal BMP. KIT y KITLG sostienen su supervivencia, y CXCL12 y CXCR4 guían la migración.",
+   "instruct": "A sophisticated adult female artificial intelligence narrator, with a smooth, warm, medium-low vocal register. Calm, intellectually confident, precise and subtly futuristic. Elegant cinematic documentary delivery, natural human prosody, controlled emotional expression, impeccable articulation and neutral Latin American Spanish. She sounds like an advanced scientific intelligence guiding the listener through the complexity of human biology. No robotic distortion, no exaggerated acting, no commercial announcer style."
+  },
+  {
+   "seed": 8,
+   "out": "pruebas/A_design_pron_sintesis.wav",
+   "text": "Las células germinales primordiales cruzan el mesenterio dorsal hacia la cresta gonadal. Las que se desvían hacia la región sacrococcígea suelen morir. En la línea germinal ocurre una reprogramación epigenética con pérdida de la metilación del A De Ene. Sox diecisiete y pe erre de eme uno especifican el linaje, junto con te efe a pe dos ce, tras la señal be eme pe. Kit y kit ele ge sostienen su supervivencia, y ce equis ce ele doce y ce equis ce erre cuatro guían la migración.",
+   "instruct": "A sophisticated adult female artificial intelligence narrator, with a smooth, warm, medium-low vocal register. Calm, intellectually confident, precise and subtly futuristic. Elegant cinematic documentary delivery, natural human prosody, controlled emotional expression, impeccable articulation and neutral Latin American Spanish. She sounds like an advanced scientific intelligence guiding the listener through the complexity of human biology. No robotic distortion, no exaggerated acting, no commercial announcer style."
+  }
+ ]
+}

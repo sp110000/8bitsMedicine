@@ -1,0 +1,92 @@
+{
+ "global": {
+  "dur_s": 25.01,
+  "lufs": -20.1
+ },
+ "frases": [
+  {
+   "n": 1,
+   "dur_s": 1.4,
+   "palabras": 1,
+   "s_por_palabra": 1.4,
+   "similitud_ref": 0.754,
+   "f0_med": 175.1,
+   "asr_small": "Me senterio.",
+   "wer_small_vs_sintesis": 2.0,
+   "asr_small_con_prompt": "Mesenterio.",
+   "asr_medium": "Mesentereo.",
+   "wer_medium_vs_sintesis": 1.0,
+   "asr_medium_con_prompt": "Mesenterio."
+  },
+  {
+   "n": 2,
+   "dur_s": 1.76,
+   "palabras": 2,
+   "s_por_palabra": 0.88,
+   "similitud_ref": 0.851,
+   "f0_med": 190.2,
+   "asr_small": "Mesenterio dorsal.",
+   "wer_small_vs_sintesis": 0.0,
+   "asr_small_con_prompt": "Mesenterio dorsal.",
+   "asr_medium": "Mesenterio dorsal.",
+   "wer_medium_vs_sintesis": 0.0,
+   "asr_medium_con_prompt": "Mesenterio dorsal."
+  },
+  {
+   "n": 3,
+   "dur_s": 5.68,
+   "palabras": 12,
+   "s_por_palabra": 0.473,
+   "similitud_ref": 0.944,
+   "f0_med": 181.0,
+   "asr_small": "Las células germinales pymordiales atraviesan el mesentero dorsal hacia las crestas conadales.",
+   "wer_small_vs_sintesis": 0.25,
+   "asr_small_con_prompt": "Las células germinales pymordiales atraviesan el mesenterio dorsal hacia las crestas conadales.",
+   "asr_medium": "Las células germinales primordiales atraviesan el mesenterio dorsal hacia las crestas conadales.",
+   "wer_medium_vs_sintesis": 0.083,
+   "asr_medium_con_prompt": "Las células germinales primordiales atraviesan el mesenterio dorsal hacia las crestas conadales."
+  },
+  {
+   "n": 4,
+   "dur_s": 3.96,
+   "palabras": 11,
+   "s_por_palabra": 0.36,
+   "similitud_ref": 0.93,
+   "f0_med": 190.4,
+   "asr_small": "El mes anterior fija el intestino a la pared posterior del abdomen.",
+   "wer_small_vs_sintesis": 0.182,
+   "asr_small_con_prompt": "El mesenterio fija el intestino a la pared posterior del abdomen.",
+   "asr_medium": "El mesentereo fija el intestino a la pared posterior del abdomen.",
+   "wer_medium_vs_sintesis": 0.091,
+   "asr_medium_con_prompt": "El mesenterio fija el intestino a la pared posterior del abdomen."
+  },
+  {
+   "n": 5,
+   "dur_s": 6.12,
+   "palabras": 14,
+   "s_por_palabra": 0.437,
+   "similitud_ref": 0.933,
+   "f0_med": 184.3,
+   "asr_small": "En el embrión, el mesenteria dorsal conduce vasos y nervios hacia el tubo digestivo.",
+   "wer_small_vs_sintesis": 0.071,
+   "asr_small_con_prompt": "En el embrión, el mesenterio dorsal conduce vasos y nervios hacia el tubo digestivo.",
+   "asr_medium": "En el embrión, el mesenterio dorsal conduce vasos y nervios hacia el tubo digestivo.",
+   "wer_medium_vs_sintesis": 0.0,
+   "asr_medium_con_prompt": "En el embrión, el mesenterio dorsal conduce vasos y nervios hacia el tubo digestivo."
+  },
+  {
+   "n": 6,
+   "dur_s": 1.84,
+   "palabras": 2,
+   "s_por_palabra": 0.92,
+   "similitud_ref": 0.851,
+   "f0_med": 200.5,
+   "asr_small": "Mesenterio Dorsal",
+   "wer_small_vs_sintesis": 0.0,
+   "asr_small_con_prompt": "Mesenterio dorsal.",
+   "asr_medium": "Mesenterio dorsal.",
+   "wer_medium_vs_sintesis": 0.0,
+   "asr_medium_con_prompt": "Mesenterio dorsal."
+  }
+ ]
+}

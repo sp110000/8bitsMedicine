@@ -1,0 +1,534 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bysp:shot:1",
+ "title": "BySP Studios · plano declarativo (sin código)",
+ "type": "object",
+ "required": [
+  "world",
+  "duration",
+  "camera"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "vec3": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "num_or_vec": {
+   "oneOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 4
+    }
+   ]
+  },
+  "text": {
+   "oneOf": [
+    {
+     "type": "string",
+     "maxLength": 200
+    },
+    {
+     "type": "object",
+     "patternProperties": {
+      "^[a-z]{2}(-[A-Z]{2})?$": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     "additionalProperties": false,
+     "minProperties": 1
+    }
+   ]
+  },
+  "interval": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "scalar": {
+   "type": [
+    "number",
+    "string",
+    "boolean"
+   ]
+  },
+  "param": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/scalar"
+    },
+    {
+     "type": "array",
+     "items": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/scalar"
+       },
+       {
+        "type": "array"
+       },
+       {
+        "type": "object"
+       }
+      ]
+     }
+    },
+    {
+     "type": "object"
+    }
+   ]
+  }
+ },
+ "properties": {
+  "schema": {
+   "const": "bysp.shot/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9._-]{1,64}$"
+  },
+  "title": {
+   "type": "string"
+  },
+  "profile": {
+   "enum": [
+    "legacy",
+    "cinematic",
+    "master",
+    "microscopy",
+    "adaptive"
+   ]
+  },
+  "world": {
+   "type": "object",
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]{2,48}$"
+    },
+    "params": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    }
+   }
+  },
+  "duration": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 180
+  },
+  "t0": {
+   "type": "number",
+   "minimum": 0,
+   "description": "tiempo del mundo al inicio del plano (continuidad entre planos)"
+  },
+  "fps": {
+   "type": "number",
+   "minimum": 6,
+   "maximum": 60
+  },
+  "size": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 64,
+    "maximum": 4096
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "internal_scale": {
+   "type": "number",
+   "minimum": 0.25,
+   "maximum": 1
+  },
+  "ss": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 4
+  },
+  "steps": {
+   "type": "integer",
+   "minimum": 32,
+   "maximum": 512
+  },
+  "far": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "cut": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/num_or_vec"
+   }
+  },
+  "camera": {
+   "type": "object",
+   "required": [
+    "keys"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "follow": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[a-z0-9_]{1,48}(\\.[a-z0-9_]{1,48})?$"
+    },
+    "up": {
+     "$ref": "#/$defs/vec3"
+    },
+    "keys": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 64,
+     "items": {
+      "type": "object",
+      "required": [
+       "t",
+       "eye",
+       "target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "t": {
+        "type": "number",
+        "minimum": 0
+       },
+       "eye": {
+        "$ref": "#/$defs/vec3"
+       },
+       "target": {
+        "$ref": "#/$defs/vec3"
+       },
+       "fov": {
+        "type": "number",
+        "minimum": 5,
+        "maximum": 120
+       },
+       "roll": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  "lens": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "focal_mm": {
+     "type": "number"
+    },
+    "fstop": {
+     "type": "number",
+     "minimum": 0.7
+    },
+    "sensor_mm": {
+     "type": "number"
+    },
+    "subject_mm": {
+     "type": "number"
+    },
+    "lens_scale_m": {
+     "type": "number"
+    },
+    "focus": {
+     "type": "number"
+    },
+    "coc_max": {
+     "type": "number",
+     "minimum": 0.0,
+     "maximum": 0.05
+    },
+    "focus_on": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]{1,48}(\\.[a-z0-9_]{1,48})?$"
+    }
+   }
+  },
+  "env": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/num_or_vec"
+   },
+   "properties": {
+    "gel": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "gel intersticial heterogéneo (sdf_pbr: HAS_GEL)",
+     "properties": {
+      "density": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 0.5
+      },
+      "contrast": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 2
+      },
+      "scale": {
+       "type": "number"
+      },
+      "ceil": {
+       "type": "number"
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 32
+      },
+      "max": {
+       "type": "number",
+       "minimum": 1
+      },
+      "rgb": {
+       "$ref": "#/$defs/num_or_vec"
+      }
+     }
+    },
+    "cell_vol": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "interior volumétrico de la célula protagonista (cell_glsl)",
+     "properties": {
+      "n": {
+       "type": "integer",
+       "minimum": 4,
+       "maximum": 64
+      },
+      "gain": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10
+      },
+      "memb": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "amb": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 4
+      },
+      "ls": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 2
+      },
+      "frp": {
+       "type": "number",
+       "minimum": 0.5,
+       "maximum": 8
+      },
+      "tmin": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "cheap": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "shx": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    }
+   }
+  },
+  "grade": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/num_or_vec"
+   }
+  },
+  "labels": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "required": [
+     "text",
+     "anchor"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "$ref": "#/$defs/text"
+     },
+     "anchor": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,48}(\\.[a-z0-9_]{1,48})?$"
+     },
+     "t": {
+      "$ref": "#/$defs/interval"
+     },
+     "mat": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]{1,48}$"
+      },
+      "description": "materiales esperados en el píxel del ancla (control de oclusión)"
+     },
+     "r": {
+      "type": "number",
+      "minimum": 0,
+      "description": "radio de la entidad para el control de oclusión por profundidad"
+     }
+    }
+   }
+  },
+  "captions": {
+   "type": "array",
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "$ref": "#/$defs/text"
+     },
+     "t": {
+      "$ref": "#/$defs/interval"
+     },
+     "pos": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "size": {
+      "type": "number",
+      "minimum": 0.005,
+      "maximum": 0.08
+     }
+    }
+   }
+  },
+  "microscopy": {
+   "type": "object",
+   "required": [
+    "technique"
+   ],
+   "properties": {
+    "technique": {
+     "enum": [
+      "tirf",
+      "cryoem"
+     ]
+    },
+    "seed": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": {
+    "oneOf": [
+     {
+      "type": "number"
+     },
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 4
+     }
+    ]
+   }
+  },
+  "notes": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "transparency": {
+   "type": "object",
+   "description": "transparencia por material (0 = opaco); sustituye los valores por defecto",
+   "additionalProperties": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 0.95
+   }
+  },
+  "prepass": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 16,
+   "description": "prepaso «cone marching» a 1/k de la resolución interna (0 = desactivado)"
+  },
+  "material_override": {
+   "type": "object",
+   "description": "ajuste PBR por plano (rugosidad, especular, sss en [0, 1])",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "roughness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "specular": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "sss": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "albedo": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "sss_color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     }
+    }
+   }
+  }
+ }
+}

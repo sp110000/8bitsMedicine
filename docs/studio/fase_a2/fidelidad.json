@@ -1,0 +1,14 @@
+{
+ "cs16_cabeza_idavuelta_n128": {
+  "B_a_A_medio_um": 13.2,
+  "B_a_A_p95_um": 18.8,
+  "Hausdorff_um": 58.1,
+  "voxel_um": 53.7
+ },
+ "cs16_cabeza_esculpida_n128": {
+  "B_a_A_medio_um": 13.7,
+  "B_a_A_p95_um": 19.2,
+  "Hausdorff_um": 176.4,
+  "voxel_um": 53.7
+ }
+}

@@ -1,0 +1,303 @@
+{
+ "fecha": "2026-12-16",
+ "metodo": "SEQRES del PDB vs. UniProt humano (entrada revisada); alineamiento local Smith–Waterman propio (+2/−1/−3); identidad = idénticos / columnas alineadas",
+ "cadenas": [
+  {
+   "asset": "tubulin_ab_4hna",
+   "pdb": "4HNA",
+   "cadena": "A",
+   "entidad": "α-tubulina (red del microtúbulo)",
+   "organismo_estructura": "Ovis aries",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 3.19,
+   "residuos_seqres": 451,
+   "residuos_resueltos": 430,
+   "ortologo_humano": {
+    "gen": "TUBA1B",
+    "uniprot": "P68363",
+    "identidad_pct": 100.0,
+    "columnas": 451,
+    "cobertura_pdb_pct": 100.0,
+    "longitud_humana": 451
+   },
+   "comparados": [
+    {
+     "gen": "TUBA1A",
+     "uniprot": "Q71U36",
+     "identidad_pct": 99.6,
+     "columnas": 451,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 451
+    },
+    {
+     "gen": "TUBA1B",
+     "uniprot": "P68363",
+     "identidad_pct": 100.0,
+     "columnas": 451,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 451
+    }
+   ],
+   "humana": false,
+   "reconstruido_o_simplificado": [
+    "colas C-terminales desordenadas (E-hooks): no resueltas, no representadas",
+    "red de 13 protofilamentos: modelo geométrico ajustado por contacto estérico (assets.fit_lattice)"
+   ]
+  },
+  {
+   "asset": "tubulin_ab_4hna",
+   "pdb": "4HNA",
+   "cadena": "B",
+   "entidad": "β-tubulina (red del microtúbulo)",
+   "organismo_estructura": "Ovis aries",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 3.19,
+   "residuos_seqres": 445,
+   "residuos_resueltos": 431,
+   "ortologo_humano": {
+    "gen": "TUBB2B",
+    "uniprot": "Q9BVA1",
+    "identidad_pct": 99.8,
+    "columnas": 445,
+    "cobertura_pdb_pct": 100.0,
+    "longitud_humana": 445
+   },
+   "comparados": [
+    {
+     "gen": "TUBB",
+     "uniprot": "P07437",
+     "identidad_pct": 95.5,
+     "columnas": 445,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 444
+    },
+    {
+     "gen": "TUBB2B",
+     "uniprot": "Q9BVA1",
+     "identidad_pct": 99.8,
+     "columnas": 445,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 445
+    },
+    {
+     "gen": "TUBB3",
+     "uniprot": "Q13509",
+     "identidad_pct": 91.9,
+     "columnas": 446,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 450
+    },
+    {
+     "gen": "TUBB4A",
+     "uniprot": "P04350",
+     "identidad_pct": 96.1,
+     "columnas": 439,
+     "cobertura_pdb_pct": 98.7,
+     "longitud_humana": 444
+    }
+   ],
+   "humana": false,
+   "reconstruido_o_simplificado": [
+    "colas C-terminales desordenadas (E-hooks): no resueltas, no representadas",
+    "el tejido cerebral contiene varios isotipos de β-tubulina: la secuencia depositada es un modelo"
+   ]
+  },
+  {
+   "asset": "kinesin_head_4hna",
+   "pdb": "4HNA",
+   "cadena": "K",
+   "entidad": "dominio motor de kinesina-1 (KIF5B)",
+   "organismo_estructura": "Homo sapiens",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 3.19,
+   "residuos_seqres": 349,
+   "residuos_resueltos": 333,
+   "ortologo_humano": {
+    "gen": "KIF5B",
+    "uniprot": "P33176",
+    "identidad_pct": 98.3,
+    "columnas": 349,
+    "cobertura_pdb_pct": 100.0,
+    "longitud_humana": 963
+   },
+   "comparados": [
+    {
+     "gen": "KIF5B",
+     "uniprot": "P33176",
+     "identidad_pct": 98.3,
+     "columnas": 349,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 963
+    }
+   ],
+   "humana": true,
+   "reconstruido_o_simplificado": [
+    "conector del cuello (res. 324–337): modelado aparte para animar su acoplamiento",
+    "hélice superenrollada, cola, TRAK y Miro: modelos ilustrativos (sin estructura experimental completa)"
+   ]
+  },
+  {
+   "asset": "nucleosome_1kx5",
+   "pdb": "1KX5",
+   "cadena": "A",
+   "entidad": "histona H3",
+   "organismo_estructura": "Xenopus laevis",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 1.94,
+   "residuos_seqres": 135,
+   "residuos_resueltos": 135,
+   "ortologo_humano": {
+    "gen": "H3.1 (H3C1)",
+    "uniprot": "P68431",
+    "identidad_pct": 98.5,
+    "columnas": 135,
+    "cobertura_pdb_pct": 100.0,
+    "longitud_humana": 136
+   },
+   "comparados": [
+    {
+     "gen": "H3.1 (H3C1)",
+     "uniprot": "P68431",
+     "identidad_pct": 98.5,
+     "columnas": 135,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 136
+    },
+    {
+     "gen": "H3.3 (H3-3A)",
+     "uniprot": "P84243",
+     "identidad_pct": 96.3,
+     "columnas": 135,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 136
+    }
+   ],
+   "humana": false,
+   "reconstruido_o_simplificado": [
+    "colas N-terminales parcialmente resueltas: se muestran solo los residuos con coordenadas"
+   ]
+  },
+  {
+   "asset": "nucleosome_1kx5",
+   "pdb": "1KX5",
+   "cadena": "B",
+   "entidad": "histona H4",
+   "organismo_estructura": "Xenopus laevis",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 1.94,
+   "residuos_seqres": 102,
+   "residuos_resueltos": 102,
+   "ortologo_humano": {
+    "gen": "H4",
+    "uniprot": "P62805",
+    "identidad_pct": 100.0,
+    "columnas": 102,
+    "cobertura_pdb_pct": 100.0,
+    "longitud_humana": 103
+   },
+   "comparados": [
+    {
+     "gen": "H4",
+     "uniprot": "P62805",
+     "identidad_pct": 100.0,
+     "columnas": 102,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 103
+    }
+   ],
+   "humana": false,
+   "reconstruido_o_simplificado": [
+    "cola N-terminal parcialmente resuelta"
+   ]
+  },
+  {
+   "asset": "nucleosome_1kx5",
+   "pdb": "1KX5",
+   "cadena": "C",
+   "entidad": "histona H2A",
+   "organismo_estructura": "Xenopus laevis",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 1.94,
+   "residuos_seqres": 128,
+   "residuos_resueltos": 128,
+   "ortologo_humano": {
+    "gen": "H2A tipo 1 (H2AC…)",
+    "uniprot": "P0C0S8",
+    "identidad_pct": 96.7,
+    "columnas": 122,
+    "cobertura_pdb_pct": 95.3,
+    "longitud_humana": 130
+   },
+   "comparados": [
+    {
+     "gen": "H2A tipo 1 (H2AC…)",
+     "uniprot": "P0C0S8",
+     "identidad_pct": 96.7,
+     "columnas": 122,
+     "cobertura_pdb_pct": 95.3,
+     "longitud_humana": 130
+    },
+    {
+     "gen": "H2A tipo 1-B/E",
+     "uniprot": "P04908",
+     "identidad_pct": 96.7,
+     "columnas": 122,
+     "cobertura_pdb_pct": 95.3,
+     "longitud_humana": 130
+    }
+   ],
+   "humana": false,
+   "reconstruido_o_simplificado": [
+    "colas parcialmente resueltas"
+   ]
+  },
+  {
+   "asset": "nucleosome_1kx5",
+   "pdb": "1KX5",
+   "cadena": "D",
+   "entidad": "histona H2B",
+   "organismo_estructura": "Xenopus laevis",
+   "metodo": "X-RAY DIFFRACTION",
+   "resolucion_A": 1.94,
+   "residuos_seqres": 125,
+   "residuos_resueltos": 122,
+   "ortologo_humano": {
+    "gen": "H2B tipo 1-J",
+    "uniprot": "P06899",
+    "identidad_pct": 94.4,
+    "columnas": 125,
+    "cobertura_pdb_pct": 100.0,
+    "longitud_humana": 126
+   },
+   "comparados": [
+    {
+     "gen": "H2B tipo 1-C/E/F/G/I",
+     "uniprot": "P62807",
+     "identidad_pct": 92.8,
+     "columnas": 125,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 126
+    },
+    {
+     "gen": "H2B tipo 1-J",
+     "uniprot": "P06899",
+     "identidad_pct": 94.4,
+     "columnas": 125,
+     "cobertura_pdb_pct": 100.0,
+     "longitud_humana": 126
+    }
+   ],
+   "humana": false,
+   "reconstruido_o_simplificado": [
+    "colas parcialmente resueltas"
+   ]
+  }
+ ],
+ "adn": {
+  "asset": "nucleosome_1kx5",
+  "pdb": "1KX5",
+  "chains": "I, J",
+  "entidad": "ADN nucleosómico (147 pb)",
+  "nota": "secuencia palindrómica derivada del α-satélite humano (registro SOURCE: HOMO SAPIENS, sintetizada); el ADN conector entre nucleosomas es un modelo (studio/molecular/chromatin.py), no una estructura experimental"
+ }
+}

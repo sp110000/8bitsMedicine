@@ -1,0 +1,16 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 2197.70it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"out": "wav/A_ia_cientifica.wav", "load_s": 3.4, "gen_s": 109.7, "audio_s": 19.76, "rtf": 5.55, "maxrss_gb": 11.89}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"out": "wav/B_narradora_cinematografica.wav", "load_s": 3.4, "gen_s": 121.0, "audio_s": 19.68, "rtf": 6.15, "maxrss_gb": 11.89}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"out": "wav/C_docente_universitaria.wav", "load_s": 3.4, "gen_s": 103.2, "audio_s": 20.0, "rtf": 5.16, "maxrss_gb": 11.89}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"out": "wav/D_futurista_elegante.wav", "load_s": 3.4, "gen_s": 83.1, "audio_s": 17.84, "rtf": 4.66, "maxrss_gb": 11.89}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"out": "wav/E_cientifica_calida.wav", "load_s": 3.4, "gen_s": 85.1, "audio_s": 18.16, "rtf": 4.69, "maxrss_gb": 11.89}

@@ -1,0 +1,34 @@
+{
+ "name": "cs16_cabeza_refinada_n128",
+ "lo": [
+  -22.5,
+  -4.5,
+  -10.0
+ ],
+ "hi": [
+  4.5,
+  22.5,
+  10.0
+ ],
+ "n": 128,
+ "dtype": "float16",
+ "bytes": 4194304,
+ "sha256": "266d0469acccc85d162211b86ef0bb48091f22b60cff4a1a30a622e4bb240758",
+ "created": "2026-12-11 22:06:01",
+ "license": "propio",
+ "source": "8bitsMedicine · derivado de la SDF analítica embryo_cs16 v1.1 (sin activos externos)",
+ "box": [
+  [
+   -21.5,
+   -3.5,
+   -9.0
+  ],
+  [
+   3.5,
+   21.5,
+   9.0
+  ]
+ ],
+ "stage": "Carnegie 16",
+ "method": "marching cubes → Taubin(8; 0,5/−0,53) + realce 0,9 → SDF"
+}

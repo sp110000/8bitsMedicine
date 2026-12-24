@@ -1,0 +1,213 @@
+{
+ "id": "EP06-P63-E4",
+ "title": "EP06 V6.3 · E4 corte transversal celular del tronco (prueba)",
+ "profile": "cinematic",
+ "world": {
+  "type": "trunk_cross_section",
+  "params": {
+   "thickness": 500,
+   "pgc": true,
+   "celular": true
+  }
+ },
+ "duration": 9.0,
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     -900,
+     900,
+     3600
+    ],
+    "target": [
+     0,
+     150,
+     250
+    ],
+    "fov": 36
+   },
+   {
+    "t": 4.0,
+    "eye": [
+     -520,
+     420,
+     1700
+    ],
+    "target": [
+     -140,
+     80,
+     250
+    ],
+    "fov": 34
+   },
+   {
+    "t": 9.0,
+    "eye": [
+     -260,
+     90,
+     640
+    ],
+    "target": [
+     -180,
+     10,
+     250
+    ],
+    "fov": 32
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 60,
+  "fstop": 11,
+  "subject_mm": 1500,
+  "focus_on": "cresta_gonadal"
+ },
+ "env": {
+  "fog_density": 0.0,
+  "bg": [
+   0.03,
+   0.035,
+   0.045
+  ],
+  "sun": [
+   -0.55,
+   0.75,
+   0.35
+  ],
+  "sun_rgb": [
+   4.6,
+   4.3,
+   4.0
+  ],
+  "sky_top": [
+   0.22,
+   0.24,
+   0.28
+  ],
+  "sky_bot": [
+   0.08,
+   0.07,
+   0.07
+  ],
+  "fill_rgb": [
+   0.55,
+   0.55,
+   0.6
+  ],
+  "rim": [
+   0.6,
+   0.3,
+   -0.7
+  ],
+  "rim_rgb": [
+   0.6,
+   0.62,
+   0.7
+  ],
+  "bump": 0.0,
+  "bump_freq": 0.02
+ },
+ "grade": {
+  "exposure": 1.1,
+  "saturation": 1.12
+ },
+ "labels": [
+  {
+   "text": "tubo neural",
+   "anchor": "neuroepitelio",
+   "t": [
+    0.4,
+    3.6
+   ]
+  },
+  {
+   "text": "aorta dorsal",
+   "anchor": "aorta_dorsal",
+   "t": [
+    0.6,
+    4.0
+   ]
+  },
+  {
+   "text": "intestino",
+   "anchor": "intestino",
+   "t": [
+    0.8,
+    4.0
+   ]
+  },
+  {
+   "text": "mesonefros",
+   "anchor": "mesonefros",
+   "t": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "text": "mesénquima",
+   "anchor": "mesenquima",
+   "t": [
+    2.4,
+    6.0
+   ]
+  },
+  {
+   "text": "epitelio celómico",
+   "anchor": "mesotelio",
+   "t": [
+    4.2,
+    8.8
+   ]
+  },
+  {
+   "text": "cresta gonadal",
+   "anchor": "cresta_gonadal",
+   "t": [
+    5.0,
+    8.8
+   ]
+  },
+  {
+   "text": "células germinales primordiales",
+   "anchor": "cgp_cresta",
+   "t": [
+    6.2,
+    8.8
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "recreación CGI · corte transversal aprox. CS16 (5,5–6 semanas) · células y proporciones esquemáticas · colores convencionales",
+   "t": [
+    0.3,
+    8.8
+   ],
+   "pos": [
+    0.07,
+    0.955
+   ],
+   "size": 0.019
+  }
+ ],
+ "notes": {
+  "science": "Corte transversal ≈ T10 en CS16; proporciones de Langman 15.ª fig. 16-19 y Larsen 6.ª fig. 16.1 (redibujadas, no copiadas).",
+  "limits": "Células idealizadas (columnas de Voronoi, mesénquima estrellado), relieve de 6 µm exagerado para la lectura; hígado y vísceras ventrales omitidos; CGP ilustrativas; eritroblastos no modelados aún.",
+  "level": "El texto «intestino posterior» se usa por coherencia con el guion de EP06; a nivel torácico bajo el segmento visible es la transición intestino medio/posterior: revisar con dirección científica."
+ },
+ "t0": 0.0
+}

@@ -1,0 +1,13 @@
+{
+ "id": "KIN-E", "title": "Kinesina-1 en un ensayo de motilidad: microscopía TIRF simulada (prueba E)", "profile": "microscopy",
+ "world": {"type": "kinesin_motility_assay"},
+ "duration": 12.0, "fps": 10, "size": [1080, 1920],
+ "camera": {"keys": [{"t": 0, "eye": [0, 0, 1], "target": [0, 0, 0]}]},
+ "microscopy": {"technique": "tirf", "seed": 11, "scale_bar_um": 2.0},
+ "captions": [
+  {"text": "simulación de microscopía TIRF · tiempo real (10 imágenes por segundo)", "t": [0.0, 12.0], "pos": [0.07, 0.035], "size": 0.019},
+  {"text": "verde: kinesina-GFP · magenta: microtúbulos", "t": [0.0, 12.0], "pos": [0.07, 0.06], "size": 0.019},
+  {"text": "barra: 2 micrómetros · píxel 107 nm · resolución aprox. 210 nm", "t": [0.0, 12.0], "pos": [0.07, 0.955], "size": 0.017}],
+ "notes": {"science": "Ensayo de motilidad de molécula única (Vale et al. 1996). Velocidad 0,8 µm/s, recorrido medio 1 µm, pasos de 8,2 nm con esperas exponenciales.",
+           "limits": "Cada motor es un punto difractado (≈ 210 nm): los dominios (≈ 8 nm) y los pasos no son visibles sin ajuste de localización (FIONA). Datos simulados, no experimentales."}
+}

@@ -1,0 +1,74 @@
+{
+ "motor": "cb",
+ "ref": "wav/A_ia_cientifica.wav",
+ "ref_text": "-",
+ "seed_base": 200,
+ "pausa_frase_s": 0.38,
+ "pausa_parrafo_s": 0.85,
+ "carga_s": 9.7,
+ "total_gen_s": 95.1,
+ "dur_total_s": 25.01,
+ "maxrss_gb": 6.85,
+ "frases": [
+  {
+   "n": 1,
+   "parrafo": 1,
+   "cientifico": "Mesenterio.",
+   "sintesis": "Mesenterio.",
+   "seed": 201,
+   "dur_s": 1.4,
+   "gen_s": 10.0,
+   "archivo": "final/mes_F/frase_01.wav"
+  },
+  {
+   "n": 2,
+   "parrafo": 2,
+   "cientifico": "Mesenterio dorsal.",
+   "sintesis": "Mesenterio dorsal.",
+   "seed": 202,
+   "dur_s": 1.76,
+   "gen_s": 11.1,
+   "archivo": "final/mes_F/frase_02.wav"
+  },
+  {
+   "n": 3,
+   "parrafo": 3,
+   "cientifico": "Las células germinales primordiales atraviesan el mesenterio dorsal hacia las crestas gonadales.",
+   "sintesis": "Las células germinales primordiales atraviesan el mesenterio dorsal hacia las crestas gonadales.",
+   "seed": 203,
+   "dur_s": 5.68,
+   "gen_s": 21.2,
+   "archivo": "final/mes_F/frase_03.wav"
+  },
+  {
+   "n": 4,
+   "parrafo": 4,
+   "cientifico": "El mesenterio fija el intestino a la pared posterior del abdomen.",
+   "sintesis": "El mesenterio fija el intestino a la pared posterior del abdomen.",
+   "seed": 204,
+   "dur_s": 3.96,
+   "gen_s": 17.3,
+   "archivo": "final/mes_F/frase_04.wav"
+  },
+  {
+   "n": 5,
+   "parrafo": 5,
+   "cientifico": "En el embrión, el mesenterio dorsal conduce vasos y nervios hacia el tubo digestivo.",
+   "sintesis": "En el embrión, el mesenterio dorsal conduce vasos y nervios hacia el tubo digestivo.",
+   "seed": 205,
+   "dur_s": 6.12,
+   "gen_s": 23.8,
+   "archivo": "final/mes_F/frase_05.wav"
+  },
+  {
+   "n": 6,
+   "parrafo": 6,
+   "cientifico": "Mesentério dorsal.",
+   "sintesis": "Mesentério dorsal.",
+   "seed": 206,
+   "dur_s": 1.84,
+   "gen_s": 11.7,
+   "archivo": "final/mes_F/frase_06.wav"
+  }
+ ]
+}

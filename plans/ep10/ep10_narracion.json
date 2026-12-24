@@ -1,0 +1,82 @@
+{
+ "episodio": {
+  "id": "EP10",
+  "titulo": "Colonización gonadal"
+ },
+ "voice": "voz_a",
+ "speed": 1.0,
+ "nota": "Narración canónica V4.1.1 sin cambios (extraída literalmente de guiones_v5/episodios/EP10_V5.md); escenas y rótulos del guion V5.",
+ "shots": [
+  {
+   "id": "E1",
+   "narration": "Hacia la quinta semana, las células germinales alcanzan la región de las gónadas primitivas, y durante la sexta invaden las crestas gonadales.",
+   "visual": "Llegada a la región gonadal (5.ª sem) e invasión de las crestas (6.ª).",
+   "labels": [
+    "cresta gonadal",
+    "5.ª semana",
+    "6.ª semana"
+   ],
+   "camera": "Acercamiento a la cresta."
+  },
+  {
+   "id": "E2",
+   "narration": "La gónada no la construyen ellas. La cresta gonadal se forma a partir del epitelio que reviste la cavidad corporal y del tejido que hay bajo él, y en ratones se desarrolla aunque falten las células germinales. Los libros de texto describen que su llegada estimula al epitelio vecino. Lo demostrado en el ratón es que, sin ellas, el ovario no forma folículos y degenera.",
+   "visual": "Cresta formada por epitelio celómico y mesénquima subyacente; ratón sin CGP: cresta presente; ovario sin folículos.",
+   "labels": [
+    "epitelio celómico",
+    "modelo: ratón"
+   ],
+   "camera": "Comparación con / sin CGP."
+  },
+  {
+   "id": "E3",
+   "narration": "Dentro de la gónada activan genes germinales tardíos, y su destino como precursoras de gametos se consolida. Aun así, hasta la séptima semana la gónada no muestra si será ovario o testículo.",
+   "visual": "Activación de genes germinales tardíos; gónada indiferenciada hasta la 7.ª semana.",
+   "labels": [
+    "genes germinales tardíos",
+    "gónada indiferenciada"
+   ],
+   "camera": "Plano fijo."
+  },
+  {
+   "id": "E4",
+   "narration": "¿Qué decide si una célula germinal entrará en meiosis? En el ratón, las que quedan fuera de la gónada entran en meiosis, sean XX o XY. En el testículo, las células de Sertoli lo impiden; entre otros mecanismos, su enzima CYP26B1 degrada el ácido retinoico. Se pensaba que esta molécula desencadenaba la meiosis; pero en ratones sin sus receptores, o sin las enzimas que la fabrican, las células germinales del ovario fetal siguen activando STRA8, un gen clave para entrar en meiosis, y la inician. En ovarios fetales humanos en cultivo, el ácido retinoico la estimula, pero no basta por sí solo. Su papel exacto sigue en estudio.",
+   "visual": "Decisión meiótica: CGP fuera de la gónada en meiosis (ratón); Sertoli con CYP26B1 que degrada ácido retinoico; STRA8 sin receptores de AR; ovario humano en cultivo.",
+   "labels": [
+    "modelo: ratón",
+    "Sertoli",
+    "CYP26B1",
+    "ácido retinoico",
+    "STRA8"
+   ],
+   "camera": "Esquema de células y señales."
+  },
+  {
+   "id": "E5",
+   "narration": "En el ovario humano, a partir del tercer mes, algunas ovogonias inician la meiosis, y hacia el quinto mes el número de células germinales alcanza su máximo. En el testículo permanecen en reposo durante el resto de la vida fetal.",
+   "visual": "Ovario: ovogonias en meiosis desde el 3.er mes, máximo hacia el 5.º; testículo: reposo.",
+   "labels": [
+    "ovogonias",
+    "meiosis",
+    "reposo"
+   ],
+   "camera": "Pantalla dividida."
+  },
+  {
+   "id": "E6",
+   "narration": "La meiosis, la formación de los gametos y la determinación del sexo se estudian en los capítulos siguientes.",
+   "visual": "Referencia a capítulos posteriores (sin cartela).",
+   "labels": [],
+   "camera": "Plano de transición."
+  },
+  {
+   "id": "E7",
+   "narration": "Pero estas células no llegan a la gónada iguales a como partieron. Mientras migraban y se dividían, se estaba produciendo otra transformación, invisible al microscopio. Para verla, debemos volver unas semanas atrás y descender hasta su ADN.",
+   "visual": "Regreso en el tiempo hacia el ADN.",
+   "labels": [
+    "ADN"
+   ],
+   "camera": "Transición de escala al núcleo."
+  }
+ ]
+}

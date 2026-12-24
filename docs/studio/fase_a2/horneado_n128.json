@@ -1,0 +1,25 @@
+{
+ "n": 128,
+ "voxel_u": 0.2125984251968504,
+ "voxel_um": 53.711676055037366,
+ "vertices": 71872,
+ "triangles": 143740,
+ "tiempos": {
+  "1_sdf_analitica_a_rejilla_gpu_s": 0.14,
+  "2_marching_cubes_s": 0.05,
+  "3a_malla_a_sdf_s": 93.51,
+  "3b_refinado_malla_s": 0.05,
+  "3b_malla_a_sdf_s": 94.32
+ },
+ "bytes_textura_f32": 8388608,
+ "bytes_disco_f16": 4194304,
+ "error_idavuelta_cerca_superficie_u": {
+  "medio": 0.05907963961362839,
+  "p95": 0.2775423228740692,
+  "max": 1.678102970123291
+ },
+ "volumenes": [
+  "cs16_cabeza_idavuelta_n128",
+  "cs16_cabeza_refinada_n128"
+ ]
+}

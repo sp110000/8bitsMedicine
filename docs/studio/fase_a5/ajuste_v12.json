@@ -1,0 +1,97 @@
+{
+ "parametros": {
+  "head_scale": 1.014,
+  "head_rot": -1.437,
+  "head_dx": 2.426,
+  "head_dy": 4.586,
+  "trunk_k": 0.979,
+  "R_k": 0.997,
+  "tail_k": 1.001,
+  "mes_k": 1.031,
+  "face_k": 0.976
+ },
+ "colocacion_referencia": {
+  "giro_z": 36.6,
+  "tx": -1.702,
+  "ty": 5.131
+ },
+ "cotas": {
+  "head_scale": [
+   0.7,
+   1.1
+  ],
+  "head_rot": [
+   -25.0,
+   25.0
+  ],
+  "head_dx": [
+   -6.0,
+   6.0
+  ],
+  "head_dy": [
+   -6.0,
+   6.0
+  ],
+  "trunk_k": [
+   0.8,
+   1.15
+  ],
+  "R_k": [
+   0.85,
+   1.15
+  ],
+  "tail_k": [
+   0.75,
+   1.1
+  ],
+  "mes_k": [
+   0.75,
+   1.1
+  ],
+  "face_k": [
+   0.0,
+   1.0
+  ],
+  "ref_giro": [
+   -60.0,
+   60.0
+  ],
+  "ref_tx": [
+   -6.0,
+   6.0
+  ],
+  "ref_ty": [
+   -6.0,
+   6.0
+  ]
+ },
+ "v11": {
+  "maestro_a_NIH_u": 2.260667324066162,
+  "NIH_a_maestro_u": 1.2080025672912598,
+  "size_igual_longitud": 1.0
+ },
+ "v12": {
+  "maestro_a_NIH_u": 1.3199529647827148,
+  "NIH_a_maestro_u": 1.1782368421554565,
+  "size_igual_longitud": 0.9452910630119271
+ },
+ "evaluaciones": 1745,
+ "s": 535.8,
+ "regularizacion": 0.05,
+ "nota": "Distancias en unidades del modelo con la referencia escalada a igual longitud máxima (supuesto 10 mm).",
+ "control_v11_mejor_colocacion": {
+  "maestro_a_NIH_u": 1.6529229879379272,
+  "NIH_a_maestro_u": 1.3343987464904785,
+  "colocacion": {
+   "giro_z": 50.71,
+   "tx": -0.369,
+   "ty": 2.401
+  }
+ },
+ "v12_final": {
+  "maestro_a_NIH_u": 1.3397510051727295,
+  "NIH_a_maestro_u": 1.1681987047195435,
+  "size_igual_longitud": 0.9450762324494311,
+  "nota": "parámetros del ajuste + acoplamiento fijo del cuello (NECK_F=1) + sinus_dz=1,8 (revisión visual) + outflow_cover=0,45 (coherencia interna); misma colocación"
+ }
+}

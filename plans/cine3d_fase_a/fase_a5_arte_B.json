@@ -1,0 +1,354 @@
+{
+ "engine": "cine3d",
+ "title": "Fase A5 arte B",
+ "look": "atlas_pixel",
+ "fps": 24,
+ "size": [
+  180,
+  320
+ ],
+ "upscale": 6,
+ "subtitles": false,
+ "evidence_required": true,
+ "scenes": {
+  "E": {
+   "entities": [
+    {
+     "id": "e",
+     "type": "embryo_cs16",
+     "params": {
+      "heartbeat": false,
+      "version": "1.2"
+     }
+    }
+   ],
+   "detail": 0.3
+  },
+  "CA": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block"
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1_v2",
+      "max": 1,
+      "material": "pgc_peach_membrane"
+     }
+    }
+   ],
+   "detail": 0.3,
+   "render": {
+    "layers": 1,
+    "trans": {
+     "pgc_peach_membrane": 0.0
+    }
+   }
+  },
+  "CB": {
+   "entities": [
+    {
+     "id": "b",
+     "type": "tissue_block"
+    },
+    {
+     "id": "c",
+     "type": "cell_population",
+     "params": {
+      "group": "c1",
+      "kind": "pgc_c1_v2",
+      "max": 1
+     }
+    }
+   ],
+   "detail": 0.3,
+   "render": {
+    "layers": 3,
+    "trans": {
+     "pgc_peach": 0.7,
+     "pgc_peach_nucleus": 0.55
+    },
+    "band": 0.14,
+    "envelope": "c1_envoltura",
+    "cut_ao": 0.22,
+    "cut_l": 0.9
+   }
+  }
+ },
+ "shots": [
+  {
+   "id": "1_embrion",
+   "scene": "E",
+   "camera": {
+    "target": "e.center",
+    "dist": 92,
+    "yaw": -30,
+    "pitch": 14,
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Embrión humano · estadio de Carnegie 16 (esquemático, v1.2 candidata)",
+   "labels": [
+    {
+     "text": "Placa de la mano",
+     "anchor": "e.hand_plate"
+    },
+    {
+     "text": "Prominencia cardíaca",
+     "anchor": "e.heart"
+    },
+    {
+     "text": "Copa óptica",
+     "anchor": "e.eye"
+    }
+   ],
+   "dur": 1,
+   "look": "atlas_pixel",
+   "stills": [
+    0.4
+   ],
+   "intent": "1_embrion",
+   "label_style": "v2"
+  },
+  {
+   "id": "2_craneal",
+   "scene": "E",
+   "camera": {
+    "target": "e.head",
+    "dist": 46,
+    "yaw": -15,
+    "pitch": 6,
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "ninguno"
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Hill MA, Embryology (UNSW): Carnegie Stage 16",
+     "NIH 3D 3DPX-016953 v3.02 (CC BY 4.0) · Carnegie Collection, NMHM"
+    ]
+   },
+   "caption": "Región craneal · CS16 (esquemático)",
+   "labels": [
+    {
+     "text": "Prominencia mesencefálica",
+     "anchor": "e.mesencephalon"
+    },
+    {
+     "text": "Copa óptica",
+     "anchor": "e.eye"
+    },
+    {
+     "text": "Arcos faríngeos",
+     "anchor": "e.mandibular"
+    }
+   ],
+   "dur": 1,
+   "look": "atlas_pixel",
+   "stills": [
+    0.4
+   ],
+   "intent": "2_craneal",
+   "label_style": "v2"
+  },
+  {
+   "id": "3_celula",
+   "scene": "CA",
+   "camera": {
+    "target": [
+     -2,
+     4,
+     0
+    ],
+    "dist": 34,
+    "yaw": -30,
+    "pitch": 14,
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "reposo",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6,
+     "contacto": 1.0
+    }
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "caption": "Esquemático: C-1 representa un linaje celular",
+   "dur": 1,
+   "look": "atlas_pixel",
+   "stills": [
+    0.4
+   ],
+   "intent": "3_celula",
+   "label_style": "v2"
+  },
+  {
+   "id": "4_corte",
+   "scene": "CB",
+   "camera": {
+    "target": [
+     -2,
+     4,
+     0
+    ],
+    "dist": 30,
+    "yaw": 15,
+    "pitch": 12,
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "reposo",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6,
+     "contacto": 1.0
+    }
+   },
+   "evidence": {
+    "register": "1A",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "cut": {
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "w": 0.89,
+    "sphere": {
+     "center": {
+      "follow": "c1"
+     },
+     "r": 7.2
+    }
+   },
+   "caption": "Corte pedagógico · compartimentos de la C-1 (convención de visualización)",
+   "labels": [
+    {
+     "text": "Núcleo",
+     "anchor": {
+      "follow": "c1",
+      "offset": [
+       -0.8,
+       1.4,
+       3.5
+      ]
+     }
+    },
+    {
+     "text": "Citoplasma",
+     "anchor": {
+      "follow": "c1",
+      "offset": [
+       3.9,
+       -2.2,
+       3.0
+      ]
+     }
+    }
+   ],
+   "dur": 1,
+   "look": "atlas_pixel",
+   "stills": [
+    0.4
+   ],
+   "intent": "4_corte",
+   "label_style": "v2"
+  },
+  {
+   "id": "5_migracion",
+   "scene": "CB",
+   "camera": {
+    "target": [
+     1,
+     4,
+     0
+    ],
+    "dist": 50,
+    "yaw": 25,
+    "pitch": 14,
+    "fov": 40
+   },
+   "mechanism": {
+    "type": "celula_c1",
+    "params": {
+     "estado": "migracion",
+     "pos": [
+      -2,
+      4,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0.2
+     ],
+     "r": 6,
+     "contacto": 1.0
+    }
+   },
+   "evidence": {
+    "register": "4",
+    "domain": "embrionario",
+    "refs": [
+     "Mamsen LS et al. Int J Dev Biol 2012;56:771-778"
+    ]
+   },
+   "caption": "C-1 en estado migratorio · forma polarizada interpretada a partir de tejido fijado",
+   "dur": 1,
+   "look": "atlas_pixel",
+   "stills": [
+    0.4
+   ],
+   "intent": "5_migracion",
+   "label_style": "v2"
+  }
+ ]
+}

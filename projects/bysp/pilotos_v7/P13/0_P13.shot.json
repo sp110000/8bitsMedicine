@@ -1,0 +1,516 @@
+{
+ "profile": "cinematic",
+ "fps": 24,
+ "size": [
+  1080,
+  1920
+ ],
+ "ss": 1,
+ "steps": 220,
+ "far": 260,
+ "prepass": 4,
+ "id": "V7-P13",
+ "title": "Piloto EP13 · tumor germinal (hipótesis)",
+ "duration": 24.0,
+ "world": {
+  "type": "teratoma_seccion",
+  "params": {
+   "seed": 5
+  }
+ },
+ "env": {
+  "sun": [
+   0.1,
+   0.8,
+   0.6
+  ],
+  "sun_rgb": [
+   3.6,
+   3.4,
+   3.5
+  ],
+  "fill": [
+   -0.7,
+   0.1,
+   0.6
+  ],
+  "fill_rgb": [
+   0.42,
+   0.36,
+   0.42
+  ],
+  "rim": [
+   0.2,
+   0.4,
+   -0.9
+  ],
+  "rim_rgb": [
+   0.6,
+   0.55,
+   0.7
+  ],
+  "sky_top": [
+   0.3,
+   0.25,
+   0.32
+  ],
+  "sky_bot": [
+   0.12,
+   0.08,
+   0.12
+  ],
+  "fog_rgb": [
+   0.32,
+   0.24,
+   0.3
+  ],
+  "fog_density": 0.007,
+  "fog_g": 0.45,
+  "bg": [
+   0.22,
+   0.15,
+   0.2
+  ],
+  "bump": 0.05,
+  "bump_freq": 1.0,
+  "shadow_k": 10.0,
+  "shadow_far": 60.0,
+  "shadow_translucent": 0.3
+ },
+ "grade": {
+  "exposure": 1.2,
+  "saturation": 0.9,
+  "contrast": 1.05
+ },
+ "camera": {
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "keys": [
+   {
+    "t": 0.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 1.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 2.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 3.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 4.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 5.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 6.0,
+    "eye": [
+     -7.0,
+     13.0,
+     68.0
+    ],
+    "target": [
+     -1.0,
+     5.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 7.0,
+    "eye": [
+     -1.592,
+     14.04,
+     66.336
+    ],
+    "target": [
+     -0.792,
+     4.792,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 8.0,
+    "eye": [
+     11.304,
+     16.52,
+     62.368
+    ],
+    "target": [
+     -0.296,
+     4.296,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 9.0,
+    "eye": [
+     26.696,
+     19.48,
+     57.632
+    ],
+    "target": [
+     0.296,
+     3.704,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 10.0,
+    "eye": [
+     39.592,
+     21.96,
+     53.664
+    ],
+    "target": [
+     0.792,
+     3.208,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 11.0,
+    "eye": [
+     45.0,
+     23.0,
+     52.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 12.0,
+    "eye": [
+     45.0,
+     23.0,
+     52.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 13.0,
+    "eye": [
+     45.0,
+     23.0,
+     52.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 14.0,
+    "eye": [
+     34.889,
+     19.111,
+     54.593
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 15.0,
+    "eye": [
+     16.111,
+     11.889,
+     59.407
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 16.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 40.0
+   },
+   {
+    "t": 17.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 39.87
+   },
+   {
+    "t": 18.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 39.53
+   },
+   {
+    "t": 19.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 39.05
+   },
+   {
+    "t": 20.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 38.5
+   },
+   {
+    "t": 21.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 37.95
+   },
+   {
+    "t": 22.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 37.47
+   },
+   {
+    "t": 23.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 37.13
+   },
+   {
+    "t": 24.0,
+    "eye": [
+     6.0,
+     8.0,
+     62.0
+    ],
+    "target": [
+     1.0,
+     3.0,
+     2.0
+    ],
+    "fov": 37.0
+   }
+  ]
+ },
+ "lens": {
+  "focal_mm": 50,
+  "fstop": 5.6,
+  "subject_mm": 3000,
+  "focus_on": "masa"
+ },
+ "labels": [
+  {
+   "text": "CGP extraviadas: apoptosis",
+   "anchor": "apoptosis",
+   "t": [
+    0.8,
+    5.2
+   ]
+  },
+  {
+   "text": "una sobrevive (hipótesis)",
+   "anchor": "cgp",
+   "t": [
+    4.0,
+    7.6
+   ]
+  },
+  {
+   "text": "masa encapsulada",
+   "anchor": "masa",
+   "t": [
+    10.5,
+    14.5
+   ]
+  },
+  {
+   "text": "quistes, cartílago, tejido neural, pigmento",
+   "anchor": "corte",
+   "t": [
+    18.0,
+    23.5
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "HIPÓTESIS de la célula germinal: no demostrada en humanos",
+   "t": [
+    0.3,
+    23.7
+   ],
+   "pos": [
+    0.07,
+    0.875
+   ],
+   "size": 0.019
+  },
+  {
+   "text": "recreación CGI esquemática · tiempo comprimido · colores convencionales",
+   "t": [
+    0.3,
+    23.7
+   ],
+   "pos": [
+    0.07,
+    0.905
+   ],
+   "size": 0.017
+  }
+ ],
+ "notes": {
+  "science": "apoptosis de CGP extraviadas (ratón: Runyan 2006, Stallock 2003); supervivencia y transformación de una CGP = HIPÓTESIS de la célula germinal, no demostrada en humanos; crecimiento acelerado (meses → segundos)",
+  "limits": "escala de la masa comprimida respecto de las células; tiempo acelerado ≈ 10^6×",
+  "guion": "EP13 E1, E3–E4 (narración canónica sin cambios)",
+  "piloto": "V7"
+ }
+}
