@@ -68,8 +68,14 @@ def _voice_ok(voice):
         return False, f"voz desconocida: {voice}"
     eng = spec.get("engine")
     if eng == "kokoro":
-        ok = (ROOT / "models" / "kokoro-v1.0.onnx").exists() or bool(__import__("os").environ.get("BYSP_MODELS") or __import__("os").environ.get("BITS_MODELS"))
-        return ok, None if ok else "modelos Kokoro ausentes (python tools/download_models.py)"
+        from ..config import MODELS  # respeta BYSP_MODELS/BITS_MODELS: se comprueban los archivos, no la variable
+        falta = [n for n in ("kokoro-v1.0.onnx", "voices-v1.0.bin") if not (MODELS / n).is_file()]
+        return not falta, f"modelos Kokoro ausentes en {MODELS}: {', '.join(falta)} (python tools/download_models.py)" if falta else None
+    if eng == "piper":
+        from ..config import MODELS
+        nombre = spec.get("voice") or voice.split(":", 1)[1]
+        falta = [n for n in (f"{nombre}.onnx", f"{nombre}.onnx.json") if not (MODELS / n).is_file()]
+        return not falta, f"modelo Piper ausente en {MODELS}: {', '.join(falta)} (python tools/download_models.py)" if falta else None
     if eng == "edge":
         return False, "edge-tts es un servicio externo de pruebas: no se usa en producción"
     return True, None

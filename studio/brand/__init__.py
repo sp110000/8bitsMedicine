@@ -257,7 +257,7 @@ def waves(W, H, t=0.0):
         yi = (yc + amp * np.sin(2 * np.pi * (x * (0.9 + 0.25 * k) + 0.07 * t) + k * 1.9)
               + h * 0.03 * (k - 0.5) * np.sin(2 * np.pi * (x * 0.55 - 0.04 * t) + 0.8))
         sig = 0.55 + 0.9 * (1 - abs(k - 0.5) * 2)
-        acc += (0.35 + 0.65 * np.sin(np.pi * x) ** 0.6) * np.exp(-((y - yi) ** 2) / (2 * sig ** 2)) * (0.25 + 0.35 * (1 - abs(k - 0.5) * 2))
+        acc += (0.35 + 0.65 * np.clip(np.sin(np.pi * x), 0, None) ** 0.6) * np.exp(-((y - yi) ** 2) / (2 * sig ** 2)) * (0.25 + 0.35 * (1 - abs(k - 0.5) * 2))
         if i % 4 == 0: haze += np.exp(-((y - yi) ** 2) / (2 * (h * 0.02) ** 2)) * 0.12
     acc = np.clip(acc, 0, 1.6)
     rgb = acc[..., None] * np.array([70, 150, 255], np.float32) + haze[..., None] * np.array([20, 70, 170], np.float32) \

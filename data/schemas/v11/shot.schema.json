@@ -478,7 +478,7 @@
   },
   "notes": {
    "type": "object",
-   "additionalProperties": {
+   "properties": {"reuso": {"type": "object", "additionalProperties": false, "required": ["de", "razon"], "properties": {"de": {"type": "string", "minLength": 1}, "razon": {"type": "string", "minLength": 10}}}}, "additionalProperties": {
     "type": "string"
    }
   },
