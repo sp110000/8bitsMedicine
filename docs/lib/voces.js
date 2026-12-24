@@ -16,6 +16,16 @@ export function visemes(list) {
   for (const [f, a, b] of list) { const v = VISEME[f] || "sil", z = out.at(-1); if (z?.v === v && a - z.end < 0.01) z.end = r(b); else if (b > a) out.push({ v, start: r(a), end: r(b) }); }
   return out;
 }
+/** [[palabra, inicio, fin]], o vacío si las cifras o siglas impiden emparejarlas. Igual que palabras() en studio/interpretacion.py. */
+export function words(text, list) {
+  const tk = text.replace(/\[[^\]]*\]/g, " ").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)), g = []; let open = false;
+  for (const [f, a, b] of list) {
+    if (!/\p{L}/u.test(f)) { open = open && !(/^\s+$/.test(f) || ".?!…;:".includes(f)); continue; }
+    if (g.length && a - g.at(-1)[1] > 0.25) open = false;
+    if (open) g.at(-1)[1] = b; else { g.push([a, b]); open = true; }
+  }
+  return tk.length === g.length ? tk.map((w, i) => [w, ...g[i]]) : [];
+}
 const SR = 24000;
 async function tone(audio) { // calidez, presencia y compresión suave: el mismo criterio que el filtro «natural» del motor
   const ac = new OfflineAudioContext(1, audio.length, SR), src = ac.createBufferSource(), b = ac.createBuffer(1, audio.length, SR); b.copyToChannel(audio, 0); src.buffer = b;
@@ -39,12 +49,12 @@ function ask(q) {
   return new Promise((ok, no) => { const id = next++; waiting.set(id, { ok, no }); worker.postMessage({ id, ...q }); });
 }
 export const cached = async () => { try { return (await (await caches.open("videoscope-voces-1")).keys()).some((r) => r.url.endsWith(".onnx")); } catch { return false; } };
-/** → { blob WAV, visemes } */
+/** → { blob WAV, visemes, words } */
 export async function speak({ text, voice, emotion = "neutral", speed = 1, intensity = 1, breaths = false }, progress = () => {}) {
   const v = VOICES[voice], [ev, ep, db] = EMOTIONS[emotion] || EMOTIONS.neutral; if (!v) throw Error("Voz no disponible: " + voice);
   onload = progress;
   const r = await ask({ text, voice: v.voice, breaths, speed: Math.max(0.5, Math.min(2, speed * (v.speed || 1) * (1 + (ev - 1) * intensity))), pause: (v.pause || 0.28) * (1 + (ep - 1) * intensity) });
   const a = v.fx ? await tone(r.audio) : r.audio; let p = 0; for (const x of a) p = Math.max(p, Math.abs(x));
   const g = Math.min(0.89, 10 ** ((db * intensity) / 20) * 0.63) / (p || 1);
-  return { blob: wav([a.map((x) => x * g)], SR), visemes: visemes(r.phonemes) };
+  return { blob: wav([a.map((x) => x * g)], SR), visemes: visemes(r.phonemes), words: words(text, r.phonemes) };
 }

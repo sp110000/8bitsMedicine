@@ -30,6 +30,7 @@ Hace falta FFmpeg. Abre el enlace `http://127.0.0.1:8000/videoscope/#token=…` 
 | Guion | Importar texto, desglosar en planos, reparto de voces, storyboard PNG | No escribe el guion |
 | Actores | Ficha persistente, referencias sin metadatos, autorización por proyecto, historial, voz | Sin esqueleto ni biblioteca de movimientos |
 | Montaje | Vídeo, imagen o vídeo superpuesto, diálogo, efectos, música y títulos con posición y tamaño; velocidad y sonido original del clip; recorte por los dos lados, imán, ondas, dividir, deshacer; arrastrar archivos, buscador de acciones (Ctrl+K), atajos, tema claro; proyectos v1, v2 y ZIP V8 | Una pista de vídeo principal y una superpuesta. El vídeo superpuesto no suena. Cambiar la velocidad cambia el tono |
+| Novelas | De una historia a planos, voces, imágenes, actuación en vídeo, labios, música y montaje; episodio horizontal y corto vertical. Guía: `docs/NOVELAS.md` | Imágenes y vídeo necesitan tu cuenta gratuita de Kaggle. Estado de cada etapa en la guía |
 | Voces | 16 voces locales disponibles (catálogo de 18), tiempos de fonema reales, visemas, pausas, respiraciones, dirección prosódica | La emoción es ritmo, pausa e intensidad, no un modelo emocional |
 | Generar | Puente ComfyUI (Wan 2.1), lanzador Kaggle por consola, catálogo de modelos con licencia | ComfyUI no se ha validado en hardware real |
 | Color | Siete estilos de partida; exposición, contraste, saturación, temperatura, matiz, sombras, luces, viñeta, grano | Sin LUT ni curvas |

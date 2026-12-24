@@ -1,6 +1,6 @@
 # Kernel: imagen → vídeo con Wan 2.2 TI2V 5B (Apache-2.0) en 2 × T4. Reanudable: un plano terminado no se repite.
 import glob, json, os, subprocess, sys, time, traceback
-E = json.loads(r'''__ESCENA__'''); PASOS = 30; N = 121
+E = json.loads(r'''__ESCENA__'''); PASOS = 30; N = 121; T0 = float(os.environ.setdefault("VS_T0", str(time.time())))
 M = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"; OUT = "/kaggle/working/video"; os.makedirs(OUT, exist_ok=True)
 NEG = "bright overexposed, static, frozen, blurred details, subtitles, text, worst quality, low quality, jpeg artifacts, ugly, extra fingers, fused fingers, poorly drawn hands, poorly drawn face, deformed, disfigured, extra limbs, three legs, warping, morphing, cuts, scene change, camera shake"
 if len(sys.argv) < 2:
@@ -14,7 +14,7 @@ if len(sys.argv) < 2:
     for i in range(g):
         ps.append(subprocess.Popen([sys.executable, "/tmp/w.py", ",".join(ids[i::g])], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(i), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})); time.sleep(120)
     [p.wait() for p in ps]; faltan = [i for i in ids if not os.path.exists(f"{OUT}/{i}.mp4")]; print("faltan:", faltan)
-    if faltan: raise SystemExit("Planos sin generar: " + ", ".join(faltan))
+    if len(faltan) == len(ids) or faltan and not E.get("lugares"): raise SystemExit("Planos sin generar: " + ", ".join(faltan))
 import numpy as np, torch
 from PIL import Image, ImageOps
 if sys.argv[1] == "texto":
@@ -43,12 +43,13 @@ def generar(**k):
 for pid in sys.argv[1].split(","):
     try:
         if os.path.exists(f"{OUT}/{pid}.mp4"): continue
+        if E.get("lugares") and time.time() - T0 > 9.5 * 3600: print("Sin tiempo en esta sesión:", pid, flush=True); continue  # se cierra antes del límite de Kaggle y no se pierde lo hecho
         p = next(x for x in E["planos"] if x["id"] == pid); t = time.time()
         im = Image.open(glob.glob(f"/kaggle/input/**/{p['toma']}.png", recursive=True)[0]).convert("RGB")
         if p["espejo"]: im = ImageOps.mirror(im)
         im = ImageOps.fit(im, (E["ancho"], E["alto"]), Image.LANCZOS)
-        lat = generar(image=im, prompt_embeds=emb[pid].half(), negative_prompt_embeds=emb["neg"].half(), width=E["ancho"], height=E["alto"], num_frames=N, num_inference_steps=PASOS, guidance_scale=5.0,
-                   generator=torch.Generator("cpu").manual_seed(p.get("semilla", 7)), output_type="latent")
+        lat = generar(image=im, prompt_embeds=emb[pid].half(), negative_prompt_embeds=emb["neg"].half(), width=E["ancho"], height=E["alto"], num_frames=p.get("cuadros", N), num_inference_steps=PASOS, guidance_scale=5.0,
+                   generator=torch.Generator("cpu").manual_seed(p.get("semilla", E.get("semilla", 7))), output_type="latent")
         torch.save(lat.cpu(), f"{OUT}/{pid}.pt"); t1 = time.time(); pipe.maybe_free_model_hooks(); torch.cuda.empty_cache(); vae.to("cuda")
         z = lat.to("cuda", torch.float32); me = torch.tensor(vae.config.latents_mean).view(1, -1, 1, 1, 1).to(z); sd = torch.tensor(vae.config.latents_std).view(1, -1, 1, 1, 1).to(z)
         with torch.no_grad(): v = vae.decode(z * sd + me).sample[0].cpu()

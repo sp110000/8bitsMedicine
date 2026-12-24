@@ -32,6 +32,13 @@ def get(ruta, q):
     if m:
         from . import actores
         return actores.imagen(m[1], m[2])
+    if ruta.startswith("novels"):
+        from . import novela
+        if ruta == "novels": return {"novels": novela.listar(), "guide": novela.GUIA}
+        m = re.fullmatch(r"novels/(nov_[0-9a-f]{12})(?:/(state|project|short|image/([a-z0-9_]+)))?", ruta)
+        if m:
+            if m[3]: return novela.imagen(m[1], m[3])
+            return {None: novela.abrir, "state": novela.refrescar, "project": novela.montar, "short": lambda i: novela.montar(i, True)}[m[2]](m[1])
     raise LookupError(ruta)
 
 
@@ -91,6 +98,15 @@ def post(ruta, d, url):
         if ruta == "canal/next": return ia.CANAL.siguiente(str(d["editor"])[:64])
         if ruta == "canal/result": return ia.CANAL.resultado(str(d["editor"])[:64], str(d["id"]), d.get("data"), d.get("error"))
         if ruta == "canal/close": return ia.CANAL.cerrar(str(d["editor"])[:64])
+    if ruta.startswith("novels/"):
+        from . import novela
+        op = ruta[7:]
+        if op == "save": return novela.guardar(d["novel"])
+        if op == "import": return novela.guardar(novela.leer(str(d["text"])))
+        if op == "write": return novela.guardar(novela.escribir(d["idea"], d.get("minutes", 3)))
+        if op == "take": return novela.elegir(d["id"], str(d["shot"]), str(d["take"]))
+        if op == "produce": return novela.producir(d["id"], d["stage"], d.get("user"), d.get("shots"))
+        if op == "delete": return novela.borrar(d["id"])
     if ruta.startswith("actors/"):
         from . import actores
         op = ruta[7:]

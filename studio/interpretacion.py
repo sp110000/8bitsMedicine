@@ -163,6 +163,17 @@ def boca(visemas, t):
     return tuple(float(z) for z in acc / max(peso, 1.0))
 
 
+def palabras(texto, fonemas):
+    """[[palabra, inicio, fin]] para subtítulos palabra a palabra. None si el fonemizador unió o separó palabras (cifras, siglas)."""
+    tk = [w for w in re.sub(r"\[[^\]]*\]", " ", texto).split() if re.search(r"\w", w)]; g, abierta = [], False
+    for f, a, b in fonemas:
+        if not re.search(r"[^\W\d_]", f): abierta = abierta and not (f.isspace() or f in ".?!…;:"); continue
+        if g and a - g[-1][1] > .25: abierta = False              # pausa entre frases
+        if abierta: g[-1][1] = b
+        else: g.append([a, b]); abierta = True
+    return [[w, *t] for w, t in zip(tk, g)] if len(tk) == len(g) else None
+
+
 def interpretar(texto, voz=tts.DEFAULT_VOICE, velocidad=1.0, emocion="neutral", intensidad=1.0, respirar=False, semilla=0):
     """Devuelve dict: audio (float32, 24 kHz), marks (frases), phonemes, visemes y método de alineación."""
     if voz not in tts.VOICES:
@@ -207,7 +218,7 @@ def interpretar(texto, voz=tts.DEFAULT_VOICE, velocidad=1.0, emocion="neutral", 
     audio = tts.apply_fx(np.concatenate(partes), spec.get("fx"))
     pico = float(np.abs(audio).max()) or 1.0
     audio = audio * min(0.89 / pico, 10 ** (em["db"] * intensidad / 20) * 0.63 / pico)
-    return {"audio": audio.astype(np.float32), "marks": marcas, "phonemes": fon, "visemes": a_visemas(fon),
+    return {"audio": audio.astype(np.float32), "marks": marcas, "phonemes": fon, "visemes": a_visemas(fon), "words": palabras(texto, fon) or [],
             "alignment": "duraciones del modelo", "duration": round(len(audio) / SR, 4)}
 
 

@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const num = (v, d, a, b) => (Number.isFinite(v) ? clamp(v, a, b) : d);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + "." + String(Math.floor((t % 1) * 10));
-const fields = ["line", "action", "name", "duration", "trim", "rate", "volume", "transition", "gesture", "camera", "strength", "size"];
+const fields = ["line", "action", "name", "duration", "trim", "rate", "volume", "transition", "gesture", "camera", "strength", "size", "focus"];
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const start = (i) => shots.slice(0, i).reduce((a, b) => a + b.duration, 0), length = () => start(shots.length);
 const dataURL = (blob) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
@@ -45,9 +45,9 @@ const decode = (data) => { if (!decoded.has(data)) { decoded.set(data, new Offli
 /** Sonido original de un vídeo, o null si no lleva. */
 const soundOf = (m) => (m.sound ??= m.video ? new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes(m.data)).catch(() => null) : Promise.resolve(null));
 /** Dibuja recortando para llenar, sin deformar la proporción. */
-function cover(c, src, w, h, zoomBy = 1, dx = 0) {
+function cover(c, src, w, h, zoomBy = 1, dx = 0, focus = 0.5) { // focus: qué parte del ancho se conserva al recortar
   const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, k = Math.max(w / sw, h / sh) * zoomBy;
-  c.drawImage(src, (w - sw * k) / 2 + dx * w, (h - sh * k) / 2, sw * k, sh * k);
+  const over = Math.max(0, sw * k - w); c.drawImage(src, (w - sw * k) / 2 + dx * w + clamp((0.5 - focus) * sw * k, -over / 2, over / 2), (h - sh * k) / 2, sw * k, sh * k);
 }
 async function card(s, n) { // cartón de storyboard: identifica un plano aún sin imagen
   const c = el("canvas", { width: 1280, height: 720 }), g = c.getContext("2d");
@@ -70,7 +70,7 @@ function wrap(g, text, width) {
   return lines;
 }
 const make = (m) => ({ m, name: "", line: "", action: "", scene: "", duration: m.video ? clamp(m.el.duration || 4, 0.25, 300) : 4, trim: 0, rate: 1, volume: 0, transition: "cut",
-  camera: "fixed", gesture: "still", strength: 0.8, size: 230, mouth: [480, 252], hand: [500, 415], tilt: 0, offset: 0, voice: "", voiceDuration: 0, events: [], visemes: [], grade: neutral() });
+  camera: "fixed", gesture: "still", strength: 0.8, size: 230, mouth: [480, 252], hand: [500, 415], tilt: 0, offset: 0, voice: "", voiceDuration: 0, events: [], visemes: [], words: [], focus: 0.5, grade: neutral() });
 
 /* ---------- visor ---------- */
 function sceneGL() {
@@ -324,7 +324,7 @@ function draw(s, t, amp = 0, at = time) {
       const u = t / s.duration, e = u * u * (3 - 2 * u); // aceleración suave en los movimientos de cámara
       const fit = s.m.card ? Math.min(W / s.m.w, H / s.m.h) / Math.max(W / s.m.w, H / s.m.h) : 1; // el cartón se ve entero
       const z = fit !== 1 ? fit : s.camera === "in" ? 1.02 + 0.09 * e : s.camera === "out" ? 1.11 - 0.09 * e : s.camera === "pan" ? 1.12 : 1;
-      cover(ctx, s.m.frame || s.m.el, W, H, z, s.camera === "pan" ? 0.05 - 0.1 * e : 0);
+      cover(ctx, s.m.frame || s.m.el, W, H, z, s.camera === "pan" ? 0.05 - 0.1 * e : 0, s.focus);
     }
     if (drawGrade && Object.entries(GRADES).some(([k, v]) => s.grade[k] !== v[3])) drawGrade(s.grade, Math.round(at * 24));
     if (s.transition === "fade") {
@@ -346,14 +346,28 @@ function draw(s, t, amp = 0, at = time) {
   for (const x of items) if (x.track === "title" && at >= x.start && at < x.start + x.duration) {
     const k = Math.min(1, (at - x.start) / 0.35, (x.start + x.duration - at) / 0.35);
     ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.shadowColor = "#000b"; ctx.shadowBlur = 12; ctx.font = `600 ${x.size}px ${FONT}`;
-    const ls = wrap(ctx, x.text, BW * 0.82), y = BH * { center: 0.5, lower: 0.8, top: 0.16 }[x.pos]; ls.forEach((l, i) => ctx.fillText(l, BW / 2, y + (i - (ls.length - 1) / 2) * x.size * 1.2)); ctx.restore();
+    const ls = wrap(ctx, x.text, BW * 0.82), y = BH * { center: 0.5, lower: 0.8, top: x.box ? 0.1 : 0.16 }[x.pos];
+    if (x.box) { // cartel de titular: letra negra sobre amarillo, legible en el móvil
+      const w = Math.max(...ls.map((l) => ctx.measureText(l).width)) + x.size, h = ls.length * x.size * 1.2 + x.size * 0.7, y0 = Math.max(12, y - h / 2 - x.size * 0.35); ctx.shadowBlur = 0; ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.roundRect((BW - w) / 2, y0, w, h, 10); ctx.fill(); ctx.fillStyle = "#111";
+      ls.forEach((l, i) => ctx.fillText(l, BW / 2, y0 + x.size * (1.2 + i * 1.2)));
+    } else ls.forEach((l, i) => ctx.fillText(l, BW / 2, y + (i - (ls.length - 1) / 2) * x.size * 1.2)); ctx.restore();
   }
-  const cue = $("subs").checked && subtitle(s, t);
+  const karaoke = $("subs").checked && $("caps").value === "word" && s.words.length;
+  if (karaoke) spoken(s, t);
+  const cue = $("subs").checked && !karaoke && subtitle(s, t);
   if (cue) {
     ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 6; ctx.font = "600 34px " + FONT; ctx.strokeStyle = "#0b0d11"; ctx.fillStyle = "#fff";
     const ls = wrap(ctx, cue, BW * 0.84);
     ls.forEach((l, i) => { const y = BH * 0.905 - 43 * (ls.length - 1 - i); ctx.strokeText(l, BW / 2, y); ctx.fillText(l, BW / 2, y); });
   }
+}
+/** Subtítulo por grupos de hasta cuatro palabras, con la que suena resaltada. Usa los tiempos de la propia voz. */
+function spoken(s, t) {
+  const at = t - s.offset, groups = [[]]; s.words.forEach((w, i) => { const g = groups.at(-1), before = s.words[i - 1]; if (g.length && (g.length > 3 || /[.?!…,;:]$/.test(before[0]) || w[1] - before[2] > 0.35)) groups.push([w]); else g.push(w); });
+  const k = groups.findIndex((g, i) => at >= g[0][1] - 0.04 && at < Math.min(groups[i + 1]?.[0][1] - 0.04 || 1e9, g.at(-1)[2] + 0.45)); if (k < 0) return;
+  const size = BW > BH ? 44 : 54, g = groups[k]; ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = "left"; ctx.lineJoin = "round"; ctx.lineWidth = 9; ctx.strokeStyle = "#0b0d11";
+  const rows = [[]]; let w = 0; const gap = size * 0.26; for (const x of g) { const n = ctx.measureText(x[0]).width; if (w && w + n > BW * 0.86) { rows.push([]); w = 0; } rows.at(-1).push([x, n]); w += n + gap; }
+  rows.forEach((r, i) => { let x = (BW - r.reduce((a, [, n]) => a + n, 0) - gap * (r.length - 1)) / 2; const y = BH * (BW > BH ? 0.9 : 0.74) - size * 1.15 * (rows.length - 1 - i); for (const [q, n] of r) { ctx.strokeText(q[0], x, y); ctx.fillStyle = at >= q[1] - 0.04 && at < q[2] + 0.04 ? "#ffd84a" : "#fff"; ctx.fillText(q[0], x, y); x += n + gap; } });
 }
 /** Trozos de subtítulo de un plano: [texto, inicio, fin] relativos al plano. Hasta 42 caracteres por línea y dos líneas. */
 function cues(s) {
@@ -513,16 +527,17 @@ function validate(s) {
   if (!ok) throw Error("Datos de plano inválidos.");
   const d = make(s.m), g = s.grade || {};
   return { ...d, ...Object.fromEntries(Object.keys(d).filter((k) => k in s).map((k) => [k, s[k]])), tilt: num(s.tilt, 0, -4, 4),
-    action: String(s.action || "").slice(0, 600), scene: String(s.scene || "").slice(0, 120), trim: num(s.trim, 0, 0, 3600), rate: num(s.rate, 1, 0.25, 4), volume: num(s.volume, -60, -60, 12), // los proyectos antiguos no usaban el sonido del clip transition: s.transition === "fade" ? "fade" : "cut",
+    action: String(s.action || "").slice(0, 600), scene: String(s.scene || "").slice(0, 120), trim: num(s.trim, 0, 0, 3600), rate: num(s.rate, 1, 0.25, 4), volume: num(s.volume, -60, -60, 12), /* los proyectos antiguos no usaban el sonido del clip */ focus: num(s.focus, 0.5, 0, 1), transition: s.transition === "fade" ? "fade" : "cut",
     voiceDuration: num(s.voiceDuration, 0, 0, 300),
     grade: Object.fromEntries(Object.entries(GRADES).map(([k, v]) => [k, num(g[k], v[3], v[1], v[2])])),
-    visemes: Array.isArray(s.visemes) ? s.visemes.filter((x) => x && typeof x.v === "string" && Number.isFinite(x.start) && Number.isFinite(x.end)) : [] };
+    visemes: Array.isArray(s.visemes) ? s.visemes.filter((x) => x && typeof x.v === "string" && Number.isFinite(x.start) && Number.isFinite(x.end)) : [],
+    words: Array.isArray(s.words) ? s.words.filter((x) => Array.isArray(x) && typeof x[0] === "string" && Number.isFinite(x[1]) && Number.isFinite(x[2])).slice(0, 400) : [] };
 }
 function validItem(x) {
   if (!["title", "fx", "music", "overlay"].includes(x.track) || !Number.isFinite(x.start) || x.start < 0 || !Number.isFinite(x.duration) || x.duration <= 0) throw Error("Clip inválido.");
   if (x.track === "overlay" ? !x.m?.el : x.track !== "title" && !/^data:audio\/[a-z0-9.+-]+;base64,/i.test(x.data || "")) throw Error("Audio de pista inválido.");
   return { id: crypto.randomUUID(), track: x.track, start: x.start, duration: x.duration, gain: num(x.gain, 0, -60, 12), text: String(x.text || "").slice(0, 160), data: x.data || "", name: String(x.name || "").slice(0, 80),
-    pos: ["center", "lower", "top"].includes(x.pos) ? x.pos : "center", size: num(x.size, 58, 16, 200), x: num(x.x, 0.5, 0, 1), y: num(x.y, 0.5, 0, 1), scale: num(x.scale, 0.35, 0.05, 1.5), opacity: num(x.opacity, 1, 0, 1), ...(x.m ? { m: x.m } : {}) };
+    pos: ["center", "lower", "top"].includes(x.pos) ? x.pos : "center", size: num(x.size, 58, 16, 200), box: Boolean(x.box), x: num(x.x, 0.5, 0, 1), y: num(x.y, 0.5, 0, 1), scale: num(x.scale, 0.35, 0.05, 1.5), opacity: num(x.opacity, 1, 0, 1), ...(x.m ? { m: x.m } : {}) };
 }
 async function restore(file) {
   if (file.size > 450 * 1024 * 1024) throw Error("El proyecto excede 450 MB.");
@@ -543,7 +558,7 @@ function link(blob, name) {
 const slug = () => $("projectName").value.normalize("NFD").replace(/[^\w ]/g, "").trim().replace(/\s+/g, "-") || "VideoScope";
 const assets = () => [...new Set([...shots.map((s) => s.m), ...items.filter((x) => x.m).map((x) => x.m)])];
 const pack = (list = assets()) => ({ version: 2, name: $("projectName").value, script: $("script").value, cast: { ...cast }, items: items.map((x) => (x.m ? { ...x, m: list.indexOf(x.m) } : x)),
-  settings: { aspect: $("aspect").value, res: $("res").value, fps: $("fps").value, format: $("format").value, subs: $("subs").checked, loud: $("loud").checked }, shots: shots.map((s) => ({ ...s, m: list.indexOf(s.m) })) });
+  settings: { aspect: $("aspect").value, res: $("res").value, fps: $("fps").value, format: $("format").value, caps: $("caps").value, subs: $("subs").checked, loud: $("loud").checked }, shots: shots.map((s) => ({ ...s, m: list.indexOf(s.m) })) });
 function save() {
   const list = assets(); link(new Blob([JSON.stringify({ ...pack(list), media: list.map((m) => m.data) })], { type: "application/json" }), slug() + ".videoscope.json"); note("Proyecto guardado en tu carpeta de descargas.");
 }
@@ -563,7 +578,7 @@ async function autosave() {
 }
 function load(p) {
   ({ shots, items, cast } = p); picked = null; $("projectName").value = p.name; $("script").value = p.script; $("watermark").checked = false;
-  for (const k of ["aspect", "res", "fps", "format"]) if ([...$(k).options].some((o) => o.value === String(p.settings[k]))) $(k).value = p.settings[k];
+  for (const k of ["aspect", "res", "fps", "format", "caps"]) if ([...$(k).options].some((o) => o.value === String(p.settings[k]))) $(k).value = p.settings[k];
   for (const k of ["subs", "loud"]) if (typeof p.settings[k] === "boolean") $(k).checked = p.settings[k];
   preview(); time = 0; refresh(0);
 }
@@ -593,7 +608,7 @@ function select(i, position) {
   selected = clamp(i, 0, Math.max(0, shots.length - 1));
   const s = shots[selected];
   time = clamp(position ?? start(selected), 0, length());
-  for (const key of fields) { $(key).disabled = !s; if (s) $(key).value = s[key]; }
+  for (const key of fields) { $(key).disabled = !s; if (s) $(key).value = key === "duration" ? +s[key].toFixed(3) : s[key]; }
   $("clipBox").hidden = !s?.m.video; if (s?.m.video) { $("volumeBox").hidden = true; $("clipSound").textContent = ""; soundOf(s.m).then((a) => { if (shots[selected] === s) { $("volumeBox").hidden = !a; $("clipSound").textContent = a ? "" : "Este clip no tiene sonido."; } }); }
   $("title").textContent = s ? "Plano " + (selected + 1) + (s.scene ? ", " + s.scene : "") : "Plano";
   $("voiceInfo").textContent = !s?.voice ? "Sin voz" : s.visemes.length ? "Voz con tiempos de fonema del modelo" : s.events.length ? "Voz con tiempos de fonemas importados" : "Voz sincronizada por volumen";
@@ -604,7 +619,7 @@ function select(i, position) {
   for (const e of document.querySelectorAll(".needs-shot")) e.hidden = !s || (e.dataset.tab === "edit" && !!x) || e.dataset.tab !== tab;
   $("noShot").hidden = tab === "deliver" || !!s || (!!x && tab === "edit");
   [...$("bin").children].forEach((c, j) => c.classList.toggle("on", j === selected));
-  if (x) { $("itemTitle").textContent = { title: "Título", fx: "Efecto", music: "Música", overlay: "Superpuesto" }[x.track]; $("itemText").value = x.text; $("itemStart").value = +x.start.toFixed(3); $("itemDuration").value = +x.duration.toFixed(3); $("itemGain").value = x.gain; $("itemTextBox").hidden = x.track !== "title"; $("itemGainBox").hidden = !x.data; $("itemOverBox").hidden = x.track !== "overlay"; $("itemPos").value = x.pos; $("itemSize").value = x.size; $("itemScale").value = x.scale; $("itemOpacity").value = x.opacity; }
+  if (x) { $("itemTitle").textContent = { title: "Título", fx: "Efecto", music: "Música", overlay: "Superpuesto" }[x.track]; $("itemText").value = x.text; $("itemBox").checked = x.box; $("itemStart").value = +x.start.toFixed(3); $("itemDuration").value = +x.duration.toFixed(3); $("itemGain").value = x.gain; $("itemTextBox").hidden = x.track !== "title"; $("itemGainBox").hidden = !x.data; $("itemOverBox").hidden = x.track !== "overlay"; $("itemPos").value = x.pos; $("itemSize").value = x.size; $("itemScale").value = x.scale; $("itemOpacity").value = x.opacity; }
   if (s) for (const k in GRADES) { $("g-" + k).value = s.grade[k]; $("g-" + k).title = s.grade[k]; }
   updateClock();
   if (!mode) for (const [v, t] of videosAt(s, time - start(selected), time)) { v.onseeked = () => { if (!mode && shots[selected] === s) draw(s, time - start(selected)); }; v.currentTime = t; }
@@ -711,6 +726,7 @@ const addSound = (id, f) => job(async () => {
 });
 for (const id of ["music", "fx"]) $(id).onchange = () => { const f = $(id).files[0]; $(id).value = ""; if (f) addSound(id, f); };
 $("addTitle").onclick = () => { const x = validItem({ track: "title", start: time, duration: 3, text: "Título" }); edit(() => { items.push(x); picked = x.id; go("edit"); refresh(); }); $("itemText").select(); };
+$("itemBox").onchange = () => { const x = items.find((i) => i.id === picked); if (x) edit(() => { x.box = $("itemBox").checked; refresh(); }); };
 for (const [id, k] of [["itemText", "text"], ["itemStart", "start"], ["itemDuration", "duration"], ["itemGain", "gain"], ["itemPos", "pos"], ["itemSize", "size"], ["itemScale", "scale"], ["itemOpacity", "opacity"]]) $(id).onchange = () => {
   const x = items.find((y) => y.id === picked); if (!x) return;
   edit(() => { x[k] = k === "text" ? $(id).value.slice(0, 160) : k === "pos" ? $(id).value : num(parseFloat($(id).value), x[k], ...{ start: [0, 36000], duration: [0.1, 36000], gain: [-60, 12], size: [16, 200], scale: [0.05, 1.5], opacity: [0, 1] }[k]); refresh(); });
@@ -730,13 +746,13 @@ addEventListener("drop", (e) => {
   if (p) openFile(p); else if (v.length) addMedia(v); else if (a) addSound("music", a); else note("Arrastra imágenes, vídeos, audio o un proyecto.", true);
 });
 $("voice").onchange = () => job(async () => { const s = shots[selected], f = $("voice").files[0]; $("voice").value = ""; if (s && f) { await attachVoice(s, f); note("Voz añadida al plano."); } });
-async function attachVoice(s, blob, visemes = []) {
+async function attachVoice(s, blob, visemes = [], words = []) {
   const d = await audioLength(blob), data = await dataURL(blob);
   if (d > 299) throw Error("Divide la voz en fragmentos de menos de 299 s.");
-  edit(() => Object.assign(s, { voice: data.replace(/^data:[^;,]*/, "data:" + (/^audio\//.test(blob.type) ? blob.type.split(";")[0] : "audio/mpeg")), voiceDuration: d, offset: 0, events: [], visemes, duration: Math.max(s.duration, Math.ceil((d + 0.15) * 100) / 100) }));
+  edit(() => Object.assign(s, { voice: data.replace(/^data:[^;,]*/, "data:" + (/^audio\//.test(blob.type) ? blob.type.split(";")[0] : "audio/mpeg")), voiceDuration: d, offset: 0, events: [], visemes, words, duration: Math.max(s.duration, Math.ceil((d + 0.15) * 100) / 100) }));
   refresh();
 }
-$("mute").onclick = () => { const s = shots[selected]; if (s) edit(() => { Object.assign(s, { voice: "", voiceDuration: 0, events: [], visemes: [], offset: 0 }); refresh(); }); };
+$("mute").onclick = () => { const s = shots[selected]; if (s) edit(() => { Object.assign(s, { voice: "", voiceDuration: 0, events: [], visemes: [], words: [], offset: 0 }); refresh(); }); };
 $("save").onclick = () => (shots.length || $("script").value ? save() : note("Añade un plano o un guion antes de guardar."));
 $("copy").onclick = () => shots.length && edit(() => { shots.splice(selected + 1, 0, { ...shots[selected], grade: { ...shots[selected].grade } }); refresh(selected + 1); });
 $("remove").onclick = () => shots.length && edit(() => { shots.splice(selected, 1); refresh(clamp(selected, 0, Math.max(0, shots.length - 1))); });
@@ -750,7 +766,7 @@ $("split").onclick = () => {
 for (const k of fields) $(k).onchange = () => {
   const s = shots[selected]; if (!s) return;
   edit(() => {
-    s[k] = ["size", "strength", "duration", "trim", "rate", "volume"].includes(k) ? num(parseFloat($(k).value), s[k], Number($(k).min), Number($(k).max)) : $(k).value;
+    s[k] = ["size", "strength", "duration", "trim", "rate", "volume", "focus"].includes(k) ? num(parseFloat($(k).value), s[k], Number($(k).min), Number($(k).max)) : $(k).value;
     s.offset = clamp(s.offset, 0, s.duration - 0.05); refresh();
   });
   if (k === "line" && s.voice) note("El diálogo cambió: vuelve a generar la voz para que coincida.");
@@ -803,7 +819,7 @@ function go(p) { // a la izquierda, el módulo; a la derecha, los ajustes. En el
   for (const b of $("tabs").children) { b.classList.toggle("on", b.dataset.tabgo === tab); b.setAttribute("aria-selected", b.dataset.tabgo === tab); }
   for (const e of document.querySelectorAll("[data-side]")) e.hidden = e.dataset.side !== side;
   select(selected, time);
-  if (p === "cast" && token) actors().catch(fail); if (p === "generate" && token) hardware().catch(fail); if (p === "science" && token) scenes().catch(fail); if (p === "ai" && token) { aiState().catch(fail); jobs(); }
+  if (p === "cast" && token) actors().catch(fail); if (p === "generate" && token) hardware().catch(fail); if (p === "science" && token) scenes().catch(fail); if (p === "novel" && token) novels().catch(fail); if (p === "ai" && token) { aiState().catch(fail); jobs(); }
 }
 for (const b of $("pages").children) b.onclick = () => go(b.dataset.go);
 for (const b of $("tabs").children) b.onclick = () => { if (b.dataset.tabgo !== "edit") return go(b.dataset.tabgo); tab = "edit"; if (narrow()) page = "edit"; go(page); };
@@ -896,9 +912,9 @@ async function connect(value) {
     const c = await (await local("/api/vs/voices")).json(), w = (await webVoices()).VOICES;
     voices = Object.entries(c.voices).map(([id, v]) => (!v.available && w[id] ? { id, ...v, available: true, web: true, reason: "Se genera en el navegador" } : { id, ...v })); // sin modelo en el motor, la hace el navegador
     showVoices(c.default, c.emotions); $("voiceEngine").textContent = "Se generan en el motor de tu equipo."; $("voiceToken").hidden = true;
-    $("engine").textContent = "Motor conectado"; $("engine").classList.add("ok"); $("engineOff").hidden = true; $("engineOn").hidden = false; $("medical").href = "/?token=" + encodeURIComponent(token); exportHint();
+    $("engine").textContent = "Motor conectado"; $("engine").classList.add("ok"); $("engineOff").hidden = $("novelOff").hidden = true; $("engineOn").hidden = $("novelOn").hidden = false; $("medical").href = "/?token=" + encodeURIComponent(token); exportHint();
     note(voices.filter((v) => v.available).length + " voces disponibles en este equipo.");
-  } catch (e) { token = ""; hush(); $("engine").textContent = "Modo web"; $("engine").classList.remove("ok"); $("engineOff").hidden = false; $("engineOn").hidden = true; exportHint(); throw e; }
+  } catch (e) { token = ""; hush(); $("engine").textContent = "Modo web"; $("engine").classList.remove("ok"); $("engineOff").hidden = $("novelOff").hidden = false; $("engineOn").hidden = $("novelOn").hidden = true; exportHint(); throw e; }
 }
 $("engine").onclick = () => go("ai");
 $("engineConnect").onclick = () => job(() => connect($("engineToken2").value));
@@ -907,11 +923,11 @@ async function perform(s, voice, emotion) {
   if (!s.line.trim() || !voice) throw Error("Hace falta un diálogo y una voz.");
   const how = { voice, speed: Number($("speed").value), emotion: emotion || $("emotion").value || "neutral", intensity: Number($("intensity").value), breaths: $("breaths").checked };
   if (!token || voices.find((v) => v.id === voice)?.web) {
-    const { blob, visemes } = await (await webVoices()).speak({ text: s.line, ...how }, (p) => { $("progress").value = p; note(p < 1 ? `Descargando la voz: ${Math.round(p * 92)} de 92 MB. Solo la primera vez.` : "Generando la voz…"); }); if (!token) $("voiceEngine").textContent = "Español latino. Se generan en este navegador, sin enviar el texto a nadie."; return [blob, visemes];
+    const { blob, visemes, words } = await (await webVoices()).speak({ text: s.line, ...how }, (p) => { $("progress").value = p; note(p < 1 ? `Descargando la voz: ${Math.round(p * 92)} de 92 MB. Solo la primera vez.` : "Generando la voz…"); }); if (!token) $("voiceEngine").textContent = "Español latino. Se generan en este navegador, sin enviar el texto a nadie."; return [blob, visemes, words];
   }
   const r = await (await local("/api/vs/perform", { text: s.line, ...how })).json();
   if (!/^\/out\/_say\/[a-f0-9]+\.wav$/.test(r.wav)) throw Error("Ruta de audio inválida.");
-  const b = await (await local(r.wav)).blob(); return [b.slice(0, b.size, "audio/wav"), r.visemes];
+  const b = await (await local(r.wav)).blob(); return [b.slice(0, b.size, "audio/wav"), r.visemes, r.words];
 }
 $("synthesize").onclick = () => job(async () => { const s = shots[selected]; if (!s) return; note("Generando la voz…"); await attachVoice(s, ...(await perform(s, $("speaker").value))); if (s.name && !cast[s.name]) cast[s.name] = $("speaker").value; note("Voz añadida con tiempos de fonema."); });
 $("audition").onclick = () => job(async () => { const s = shots[selected]; if (!s) return; note("Generando la prueba…"); const [b] = await perform(s, $("speaker").value), u = URL.createObjectURL(b), a = new Audio(u); a.onended = () => URL.revokeObjectURL(u); await a.play(); note("Reproduciendo la prueba. El plano no ha cambiado."); });
@@ -941,6 +957,65 @@ let actorId = "";
 function fillActor(a) { actorId = a?.id || ""; $("actorTitle").textContent = a ? a.name : "Nuevo actor"; const f = $("actorForm"); f.reset(); if (a) for (const e of f.elements) if (e.name) { if (e.type === "checkbox") e.checked = a[e.name]; else e.value = Array.isArray(a[e.name]) ? a[e.name].join("\n") : a[e.name]; } }
 $("actorNew").onclick = () => fillActor();
 $("actorForm").onsubmit = (e) => { e.preventDefault(); const d = { id: actorId || undefined }; for (const i of $("actorForm").elements) if (i.name) d[i.name] = i.type === "checkbox" ? i.checked : i.name === "allowed_projects" ? i.value.split("\n").map((x) => x.trim()).filter(Boolean) : i.value; job(async () => { fillActor(await (await local("/api/vs/actors/save", d)).json()); await actors(); note("Actor guardado en tu carpeta privada."); }); };
+/* ---------- novelas ---------- */
+let novel = null, novelRun = 0, novelPics = new Map(), novelDirty = false; const MOODS = { tension: "Tensión", triste: "Triste", calida: "Cálida", misterio: "Misterio", triunfo: "Triunfo", ninguna: "Sin música" };
+const nv = async (op, body) => (await local("/api/vs/novels" + (op ? "/" + op : ""), body)).json();
+const STAGES = { voces: ["Voces", "En este equipo, en minutos."], claves: ["Imágenes de los planos", "Kaggle, unos 45 s por imagen."], video: ["Actuación en vídeo", "Kaggle. Es la etapa larga: horas."], labios: ["Labios", "En este equipo; mucho mejor con GPU."] };
+async function novels() {
+  const { novels: list } = await nv(); if (novel) return watchNovel();
+  $("novels").replaceChildren(...(list.length ? list.map((x) => el("div", { className: "recent" }, el("button", { onclick: () => job(() => openNovel(x.id)) }, el("span", {}, el("b", { textContent: x.titulo }), el("small", { textContent: `${clockText(x.segundos)}, ${x.planos_total} planos, ${x.hechos.video[0]} en vídeo` }))),
+    el("button", { className: "icon", title: "Borrar novela", textContent: "×", onclick: () => job(async () => { if (confirm(`¿Borrar «${x.titulo}» y todo lo generado para ella?`)) { await nv("delete", { id: x.id }); await novels(); } }) }))) : [el("p", { className: "dim", textContent: "Aún no has creado ninguna." })]));
+}
+const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+async function openNovel(id) { const r = await nv(id); novel = r.novela; novel.id = id; novelDirty = false; $("novelHome").hidden = true; $("novelEdit").hidden = false; novelForm(); novelState(r); novelTab(r.hechos.voces[0] > 0); watchNovel(); }
+const novelTab = (make) => { $("nvStory").hidden = make; $("nvMake").hidden = !make; $("nvTabStory").classList.toggle("on", !make); $("nvTabMake").classList.toggle("on", make); };
+$("nvTabStory").onclick = () => novelTab(false); $("nvTabMake").onclick = () => job(async () => { if (novelDirty) await saveNovel(); novelTab(true); });
+const field = (label, value, set, opts = {}) => { const { tag = "input", ...more } = opts, i = el(tag, { value, ...more }); i.oninput = i.onchange = () => { set(i.value); novelDirty = true; }; return el("label", { textContent: label }, i); };
+const choose = (label, value, list, set) => { const s = el("select", {}, ...list.map(([v, t]) => el("option", { value: v, textContent: t }))); s.value = value; s.onchange = () => { set(s.value); novelDirty = true; }; return el("label", { textContent: label }, s); };
+const key = (o, base) => { let i = 1; while (o[base + i]) i++; return base + i; };
+function novelForm() {
+  const n = novel; $("nvTitle").value = n.titulo; $("nvHook").value = n.gancho; $("nvMoral").value = n.moraleja || "";
+  const drop = (o, k) => el("button", { textContent: "Quitar", onclick: () => { if (Array.isArray(o)) o.splice(k, 1); else { delete o[k]; for (const e of n.escenas) e.presentes = e.presentes.filter((x) => x !== k); } novelDirty = true; novelForm(); } });
+  const usable = voices.filter((v) => v.available && !v.web && !/^(edge|voz_)/.test(v.id)).map((v) => [v.id, v.label]);
+  $("nvCast").replaceChildren(...Object.entries(n.personajes).map(([k, p]) => el("div", { className: "card" }, el("div", { className: "cols" }, field("Nombre", p.nombre, (v) => (p.nombre = v), { maxLength: 30 }), choose("Voz", p.voz, usable.some(([v]) => v === p.voz) ? usable : [[p.voz, p.voz], ...usable], (v) => (p.voz = v))),
+    field("Aspecto y vestuario, en inglés", p.referencia, (v) => (p.referencia = v), { tag: "textarea", rows: 3, maxLength: 500 }), drop(n.personajes, k))));
+  $("nvPlaces").replaceChildren(...Object.entries(n.lugares).map(([k, p]) => el("div", { className: "card" }, field("Nombre", p.nombre, (v) => (p.nombre = v), { maxLength: 60 }), field("Decorado, en inglés", p.decorado, (v) => (p.decorado = v), { tag: "textarea", rows: 2, maxLength: 500 }), drop(n.lugares, k))));
+  $("nvScenes").replaceChildren(...n.escenas.map((e, i) => el("div", { className: "card" }, el("b", { textContent: "Escena " + (i + 1) }), el("div", { className: "cols" }, choose("Lugar", e.lugar, Object.entries(n.lugares).map(([k, p]) => [k, p.nombre]), (v) => (e.lugar = v)), choose("Música", e.musica || "tension", Object.entries(MOODS), (v) => (e.musica = v))),
+    el("div", { className: "row" }, ...Object.entries(n.personajes).map(([k, p]) => { const c = el("input", { type: "checkbox", checked: e.presentes.includes(k) }); c.onchange = () => { e.presentes = Object.keys(n.personajes).filter((x) => (x === k ? c.checked : e.presentes.includes(x))); novelDirty = true; }; return el("label", { className: "check" }, c, p.nombre); })),
+    field("Texto", e.texto, (v) => (e.texto = v), { tag: "textarea", rows: 9, maxLength: 12000 }), drop(n.escenas, i))));
+}
+for (const [id, k] of [["nvTitle", "titulo"], ["nvHook", "gancho"], ["nvMoral", "moraleja"]]) $(id).oninput = () => { novel[k] = $(id).value; novelDirty = true; };
+$("nvAddCast").onclick = () => { const k = key(novel.personajes, "personaje"); novel.personajes[k] = { nombre: "Personaje " + "ABCDEFGHIJKL"[Object.keys(novel.personajes).length], voz: "f_natural", referencia: "" }; novelDirty = true; novelForm(); };
+$("nvAddPlace").onclick = () => { novel.lugares[key(novel.lugares, "lugar")] = { nombre: "Lugar", decorado: "" }; novelDirty = true; novelForm(); };
+$("nvAddScene").onclick = () => { novel.escenas.push({ lugar: Object.keys(novel.lugares)[0], presentes: Object.keys(novel.personajes).slice(0, 2), musica: "tension", texto: "" }); novelDirty = true; novelForm(); };
+async function saveNovel() { const r = await nv("save", { novel }); novel.id = r.id; novelDirty = false; novelState(r); return r; }
+const started = async (r) => { await openNovel(r.id); note("Novela creada: " + r.planos_total + " planos."); };
+$("novelSave").onclick = () => job(async () => { const r = await saveNovel(); note(`Novela guardada: ${r.planos_total} planos, ${clockText(r.segundos)}.`); });
+$("novelBack").onclick = () => job(async () => { if (novelDirty && !confirm("Hay cambios sin guardar. ¿Salir y perderlos?")) return; novel = null; $("novelHome").hidden = false; $("novelEdit").hidden = true; await novels(); });
+$("novelWrite").onclick = () => job(async () => { note("Tu IA está escribiendo la novela. En un equipo sin GPU puede tardar mucho…"); await started(await nv("write", { idea: $("novelIdea").value, minutes: Number($("novelMinutes").value) })); });
+$("novelImport").onclick = () => job(async () => { await started(await nv("import", { text: $("novelText").value })); $("novelText").value = ""; });
+$("novelGuide").onclick = () => job(async () => { const idea = $("novelIdea").value.trim(); await navigator.clipboard.writeText((await nv()).guide + `\n\nIdea: ${idea || "elige tú una injusticia familiar cotidiana"}\nDuración aproximada: ${$("novelMinutes").value} minutos.`); note("Copiado. Pégalo en tu IA y trae aquí su respuesta."); });
+$("novelBlank").onclick = () => job(async () => started(await nv("save", { novel: { titulo: "Novela sin título", gancho: "Escribe aquí el conflicto", personajes: { ana: { nombre: "Ana", voz: "f_natural", referencia: "a 35-year-old Latina woman, long dark hair, red blouse" }, luis: { nombre: "Luis", voz: "m_calida", referencia: "a 40-year-old Latino man, short black hair, grey suit" } }, lugares: { sala: { nombre: "Sala", decorado: "a bright modern living room with a beige sofa and large windows" } }, escenas: [{ lugar: "sala", presentes: ["ana", "luis"], musica: "tension", texto: "ANA (tensa): ¿Desde cuándo lo sabías?\nLUIS (triste): Desde el primer día." }] } })));
+function novelState(r) {
+  const h = r.hechos; $("nvUserBox").hidden = r.kaggle; $("nvLength").textContent = `${r.planos_total} planos, ${clockText(r.segundos)}.`;
+  $("nvStages").replaceChildren(...Object.entries(STAGES).map(([k, [name, where]]) => { const t = r.trabajos[k] || {}, [a, b] = h[k], on = t.estado === "en curso", full = a === b && b;
+    return el("li", { className: t.estado === "error" ? "bad" : on ? "now" : "" }, el("div", { className: "row" }, el("b", { textContent: name }), el("span", { className: "dim", textContent: `${a} de ${b}` }), el("span", { className: "gap" }), el("button", { textContent: on ? "En marcha" : full ? "Hecho" : a ? "Continuar" : "Generar", disabled: on || full, onclick: () => job(async () => { if (novelDirty) await saveNovel(); novelState(await nv("produce", { id: r.id, stage: k, user: $("nvUser").value.trim() || null })); note(name + ": en marcha. Puedes seguir trabajando."); }) })), el("p", { className: "dim", textContent: t.error || (on ? t.paso : where) })); }));
+  const sig = JSON.stringify(r.planos); if (novelState.sig === sig) return; novelState.sig = sig;
+  const pic = (x) => { const i = el("img", { alt: "", loading: "lazy" }); (async () => { const k = r.id + x; if (!novelPics.has(k)) novelPics.set(k, local(`/api/vs/novels/${r.id}/image/${x}`).then((y) => y.blob()).then(URL.createObjectURL)); i.src = await novelPics.get(k); })().catch(console.warn); return i; };
+  $("nvShots").replaceChildren(...r.planos.map((p) => el("div", { className: "take" }, el("p", {}, el("b", { textContent: `${p.num} ` }), p.habla ? `${novel.personajes[p.habla]?.nombre || ""}: ${p.dialogo}` : { general: "Plano general", reaccion: "Reacción", detalle: "Detalle", accion: "Acción" }[p.tipo] + (p.texto ? ": " + p.texto : ""), el("span", { className: "dim", textContent: ` ${p.segundos.toFixed(1)} s${p.etapa === "labios" ? ", con labios" : p.etapa === "video" ? ", en vídeo" : ""}` })),
+    ...(p.tomas.length ? [el("div", { className: "takes" }, ...p.tomas.map((t, i) => el("button", { className: t === p.toma ? "on" : "", title: "Usar la toma " + (i + 1), ariaPressed: String(t === p.toma), onclick: () => job(async () => novelState(await nv("take", { id: r.id, shot: p.id, take: t }))) }, pic(t)))),
+      el("div", { className: "row" }, ...[["Otras imágenes", "claves"], ...(["video", "labios"].includes(p.etapa) ? [["Repetir actuación", "video"]] : [])].map(([t, stage]) => el("button", { textContent: t, onclick: () => job(async () => { novelState(await nv("produce", { id: r.id, stage, user: $("nvUser").value.trim() || null, shots: [p.id] })); note("Plano en marcha en Kaggle."); }) })))] : []))));
+}
+async function watchNovel() { const me = ++novelRun; while (novel && me === novelRun && side === "novel" && token) { if (!document.hidden && !mode) try { const r = await nv(novel.id + "/state"); if (me === novelRun && novel) novelState(r); } catch (e) { console.warn(e); } await sleep(8000); } }
+const toEditor = (kind) => job(async () => {
+  if (novelDirty) await saveNovel(); if (shots.length && !confirm("Se abrirá en lugar del montaje actual, que queda guardado en este navegador. ¿Continuar?")) return;
+  note("Montando la novela…"); const o = await nv(novel.id + "/" + kind), blank = new Map();
+  for (const [i, s] of o.shots.entries()) if (s.m < 0) { const c = await card(s, i + 1); blank.set(i, c.thumb); s.m = o.media.push(c.data) - 1; }
+  const p = await unpack(o, o.name); for (const [i, thumb] of blank) Object.assign(p.shots[i].m, { card: true, thumb });
+  if (dirty) { const m = mode; mode = ""; await autosave(); mode = m; } pid = crypto.randomUUID(); past = []; future = []; load(p); touch(); mode = ""; busy(false); go("edit"); $("fit").click(); note(`Novela montada: ${p.shots.length} planos.` + (p.shots.some((s) => !s.m.video) ? " Los que aún no tienen vídeo se ven como imagen fija o cartón." : ""));
+});
+$("nvOpen").onclick = () => toEditor("project"); $("nvShort").onclick = () => toEditor("short");
+
 async function hardware() {
   const h = await (await local("/api/vs/status")).json();
   $("hardware").replaceChildren(el("p", {}, el("b", { textContent: h.label })), el("p", { textContent: `${h.cpus} núcleos · ${h.ram_gb} GB de RAM · ${h.gpus.map((g) => g.name + " " + g.vram_gb + " GB").join(", ") || "sin GPU NVIDIA"}` }), el("p", { textContent: h.consejo }), el("p", { textContent: h.ffmpeg ? "FFmpeg disponible" : "Falta FFmpeg: instálalo para exportar" }));

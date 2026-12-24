@@ -941,6 +941,31 @@ def _registrar_editor():
 _registrar_editor()
 
 
+def _novela(nombre, *args):
+    def f(**k):
+        from . import novela
+        try:
+            if nombre == "guia": return {"guide": novela.GUIA}
+            if nombre == "guardar":
+                n = k["novel"]; n = novela.leer(n) if isinstance(n, str) else n
+                return novela.guardar({**n, "id": k["novel_id"]} if k.get("novel_id") else n)
+            if nombre == "listar": return {"novels": novela.listar()}
+            if nombre == "abrir": novela.refrescar(k["novel_id"]); return novela.abrir(k["novel_id"])
+            if nombre == "producir": return novela.producir(k["novel_id"], k["stage"])    # Kaggle solo si la persona ya indicó su usuario
+        except (KeyError, TypeError, AttributeError) as e: raise OpError(f"novela no válida: {e}") from None
+        except ValueError as e: raise OpError(str(e)) from None
+    return f
+
+
+OPS.update({
+    "novel_guide": (_novela("guia"), "Cómo se escribe una novela para el estudio: formato JSON, estructura dramática y voces. Léelo antes de novel_save.", {}),
+    "novel_save": (_novela("guardar"), "Guarda una novela y planifica sus planos. Con novel_id, sustituye la existente y conserva lo ya generado de los planos que no cambian.", {"novel": "object|string*", "novel_id": "string"}),
+    "novel_list": (_novela("listar"), "Novelas guardadas y cuánto hay producido de cada una.", {}),
+    "novel_get": (_novela("abrir"), "Una novela completa: texto, planos, etapas y trabajos en marcha.", {"novel_id": "string*"}),
+    "novel_produce": (_novela("producir"), "Lanza una etapa, en este orden: voces, claves (imágenes), video, labios. Imágenes y vídeo usan la cuota gratuita de Kaggle de la persona.", {"novel_id": "string*", "stage": "string*"}),
+})
+
+
 def call(name, args=None):
     if name not in OPS:
         raise OpError(f"operación desconocida: {name}")

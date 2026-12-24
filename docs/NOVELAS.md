@@ -1,0 +1,55 @@
+# Motor de novelas
+
+Convierte una historia en un episodio: planos, voces, imágenes, actuación en vídeo, labios, música, subtítulos y montaje. Está en el módulo **Novela** del editor y necesita el motor en tu equipo.
+
+## Formato
+
+Toma como referencia el drama corto en español de canales como Novelas Cortas IA. Se reproduce el género, no sus historias, personajes ni imágenes.
+
+| Rasgo observado | Cómo lo resuelve el motor |
+|---|---|
+| Episodios horizontales de 5 a 13 minutos | De 30 segundos a 13 minutos |
+| Titular que cuenta la injusticia y deja una pregunta | «Gancho», en un cartel al empezar |
+| Conversaciones en plano y contraplano sobre el hombro | Planificador con lados fijos: nadie cambia de lado dentro de un mismo lugar |
+| Reacciones y objetos que revelan el secreto | `[REACCION NOMBRE]` y `[DETALLE]`; tras una frase dura añade solo la reacción |
+| Vestuario y peinado constantes | Un retrato de referencia por personaje, usado en todos sus planos |
+| Subtítulos palabra a palabra | Con los tiempos reales de la voz |
+| Cortos verticales con «historia completa» | «Crear corto vertical»: hasta 55 segundos, encuadre en quien habla |
+
+Se estudiaron los títulos, duraciones, portadas y fotogramas de muestra públicos. YouTube no permitió ver los vídeos desde el entorno de desarrollo, así que el ritmo de corte, la música y las voces son criterio propio.
+
+## Crear una novela
+
+1. **Escribe la historia.** Con tu IA local, a mano, o con «Copiar instrucciones para otra IA» y pegando su respuesta.
+2. **Producción**, en orden:
+   - **Voces**: en tu equipo. Fijan la duración de cada plano.
+   - **Imágenes**: FLUX.2 klein 4B (Apache-2.0) en Kaggle, dos por plano. Elige una o pide otras.
+   - **Actuación en vídeo**: Wan 2.2 5B (Apache-2.0) en Kaggle.
+   - **Labios**: MuseTalk 1.5 (MIT) en tu equipo.
+3. **Abrir en el montaje** en cualquier momento. Lo que aún no tiene vídeo aparece como imagen fija o cartón de storyboard.
+
+Los cuadernos de Kaggle son privados y usan tu cuota gratuita. Reciben descripciones y diálogos de personajes inventados, nunca retratos ni voces tuyas. Si una sesión se queda sin tiempo, «Continuar» genera solo lo que falta. Al cambiar una frase se rehace únicamente ese plano y los que dependan de él.
+
+## Escribir una escena
+
+    REBECA (enfadada): Con ese abrigo no se sienta en mi mesa.
+    [REACCION TOMAS] He looks down, ashamed
+    [DETALLE] A folded property deed on a white tablecloth
+    Tomás pulls out a chair for Amparo.
+
+Emociones: neutral, íntima, triste, tensa, enfadada, alegre y solemne. Las descripciones visuales van en inglés porque las lee el generador de imágenes.
+
+## Agentes
+
+Cualquier IA conectada por MCP puede usar `novel_guide`, `novel_save`, `novel_list`, `novel_get` y `novel_produce`. Solo puede lanzar Kaggle si tú ya has escrito tu usuario en el módulo.
+
+## Estado
+
+Probado con la novela original de ejemplo `projects/novelas/la_silla_vacia.json` (15 planos, 46 s):
+
+| Etapa | Estado |
+|---|---|
+| Planificación, voces, música, subtítulos, montaje y corto | Funciona |
+| Imágenes | En su primera ejecución real |
+| Actuación en vídeo | Preparada; sin resultado validado todavía |
+| Labios | Preparada; sin resultado validado todavía |

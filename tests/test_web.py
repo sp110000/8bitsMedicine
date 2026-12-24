@@ -55,3 +55,13 @@ def test_publicado_completo_y_con_licencias():
     assert {x.name for x in Path("docs/vendor").glob("*.LICENSE.txt")} == {"mediabunny.LICENSE.txt", "onnxruntime.LICENSE.txt", "lucide.LICENSE.txt"} and Path("docs/fonts/archivo.LICENSE.txt").is_file()
     csp = re.search(r'Content-Security-Policy" content="([^"]+)', h)[1]; assert "'unsafe-eval'" not in csp and "script-src 'self' 'wasm-unsafe-eval'" in csp
     ids = re.findall(r'\bid="([\w-]+)"', h); assert len(ids) == len(set(ids)); assert set(re.findall(r'\$\("([\w-]+)"\)', Path("docs/estudio.js").read_text(encoding="utf-8"))) <= set(ids)
+
+
+@nodo
+def test_palabras_iguales_en_web_y_motor():
+    """Los subtítulos palabra a palabra resaltan lo mismo con la voz del motor y con la del navegador."""
+    from studio.interpretacion import palabras
+    f = [["o", 0, .1], [" ", .1, .15], ["s", .15, .3], ["i", .3, .4], [",", .4, .42], [" ", .42, .5], ["n", .8, .9], ["o", .9, 1], ["?", 1, 1], ["a", 1.4, 1.5]]
+    for t in ("¿O sí, [pausa 0.3] no? ¡Ah!", "Son 25, no sí 3"):
+        js = subprocess.run(["node", "--input-type=module", "-e", f"import {{ words }} from 'file://{LIB}/voces.js'; console.log(JSON.stringify(words({json.dumps(t)}, {json.dumps(f)})))"], capture_output=True, text=True, timeout=60)
+        assert not js.returncode, js.stderr; assert json.loads(js.stdout) == (palabras(t, f) or [])
