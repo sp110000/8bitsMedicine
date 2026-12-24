@@ -4,6 +4,8 @@ Trabaja como responsable técnico del editor y del motor audiovisual en sp110000
 
 VideoScope Studio es el producto. BySP Studios es exclusivamente una marca de agua personal, opcional, desactivada por defecto. Respeta proyectos antiguos y conserva el motor médico y el editor anterior en /. El editor está en /videoscope/ con el servidor local y en la raíz con Pages. Mantén una sola fuente web en docs. No confundas el editor con la app de analítica VideoScope. Trabaja con código abierto, modelos locales de licencia verificada y sin vidIQ, servicios de pago ni telemetría. No añadas al Git público fotos, voces, diálogos privados, credenciales, modelos, proyectos reales ni resultados que identifiquen a actores. El rostro de Santiago solo puede usarse en proyectos suyos con autorización. Usa datos sintéticos para las pruebas.
 
+> Estado a 24-12-2026: los puntos 1, 2 y 3 están entregados; del 4 faltan los límites de descompresión totales por proyecto JSON y la recuperación automática tras un fallo. Ver VIDEOSCOPE_STUDIO.md.
+
 ## Primera entrega obligatoria
 
 1. Reproduce el estado actual. Ejecuta node --check docs/estudio.js y PYTHONPATH=. python tests/videoscope_smoke.py con Playwright y Chromium. Ejecuta las pruebas existentes pertinentes antes y después. Inspecciona bysp/llave_v8 en Main y el render_local.py de sp110000/videoscope en feature/estudio-local si están disponibles. Integra selectivamente componentes probados, sin fusionar ramas completas ni copiar datos privados.

@@ -1,26 +1,53 @@
 # VideoScope Studio
 
-Editor web en docs/index.html, docs/estudio.js y docs/studio.png. El servidor anterior conserva su portada. BySP Studios es una marca de agua personal opcional, desactivada al iniciar y al abrir un proyecto.
+Software de producción audiovisual con ejecución local, código abierto y sin API de pago. BySP Studios es solo una marca de agua personal, desactivada por defecto. El motor médico BySP sigue completo en `/`.
 
-## Publicación por el propietario
+## Empezar
 
-En Settings → Pages selecciona Deploy from a branch, rama Main, carpeta /docs y Save. En Custom domain guarda studio.historiasclinicas.net y activa Enforce HTTPS cuando GitHub emita el certificado. El CNAME DNS de studio apunta a sp110000.github.io. Este método sirve todo docs, incluida la documentación pública. No añadas material privado. El dominio no debe quedar asignado a otro sitio de Pages.
-
-## Modo local
-
-Con las dependencias del motor preparadas ejecuta desde la raíz:
-
+    python -m venv .venv && . .venv/bin/activate
+    pip install -r requirements.txt
+    python tools/download_models.py          # voces, 0,5 GB, con huella verificada
     python -m studio serve --host 127.0.0.1 --port 8000
 
-Abre http://127.0.0.1:8000/videoscope/ y copia solo el valor del token que imprime el servidor en Voces del motor local. Consulta las voces, selecciona un plano con texto y genera el diálogo. Se reemplaza su audio. La síntesis requiere los modelos y FFmpeg. La respuesta WAV usa sincronía por volumen. El importador V8 admite tiempos de fonemas. No publiques tokens ni el directorio de salidas.
+Hace falta FFmpeg. Abre el enlace `http://127.0.0.1:8000/videoscope/#token=…` que imprime el servidor: el motor queda conectado. En un Mac Intel usa Python 3.10–3.12.
 
-Pages permite montar, guardar JSON e importar medios. No ejecuta Python. ComfyUI es opcional y requiere un servicio local con modelos compatibles y permisos de origen específicos. El navegador puede restringir el acceso desde HTTPS a localhost. Para trabajar con material privado usa el modo local. Las referencias enviadas a ComfyUI pueden quedar en su carpeta de entradas.
+## Qué hace hoy cada módulo
 
-## Prueba
+| Módulo | Implementado y probado | Límite |
+|---|---|---|
+| Guion | Importar texto, desglosar en planos, reparto de voces, storyboard PNG | No escribe el guion |
+| Actores | Ficha persistente, referencias sin metadatos, autorización por proyecto, historial, voz | Sin esqueleto ni biblioteca de movimientos |
+| Montaje | Vídeo, diálogo, efectos, música y títulos; arrastrar, recortar, dividir, deshacer; proyectos v1, v2 y ZIP V8 | Una pista de vídeo |
+| Voces | 16 voces locales, tiempos de fonema reales, visemas, pausas, respiraciones, dirección prosódica | La emoción es ritmo, pausa e intensidad, no un modelo emocional |
+| Generar | Puente ComfyUI (Wan 2.1), lanzador Kaggle por consola, catálogo de modelos con licencia | ComfyUI no se ha validado en hardware real |
+| Color | Exposición, contraste, saturación, temperatura, matiz, sombras, luces, viñeta, grano | Sin LUT ni curvas |
+| Ciencia | Producir BioScenes del repositorio y añadirlas al montaje | La edición profunda sigue en el motor médico |
+| Exportar | 720p, 1080p, 4K; 24, 25, 30, 60 fps; horizontal y vertical; MP4, WebM, PNG; SRT; por plano, escena o todo | 4K es lento en CPU |
 
-Instalar Playwright para Python y Chromium en el entorno de desarrollo. Desde la raíz ejecutar:
+El gesto sobre imagen fija deforma una fotografía para previsualizar. No es actuación.
 
-    node --check docs/estudio.js
-    PYTHONPATH=. python tests/videoscope_smoke.py
+## Exportación exacta
 
-La prueba comprueba el catálogo y la autenticación, no sintetiza audio ni ejecuta Wan. La grabación en tiempo real puede perder fotogramas. Las dos primeras prioridades de desarrollo son la exportación determinista y la validación del motor en hardware real.
+El navegador dibuja el fotograma *n* en *n/fps* y lo envía al servidor local, que lo pasa a FFmpeg. Un equipo lento tarda más, pero no pierde cuadros. El archivo solo se entrega si FFprobe cuenta los fotogramas pedidos y la decodificación completa no da errores. Sin motor local (GitHub Pages) solo hay grabación en tiempo real a 720p.
+
+## Generar escenas en Kaggle
+
+    python -m studio.generation.kaggle_lanzar claves projects/videoscope/escena_piloto.json --usuario TU_USUARIO
+    python -m studio.generation.kaggle_lanzar video  projects/videoscope/escena_piloto.json --usuario TU_USUARIO
+
+Los cuadernos son privados y usan la cuota gratuita. No envíes retratos ni voces privadas sin decidirlo expresamente. Licencias y elección de modelos: `docs/MODELOS.md`.
+
+## Material privado
+
+Actores en `~/.videoscope` (o `BYSP_PRIVATE`). El programa rechaza una carpeta dentro de un repositorio Git. Las salidas van a `output/`, que Git ignora.
+
+## Pruebas
+
+    python -m pytest tests -q -n 4 --dist loadfile
+    pip install playwright; PYTHONPATH=. python tests/videoscope_e2e.py
+
+La segunda exporta por la interfaz y mide el archivo: 240 fotogramas, cortes exactos y desfase de audio.
+
+## Publicación
+
+GitHub Pages: rama `Main`, carpeta `/docs`, dominio `studio.historiasclinicas.net`, Enforce HTTPS. Pages sirve toda la carpeta `docs`, incluida la documentación. Lo activa el propietario.

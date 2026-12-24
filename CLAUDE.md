@@ -52,4 +52,11 @@ Director científico: Santiago Polo, MD. Idioma de trabajo: español. Estado viv
 
 ## Pruebas
 `python3 -m pytest tests/test_v11_*.py -q` (rápidas) · suite completa `python3 -m pytest tests -q` (lenta, usa GL por CPU).
-Commits: mensajes en español, identificables por área («V11 núcleo», «V11 EP06», …), en la rama asignada.
+Commits: mensajes en español, identificables por área («V11 núcleo», «V11 EP06», …), en `Main` (rama única).
+
+## VideoScope Studio
+Editor en `docs/` (una sola fuente web: `estudio.js`, `estudio.css`, `index.html`), rutas en `studio/vsapi.py`, exportación en `studio/exportacion.py`,
+voz con fonemas en `studio/interpretacion.py`, actores privados en `studio/actores.py`, modelos y Kaggle en `studio/generation/`. Estado y límites: `VIDEOSCOPE_STUDIO.md`.
+- `draw()` sirve al visor y a la exportación: no crear un segundo dibujo.
+- Un modelo solo pasa a «probado» en `registro.py` tras una ejecución real de extremo a extremo.
+- Prueba obligatoria al tocar el editor: `PYTHONPATH=. python tests/videoscope_e2e.py`.

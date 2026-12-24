@@ -1,3 +1,15 @@
+# VideoScope Studio
+
+Producción audiovisual y científica con ejecución local, código abierto y sin API de pago. Rama única: `Main`.
+
+- **Editor y motor audiovisual:** [`VIDEOSCOPE_STUDIO.md`](VIDEOSCOPE_STUDIO.md)
+- **Modelos y licencias:** [`docs/MODELOS.md`](docs/MODELOS.md)
+- **Motor médico BySP (V11), Génesis y versiones anteriores:** a continuación
+- **La llave (V4–V8):** [`bysp/`](bysp/)
+- **Ramas consolidadas y cómo recuperarlas:** `docs/respaldo/RAMAS_2026-12-24.tsv` y `tools/restaurar_ramas.sh`
+
+---
+
 # BySP Studios — V11 (en desarrollo): estudio científico cinematográfico autónomo
 
 > **BySP Studios** (antes *8bitsMedicine*). Identificadores: `BySP Studios` · `BySPStudios` · `bysp-studios`.

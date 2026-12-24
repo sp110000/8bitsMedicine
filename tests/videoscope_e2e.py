@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import wave
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -103,6 +104,16 @@ def main(capturas=None):
         assert p.evaluate("JSON.stringify(shots.map(s=>({...s,m:0,tilt:0})))") == antes and not p.is_checked("#watermark")
         o = json.loads(j.read_text()); v1 = {"version": 1, "media": o["media"], "shots": [{k: x[k] for k in ("m", "name", "line", "duration", "camera", "gesture", "strength", "size", "mouth", "hand", "offset", "voice", "events")} for x in o["shots"]]}
         (d / "v1.json").write_text(json.dumps(v1)); p.set_input_files("#project", str(d / "v1.json")); p.wait_for_function("()=>document.getElementById('projectName').value==='v1'"); assert p.evaluate("shots.length") == 3
+
+        # ZIP de La llave V8 (estructura sintética): importación, voz desfasada y fonemas
+        z = io.BytesIO(); lam = io.BytesIO(); Image.new("RGB", (400, 240), "gray").save(lam, "PNG"); cara = [0, 0, 60, 80, 0, 0, 0, 0, 0, 0, 200, 160, 240, 162]
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as q:
+            for i in range(9): q.writestr(f"scene8/{i}.png", lam.getvalue())
+            q.writestr("scene8/montaje.json", json.dumps([{"shot": 1, "who": "I", "start": 0, "end": 2, "voice": .25, "events": [["a", .5, .7]]}, {"shot": 5, "who": "L", "start": 2, "end": 3.5, "voice": 2.1, "events": []}]))
+            q.writestr("scene8/cast.json", json.dumps({"1": {"0": cara}})); q.writestr("scene8/guion.txt", "1 I Hola, Leo.\n5 L Hola.\n")
+            for i in range(2): q.write(d / "tono.wav", f"scene8/voices/{i}.wav")
+        (d / "v8.zip").write_bytes(z.getvalue()); p.set_input_files("#project", str(d / "v8.zip")); estado("2 planos.")
+        assert p.evaluate("[shots[0].offset,shots[0].events.length,shots[0].name,length(),shots[0].line]") == [.25, 1, "Inés", 3.5, "Hola, Leo."]
 
         # guion → storyboard → voces por personaje
         p.click("#new"); p.click("[data-go=script]"); p.fill("#script", "INT. COCINA - NOCHE\n\nInés deja una llave sobre la mesa.\n\nLEO: ¿De dónde la sacaste?\n\nINÉS: Estaba en su abrigo. [pausa 0.5] Con tu nombre."); foto(p, "guion"); p.click("#breakdown"); estado("3 planos creados")

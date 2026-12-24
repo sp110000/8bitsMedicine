@@ -9,7 +9,7 @@ con_modelos = pytest.mark.skipif(not (MODELS / "kokoro-v1.0.onnx").exists(), rea
 
 
 @con_modelos
-@pytest.mark.parametrize("voz", ["kokoro:em_alex", "ia_femenina", "m_grave", "ia_femenina_piper", "narrador_es_piper", "piper:es_MX-ald-medium"])
+@pytest.mark.parametrize("voz", ["kokoro:em_alex", "ia_femenina", "f_natural", "f_calida", "m_grave", "ia_femenina_piper", "narrador_es_piper", "piper:es_MX-ald-medium"])
 def test_vocales_y_oclusivas_coinciden_con_la_energia(voz):
     r = I.interpretar("Papá tapa la caja. Pepe toca la tapa de la pipa. Tito pata y Paco copa.", voz)
     db = 10 * np.log10(np.convolve(r["audio"] ** 2, np.ones(240) / 240, "same") + 1e-7)
@@ -44,4 +44,4 @@ def test_entradas_invalidas(kw):
 
 def test_catalogo_no_da_por_disponible_lo_que_no_funciona():
     d = I.disponibilidad()
-    assert len(d) == 16 and not d["edge:es-CO-GonzaloNeural"]["available"] and not d["voz_a"]["available"]
+    assert len(d) == 18 and not d["edge:es-CO-GonzaloNeural"]["available"] and not d["voz_a"]["available"]

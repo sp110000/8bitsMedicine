@@ -26,6 +26,9 @@ VOICES = {
                     "label": "IA femenina · España (serena, sintética)", "license": "Apache-2.0"},
     "ia_femenina_piper": {"engine": "piper", "voice": "es_ES-sharvard-medium", "speaker": 1, "fx": "ia",
                     "label": "IA femenina · Piper (alternativa)", "license": "CC-BY-3.0 (citar sharvard)"},
+    # Femeninas naturales latinas, sin efecto sintético (diálogo dramático y narración).
+    "f_natural":  {"engine": "kokoro", "voice": "ef_dora", "lang": "es-419", "speed": 0.98, "fx": "natural", "pause": 0.35, "label": "Femenina natural latina", "license": "Apache-2.0"},
+    "f_calida":   {"engine": "kokoro", "voice": "ef_dora+if_sara", "lang": "es-419", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Femenina cálida latina", "license": "Apache-2.0"},
     # Tonos masculinos naturales: mezclas de estilos Kokoro con fonética española (sin pitch-shift).
     "m_grave":    {"engine": "kokoro", "voice": "im_nicola", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina grave (89 Hz)", "license": "Apache-2.0"},
     "m_calida":   {"engine": "kokoro", "voice": "em_alex+im_nicola", "lang": "es", "speed": 0.95, "fx": "natural", "pause": 0.4, "label": "Masculina cálida media-grave (107 Hz)", "license": "Apache-2.0"},
