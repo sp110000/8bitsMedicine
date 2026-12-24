@@ -4,7 +4,7 @@ Todo ocurre en tu equipo, sin API de pago. Primero arranca el motor y abre el en
 
     python -m studio serve --host 127.0.0.1
 
-«Motor sin conectar» significa que solo está abierta la página web. El editor funciona, pero las voces, la exportación exacta, los actores, la ciencia y la IA necesitan ese programa.
+«Modo web» significa que solo está abierta la página. Montaje, voces y exportación exacta funcionan; los agentes, los actores y la ciencia necesitan ese programa.
 
 ## Tu IA ayuda en el montaje (Anticristo y otras)
 
@@ -27,14 +27,25 @@ En el módulo **IA**, activa **Permitir que otras IA editen este montaje** y cop
 | Clientes que lanzan un programa (stdio) | Orden `python -m studio mcp`, desde la carpeta del proyecto. Lee el token de este equipo |
 | Programas propios | `POST /api/v1/editor_state`, etc., con la cabecera `X-Token` |
 
+### Verlas trabajar
+
+En **Agentes en directo** aparece cada orden según llega: quién la pide, qué cambia y la imagen resultante. La línea de tiempo señala el plano afectado. Tú decides:
+
+- **Hacerlo y mostrármelo**, o **Preguntarme antes de cada cambio**. Si no respondes en 100 segundos, no se hace.
+- **Pausar agentes**: sus órdenes esperan.
+- **Deshacer** en cada paso.
+- **Seguir en el visor**: desactívalo si no quieres que el visor salte mientras trabajas.
+
+**Vídeos del motor** muestra el progreso de las producciones médicas y permite añadir las terminadas al montaje. Todo lo que hace un agente puedes hacerlo tú con los mismos controles.
+
 Una IA en la nube (ChatGPT, claude.ai) no puede entrar en `127.0.0.1`: necesita un túnel HTTPS, como explica `MCP_CAPACIDADES.md`. Eso expone el estudio mientras dure.
 
-Herramientas del editor: `editor_state`, `editor_script`, `editor_add_shot`, `editor_update_shot`, `editor_move_shot`, `editor_remove_shot`, `editor_add_title`, `editor_grade`, `editor_voice`, `editor_undo`. Las del motor médico siguen disponibles en la misma conexión y no dependen de ese permiso: basta el token.
+Herramientas del editor: `editor_state`, `editor_script`, `editor_add_shot`, `editor_update_shot`, `editor_move_shot`, `editor_remove_shot`, `editor_add_title`, `editor_grade`, `editor_voice`, `editor_split_shot`, `editor_add_render`, `editor_show`, `editor_play`, `editor_export`, `editor_undo`. Las del motor médico siguen disponibles en la misma conexión y no dependen de ese permiso: basta el token.
 
 ## Seguridad
 
 - El token se guarda en `~/.videoscope` (solo tu usuario puede leerlo) y no cambia entre arranques. Para renovarlo, borra `~/.videoscope/token`. Con `BYSP_TOKEN` eliges el tuyo.
-- Una IA solo puede usar esa lista de acciones, con datos comprobados. Nunca ejecuta código ni exporta o borra archivos desde el editor.
+- Una IA solo puede usar esa lista de acciones, con datos comprobados. Nunca ejecuta código ni borra archivos. Exportar crea una descarga en tu navegador.
 - Si quitas el permiso o cierras la pestaña, las IA dejan de poder editar.
 
 ## Qué se ha probado

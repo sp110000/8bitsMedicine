@@ -20,6 +20,8 @@ def get(ruta, q):
         if "task" in q:
             h = detectar(); return {"models": elegir(q["task"], h["vram_gb"], h["ram_gb"], q.get("all") != "1")}
         return {"models": [{"id": k, **v} for k, v in MODELOS.items()]}
+    if ruta == "jobs":
+        return {"jobs": trabajos()}
     if ruta == "ai":
         from . import ia
         return ia.estado()
@@ -31,6 +33,33 @@ def get(ruta, q):
         from . import actores
         return actores.imagen(m[1], m[2])
     raise LookupError(ruta)
+
+
+def trabajos(n=12):
+    """Últimas producciones del motor, las pida quien las pida: agente por MCP o persona desde la interfaz."""
+    import json
+    from urllib.parse import quote
+    from .ops import JOBS_DIR
+    from .server import JOBS
+    out = []
+    for p in sorted(JOBS_DIR.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:40] if JOBS_DIR.exists() else []:
+        try: out.append(json.loads(p.read_text(encoding="utf-8")))
+        except (OSError, ValueError): continue                    # se está escribiendo en este instante
+    vistos = {j.get("id") for j in out}; out += [j for j in list(JOBS.values()) if j["id"] not in vistos]; r = []
+    for j in sorted(out, key=lambda j: j.get("created") or 0, reverse=True)[:n]:
+        res = j.get("result") if isinstance(j.get("result"), dict) else {}; mp4 = res.get("mp4"); base = OUTPUT.resolve()
+        if j.get("status") == "done" and not str(mp4 or "").startswith("/out/"):
+            c = [x for x in ([OUTPUT / str(mp4)] if mp4 else []) + sorted(_carpeta(j).glob("*.mp4")) if x.is_file() and base in x.resolve().parents] if _carpeta(j) else []
+            mp4 = "/out/" + quote(c[0].resolve().relative_to(base).as_posix()) if c else None
+        pasos = j.get("progress") or j.get("log") or []
+        r.append({"id": j.get("id"), "kind": j.get("kind") or "render", "name": str(j.get("title") or (_carpeta(j).name if _carpeta(j) else "") or j.get("id"))[:80], "status": j.get("status"),
+                  "step": str(pasos[-1])[:200] if pasos else "", "error": str(j.get("error") or "")[:300], "created": j.get("created"), "video": mp4 if j.get("status") == "done" else None})
+    return r
+
+
+def _carpeta(j):
+    from pathlib import Path
+    return Path(j["outdir"]) if j.get("outdir") else None
 
 
 def post(ruta, d, url):

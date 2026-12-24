@@ -3,61 +3,158 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob: data:; img-src 'self' blob: data:; connect-src 'self' http://127.0.0.1:8188; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob: data:; img-src 'self' blob: data:; connect-src 'self' http://127.0.0.1:8188 https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="no-referrer" />
 <link rel="icon" href="studio.png" />
 <link rel="stylesheet" href="estudio.css" />
 <title>VideoScope Studio</title>
 </head>
 <body data-page="edit">
+<!-- Iconos: Lucide, licencia ISC -->
+<svg hidden><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-redo-2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M9 15h6" /> <path d="M12 18v-6" /></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M7 3v18" /> <path d="M3 7.5h4" /> <path d="M3 12h18" /> <path d="M3 16.5h4" /> <path d="M17 3v18" /> <path d="M17 7.5h4" /> <path d="M17 16.5h4" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol><symbol id="i-wand-sparkles" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /> <path d="m14 7 3 3" /> <path d="M5 6v4" /> <path d="M19 14v4" /> <path d="M10 2v2" /> <path d="M7 8H3" /> <path d="M21 16h-4" /> <path d="M11 3H9" /></symbol><symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5" /> <path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5" /></symbol><symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-type" viewBox="0 0 24 24"><path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" /></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" /> <circle cx="18" cy="16" r="3" /> <circle cx="6" cy="19" r="3" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /> <path d="M3 20V4" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol><symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-magnet" viewBox="0 0 24 24"><path d="m12 15 4 4" /> <path d="M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z" /> <path d="m5 8 4 4" /></symbol></svg>
 <header>
-  <div class="brand"><img src="studio.png" width="34" height="34" alt="" /><b>VideoScope Studio</b></div>
+  <div class="brand"><img src="studio.png" width="30" height="30" alt="" /><b>VideoScope Studio</b></div>
   <input id="projectName" aria-label="Nombre del proyecto" maxlength="120" value="Proyecto sin título" />
+  <span id="saved" class="dim"></span>
   <div class="tools">
-    <button id="undo" title="Deshacer (Ctrl+Z)">Deshacer</button><button id="redo" title="Rehacer (Ctrl+Mayús+Z)">Rehacer</button>
-    <button id="new">Nuevo</button>
-    <label class="file">Abrir<input class="pick" type="file" id="project" accept=".zip,.json" /></label>
-    <button id="save">Guardar</button>
+    <button id="undo" class="icon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg class="i" aria-hidden="true"><use href="#i-undo-2"/></svg></button><button id="redo" class="icon" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer"><svg class="i" aria-hidden="true"><use href="#i-redo-2"/></svg></button>
+    <button id="commands" title="Buscar una acción (Ctrl+K)"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar acción</span><kbd>Ctrl K</kbd></button>
+    <button id="new" title="Proyecto nuevo"><svg class="i" aria-hidden="true"><use href="#i-file-plus"/></svg><span>Nuevo</span></button>
+    <label class="file" title="Abrir proyecto"><svg class="i" aria-hidden="true"><use href="#i-folder-open"/></svg><span>Abrir</span><input class="pick" type="file" id="project" accept=".zip,.json" /></label>
+    <button id="save" title="Guardar proyecto (Ctrl+S)"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Guardar</span></button>
+    <button id="theme" class="icon" title="Cambiar entre tema oscuro y claro" aria-label="Cambiar tema"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></button>
   </div>
-  <button id="engine" class="engine" title="Motor local">Motor sin conectar</button>
+  <button id="engine" class="engine" title="Dónde se procesa el vídeo">Modo web</button>
+  <button id="toExport" class="main"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Exportar</span></button>
 </header>
 <nav id="pages" aria-label="Módulos">
-  <button data-go="script">Guion</button><button data-go="cast">Actores</button><button data-go="edit">Montaje</button>
-  <button data-go="generate">Generar</button><button data-go="color">Color</button><button data-go="science">Ciencia</button><button data-go="deliver">Exportar</button><button data-go="ai">IA</button>
+  <button data-go="edit"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg><span>Montaje</span></button><button data-go="script"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span>Guion</span></button><button data-go="cast"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Actores</span></button><button data-go="generate"><svg class="i" aria-hidden="true"><use href="#i-wand-sparkles"/></svg><span>Generar</span></button><button data-go="science"><svg class="i" aria-hidden="true"><use href="#i-atom"/></svg><span>Ciencia</span></button><button data-go="ai"><svg class="i" aria-hidden="true"><use href="#i-bot"/></svg><span>IA</span></button><button data-go="color"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span>Color</span></button><button data-go="deliver"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Exportar</span></button>
 </nav>
 
-<main>
-  <section id="stage" class="panel">
-    <div id="frame"><canvas id="screen" width="1280" height="720" aria-label="Visor"></canvas></div>
-    <div class="transport">
-      <button id="play" class="round" aria-label="Reproducir">▶</button>
-      <input type="range" id="scrub" aria-label="Posición" min="0" max="1" step="0.001" value="0" />
-      <span id="clock"></span><button id="cancel" hidden>Detener</button>
+<section id="library" class="panel" aria-label="Módulo">
+  <div data-side="edit">
+    <h2>Material</h2>
+    <label class="file drop"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Importar imagen o vídeo</span><input class="pick" id="media" type="file" multiple accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" /></label>
+    <div class="grid2">
+      <label class="file"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Superponer</span><input class="pick" id="overlay" type="file" accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" /></label>
+      <button id="addTitle"><svg class="i" aria-hidden="true"><use href="#i-type"/></svg><span>Título</span></button>
+      <label class="file"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><span>Música</span><input class="pick" id="music" type="file" accept="audio/*" /></label>
+      <label class="file"><svg class="i" aria-hidden="true"><use href="#i-volume-2"/></svg><span>Efecto</span><input class="pick" id="fx" type="file" accept="audio/*" /></label>
     </div>
-    <output aria-live="polite" id="status">Añade imágenes o vídeos, escribe un guion o abre un proyecto.</output>
-    <progress id="progress" max="1" hidden></progress>
-    <a id="download" hidden></a>
-  </section>
+    <h3>Planos</h3><div id="bin"></div>
+    <details id="recentBox" hidden><summary>Proyectos en este navegador</summary><div id="recent"></div></details>
+  </div>
+  <div data-side="script" hidden>
+    <h2>Guion</h2>
+    <textarea id="script" rows="14" spellcheck="true" aria-label="Guion" placeholder="INT. COCINA - NOCHE&#10;&#10;Inés deja una llave antigua sobre la mesa.&#10;&#10;LEO: ¿De dónde sacaste esa llave?&#10;&#10;INÉS: Estaba en el abrigo de mamá."></textarea>
+    <div class="row"><button id="breakdown" class="main">Crear storyboard</button><label class="file">Importar texto<input class="pick" id="scriptFile" type="file" accept=".txt,.md,.fountain" /></label></div>
+    <p class="dim">Cada diálogo «PERSONAJE: texto» y cada párrafo de acción se convierten en un plano. INT. o EXT. abren escena.</p>
+    <h3>Reparto y voces</h3><div id="castVoices"></div><button id="synthesizeCast">Generar las voces que faltan</button>
+  </div>
+  <div data-side="cast" hidden>
+    <h2>Actores digitales</h2><p class="dim">Se guardan en una carpeta privada de tu equipo, fuera del repositorio.</p><div id="actors" class="cards"></div>
+    <h3 id="actorTitle">Nuevo actor</h3><form id="actorForm">
+      <label>Nombre<input name="name" maxlength="80" required /></label>
+      <label>Origen<select name="kind"><option value="synthetic">Personaje sintético</option><option value="real">Persona real autorizada</option></select></label>
+      <label class="check"><input type="checkbox" name="consent" /> Tengo autorización expresa para usar su imagen</label>
+      <label>Proyectos permitidos, uno por línea<textarea name="allowed_projects" rows="2"></textarea></label>
+      <label>Rostro<textarea name="face" rows="2" maxlength="1200"></textarea></label>
+      <label>Cuerpo y manos<textarea name="body" rows="2" maxlength="1200"></textarea></label>
+      <label>Cabello<input name="hair" maxlength="600" /></label>
+      <label>Vestuario<textarea name="wardrobe" rows="2" maxlength="1200"></textarea></label>
+      <label>Voz<select name="voice" id="actorVoice"><option value="">Sin asignar</option></select></label>
+      <label>Notas de interpretación<textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+      <div class="row"><button class="main">Guardar actor</button><button type="button" id="actorNew">Nuevo</button></div></form>
+  </div>
+  <div data-side="generate" hidden>
+    <div class="row bar"><h2>Generar vídeo con ComfyUI</h2></div>
+      <label>Acción del plano<textarea rows="3" id="prompt" placeholder="Una mujer gira la llave lentamente y mira hacia la puerta. Cámara fija."></textarea></label>
+      <label class="check"><input type="checkbox" id="reference" /> Partir de la imagen del plano seleccionado (Wan I2V 14B)</label>
+      <details id="bridge"><summary>Flujo y requisitos</summary>
+        <p class="dim">Por defecto usa Wan 2.1 T2V 1.3B. Arranca ComfyUI con --enable-cors-header http://127.0.0.1:8000 y los pesos instalados. El navegador envía la descripción y, si lo activas, la imagen, solo a 127.0.0.1:8188.</p>
+        <label>Flujo API propio con {{prompt}}<input id="workflow" type="file" accept=".json" /></label></details>
+      <div class="row"><button id="generate" class="main">Generar plano</button><button id="stopgen" hidden>Dejar de esperar</button></div><output id="job"></output>
+      <div class="row bar"><h2>Modelos evaluados</h2><label>Tarea<select id="task"><option value="i2v">Imagen a vídeo</option><option value="t2v">Texto a vídeo</option><option value="v2v">Vídeo a vídeo</option><option value="pose">Control de pose</option><option value="labios">Sincronía labial</option><option value="expresion">Expresión facial</option><option value="t2i">Imagen</option><option value="superresolucion">Superresolución</option><option value="voz">Voz</option></select></label></div>
+      
+      <div id="models" class="dim">Conecta el motor para ver qué cabe en tu equipo.</div>
+    <h3>Tu equipo</h3><div id="hardware" class="dim">Conecta el motor para analizarlo.</div>
+  </div>
+  <div data-side="science" hidden>
+    <h2>Escenas científicas</h2><p class="dim">Animaciones médicas producidas por el motor BySP. <a id="medical" href="/" target="_blank" rel="noopener">Abrir motor médico</a></p>
+    <div id="bioscenes" class="cards dim">Conecta el motor para ver las escenas.</div>
+  </div>
+  <div data-side="ai" hidden>
+    <div id="engineOff"><h2>IA y agentes</h2>
+      <p>Estás en modo web: el montaje, las voces neuronales y la exportación exacta funcionan aquí, sin instalar nada.</p>
+      <p>Para que una IA trabaje en tu montaje, y para actores y ciencia, abre el motor en tu equipo:</p>
+      <ol><li>En la carpeta del proyecto, ejecuta <code>python -m studio serve --host 127.0.0.1</code></li><li>Abre el enlace de VideoScope Studio que aparece en esa ventana.</li></ol>
+      <div id="engineForm" class="row" hidden><input id="engineToken2" type="password" autocomplete="off" aria-label="Token del servidor" placeholder="Token del servidor" /><button id="engineConnect">Conectar motor</button></div></div>
+    <div id="engineOn" hidden>
+      <h2>Agentes en directo</h2>
+      <label class="check switch"><input type="checkbox" id="aiAllow" /> Permitir que otras IA editen este montaje</label>
+      <div id="aiLive" hidden>
+        <label>Cuando una IA quiera cambiar algo<select id="aiMode"><option value="auto">Hacerlo y mostrármelo</option><option value="ask">Preguntarme antes de cada cambio</option></select></label>
+        <div class="row"><button id="aiPause">Pausar agentes</button><label class="check"><input type="checkbox" id="aiFollow" checked /> Seguir en el visor</label></div>
+      </div>
+      <div id="feed" aria-live="polite"><p class="dim">Aquí verás cada paso de los agentes, con su imagen, según ocurre.</p></div>
+      <details><summary>Conectar un agente</summary>
+        <p class="dim">Para Claude, Cursor, VS Code y cualquier cliente MCP. Quien tenga la dirección controla el estudio: no la compartas.</p>
+        <div class="stack"><button id="mcpUrl">Copiar dirección MCP</button><button id="mcpClaude">Copiar orden para Claude Code</button><button id="mcpJson">Copiar configuración JSON</button></div></details>
+      <h3>Vídeos del motor</h3><div id="jobs" class="dim">Los vídeos que produzcan los agentes aparecerán aquí con su progreso.</div>
+      <h3>Pedir cambios a tu IA</h3>
+      <div id="aiLog" aria-live="polite"><p class="dim">Pide un guion, un plano o un ajuste. Verás la propuesta antes de aplicarla.</p></div>
+      <textarea id="aiText" rows="3" maxlength="2000" aria-label="Petición a la IA" placeholder="Escribe una escena de cuatro planos en una cocina, con Inés y Leo."></textarea>
+      <div class="row"><button id="aiAsk" class="main">Pedir</button></div>
+      <details id="aiSetup" open><summary>Conexión con tu IA</summary>
+      <p id="aiInfo" class="dim">Sin conectar</p>
+      <label>Programa<select id="aiPreset"><option value="http://127.0.0.1:8765/v1">Anticristo</option><option value="http://127.0.0.1:11434/v1">Ollama</option><option value="http://127.0.0.1:1234/v1">LM Studio</option><option value="http://127.0.0.1:8080/v1">llama.cpp</option><option value="">Otro compatible con OpenAI</option></select></label>
+      <label>Dirección<input id="aiUrl" value="http://127.0.0.1:8765/v1" spellcheck="false" /></label>
+      <label>Token<input id="aiToken" type="password" autocomplete="off" /></label>
+      <p id="aiHelp" class="dim"></p>
+      <label id="aiModelBox" hidden>Modelo<select id="aiModel"></select></label>
+      <div class="row"><button id="aiConnect" class="main">Conectar IA</button><button id="aiForget" hidden>Olvidar</button></div></details>
+    </div>
+  </div>
+</section>
 
-  <aside id="inspector" class="panel">
-    <div data-page="edit color" id="noShot" class="empty">Selecciona un plano para ver sus ajustes.</div>
-    <div data-page="edit" class="needs-shot">
-      <h2 id="title">Plano</h2>
-      <label>Diálogo<textarea rows="3" id="line" maxlength="480"></textarea></label>
-      <label>Acción<textarea rows="2" id="action" maxlength="600"></textarea></label>
-      <div class="cols"><label>Personaje<input id="name" maxlength="32" list="castNames" /></label><datalist id="castNames"></datalist>
-      <label>Duración (s)<input id="duration" type="number" min=".25" max="300" step=".01" /></label></div>
-      <div class="cols"><label>Entrada del clip (s)<input id="trim" type="number" min="0" max="3600" step=".01" /></label>
-      <label>Transición<select id="transition"><option value="cut">Corte</option><option value="fade">Fundido a negro</option></select></label></div>
-      <label>Cámara<select id="camera"><option value="fixed">Fija</option><option value="in">Acercamiento</option><option value="out">Retroceso</option><option value="pan">Desplazamiento</option></select></label>
+<main id="stage">
+  <div id="frame"><canvas id="screen" width="1280" height="720" aria-label="Visor"></canvas><i id="safe" hidden></i></div>
+  <div class="transport">
+    <span id="clock"></span>
+    <button id="toStart" class="icon" title="Ir al inicio (Inicio)" aria-label="Ir al inicio"><svg class="i" aria-hidden="true"><use href="#i-skip-back"/></svg></button>
+    <button id="play" class="round" title="Reproducir o detener (Espacio)" aria-label="Reproducir"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+    <button id="toEnd" class="icon" title="Ir al final (Fin)" aria-label="Ir al final"><svg class="i" aria-hidden="true"><use href="#i-skip-forward"/></svg></button>
+    <input type="range" id="scrub" aria-label="Posición" min="0" max="1" step="0.001" value="0" />
+    <button id="guides" class="icon" title="Zonas seguras" aria-label="Zonas seguras" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+    <button id="full" class="icon" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg class="i" aria-hidden="true"><use href="#i-maximize"/></svg></button>
+    <button id="cancel" hidden>Detener</button>
+  </div>
+  <div class="statusline"><output aria-live="polite" id="status">Añade imágenes o vídeos, escribe un guion o abre un proyecto.</output><a id="download" hidden></a></div>
+  <progress id="progress" max="1" hidden></progress>
+</main>
 
+<aside id="inspector" class="panel" aria-label="Ajustes">
+  <div id="tabs" role="tablist"><button data-tabgo="edit" role="tab">Plano</button><button data-tabgo="color" role="tab">Color</button><button data-tabgo="deliver" role="tab">Exportar</button></div>
+  <div id="noShot" class="empty">Selecciona un plano en la línea de tiempo para ver sus ajustes.</div>
+  <div data-tab="edit" class="needs-shot">
+    <h2 id="title">Plano</h2>
+    <label>Diálogo<textarea rows="3" id="line" maxlength="480"></textarea></label>
+    <label>Acción<textarea rows="2" id="action" maxlength="600"></textarea></label>
+    <div class="cols"><label>Personaje<input id="name" maxlength="32" list="castNames" /></label><datalist id="castNames"></datalist>
+    <label>Duración (s)<input id="duration" type="number" min=".25" max="300" step=".01" /></label></div>
+    <div class="cols"><label>Cámara<select id="camera"><option value="fixed">Fija</option><option value="in">Acercamiento</option><option value="out">Retroceso</option><option value="pan">Desplazamiento</option></select></label>
+    <label>Transición<select id="transition"><option value="cut">Corte</option><option value="fade">Fundido a negro</option></select></label></div>
+    <div id="clipBox"><div class="cols"><label>Entrada del clip (s)<input id="trim" type="number" min="0" max="3600" step=".01" /></label>
+    <label>Velocidad<input id="rate" type="number" min=".25" max="4" step=".05" /></label></div>
+    <label id="volumeBox">Sonido del clip (dB)<input id="volume" type="number" min="-60" max="12" step="1" /></label><p id="clipSound" class="dim"></p></div>
       <h3>Voz</h3>
       <p id="voiceInfo" class="dim">Sin voz</p>
       <div class="row"><label class="file">Importar audio<input id="voice" class="pick" type="file" accept="audio/*" /></label><button id="mute">Quitar voz</button></div>
-      <details id="localVoice" hidden>
-        <summary>Voces del motor local</summary>
-        <label>Token del servidor<input type="password" id="engineToken" autocomplete="off" /></label>
-        <button id="loadVoices">Consultar voces</button>
+      <details id="localVoice">
+        <summary>Crear con voz neuronal</summary>
+        <p id="voiceEngine" class="dim"></p>
+        <div id="voiceToken" hidden><label>Token del servidor<input type="password" id="engineToken" autocomplete="off" /></label>
+        <button id="loadVoices">Conectar motor</button></div>
         <label>Voz<select id="speaker"></select></label>
         <div class="cols"><label>Emoción<select id="emotion"></select></label><label>Intensidad<input id="intensity" type="number" min="0" max="1.5" step=".1" value="1" /></label></div>
         <div class="cols"><label>Velocidad<input id="speed" type="number" min=".6" max="1.6" step=".05" value="1" /></label><label class="check"><input id="breaths" type="checkbox" /> Respiraciones</label></div>
@@ -73,45 +170,19 @@
         <label>Tamaño del rostro<input id="size" type="range" min="40" max="600" /></label>
         <label>Al pulsar en el visor, marcar<select id="anchor"><option value="">Nada</option><option value="mouth">Centro de la boca</option><option value="hand">Mano u objeto</option></select></label>
       </details>
-    </div>
-    <div data-page="edit" id="itemPanel" hidden>
-      <h2 id="itemTitle">Clip</h2>
-      <label id="itemTextBox">Texto<textarea id="itemText" rows="2" maxlength="160"></textarea></label>
-      <div class="cols"><label>Inicio (s)<input id="itemStart" type="number" min="0" step=".01" /></label><label>Duración (s)<input id="itemDuration" type="number" min=".1" step=".01" /></label></div>
-      <label id="itemGainBox">Volumen (dB)<input id="itemGain" type="number" min="-60" max="12" step="1" /></label>
-      <button id="itemRemove">Quitar clip</button>
-    </div>
-    <div data-page="color" class="needs-shot">
-      <h2>Corrección de color</h2>
-      <div id="grades"></div>
-      <div class="row"><button id="gradeReset">Restablecer</button><button id="gradeAll">Aplicar a todos los planos</button></div>
-    </div>
-    <div data-page="script"><h2>Reparto y voces</h2><p class="dim">Asigna una voz a cada personaje del guion. Se usa al generar los diálogos.</p><div id="castVoices"></div></div>
-    <div data-page="cast"><h2 id="actorTitle">Nuevo actor</h2><form id="actorForm">
-      <label>Nombre<input name="name" maxlength="80" required /></label>
-      <label>Origen<select name="kind"><option value="synthetic">Personaje sintético</option><option value="real">Persona real autorizada</option></select></label>
-      <label class="check"><input type="checkbox" name="consent" /> Tengo autorización expresa para usar su imagen</label>
-      <label>Proyectos permitidos, uno por línea<textarea name="allowed_projects" rows="2"></textarea></label>
-      <label>Rostro<textarea name="face" rows="2" maxlength="1200"></textarea></label>
-      <label>Cuerpo y manos<textarea name="body" rows="2" maxlength="1200"></textarea></label>
-      <label>Cabello<input name="hair" maxlength="600" /></label>
-      <label>Vestuario<textarea name="wardrobe" rows="2" maxlength="1200"></textarea></label>
-      <label>Voz<select name="voice" id="actorVoice"><option value="">Sin asignar</option></select></label>
-      <label>Notas de interpretación<textarea name="notes" rows="2" maxlength="2000"></textarea></label>
-      <div class="row"><button class="main">Guardar actor</button><button type="button" id="actorNew">Nuevo</button></div></form></div>
-    <div data-page="generate"><h2>Tu equipo</h2><div id="hardware" class="dim">Conecta el motor local para analizarlo.</div></div>
-    <div data-page="science"><h2>Motor médico</h2><p class="dim">El motor científico BySP y sus herramientas siguen completos en su propia interfaz.</p><a id="medical" href="/" target="_blank" rel="noopener">Abrir motor médico</a></div>
-    <div data-page="ai">
-      <h2>Tu IA</h2>
-      <p id="aiInfo" class="dim">Sin conectar</p>
-      <label>Programa<select id="aiPreset"><option value="http://127.0.0.1:8765/v1">Anticristo</option><option value="http://127.0.0.1:11434/v1">Ollama</option><option value="http://127.0.0.1:1234/v1">LM Studio</option><option value="http://127.0.0.1:8080/v1">llama.cpp</option><option value="">Otro compatible con OpenAI</option></select></label>
-      <label>Dirección<input id="aiUrl" value="http://127.0.0.1:8765/v1" spellcheck="false" /></label>
-      <label>Token<input id="aiToken" type="password" autocomplete="off" /></label>
-      <p id="aiHelp" class="dim"></p>
-      <label id="aiModelBox" hidden>Modelo<select id="aiModel"></select></label>
-      <div class="row"><button id="aiConnect" class="main">Conectar IA</button><button id="aiForget" hidden>Olvidar</button></div>
-    </div>
-    <div data-page="deliver">
+      </div>
+  <div data-tab="edit" id="itemPanel" hidden>
+    <h2 id="itemTitle">Clip</h2>
+    <div id="itemTextBox"><label>Texto<textarea id="itemText" rows="2" maxlength="160"></textarea></label>
+      <div class="cols"><label>Posición<select id="itemPos"><option value="center">Centro</option><option value="lower">Rótulo inferior</option><option value="top">Arriba</option></select></label><label>Tamaño<input id="itemSize" type="number" min="16" max="200" step="2" /></label></div></div>
+    <div class="cols"><label>Inicio (s)<input id="itemStart" type="number" min="0" step=".01" /></label><label>Duración (s)<input id="itemDuration" type="number" min=".1" step=".01" /></label></div>
+    <label id="itemGainBox">Volumen (dB)<input id="itemGain" type="number" min="-60" max="12" step="1" /></label>
+    <div id="itemOverBox"><label>Tamaño<input id="itemScale" type="range" min=".05" max="1.5" step=".01" /></label><label>Opacidad<input id="itemOpacity" type="range" min="0" max="1" step=".01" /></label><p class="dim">Arrástralo en el visor para colocarlo.</p></div>
+    <button id="itemRemove"><svg class="i" aria-hidden="true"><use href="#i-trash-2"/></svg><span>Quitar clip</span></button>
+  </div>
+  <div data-tab="color" class="needs-shot"><h2>Corrección de color</h2><div id="looks" class="row"></div><div id="grades"></div>
+    <div class="row"><button id="gradeReset">Restablecer</button><button id="gradeAll">Aplicar a todos los planos</button></div></div>
+  <div data-tab="deliver" hidden>
       <h2>Exportar</h2>
       <div class="cols"><label>Formato<select id="aspect"><option value="h">Horizontal 16:9</option><option value="v">Vertical 9:16</option></select></label>
       <label>Resolución<select id="res"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select></label></div>
@@ -124,53 +195,21 @@
       <button class="main wide" id="export">Exportar vídeo</button>
       <div class="row"><button id="srt">Descargar subtítulos SRT</button><button id="board">Descargar storyboard</button></div>
       <p class="dim" id="exportMode"></p>
-    </div>
-  </aside>
+  </div>
+</aside>
 
-  <section id="workspace" class="panel">
-    <div data-page="edit color deliver" id="timelineBox">
-      <div class="row bar"><h2><span id="total">0 planos</span></h2>
-        <label class="file">Añadir imagen o vídeo<input class="pick" id="media" type="file" multiple accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" /></label>
-        <label class="file">Música<input class="pick" id="music" type="file" accept="audio/*" /></label>
-        <label class="file">Efecto<input class="pick" id="fx" type="file" accept="audio/*" /></label>
-        <button id="addTitle">Título</button><span class="gap"></span>
-        <button id="split">Dividir</button><button id="copy">Duplicar</button><button id="back" aria-label="Mover antes">←</button><button id="next" aria-label="Mover después">→</button><button id="remove">Quitar</button>
-        <label class="zoom">Escala<input id="zoom" type="range" min="4" max="160" value="34" /></label></div>
-      <div id="timeline"><div id="heads"><span></span><span>Títulos</span><span>Vídeo</span><span>Diálogo</span><span>Efectos</span><span>Música</span></div>
-        <div id="lanes"><canvas id="ruler" height="22"></canvas><div id="lane-title" class="lane"></div><div id="strip" class="lane video"></div><div id="lane-voice" class="lane"></div><div id="lane-fx" class="lane"></div><div id="lane-music" class="lane"></div><i id="head"></i></div></div>
-    </div>
-    <div data-page="script"><div class="row bar"><h2>Guion</h2><label class="file">Importar texto<input class="pick" id="scriptFile" type="file" accept=".txt,.md,.fountain" /></label><span class="gap"></span><button id="breakdown" class="main">Crear storyboard</button></div>
-      <textarea id="script" rows="14" spellcheck="true" placeholder="INT. COCINA - NOCHE&#10;&#10;Inés deja una llave antigua sobre la mesa.&#10;&#10;LEO: ¿De dónde sacaste esa llave?&#10;&#10;INÉS: Estaba en el abrigo de mamá."></textarea>
-      <p class="dim">Cada diálogo «PERSONAJE: texto» y cada párrafo de acción se convierten en un plano. Los encabezados INT. o EXT. abren escena.</p></div>
-    <div data-page="cast"><div class="row bar"><h2>Actores digitales</h2></div><div id="actors" class="cards"></div><p class="dim">Se guardan en una carpeta privada de tu equipo, fuera del repositorio.</p></div>
-    <div data-page="generate">
-      <div class="row bar"><h2>Generar vídeo en mi equipo con ComfyUI</h2></div>
-      <label>Acción del plano<textarea rows="3" id="prompt" placeholder="Una mujer gira la llave lentamente y mira hacia la puerta. Cámara fija."></textarea></label>
-      <label class="check"><input type="checkbox" id="reference" /> Partir de la imagen del plano seleccionado (Wan I2V 14B)</label>
-      <details id="bridge"><summary>Flujo y requisitos</summary>
-        <p class="dim">Por defecto usa Wan 2.1 T2V 1.3B. Arranca ComfyUI con --enable-cors-header http://127.0.0.1:8000 y los pesos instalados. El navegador envía la descripción y, si lo activas, la imagen, solo a 127.0.0.1:8188.</p>
-        <label>Flujo API propio con {{prompt}}<input id="workflow" type="file" accept=".json" /></label></details>
-      <div class="row"><button id="generate" class="main">Generar plano</button><button id="stopgen" hidden>Dejar de esperar</button></div><output id="job"></output>
-      <div class="row bar"><h2>Modelos evaluados</h2><label>Tarea<select id="task"><option value="i2v">Imagen a vídeo</option><option value="t2v">Texto a vídeo</option><option value="v2v">Vídeo a vídeo</option><option value="pose">Control de pose</option><option value="labios">Sincronía labial</option><option value="expresion">Expresión facial</option><option value="t2i">Imagen</option><option value="superresolucion">Superresolución</option><option value="voz">Voz</option></select></label></div>
-      <div id="models" class="dim">Conecta el motor local para ver qué cabe en tu equipo.</div></div>
-    <div data-page="ai">
-      <div id="engineOff"><h2>Motor sin conectar</h2>
-        <p>El editor funciona solo en el navegador. El motor es el programa que lo acompaña en tu equipo y añade voces, exportación exacta, actores, ciencia e IA.</p>
-        <ol><li>En la carpeta del proyecto ejecuta <code>python -m studio serve --host 127.0.0.1</code></li><li>Abre el enlace de VideoScope Studio que aparece en esa ventana. Queda conectado al abrirlo.</li></ol>
-        <div id="engineForm" class="row" hidden><input id="engineToken2" type="password" autocomplete="off" aria-label="Token del servidor" placeholder="Token del servidor" /><button id="engineConnect">Conectar motor</button></div></div>
-      <div id="engineOn" hidden>
-        <div class="row bar"><h2>Pedir cambios a tu IA</h2></div>
-        <div id="aiLog" aria-live="polite"><p class="dim">Pide un guion, un plano nuevo o un ajuste. Verás los cambios propuestos antes de aplicarlos.</p></div>
-        <textarea id="aiText" rows="3" maxlength="2000" aria-label="Petición a la IA" placeholder="Escribe una escena de cuatro planos en una cocina, con Inés y Leo."></textarea>
-        <div class="row"><button id="aiAsk" class="main">Pedir</button></div>
-        <div class="row bar" id="aiOthers"><h2>Conectar otras IA al estudio</h2></div>
-        <label class="check"><input type="checkbox" id="aiAllow" /> Permitir que otras IA editen este montaje</label>
-        <p class="dim">Para Claude, Cursor, VS Code y cualquier cliente MCP. Cada cambio se puede deshacer. Quien tenga la dirección controla el estudio: no la compartas.</p>
-        <div class="row"><button id="mcpUrl">Copiar dirección MCP</button><button id="mcpClaude">Copiar orden para Claude Code</button><button id="mcpJson">Copiar configuración JSON</button></div>
-      </div></div>
-    <div data-page="science"><div class="row bar"><h2>Escenas científicas</h2></div><div id="bioscenes" class="cards dim">Conecta el motor local para ver las escenas del repositorio.</div></div>
-  </section>
-</main>
+<section id="workspace" class="panel" aria-label="Línea de tiempo">
+  <i id="gripTime" class="grip" title="Arrastra para cambiar la altura"></i>
+  <div class="bar"><h2><span id="total">0 planos</span></h2>
+    <button id="split" title="Dividir en el cabezal (S)"><svg class="i" aria-hidden="true"><use href="#i-scissors"/></svg><span>Dividir</span></button><button id="copy" title="Duplicar (D)"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Duplicar</span></button>
+    <button id="back" class="icon" title="Mover antes" aria-label="Mover antes">←</button><button id="next" class="icon" title="Mover después" aria-label="Mover después">→</button>
+    <button id="remove" title="Quitar (Supr)"><svg class="i" aria-hidden="true"><use href="#i-trash-2"/></svg><span>Quitar</span></button><span class="gap"></span>
+    <button id="snap" class="icon" title="Imán: ajustar a los cortes (N)" aria-label="Imán" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-magnet"/></svg></button><button id="fit" title="Ver todo el montaje (Mayús+Z)">Ajustar</button>
+    <label class="zoom"><span class="sr">Escala</span><input id="zoom" type="range" min="4" max="160" value="34" /></label></div>
+  <div id="timeline"><div id="heads"><span></span><span>Títulos</span><span>Superpuesto</span><span>Vídeo</span><span>Diálogo</span><span>Efectos</span><span>Música</span></div>
+    <div id="lanes"><canvas id="ruler" height="22"></canvas><div id="lane-title" class="lane"></div><div id="lane-overlay" class="lane"></div><div id="strip" class="lane video"></div><div id="lane-voice" class="lane"></div><div id="lane-fx" class="lane"></div><div id="lane-music" class="lane"></div><i id="head"></i><b id="presence" hidden></b></div></div>
+</section>
+<dialog id="palette" aria-label="Buscar acción"><input id="paletteText" placeholder="Escribe una acción o parte de un diálogo" autocomplete="off" /><div id="paletteList" role="listbox"></div></dialog>
 <script src="estudio.js"></script>
 </body>
 </html>

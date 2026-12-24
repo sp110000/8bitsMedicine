@@ -6,14 +6,16 @@ const $ = (id) => document.getElementById(id),
 let W = 1280, H = 720, // píxeles del lienzo
   BW = 1280, BH = 720; // unidades de composición (textos y marcas)
 let shots = [], items = [], cast = {}, sceneText = "", selected = 0, picked = null, time = 0, mode = "", downloadURL, abortExport = false,
-  past = [], future = [], dirty = false, zoom = 34;
+  past = [], future = [], dirty = false, zoom = 34, pid = crypto.randomUUID(), lastExport = null, snapping = true;
+const FONT = "Archivo, system-ui, sans-serif"; // la misma letra en cualquier equipo: el visor y el archivo exportado coinciden
 const note = (s, error = false) => { $("status").textContent = s; $("status").classList.toggle("error", error); };
 const fail = (e) => note(e.message || String(e), true);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const num = (v, d, a, b) => (Number.isFinite(v) ? clamp(v, a, b) : d);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + "." + String(Math.floor((t % 1) * 10));
-const fields = ["line", "action", "name", "duration", "trim", "transition", "gesture", "camera", "strength", "size"];
+const fields = ["line", "action", "name", "duration", "trim", "rate", "volume", "transition", "gesture", "camera", "strength", "size"];
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const start = (i) => shots.slice(0, i).reduce((a, b) => a + b.duration, 0), length = () => start(shots.length);
 const dataURL = (blob) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
 const waitFile = (e, type) => new Promise((ok, no) => {
@@ -36,8 +38,12 @@ async function media(data) {
   if (!w || !h || w * h > 36000000) throw Error("Imagen vacía o demasiado grande.");
   const c = el("canvas", { width: 160, height: 90 });
   cover(c.getContext("2d"), e, 160, 90);
-  return { el: e, video, data, w, h, thumb: c.toDataURL("image/jpeg", 0.65) };
+  return { id: crypto.randomUUID(), el: e, video, data, w, h, thumb: c.toDataURL("image/jpeg", 0.65) };
 }
+const decoded = new Map(); // audio ya descodificado, los últimos 24
+const decode = (data) => { if (!decoded.has(data)) { decoded.set(data, new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes(data))); if (decoded.size > 24) decoded.delete(decoded.keys().next().value); } return decoded.get(data); };
+/** Sonido original de un vídeo, o null si no lleva. */
+const soundOf = (m) => (m.sound ??= m.video ? new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes(m.data)).catch(() => null) : Promise.resolve(null));
 /** Dibuja recortando para llenar, sin deformar la proporción. */
 function cover(c, src, w, h, zoomBy = 1, dx = 0) {
   const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, k = Math.max(w / sw, h / sh) * zoomBy;
@@ -45,12 +51,14 @@ function cover(c, src, w, h, zoomBy = 1, dx = 0) {
 }
 async function card(s, n) { // cartón de storyboard: identifica un plano aún sin imagen
   const c = el("canvas", { width: 1280, height: 720 }), g = c.getContext("2d");
-  g.fillStyle = "#1a2130"; g.fillRect(0, 0, 1280, 720);
-  g.strokeStyle = "#3c4a63"; g.lineWidth = 3; g.strokeRect(60, 60, 1160, 600);
-  g.fillStyle = "#8ea3c4"; g.font = "600 30px system-ui"; g.fillText("Plano " + n + (s.scene ? "  ·  " + s.scene : ""), 100, 130, 1080);
-  g.fillStyle = "#e8ebf1"; g.font = "38px system-ui";
+  g.fillStyle = "#29292b"; g.fillRect(0, 0, 1280, 720);
+  g.strokeStyle = "#4a4a4e"; g.lineWidth = 3; g.strokeRect(60, 60, 1160, 600);
+  g.fillStyle = "#a9a9ae"; g.font = "600 30px " + FONT; g.fillText("Plano " + n + (s.scene ? "   " + s.scene : ""), 100, 130, 1080);
+  g.fillStyle = "#f1f1f2"; g.font = "38px " + FONT;
   wrap(g, s.action || (s.name ? s.name + ": " : "") + s.line, 1060).slice(0, 8).forEach((l, i) => g.fillText(l, 100, 215 + i * 52));
-  const m = await media(c.toDataURL("image/jpeg", 0.9)); m.card = true; return m;
+  const m = await media(c.toDataURL("image/jpeg", 0.9)); m.card = true;
+  const q = el("canvas", { width: 160, height: 90 }), t = q.getContext("2d"); t.fillStyle = "#3a3a3d"; t.fillRect(0, 0, 160, 90); t.fillStyle = "#f1f1f2"; t.font = "600 15px " + FONT; // miniatura legible: el cartón reducido no se lee
+  wrap(t, (s.name ? s.name + ": " : "") + (s.line || s.action), 140).slice(0, 4).forEach((l, i) => t.fillText(l, 10, 22 + i * 18, 140)); m.thumb = q.toDataURL("image/jpeg", 0.8); return m;
 }
 function wrap(g, text, width) {
   const lines = [""];
@@ -61,8 +69,8 @@ function wrap(g, text, width) {
   }
   return lines;
 }
-const make = (m) => ({ m, name: "", line: "", action: "", scene: "", duration: m.video ? clamp(m.el.duration || 4, 0.25, 300) : 4, trim: 0, transition: "cut",
-  camera: "fixed", gesture: "still", strength: 0.8, size: 230, mouth: [480, 252], hand: [500, 415], offset: 0, voice: "", voiceDuration: 0, events: [], visemes: [], grade: neutral() });
+const make = (m) => ({ m, name: "", line: "", action: "", scene: "", duration: m.video ? clamp(m.el.duration || 4, 0.25, 300) : 4, trim: 0, rate: 1, volume: 0, transition: "cut",
+  camera: "fixed", gesture: "still", strength: 0.8, size: 230, mouth: [480, 252], hand: [500, 415], tilt: 0, offset: 0, voice: "", voiceDuration: 0, events: [], visemes: [], grade: neutral() });
 
 /* ---------- visor ---------- */
 function sceneGL() {
@@ -308,7 +316,7 @@ function resize(w, h) {
 const preview = () => ($("aspect").value === "v" ? resize(720, 1280) : resize(1280, 720));
 function draw(s, t, amp = 0, at = time) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#07090d"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   if (s) {
     const warp = drawGL && !s.m.video && s.gesture !== "still";
     if (warp) drawGL(s, t, amp);
@@ -316,7 +324,7 @@ function draw(s, t, amp = 0, at = time) {
       const u = t / s.duration, e = u * u * (3 - 2 * u); // aceleración suave en los movimientos de cámara
       const fit = s.m.card ? Math.min(W / s.m.w, H / s.m.h) / Math.max(W / s.m.w, H / s.m.h) : 1; // el cartón se ve entero
       const z = fit !== 1 ? fit : s.camera === "in" ? 1.02 + 0.09 * e : s.camera === "out" ? 1.11 - 0.09 * e : s.camera === "pan" ? 1.12 : 1;
-      cover(ctx, s.m.el, W, H, z, s.camera === "pan" ? 0.05 - 0.1 * e : 0);
+      cover(ctx, s.m.frame || s.m.el, W, H, z, s.camera === "pan" ? 0.05 - 0.1 * e : 0);
     }
     if (drawGrade && Object.entries(GRADES).some(([k, v]) => s.grade[k] !== v[3])) drawGrade(s.grade, Math.round(at * 24));
     if (s.transition === "fade") {
@@ -326,20 +334,23 @@ function draw(s, t, amp = 0, at = time) {
   }
   ctx.setTransform(W / BW, 0, 0, H / BH, 0, 0);
   if (!s) {
-    ctx.fillStyle = "#97a1b2"; ctx.font = "26px system-ui"; ctx.textAlign = "center"; ctx.fillText("Añade un plano para empezar", BW / 2, BH / 2); return;
+    ctx.fillStyle = "#a2a2a6"; ctx.font = "26px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText("Arrastra aquí una imagen o un vídeo", BW / 2, BH / 2); return;
+  }
+  for (const x of items) if (x.track === "overlay" && at >= x.start && at < x.start + x.duration) {
+    const w = BW * x.scale, h = (w * x.m.h) / x.m.w; ctx.globalAlpha = x.opacity; ctx.drawImage(x.m.frame || x.m.el, x.x * BW - w / 2, x.y * BH - h / 2, w, h); ctx.globalAlpha = 1;
   }
   if ($("watermark").checked) {
-    ctx.save(); ctx.font = "600 25px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillStyle = "rgba(255,255,255,.76)";
+    ctx.save(); ctx.font = "600 25px " + FONT; ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillStyle = "rgba(255,255,255,.76)";
     ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 5; ctx.fillText("BySP Studios", BW - 40, 32); ctx.restore();
   }
   for (const x of items) if (x.track === "title" && at >= x.start && at < x.start + x.duration) {
     const k = Math.min(1, (at - x.start) / 0.35, (x.start + x.duration - at) / 0.35);
-    ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.shadowColor = "#000b"; ctx.shadowBlur = 12; ctx.font = "600 58px system-ui, sans-serif";
-    const ls = wrap(ctx, x.text, BW * 0.82); ls.forEach((l, i) => ctx.fillText(l, BW / 2, BH * 0.5 + (i - (ls.length - 1) / 2) * 70)); ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.shadowColor = "#000b"; ctx.shadowBlur = 12; ctx.font = `600 ${x.size}px ${FONT}`;
+    const ls = wrap(ctx, x.text, BW * 0.82), y = BH * { center: 0.5, lower: 0.8, top: 0.16 }[x.pos]; ls.forEach((l, i) => ctx.fillText(l, BW / 2, y + (i - (ls.length - 1) / 2) * x.size * 1.2)); ctx.restore();
   }
   const cue = $("subs").checked && subtitle(s, t);
   if (cue) {
-    ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 6; ctx.font = "600 34px system-ui, sans-serif"; ctx.strokeStyle = "#0b0d11"; ctx.fillStyle = "#fff";
+    ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 6; ctx.font = "600 34px " + FONT; ctx.strokeStyle = "#0b0d11"; ctx.fillStyle = "#fff";
     const ls = wrap(ctx, cue, BW * 0.84);
     ls.forEach((l, i) => { const y = BH * 0.905 - 43 * (ls.length - 1 - i); ctx.strokeText(l, BW / 2, y); ctx.fillText(l, BW / 2, y); });
   }
@@ -502,23 +513,27 @@ function validate(s) {
   if (!ok) throw Error("Datos de plano inválidos.");
   const d = make(s.m), g = s.grade || {};
   return { ...d, ...Object.fromEntries(Object.keys(d).filter((k) => k in s).map((k) => [k, s[k]])), tilt: num(s.tilt, 0, -4, 4),
-    action: String(s.action || "").slice(0, 600), scene: String(s.scene || "").slice(0, 120), trim: num(s.trim, 0, 0, 3600), transition: s.transition === "fade" ? "fade" : "cut",
+    action: String(s.action || "").slice(0, 600), scene: String(s.scene || "").slice(0, 120), trim: num(s.trim, 0, 0, 3600), rate: num(s.rate, 1, 0.25, 4), volume: num(s.volume, -60, -60, 12), // los proyectos antiguos no usaban el sonido del clip transition: s.transition === "fade" ? "fade" : "cut",
     voiceDuration: num(s.voiceDuration, 0, 0, 300),
     grade: Object.fromEntries(Object.entries(GRADES).map(([k, v]) => [k, num(g[k], v[3], v[1], v[2])])),
     visemes: Array.isArray(s.visemes) ? s.visemes.filter((x) => x && typeof x.v === "string" && Number.isFinite(x.start) && Number.isFinite(x.end)) : [] };
 }
 function validItem(x) {
-  if (!["title", "fx", "music"].includes(x.track) || !Number.isFinite(x.start) || x.start < 0 || !Number.isFinite(x.duration) || x.duration <= 0) throw Error("Clip inválido.");
-  if (x.track !== "title" && !/^data:audio\/[a-z0-9.+-]+;base64,/i.test(x.data || "")) throw Error("Audio de pista inválido.");
-  return { id: crypto.randomUUID(), track: x.track, start: x.start, duration: x.duration, gain: num(x.gain, 0, -60, 12), text: String(x.text || "").slice(0, 160), data: x.data || "", name: String(x.name || "").slice(0, 80) };
+  if (!["title", "fx", "music", "overlay"].includes(x.track) || !Number.isFinite(x.start) || x.start < 0 || !Number.isFinite(x.duration) || x.duration <= 0) throw Error("Clip inválido.");
+  if (x.track === "overlay" ? !x.m?.el : x.track !== "title" && !/^data:audio\/[a-z0-9.+-]+;base64,/i.test(x.data || "")) throw Error("Audio de pista inválido.");
+  return { id: crypto.randomUUID(), track: x.track, start: x.start, duration: x.duration, gain: num(x.gain, 0, -60, 12), text: String(x.text || "").slice(0, 160), data: x.data || "", name: String(x.name || "").slice(0, 80),
+    pos: ["center", "lower", "top"].includes(x.pos) ? x.pos : "center", size: num(x.size, 58, 16, 200), x: num(x.x, 0.5, 0, 1), y: num(x.y, 0.5, 0, 1), scale: num(x.scale, 0.35, 0.05, 1.5), opacity: num(x.opacity, 1, 0, 1), ...(x.m ? { m: x.m } : {}) };
 }
 async function restore(file) {
   if (file.size > 450 * 1024 * 1024) throw Error("El proyecto excede 450 MB.");
   let obj; try { obj = JSON.parse(await file.text()); } catch { throw Error("El archivo no es un proyecto JSON."); }
+  return unpack(obj, file.name.replace(/\.json$/i, ""));
+}
+async function unpack(obj, name) {
   if (![1, 2].includes(obj.version) || !Array.isArray(obj.media) || !Array.isArray(obj.shots) || obj.shots.length > 1000) throw Error("Proyecto VideoScope inválido.");
   const images = [];
   for (const item of obj.media) images.push(await media(typeof item === "string" ? item : item.data));
-  return { shots: obj.shots.map((s) => validate({ ...s, m: images[s.m] })), items: (obj.items || []).map(validItem), name: String(obj.name || file.name.replace(/\.json$/i, "")).slice(0, 120),
+  return { order: images, shots: obj.shots.map((s) => validate({ ...s, m: images[s.m] })), items: await Promise.all((obj.items || []).map(async (x) => validItem(x.track === "overlay" ? { ...x, m: await media(images[x.m]?.data || "") } : x))), name: String(obj.name || name).slice(0, 120),
     cast: obj.cast && typeof obj.cast === "object" ? obj.cast : {}, script: String(obj.script || ""), settings: obj.settings || {} };
 }
 function link(blob, name) {
@@ -526,16 +541,49 @@ function link(blob, name) {
   const a = $("download"); a.hidden = false; a.download = name; a.href = downloadURL = URL.createObjectURL(blob); a.textContent = "Descargar " + name; a.click();
 }
 const slug = () => $("projectName").value.normalize("NFD").replace(/[^\w ]/g, "").trim().replace(/\s+/g, "-") || "VideoScope";
+const assets = () => [...new Set([...shots.map((s) => s.m), ...items.filter((x) => x.m).map((x) => x.m)])];
+const pack = (list = assets()) => ({ version: 2, name: $("projectName").value, script: $("script").value, cast: { ...cast }, items: items.map((x) => (x.m ? { ...x, m: list.indexOf(x.m) } : x)),
+  settings: { aspect: $("aspect").value, res: $("res").value, fps: $("fps").value, format: $("format").value, subs: $("subs").checked, loud: $("loud").checked }, shots: shots.map((s) => ({ ...s, m: list.indexOf(s.m) })) });
 function save() {
-  const assets = [...new Set(shots.map((s) => s.m))];
-  link(new Blob([JSON.stringify({ version: 2, name: $("projectName").value, script: $("script").value, cast, items,
-    settings: { aspect: $("aspect").value, res: $("res").value, fps: $("fps").value, format: $("format").value, subs: $("subs").checked, loud: $("loud").checked },
-    media: assets.map((m) => m.data), shots: shots.map((s) => ({ ...s, m: assets.indexOf(s.m) })) })], { type: "application/json" }), slug() + ".videoscope.json");
-  dirty = false;
+  const list = assets(); link(new Blob([JSON.stringify({ ...pack(list), media: list.map((m) => m.data) })], { type: "application/json" }), slug() + ".videoscope.json"); note("Proyecto guardado en tu carpeta de descargas.");
+}
+/* Autoguardado en este navegador (IndexedDB). Cada medio se escribe una sola vez; nada sale del equipo. */
+const tx = async (how, fn) => { const db = await (tx.db ??= new Promise((ok, no) => { const q = indexedDB.open("videoscope", 1); q.onupgradeneeded = () => { q.result.createObjectStore("media"); q.result.createObjectStore("project"); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+  return new Promise((ok, no) => { const t = db.transaction(["media", "project"], how); let v; const q = fn(t.objectStore("media"), t.objectStore("project")); if (q) q.onsuccess = () => (v = q.result); t.oncomplete = () => ok(v); t.onerror = t.onabort = () => no(t.error); }); };
+const stored = new Set(); let saving = 0;
+function touch() { dirty = true; $("saved").textContent = "Guardando…"; clearTimeout(saving); saving = setTimeout(autosave, 1200); }
+async function autosave() {
+  if (mode) { saving = setTimeout(autosave, 1200); return; }
+  if (!shots.length && !items.length && !$("script").value.trim()) { dirty = false; $("saved").textContent = ""; return; }
+  const list = assets(), me = pid, fresh = list.filter((m) => !stored.has(me + "/" + m.id)); dirty = false;
+  try {
+    await tx("readwrite", (m, p) => { for (const x of fresh) m.put(x.data, me + "/" + x.id); p.put({ ...pack(list), media: list.map((x) => x.id), date: Date.now(), poster: shots[0]?.m.thumb || "" }, me); });
+    for (const x of fresh) stored.add(me + "/" + x.id); if (!dirty) $("saved").textContent = "Guardado en este navegador";
+  } catch { dirty = true; $("saved").textContent = "Sin espacio para guardar. Descarga el proyecto."; }
+}
+function load(p) {
+  ({ shots, items, cast } = p); picked = null; $("projectName").value = p.name; $("script").value = p.script; $("watermark").checked = false;
+  for (const k of ["aspect", "res", "fps", "format"]) if ([...$(k).options].some((o) => o.value === String(p.settings[k]))) $(k).value = p.settings[k];
+  for (const k of ["subs", "loud"]) if (typeof p.settings[k] === "boolean") $(k).checked = p.settings[k];
+  preview(); time = 0; refresh(0);
+}
+async function openStored(id) {
+  const o = await tx("readonly", (_, p) => p.get(id)); if (!o) return; const list = o.media, data = [];
+  for (const k of list) data.push(await tx("readonly", (m) => m.get(id + "/" + k)));
+  const p = await unpack({ ...o, media: data }, o.name); [pid, past, future] = [id, [], []]; assetIds(p, list); mode = ""; busy(false); load(p); dirty = false; $("saved").textContent = "Guardado en este navegador"; recents().catch(() => {});
+}
+/** Conserva el identificador de cada medio para no volver a escribirlo. */
+function assetIds(p, list) { const seen = [...new Set(p.shots.map((s) => s.m))]; for (const m of seen) { const k = p.order?.indexOf(m) ?? -1; if (list[k]) { m.id = list[k]; stored.add(pid + "/" + m.id); } } }
+async function recents() {
+  const [keys, all] = [await tx("readonly", (_, p) => p.getAllKeys()), await tx("readonly", (_, p) => p.getAll())], list = keys.map((id, i) => ({ id, ...all[i] })).filter((x) => x.id !== pid).sort((a, b) => b.date - a.date);
+  $("recentBox").hidden = !list.length;
+  $("recent").replaceChildren(...list.map((x) => el("div", { className: "recent" }, el("button", { onclick: () => job(async () => { await openStored(x.id); note("Proyecto abierto: " + shots.length + " planos."); }) }, el("img", { src: x.poster || "studio.png", alt: "" }), el("span", {}, el("b", { textContent: x.name }), el("small", { textContent: new Date(x.date).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" }) }))),
+    el("button", { className: "icon", textContent: "×", title: "Borrar de este navegador", onclick: () => confirm("¿Borrar «" + x.name + "» de este navegador? No se puede deshacer.") && job(async () => { await tx("readwrite", (m, p) => { p.delete(x.id); m.delete(IDBKeyRange.bound(x.id + "/", x.id + "/\uffff")); }); await recents(); }) }))));
+  return list;
 }
 const snapshot = () => ({ shots: shots.map((s) => ({ ...s, grade: { ...s.grade } })), items: items.map((x) => ({ ...x })), cast: { ...cast }, selected });
-function edit(fn) { past.push(snapshot()); if (past.length > 60) past.shift(); future = []; dirty = true; return fn(); }
-function travel(from, to) { if (mode || !from.length) return; to.push(snapshot()); ({ shots, items, cast, selected } = from.pop()); picked = null; dirty = true; refresh(); }
+function edit(fn) { past.push(snapshot()); if (past.length > 60) past.shift(); future = []; touch(); return fn(); }
+function travel(from, to) { if (mode || !from.length) return; to.push(snapshot()); ({ shots, items, cast, selected } = from.pop()); picked = null; touch(); refresh(); }
 
 /* ---------- línea de tiempo ---------- */
 function updateClock() {
@@ -546,22 +594,40 @@ function select(i, position) {
   const s = shots[selected];
   time = clamp(position ?? start(selected), 0, length());
   for (const key of fields) { $(key).disabled = !s; if (s) $(key).value = s[key]; }
-  $("trim").disabled = !s?.m.video;
-  $("title").textContent = s ? "Plano " + (selected + 1) + (s.scene ? " · " + s.scene : "") : "Plano";
+  $("clipBox").hidden = !s?.m.video; if (s?.m.video) { $("volumeBox").hidden = true; $("clipSound").textContent = ""; soundOf(s.m).then((a) => { if (shots[selected] === s) { $("volumeBox").hidden = !a; $("clipSound").textContent = a ? "" : "Este clip no tiene sonido."; } }); }
+  $("title").textContent = s ? "Plano " + (selected + 1) + (s.scene ? ", " + s.scene : "") : "Plano";
   $("voiceInfo").textContent = !s?.voice ? "Sin voz" : s.visemes.length ? "Voz con tiempos de fonema del modelo" : s.events.length ? "Voz con tiempos de fonemas importados" : "Voz sincronizada por volumen";
   [...$("strip").children].forEach((c, j) => c.classList.toggle("on", j === selected && !picked));
   for (const c of document.querySelectorAll(".clip[data-item]")) c.classList.toggle("on", c.dataset.item === picked);
   const x = items.find((k) => k.id === picked);
-  $("itemPanel").hidden = !x || page !== "edit";
-  for (const e of document.querySelectorAll(".needs-shot")) e.hidden = !s || (e.dataset.page === "edit" && !!x) || e.dataset.page !== page;
-  $("noShot").hidden = !!s || !["edit", "color"].includes(page);
-  if (x) { $("itemTitle").textContent = { title: "Título", fx: "Efecto", music: "Música" }[x.track]; $("itemText").value = x.text; $("itemStart").value = +x.start.toFixed(3); $("itemDuration").value = +x.duration.toFixed(3); $("itemGain").value = x.gain; $("itemTextBox").hidden = x.track !== "title"; $("itemGainBox").hidden = x.track === "title"; }
+  $("itemPanel").hidden = !x || tab !== "edit"; document.querySelector("[data-tab=deliver]").hidden = tab !== "deliver";
+  for (const e of document.querySelectorAll(".needs-shot")) e.hidden = !s || (e.dataset.tab === "edit" && !!x) || e.dataset.tab !== tab;
+  $("noShot").hidden = tab === "deliver" || !!s || (!!x && tab === "edit");
+  [...$("bin").children].forEach((c, j) => c.classList.toggle("on", j === selected));
+  if (x) { $("itemTitle").textContent = { title: "Título", fx: "Efecto", music: "Música", overlay: "Superpuesto" }[x.track]; $("itemText").value = x.text; $("itemStart").value = +x.start.toFixed(3); $("itemDuration").value = +x.duration.toFixed(3); $("itemGain").value = x.gain; $("itemTextBox").hidden = x.track !== "title"; $("itemGainBox").hidden = !x.data; $("itemOverBox").hidden = x.track !== "overlay"; $("itemPos").value = x.pos; $("itemSize").value = x.size; $("itemScale").value = x.scale; $("itemOpacity").value = x.opacity; }
   if (s) for (const k in GRADES) { $("g-" + k).value = s.grade[k]; $("g-" + k).title = s.grade[k]; }
   updateClock();
-  if (s?.m.video && !mode) { const v = s.m.el; v.onseeked = () => { if (!mode && shots[selected] === s) draw(s, time - start(selected)); }; v.currentTime = clipTime(s, time - start(selected)); }
+  if (!mode) for (const [v, t] of videosAt(s, time - start(selected), time)) { v.onseeked = () => { if (!mode && shots[selected] === s) draw(s, time - start(selected)); }; v.currentTime = t; }
   draw(s, time - start(selected));
 }
-const clipTime = (s, t) => clamp(s.trim + t, 0, Math.max(0, s.m.el.duration - 0.001));
+const clipTime = (s, t) => clamp(s.trim + t * s.rate, 0, Math.max(0, s.m.el.duration - 0.001));
+/** Vídeos visibles en un instante del montaje: [elemento, tiempo de su archivo, velocidad, medio]. */
+const videosAt = (s, t, at) => [...(s?.m.video ? [[s.m.el, clipTime(s, t), s.rate, s.m]] : []), ...items.filter((x) => x.m?.video && at >= x.start && at < x.start + x.duration).map((x) => [x.m.el, clamp(at - x.start, 0, Math.max(0, x.m.el.duration - 0.001)), 1, x.m])];
+/** Imán: acerca un instante al corte, borde de clip o cabezal más próximo (8 píxeles). */
+function stick(t, not) {
+  if (!snapping) return t; const pts = [0, time]; let a = 0; for (const s of shots) pts.push((a += s.duration)); for (const x of items) if (x.id !== not) pts.push(x.start, x.start + x.duration);
+  const b = pts.reduce((p, q) => (Math.abs(q - t) < Math.abs(p - t) ? q : p)); return Math.abs(b - t) * zoom <= 8 ? b : t;
+}
+const HUES = ["#0f7f8c", "#8a4bb0", "#a8551c", "#3d7a3a", "#b03a63", "#3b62b5", "#7d6a14", "#5a5f6b"]; // un color por personaje, en el orden en que aparecen
+const hue = (n) => { const i = [...new Set(shots.map((s) => s.name).filter(Boolean))].indexOf(n); return HUES[i < 0 ? 7 : i % 7]; };
+const waves = new Map();
+async function wave(b, data, skip, dur) { // forma de onda dibujada sobre el clip
+  try {
+    if (!waves.has(data)) waves.set(data, decode(data).then((a) => { const c = a.getChannelData(0), k = a.sampleRate / 50, out = new Float32Array(Math.ceil(c.length / k)); for (let i = 0; i < c.length; i++) { const j = (i / k) | 0, v = Math.abs(c[i]); if (v > out[j]) out[j] = v; } return out; }));
+    const p = await waves.get(data); if (!b.isConnected) return; const w = Math.round(clamp(dur * zoom, 8, 3000)), c = el("canvas", { width: w, height: 28 }), g = c.getContext("2d"); g.fillStyle = "#ffffff70";
+    for (let x = 0; x < w; x += 2) { const v = p[Math.round((skip + (x / w) * dur) * 50)] || 0, h = Math.max(1, v * 26); g.fillRect(x, 14 - h / 2, 1.2, h); } b.prepend(c);
+  } catch { /* sin onda: el clip sigue siendo utilizable */ }
+}
 function clip(lane, text, at, dur, cls) {
   const b = el("button", { className: "clip " + (cls || ""), title: text }, el("span", { textContent: text })); b.style.left = at * zoom + "px"; b.style.width = Math.max(6, dur * zoom - 1) + "px"; $(lane).append(b); return b;
 }
@@ -573,80 +639,95 @@ function drag(b, handler) { // handler(dx en segundos, borde, fin)
       a.blur();
       if (!b.isConnected) { e.preventDefault(); b.onclick(); return; }
     }
-    const x0 = e.clientX, edge = e.target.tagName === "U"; let moved = false;
+    const x0 = e.clientX, edge = e.target.tagName === "U" ? (e.target.className === "l" ? "l" : "r") : ""; let moved = false;
     const move = (m) => { if (Math.abs(m.clientX - x0) > 4) moved = true; if (moved) handler((m.clientX - x0) / zoom, edge, false); };
     const up = (m) => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (moved) { b.dataset.moved = 1; handler((m.clientX - x0) / zoom, edge, true); } };
     addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   });
 }
 function refresh(i = selected) {
-  for (const k of ["strip", "lane-title", "lane-voice", "lane-fx", "lane-music"]) $(k).replaceChildren();
-  $("total").textContent = shots.length + (shots.length === 1 ? " plano · " : " planos · ") + clock(length());
+  const lanes = ["strip", "lane-title", "lane-overlay", "lane-voice", "lane-fx", "lane-music"]; for (const k of lanes) $(k).replaceChildren();
+  $("total").textContent = shots.length + (shots.length === 1 ? " plano, " : " planos, ") + clock(length());
   const end = Math.max(length(), ...items.map((x) => x.start + x.duration), 20) + 5, width = Math.min(32000, Math.max($("lanes").clientWidth, Math.ceil(end * zoom)));
-  for (const k of ["strip", "lane-title", "lane-voice", "lane-fx", "lane-music"]) $(k).style.width = width + "px";
+  for (const k of lanes) $(k).style.width = width + "px";
   const r = $("ruler"); r.width = width; const g = r.getContext("2d"), step = [0.5, 1, 2, 5, 10, 30, 60].find((x) => x * zoom > 55) || 60;
-  g.fillStyle = "#97a1b2"; g.font = "11px system-ui"; for (let t = 0; t * zoom < width; t += step) { g.fillRect(t * zoom, 15, 1, 7); g.fillText(clock(t), t * zoom + 3, 12); }
+  g.fillStyle = getComputedStyle(document.body).getPropertyValue("--mut"); g.font = "11px " + FONT; for (let t = 0; t * zoom < width; t += step) { g.fillRect(t * zoom, 15, 1, 7); g.fillText(clock(t), t * zoom + 3, 12); }
   let t = 0;
   shots.forEach((s, j) => {
     const at = t; t += s.duration;
-    const b = clip("strip", j + 1 + (s.name ? " · " + s.name : ""), at, s.duration); b.style.backgroundImage = `url(${s.m.thumb})`; b.append(el("u"));
-    b.onclick = () => { if (b.dataset.moved) return delete b.dataset.moved; if (!mode) { picked = null; select(j); } };
+    const b = clip("strip", j + 1 + (s.name ? " " + s.name : ""), at, s.duration); b.style.backgroundImage = `url(${s.m.thumb})`; b.append(el("u", { className: "l" }), el("u"));
+    b.onclick = () => { if (b.dataset.moved) return delete b.dataset.moved; if (!mode) { picked = null; if (tab === "deliver") tab = "edit"; go(page); select(j); } };
     drag(b, (d, edge, done) => {
-      if (edge) { const v = clamp(Math.round((s.duration + d) * 100) / 100, 0.25, 300); if (done) edit(() => { shots[j].duration = v; refresh(j); }); else b.style.width = v * zoom + "px"; return; }
+      if (edge === "l") { // recorta el principio: el vídeo entra más tarde y el plano se acorta
+        const k = clamp(d, s.m.video ? -s.trim / s.rate : s.duration - 300, s.duration - 0.25); if (done) edit(() => { const x = shots[j]; x.duration = Math.round((x.duration - k) * 1000) / 1000; if (x.m.video) x.trim = Math.max(0, x.trim + k * x.rate); if (x.voice) x.offset = Math.max(0, x.offset - k); refresh(j); }); else { b.style.left = (at + k) * zoom + "px"; b.style.width = (s.duration - k) * zoom + "px"; } return;
+      }
+      if (edge) { const v = clamp(Math.round((stick(at + s.duration + d) - at) * 100) / 100, 0.25, 300); if (done) edit(() => { shots[j].duration = v; refresh(j); }); else b.style.width = v * zoom + "px"; return; }
       b.style.transform = `translateX(${d * zoom}px)`; b.style.zIndex = 5;
       if (done) { const to = at + d + s.duration / 2; let k = locate(clamp(to, 0, length() - 0.001)); edit(() => { shots.splice(k, 0, shots.splice(j, 1)[0]); refresh(k); }); }
     });
-    if (s.voice) { const v = clip("lane-voice", s.line || "Voz", at + s.offset, Math.min(s.duration - s.offset, s.voiceDuration || s.duration)); v.onclick = () => { if (!mode) { picked = null; select(j); } }; }
+    if (s.voice) { const v = clip("lane-voice", s.line || "Voz", at + s.offset, Math.min(s.duration - s.offset, s.voiceDuration || s.duration)); v.style.background = hue(s.name); wave(v, s.voice, 0, Math.min(s.duration - s.offset, s.voiceDuration || s.duration)); v.onclick = () => { if (!mode) { picked = null; select(j); } }; }
   });
   for (const x of items) {
-    const b = clip("lane-" + x.track, x.track === "title" ? x.text : x.name, x.start, x.duration); b.dataset.item = x.id; b.append(el("u"));
+    const b = clip("lane-" + x.track, x.track === "title" ? x.text : x.name, x.start, x.duration); b.dataset.item = x.id; if (x.data) wave(b, x.data, 0, x.duration); b.append(el("u"));
     b.onclick = () => { if (b.dataset.moved) return delete b.dataset.moved; if (!mode) { picked = x.id; go("edit"); select(selected, time); } };
     drag(b, (d, edge, done) => {
-      const a = edge ? x.start : Math.max(0, x.start + d), w = edge ? Math.max(0.1, x.duration + d) : x.duration;
+      let a = x.start, w = x.duration; if (edge) w = Math.max(0.1, stick(x.start + x.duration + d, x.id) - x.start); else { a = Math.max(0, x.start + d); const l = stick(a, x.id), e = stick(a + w, x.id); a = Math.max(0, l !== a ? l : e !== a + w ? e - w : a); }
       if (done) edit(() => { const y = items.find((k) => k.id === x.id); y.start = +a.toFixed(3); y.duration = +w.toFixed(3); picked = y.id; refresh(); }); else { b.style.left = a * zoom + "px"; b.style.width = w * zoom + "px"; }
     });
   }
-  $("undo").disabled = !past.length; $("redo").disabled = !future.length; $("play").disabled = !shots.length; castPanel(); select(i, Math.min(time, length()) >= start(i) && locate(time) === i ? time : undefined);
+  $("undo").disabled = !past.length; $("redo").disabled = !future.length; $("play").disabled = !shots.length; castPanel(); bin(); select(i, Math.min(time, length()) >= start(i) && locate(time) === i ? time : undefined);
+}
+function bin() {
+  $("bin").replaceChildren(...(shots.length ? shots.map((s, i) => el("button", { className: "shot", onclick: () => { if (!mode) { picked = null; select(i); } } }, el("img", { src: s.m.thumb, alt: "", loading: "lazy" }), el("span", {}, el("b", { textContent: i + 1 + (s.name ? " " + s.name : "") }), el("small", { textContent: s.line || s.action || (s.m.video ? "Vídeo" : "Imagen") })), el("i", { textContent: s.duration.toFixed(1) + " s" }))) : [el("p", { className: "dim", textContent: "Arrastra archivos a cualquier parte de la ventana, o escribe un guion y conviértelo en planos." })]));
 }
 function locate(at) { let t = 0; for (let i = 0; i < shots.length; i++) { t += shots[i].duration; if (t > at + 1e-6) return i; } return Math.max(0, shots.length - 1); }
 function busy(on) {
-  for (const e of document.querySelectorAll("button,input,select,textarea")) if (!["cancel", "stopgen"].includes(e.id)) { if (on) { e.dataset.was = e.disabled ? 1 : ""; e.disabled = true; } else if ("was" in e.dataset) { e.disabled = e.dataset.was === "1"; delete e.dataset.was; } }
+  if (on) document.body.dataset.mode = mode; else delete document.body.dataset.mode;
+  for (const e of document.querySelectorAll("button,input,select,textarea")) if (!["cancel", "stopgen", "aiPause", "theme"].includes(e.id) && !(e.id === "play" && mode === "play") && !e.closest(".live")) { if (on) { e.dataset.was = e.disabled ? 1 : ""; e.disabled = true; } else if ("was" in e.dataset) { e.disabled = e.dataset.was === "1"; delete e.dataset.was; } }
   $("cancel").hidden = !on || !["play", "record", "export"].includes(mode); $("progress").hidden = !on;
   if (on) $("progress").removeAttribute("value"); else $("progress").value = 0;
 }
 async function job(fn) { if (mode) return; mode = "loading"; busy(true); try { await fn(); } catch (e) { fail(e); } finally { mode = ""; busy(false); if (shots.length) select(selected, time); } }
 
 /* ---------- edición ---------- */
-$("media").onchange = () => job(async () => {
-  const a = []; for (const file of $("media").files) a.push(make(await media(await dataURL(file)))); $("media").value = "";
+const addMedia = (files) => job(async () => {
+  const a = []; for (const file of files) a.push(make(await media(await dataURL(file))));
   mode = ""; busy(false);
-  const s = shots[selected], i = shots.length;
-  if (a.length === 1 && s?.m.card) edit(() => { s.m = a[0].m; if (s.m.video) s.duration = Math.min(300, Math.max(0.25, Math.min(s.duration, s.m.el.duration))); refresh(); });
+  const s = shots[selected], i = shots.length, one = a.length === 1 && s?.m.card;
+  if (one) edit(() => { s.m = a[0].m; if (s.m.video) s.duration = Math.min(300, Math.max(0.25, Math.min(s.duration, s.m.el.duration))); refresh(); });
   else edit(() => { shots.push(...a); refresh(i); });
-  note(s?.m.card && a.length === 1 ? "Imagen asignada al plano del storyboard." : a.length + (a.length === 1 ? " plano añadido." : " planos añadidos."));
+  note(one ? "Imagen asignada al plano del storyboard." : a.length + (a.length === 1 ? " plano añadido." : " planos añadidos."));
+});
+$("media").onchange = () => { const f = [...$("media").files]; $("media").value = ""; if (f.length) addMedia(f); };
+$("overlay").onchange = () => job(async () => {
+  const f = $("overlay").files[0]; $("overlay").value = ""; if (!f) return; if (!shots.length) throw Error("Añade antes un plano de fondo.");
+  const m = await media(await dataURL(f)), x = validItem({ track: "overlay", m, name: f.name, start: time, duration: m.video ? Math.min(300, m.el.duration) : 4 });
+  mode = ""; busy(false); edit(() => { items.push(x); picked = x.id; go("edit"); refresh(); }); note("Superpuesto añadido. Arrástralo en el visor para colocarlo.");
 });
 const audioLength = async (blob) => { const ac = new OfflineAudioContext(1, 1, 48000); return (await ac.decodeAudioData(await blob.arrayBuffer())).duration; };
-for (const id of ["music", "fx"]) $(id).onchange = () => job(async () => {
-  const f = $(id).files[0]; $(id).value = ""; if (!f) return;
+const addSound = (id, f) => job(async () => {
   const d = await audioLength(f), data = await dataURL(f), x = validItem({ track: id, start: time, duration: id === "music" ? Math.min(d, Math.max(1, length() - time) || d) : d, gain: id === "music" ? -14 : -4, data: data.replace(/^data:[^;,]*/, "data:" + (/^audio\//.test(f.type) ? f.type.split(";")[0] : "audio/mpeg")), name: f.name });
-  mode = ""; busy(false); edit(() => { items.push(x); picked = x.id; refresh(); }); note("Pista añadida. En la exportación, la música baja bajo los diálogos.");
+  mode = ""; busy(false); edit(() => { items.push(x); picked = x.id; refresh(); }); note("Pista añadida. La música baja sola bajo los diálogos.");
 });
+for (const id of ["music", "fx"]) $(id).onchange = () => { const f = $(id).files[0]; $(id).value = ""; if (f) addSound(id, f); };
 $("addTitle").onclick = () => { const x = validItem({ track: "title", start: time, duration: 3, text: "Título" }); edit(() => { items.push(x); picked = x.id; go("edit"); refresh(); }); $("itemText").select(); };
-for (const [id, k] of [["itemText", "text"], ["itemStart", "start"], ["itemDuration", "duration"], ["itemGain", "gain"]]) $(id).onchange = () => {
+for (const [id, k] of [["itemText", "text"], ["itemStart", "start"], ["itemDuration", "duration"], ["itemGain", "gain"], ["itemPos", "pos"], ["itemSize", "size"], ["itemScale", "scale"], ["itemOpacity", "opacity"]]) $(id).onchange = () => {
   const x = items.find((y) => y.id === picked); if (!x) return;
-  edit(() => { x[k] = k === "text" ? $(id).value.slice(0, 160) : num(parseFloat($(id).value), x[k], ...{ start: [0, 36000], duration: [0.1, 36000], gain: [-60, 12] }[k]); refresh(); });
+  edit(() => { x[k] = k === "text" ? $(id).value.slice(0, 160) : k === "pos" ? $(id).value : num(parseFloat($(id).value), x[k], ...{ start: [0, 36000], duration: [0.1, 36000], gain: [-60, 12], size: [16, 200], scale: [0.05, 1.5], opacity: [0, 1] }[k]); refresh(); });
 };
 $("itemRemove").onclick = () => edit(() => { items = items.filter((x) => x.id !== picked); picked = null; refresh(); });
-$("project").onchange = () => job(async () => {
-  const f = $("project").files[0]; $("project").value = ""; if (!f) return;
+const openFile = (f) => job(async () => {
   const p = f.name.toLowerCase().endsWith(".zip") ? { shots: (await v8(f)).map((s) => validate(s)), items: [], cast: {}, script: "", name: f.name.replace(/\.zip$/i, ""), settings: {} } : await restore(f);
   if (!p.shots.length && !p.script) throw Error("El proyecto está vacío.");
-  mode = ""; busy(false);
-  edit(() => { ({ shots, items, cast } = p); picked = null; $("projectName").value = p.name; $("script").value = p.script; $("watermark").checked = false;
-    for (const k of ["aspect", "res", "fps", "format"]) if ([...$(k).options].some((o) => o.value === String(p.settings[k]))) $(k).value = p.settings[k];
-    for (const k of ["subs", "loud"]) if (typeof p.settings[k] === "boolean") $(k).checked = p.settings[k];
-    preview(); refresh(0); });
-  dirty = false; note("Proyecto abierto: " + shots.length + " planos.");
+  mode = ""; busy(false); if (dirty) await autosave(); pid = crypto.randomUUID(); edit(() => load(p)); recents().catch(() => {}); note("Proyecto abierto: " + shots.length + " planos.");
+});
+$("project").onchange = () => { const f = $("project").files[0]; $("project").value = ""; if (f) openFile(f); };
+addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); document.body.classList.add("dropping"); } });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
+addEventListener("drop", (e) => {
+  if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); document.body.classList.remove("dropping"); if (mode) return;
+  const f = [...e.dataTransfer.files], v = f.filter((x) => /^(image|video)\//.test(x.type)), a = f.find((x) => /^audio\//.test(x.type)), p = f.find((x) => /\.(json|zip)$/i.test(x.name));
+  if (p) openFile(p); else if (v.length) addMedia(v); else if (a) addSound("music", a); else note("Arrastra imágenes, vídeos, audio o un proyecto.", true);
 });
 $("voice").onchange = () => job(async () => { const s = shots[selected], f = $("voice").files[0]; $("voice").value = ""; if (s && f) { await attachVoice(s, f); note("Voz añadida al plano."); } });
 async function attachVoice(s, blob, visemes = []) {
@@ -664,12 +745,12 @@ $("split").onclick = () => {
   const s = shots[selected], t = time - start(selected); if (!s) return;
   if (t < 0.25 || s.duration - t < 0.25) return note("Coloca el cabezal dentro del plano, a más de 0,25 s de sus bordes.");
   if (s.voice && s.offset + s.voiceDuration > t) return note("La voz cruza el corte. Divide después del diálogo o quita la voz.", true);
-  edit(() => { const b = { ...s, grade: { ...s.grade }, duration: s.duration - t, trim: s.trim + (s.m.video ? t : 0), voice: "", voiceDuration: 0, visemes: [], events: [], line: "", offset: 0 }; s.duration = t; shots.splice(selected + 1, 0, b); refresh(selected + 1); });
+  edit(() => { const b = { ...s, grade: { ...s.grade }, duration: s.duration - t, trim: s.trim + (s.m.video ? t * s.rate : 0), voice: "", voiceDuration: 0, visemes: [], events: [], line: "", offset: 0 }; s.duration = t; shots.splice(selected + 1, 0, b); refresh(selected + 1); });
 };
 for (const k of fields) $(k).onchange = () => {
   const s = shots[selected]; if (!s) return;
   edit(() => {
-    s[k] = ["size", "strength", "duration", "trim"].includes(k) ? num(parseFloat($(k).value), s[k], Number($(k).min), Number($(k).max)) : $(k).value;
+    s[k] = ["size", "strength", "duration", "trim", "rate", "volume"].includes(k) ? num(parseFloat($(k).value), s[k], Number($(k).min), Number($(k).max)) : $(k).value;
     s.offset = clamp(s.offset, 0, s.duration - 0.05); refresh();
   });
   if (k === "line" && s.voice) note("El diálogo cambió: vuelve a generar la voz para que coincida.");
@@ -679,37 +760,80 @@ $("watermark").onchange = $("subs").onchange = () => draw(shots[selected], time 
 $("aspect").onchange = () => { preview(); select(selected, time); };
 $("zoom").oninput = () => { zoom = Number($("zoom").value); refresh(); };
 $("scrub").oninput = () => { const t = Number($("scrub").value); picked = null; select(locate(t), t); };
-$("ruler").onpointerdown = (e) => { if (mode) return; const t = clamp(e.offsetX / zoom, 0, length()); select(locate(t), t); };
+$("ruler").onpointerdown = (e) => {
+  if (mode) return; const to = (m) => { const t = clamp((m.clientX - $("ruler").getBoundingClientRect().left) / zoom, 0, length()); select(locate(t), t); }; to(e);
+  const up = () => { removeEventListener("pointermove", to); removeEventListener("pointerup", up); }; addEventListener("pointermove", to); addEventListener("pointerup", up);
+};
+screenCanvas.onpointerdown = (e) => { // colocar un superpuesto arrastrándolo
+  const x = items.find((k) => k.id === picked && k.track === "overlay"); if (mode || !x) return;
+  const r = screenCanvas.getBoundingClientRect(), [x0, y0, a, b] = [e.clientX, e.clientY, x.x, x.y]; let on = false;
+  const move = (m) => { if (!on) { if (Math.hypot(m.clientX - x0, m.clientY - y0) < 4) return; on = true; edit(() => {}); } x.x = clamp(a + (m.clientX - x0) / r.width, 0, 1); x.y = clamp(b + (m.clientY - y0) / r.height, 0, 1); draw(shots[selected], time - start(selected)); };
+  const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); if (on) refresh(); }; addEventListener("pointermove", move); addEventListener("pointerup", up);
+};
 screenCanvas.onclick = (e) => {
   const k = $("anchor").value, s = shots[selected]; if (mode || !s || !k) return;
   const r = screenCanvas.getBoundingClientRect(), sw = Math.max(W, (H * 16) / 9), x0 = clamp((s.mouth[0] / 960) * sw - W / 2, 0, sw - W);
   edit(() => { s[k] = [((x0 + ((e.clientX - r.left) / r.width) * W) / sw) * 960, ((e.clientY - r.top) / r.height) * 540]; if (k === "mouth") s.tilt = 0; else s.gesture = "reach"; refresh(); });
   note("Punto marcado.");
 };
-$("new").onclick = () => { if (dirty && !confirm("Hay cambios sin guardar. ¿Empezar un proyecto nuevo?")) return; edit(() => { shots = []; items = []; cast = {}; picked = null; $("script").value = ""; $("projectName").value = "Proyecto sin título"; $("watermark").checked = false; refresh(0); }); dirty = false; note("Proyecto nuevo."); };
-addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
+$("new").onclick = async () => { if (mode) return; if (dirty) await autosave(); if (dirty && !confirm("El proyecto actual no se ha podido guardar. ¿Empezar otro?")) return; pid = crypto.randomUUID(); edit(() => { shots = []; items = []; cast = {}; picked = null; $("script").value = ""; $("projectName").value = "Proyecto sin título"; $("watermark").checked = false; refresh(0); }); recents().catch(() => {}); note("Proyecto nuevo. El anterior sigue en «Proyectos en este navegador»."); };
+$("projectName").oninput = $("script").oninput = touch;
+addEventListener("beforeunload", (e) => { if (dirty || mode === "export") e.preventDefault(); });
 addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === "z" && !e.target.matches("input,textarea")) { e.preventDefault(); return e.shiftKey ? travel(future, past) : travel(past, future); }
-  if (e.target.matches("input,textarea,select") || e.ctrlKey || e.metaKey) return;
+  if (e.ctrlKey || e.metaKey) { if (k === "s") { e.preventDefault(); if (!mode) $("save").click(); } if (k === "k") { e.preventDefault(); if (!mode) palette(); } return; }
+  if (e.target.matches("input:not([type=range]):not([type=checkbox]),textarea,select") || $("palette").open) return;
   if (k === " ") { e.preventDefault(); mode === "play" ? (abortExport = true) : run(false); }
   if (mode) return;
+  if (k === "home" || k === "end") { e.preventDefault(); $(k === "home" ? "toStart" : "toEnd").click(); }
+  if (k === "f") $("full").click(); if (k === "d") $("copy").click(); if (k === "n") $("snap").click(); if (k === "z" && e.shiftKey) $("fit").click();
   if (k === "arrowright" || k === "arrowleft") { const f = Number($("fps").value), t = clamp((Math.round(time * f) + (k === "arrowright" ? 1 : -1)) / f, 0, length()); e.preventDefault(); select(locate(t), t); }
-  if (k === "s" && page === "edit") $("split").click();
+  if (k === "s") $("split").click();
   if (k === "delete" || k === "backspace") picked ? $("itemRemove").click() : $("remove").click();
 });
 
 /* ---------- módulos ---------- */
-let page = "edit";
-function go(p) {
-  page = p; document.body.dataset.page = p;
-  for (const b of $("pages").children) { b.classList.toggle("on", b.dataset.go === p); b.setAttribute("aria-current", b.dataset.go === p ? "page" : "false"); }
-  for (const e of document.querySelectorAll("main [data-page]")) e.hidden = !e.dataset.page.split(" ").includes(p);
+let page = "edit", tab = "edit", side = "edit";
+const narrow = () => matchMedia("(max-width:900px)").matches;
+function go(p) { // a la izquierda, el módulo; a la derecha, los ajustes. En el móvil se ve uno cada vez.
+  if (p === "color" || p === "deliver") { tab = p; page = narrow() ? p : side; } else { page = side = p; if (p === "edit") tab = "edit"; }
+  document.body.dataset.page = page;
+  for (const b of $("pages").children) { b.classList.toggle("on", b.dataset.go === page); b.setAttribute("aria-current", b.dataset.go === page ? "page" : "false"); }
+  for (const b of $("tabs").children) { b.classList.toggle("on", b.dataset.tabgo === tab); b.setAttribute("aria-selected", b.dataset.tabgo === tab); }
+  for (const e of document.querySelectorAll("[data-side]")) e.hidden = e.dataset.side !== side;
   select(selected, time);
-  if (p === "cast" && token) actors().catch(fail); if (p === "generate" && token) hardware().catch(fail); if (p === "science" && token) scenes().catch(fail); if (p === "ai" && token) aiState().catch(fail);
+  if (p === "cast" && token) actors().catch(fail); if (p === "generate" && token) hardware().catch(fail); if (p === "science" && token) scenes().catch(fail); if (p === "ai" && token) { aiState().catch(fail); jobs(); }
 }
 for (const b of $("pages").children) b.onclick = () => go(b.dataset.go);
-for (const [k, [label, a, b]] of Object.entries(GRADES)) { const i = el("input", { type: "range", id: "g-" + k, min: a, max: b, step: 0.01 }); i.oninput = () => { const s = shots[selected]; if (s) { s.grade[k] = Number(i.value); draw(s, time - start(selected)); } }; i.onpointerdown = i.onkeydown = () => { past.push(snapshot()); future = []; dirty = true; $("undo").disabled = false; }; $("grades").append(el("label", {}, label, i)); }
+for (const b of $("tabs").children) b.onclick = () => { if (b.dataset.tabgo !== "edit") return go(b.dataset.tabgo); tab = "edit"; if (narrow()) page = "edit"; go(page); };
+$("toExport").onclick = () => go("deliver");
+$("toStart").onclick = () => shots.length && !mode && select(0, 0); $("toEnd").onclick = () => shots.length && !mode && select(shots.length - 1, length());
+$("snap").onclick = () => { snapping = !snapping; $("snap").setAttribute("aria-pressed", snapping); note(snapping ? "Imán activado." : "Imán desactivado."); };
+$("fit").onclick = () => { zoom = clamp(($("lanes").clientWidth - 20) / Math.max(1, length(), ...items.map((x) => x.start + x.duration)), 4, 160); $("zoom").value = zoom; refresh(); $("lanes").scrollLeft = 0; };
+$("lanes").addEventListener("wheel", (e) => { if (!e.ctrlKey || mode) return; e.preventDefault(); const x = e.clientX - $("lanes").getBoundingClientRect().left, t = ($("lanes").scrollLeft + x) / zoom; zoom = clamp(zoom * (e.deltaY < 0 ? 1.15 : 0.87), 4, 160); $("zoom").value = zoom; refresh(); $("lanes").scrollLeft = t * zoom - x; }, { passive: false });
+$("guides").onclick = () => { $("safe").hidden = !$("safe").hidden; $("guides").setAttribute("aria-pressed", !$("safe").hidden); };
+new ResizeObserver(() => { const c = screenCanvas, f = $("safe").style; f.inset = "auto"; f.left = c.offsetLeft + c.offsetWidth * 0.05 + "px"; f.top = c.offsetTop + c.offsetHeight * 0.05 + "px"; f.width = c.offsetWidth * 0.9 + "px"; f.height = c.offsetHeight * 0.9 + "px"; }).observe(screenCanvas);
+$("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $("stage").requestFullscreen?.().catch(() => {}));
+const setTheme = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem("vs-tema", t); } catch {} };
+$("theme").onclick = () => { setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"); if (!mode) refresh(); };
+$("gripTime").onpointerdown = (e) => { const h0 = $("workspace").offsetHeight, y0 = e.clientY, move = (m) => document.body.style.setProperty("--time-h", clamp(h0 + y0 - m.clientY, 150, innerHeight * 0.6) + "px"), up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); }; e.preventDefault(); addEventListener("pointermove", move); addEventListener("pointerup", up); };
+/* Buscador de acciones: todo lo que hace el estudio, y los planos por su diálogo */
+const COMMANDS = [["Importar imagen o vídeo", "media"], ["Superponer imagen o vídeo", "overlay"], ["Añadir música", "music"], ["Añadir efecto de sonido", "fx"], ["Añadir título", "addTitle"], ["Dividir en el cabezal", "split", "S"], ["Duplicar plano", "copy", "D"], ["Quitar selección", "remove", "Supr"], ["Deshacer", "undo", "Ctrl Z"], ["Rehacer", "redo"], ["Reproducir", "play", "Espacio"], ["Ver todo el montaje", "fit"], ["Imán", "snap", "N"], ["Zonas seguras", "guides"], ["Pantalla completa", "full", "F"], ["Crear planos desde el guion", "breakdown"], ["Generar la voz de este plano", "synthesize"], ["Generar las voces que faltan", "synthesizeAll"], ["Exportar vídeo", "export"], ["Descargar subtítulos SRT", "srt"], ["Descargar storyboard", "board"], ["Aplicar este color a todos los planos", "gradeAll"], ["Guardar proyecto", "save", "Ctrl S"], ["Abrir proyecto", "project"], ["Proyecto nuevo", "new"], ["Cambiar tema claro u oscuro", "theme"]];
+let found = [], hit = 0;
+function palette() { $("paletteText").value = ""; listCommands(); $("palette").showModal(); $("paletteText").focus(); }
+function listCommands() {
+  const f = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), q = f($("paletteText").value.trim());
+  found = [...[...$("pages").children].map((b) => ["Ir a " + b.textContent.trim(), () => go(b.dataset.go)]), ...COMMANDS.map(([t, id, key]) => [t, () => $(id).click(), key])].filter(([t]) => f(t).includes(q));
+  if (q) shots.forEach((s, i) => { if (f(s.name + " " + s.line + " " + s.action).includes(q) && found.length < 60) found.push([`Plano ${i + 1}: ${(s.name ? s.name + ": " : "") + (s.line || s.action)}`.slice(0, 90), () => { picked = null; select(i); }]); });
+  hit = 0; $("paletteList").replaceChildren(...(found.length ? found.map(([t, fn, key], i) => el("button", { onclick: () => { $("palette").close(); fn(); } }, el("span", { textContent: t }), ...(key ? [el("kbd", { textContent: key })] : []))) : [el("p", { className: "dim", textContent: "No hay ninguna acción ni diálogo con ese texto." })])); mark();
+}
+const mark = () => [...$("paletteList").children].forEach((c, i) => { c.classList.toggle("on", i === hit); if (i === hit) c.scrollIntoView({ block: "nearest" }); });
+$("commands").onclick = palette; $("paletteText").oninput = listCommands; $("palette").onclick = (e) => e.target === $("palette") && $("palette").close();
+$("paletteText").onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); hit = clamp(hit + d, 0, found.length - 1); mark(); } if (e.key === "Enter") { e.preventDefault(); $("paletteList").children[hit]?.click?.(); } };
+for (const [k, [label, a, b]] of Object.entries(GRADES)) { const i = el("input", { type: "range", id: "g-" + k, min: a, max: b, step: 0.01 }); i.oninput = () => { const s = shots[selected]; if (s) { s.grade[k] = Number(i.value); draw(s, time - start(selected)); } }; i.onpointerdown = i.onkeydown = () => { past.push(snapshot()); future = []; touch(); $("undo").disabled = false; }; $("grades").append(el("label", {}, label, i)); }
+const LOOKS = { "Natural": {}, "Cálido": { temperature: 0.28, saturation: 1.06, contrast: 1.04 }, "Frío": { temperature: -0.3, contrast: 1.06, saturation: 0.92 }, "Noche": { exposure: -0.55, temperature: -0.35, saturation: 0.8, contrast: 1.12, vignette: 0.4 }, "Recuerdo": { saturation: 0.62, lift: 0.05, temperature: 0.18, grain: 0.35, vignette: 0.3 }, "Blanco y negro": { saturation: 0, contrast: 1.14, grain: 0.25 }, "Clínico": { exposure: 0.12, saturation: 0.86, temperature: -0.08, contrast: 1.03 } };
+$("looks").append(...Object.entries(LOOKS).map(([t, g]) => el("button", { textContent: t, onclick: () => { const s = shots[selected]; if (s) edit(() => { s.grade = { ...neutral(), ...g }; refresh(); }); } })));
 $("gradeReset").onclick = () => { const s = shots[selected]; if (s) edit(() => { s.grade = neutral(); refresh(); }); };
 $("gradeAll").onclick = () => { const s = shots[selected]; if (s) edit(() => { for (const x of shots) x.grade = { ...s.grade }; refresh(); }); note("Color aplicado a todos los planos."); };
 
@@ -734,7 +858,7 @@ $("breakdown").onclick = () => job(async () => {
   const p = parseScript($("script").value);
   if (p.length && shots.length && !confirm("Esto añade " + p.length + " planos al final del montaje actual. ¿Continuar?")) return;
   const a = await storyboard(p), n = shots.length;
-  mode = ""; busy(false); edit(() => { shots.push(...a); go("edit"); refresh(n); }); note(p.length + " planos creados. Selecciona uno y añade su imagen o vídeo para sustituir el cartón.");
+  mode = ""; busy(false); edit(() => { shots.push(...a); go("edit"); refresh(n); }); note(p.length + " planos creados. Selecciona uno e importa su imagen o vídeo para sustituir el cartón.");
 });
 function castPanel() {
   const names = [...new Set(shots.map((s) => s.name).filter(Boolean))];
@@ -742,7 +866,7 @@ function castPanel() {
   $("castVoices").replaceChildren(...(names.length ? names.map((n) => {
     const sel = el("select", {}, el("option", { value: "", textContent: "Sin asignar" }), ...voices.filter((v) => v.available).map((v) => el("option", { value: v.id, textContent: v.label })));
     if (cast[n] && !voices.some((v) => v.id === cast[n])) sel.append(el("option", { value: cast[n], textContent: cast[n] }));
-    sel.value = cast[n] || ""; sel.onchange = () => edit(() => { cast[n] = sel.value; $("undo").disabled = false; }); return el("label", {}, n, sel);
+    sel.value = cast[n] || ""; sel.onchange = () => edit(() => { cast[n] = sel.value; $("undo").disabled = false; }); const l = el("label", {}, el("span", { className: "who", textContent: n }), sel); l.style.setProperty("--c", hue(n)); return l;
   }) : [el("p", { className: "dim", textContent: "Aún no hay personajes en el montaje." })]));
 }
 
@@ -755,30 +879,43 @@ async function local(path, body, raw) {
   if (!r.ok) { let m = ""; try { m = (await r.json()).error; } catch {} throw Error(r.status === 401 ? "Token incorrecto." : "Motor local: " + (m || "error " + r.status)); }
   return r;
 }
+const webVoices = () => import("./lib/voces.js"); // se cargan al necesitarlas
+function showVoices(best, emotions) {
+  for (const id of ["speaker", "actorVoice"]) { const keep = id === "actorVoice" ? [el("option", { value: "", textContent: "Sin asignar" })] : []; $(id).replaceChildren(...keep, ...voices.map((v) => el("option", { value: v.id, textContent: v.label + (v.available ? "" : " (no disponible)"), disabled: !v.available, title: v.reason || "" }))); }
+  $("speaker").value = voices.find((v) => v.id === best)?.available ? best : voices.find((v) => v.available)?.id || "";
+  $("emotion").replaceChildren(...Object.entries(emotions).map(([value, textContent]) => el("option", { value, textContent }))); castPanel();
+}
+async function useWebVoices() {
+  const w = await webVoices(); voices = Object.entries(w.VOICES).map(([id, v]) => ({ id, label: v.label, available: true, web: true }));
+  showVoices("kokoro:em_alex", Object.fromEntries(Object.entries(w.EMOTIONS).map(([k, v]) => [k, v[3]])));
+  $("voiceEngine").textContent = (await w.cached()) ? "Español latino. Se generan en este navegador, sin enviar el texto a nadie." : "Español latino. La primera vez se descargan 92 MB; después funcionan sin conexión y sin enviar el texto a nadie.";
+}
 async function connect(value) {
   token = value.trim(); if (!token) throw Error("Introduce el token de tu servidor local.");
   try {
-    const c = await (await local("/api/vs/voices")).json();
-    voices = Object.entries(c.voices).map(([id, v]) => ({ id, ...v }));
-    for (const id of ["speaker", "actorVoice"]) { const keep = id === "actorVoice" ? [el("option", { value: "", textContent: "Sin asignar" })] : []; $(id).replaceChildren(...keep, ...voices.map((v) => el("option", { value: v.id, textContent: v.label + (v.available ? "" : " (no disponible)"), disabled: !v.available, title: v.reason || "" }))); }
-    $("speaker").value = voices.find((v) => v.id === c.default)?.available ? c.default : voices.find((v) => v.available)?.id || "";
-    $("emotion").replaceChildren(...Object.entries(c.emotions).map(([value, textContent]) => el("option", { value, textContent })));
-    $("engine").textContent = "Motor conectado"; $("engine").classList.add("ok"); $("engineOff").hidden = true; $("engineOn").hidden = false; $("medical").href = "/?token=" + encodeURIComponent(token); exportHint(); castPanel();
+    const c = await (await local("/api/vs/voices")).json(), w = (await webVoices()).VOICES;
+    voices = Object.entries(c.voices).map(([id, v]) => (!v.available && w[id] ? { id, ...v, available: true, web: true, reason: "Se genera en el navegador" } : { id, ...v })); // sin modelo en el motor, la hace el navegador
+    showVoices(c.default, c.emotions); $("voiceEngine").textContent = "Se generan en el motor de tu equipo."; $("voiceToken").hidden = true;
+    $("engine").textContent = "Motor conectado"; $("engine").classList.add("ok"); $("engineOff").hidden = true; $("engineOn").hidden = false; $("medical").href = "/?token=" + encodeURIComponent(token); exportHint();
     note(voices.filter((v) => v.available).length + " voces disponibles en este equipo.");
-  } catch (e) { token = ""; hush(); $("engine").textContent = "Motor sin conectar"; $("engine").classList.remove("ok"); $("engineOff").hidden = false; $("engineOn").hidden = true; exportHint(); throw e; }
+  } catch (e) { token = ""; hush(); $("engine").textContent = "Modo web"; $("engine").classList.remove("ok"); $("engineOff").hidden = false; $("engineOn").hidden = true; exportHint(); throw e; }
 }
 $("engine").onclick = () => go("ai");
 $("engineConnect").onclick = () => job(() => connect($("engineToken2").value));
 $("loadVoices").onclick = () => job(() => connect($("engineToken").value));
 async function perform(s, voice, emotion) {
   if (!s.line.trim() || !voice) throw Error("Hace falta un diálogo y una voz.");
-  const r = await (await local("/api/vs/perform", { text: s.line, voice, speed: Number($("speed").value), emotion: emotion || $("emotion").value || "neutral", intensity: Number($("intensity").value), breaths: $("breaths").checked })).json();
+  const how = { voice, speed: Number($("speed").value), emotion: emotion || $("emotion").value || "neutral", intensity: Number($("intensity").value), breaths: $("breaths").checked };
+  if (!token || voices.find((v) => v.id === voice)?.web) {
+    const { blob, visemes } = await (await webVoices()).speak({ text: s.line, ...how }, (p) => { $("progress").value = p; note(p < 1 ? `Descargando la voz: ${Math.round(p * 92)} de 92 MB. Solo la primera vez.` : "Generando la voz…"); }); if (!token) $("voiceEngine").textContent = "Español latino. Se generan en este navegador, sin enviar el texto a nadie."; return [blob, visemes];
+  }
+  const r = await (await local("/api/vs/perform", { text: s.line, ...how })).json();
   if (!/^\/out\/_say\/[a-f0-9]+\.wav$/.test(r.wav)) throw Error("Ruta de audio inválida.");
   const b = await (await local(r.wav)).blob(); return [b.slice(0, b.size, "audio/wav"), r.visemes];
 }
 $("synthesize").onclick = () => job(async () => { const s = shots[selected]; if (!s) return; note("Generando la voz…"); await attachVoice(s, ...(await perform(s, $("speaker").value))); if (s.name && !cast[s.name]) cast[s.name] = $("speaker").value; note("Voz añadida con tiempos de fonema."); });
 $("audition").onclick = () => job(async () => { const s = shots[selected]; if (!s) return; note("Generando la prueba…"); const [b] = await perform(s, $("speaker").value), u = URL.createObjectURL(b), a = new Audio(u); a.onended = () => URL.revokeObjectURL(u); await a.play(); note("Reproduciendo la prueba. El plano no ha cambiado."); });
-$("synthesizeAll").onclick = () => job(async () => {
+$("synthesizeCast").onclick = $("synthesizeAll").onclick = () => job(async () => {
   const todo = shots.filter((s) => s.line.trim() && !s.voice), no = todo.find((s) => !(cast[s.name] || $("speaker").value)); if (!todo.length) return note("Todos los diálogos tienen voz."); if (no) throw Error("Asigna una voz a " + (no.name || "todos los personajes") + ".");
   for (let i = 0; i < todo.length; i++) { note(`Voz ${i + 1} de ${todo.length}`); $("progress").value = i / todo.length; await attachVoice(todo[i], ...(await perform(todo[i], cast[todo[i].name] || $("speaker").value))); }
   note(todo.length + " diálogos generados.");
@@ -792,7 +929,7 @@ async function actors() {
     const ref = el("input", { className: "pick", type: "file", accept: "image/png,image/jpeg,image/webp" });
     ref.onchange = () => job(async () => { if (ref.files[0]) { await local("/api/vs/actors/reference", { id: a.id, data: await dataURL(ref.files[0]) }); await actors(); note("Referencia guardada sin metadatos de ubicación."); } });
     const b = (t, fn) => el("button", { textContent: t, onclick: () => job(fn) });
-    c.append(el("b", { textContent: a.name }), el("p", { className: "dim", textContent: (a.kind === "real" ? "Persona real autorizada" : "Personaje sintético") + ` · ${a.references.length} referencias · ${a.history.length} proyectos` }),
+    c.append(el("b", { textContent: a.name }), el("p", { className: "dim", textContent: (a.kind === "real" ? "Persona real autorizada" : "Personaje sintético") + `, ${a.references.length} referencias, ${a.history.length} proyectos` }),
       el("div", { className: "row" }, b("Editar", async () => fillActor(a)), el("label", { className: "file", textContent: "Referencia" }, ref),
         b("Usar aquí", async () => { await local("/api/vs/actors/use", { id: a.id, project: $("projectName").value }); if (a.voice) cast[a.name] = a.voice; castPanel(); await actors(); note(a.name + " añadido al proyecto. Escribe su nombre en los planos."); }),
         b("Borrar", async () => { if (confirm("¿Borrar a " + a.name + " y sus referencias de este equipo?")) { await local("/api/vs/actors/delete", { id: a.id }); await actors(); } })));
@@ -823,11 +960,18 @@ async function scenes() {
 
 /* ---------- reproducción y exportación ---------- */
 const range = () => { const k = $("scope").value; if (k === "all") return [0, shots.length]; let a = selected, b = selected + 1; if (k === "scene") { const n = shots[selected].scene; while (a > 0 && shots[a - 1].scene === n) a--; while (b < shots.length && shots[b].scene === n) b++; } return [a, b]; };
-function audioCues(from, until) { // [data, inicio en el tramo, salto, duración, dB, fondo]
+async function audioCues(from, until) { // [data, inicio en el tramo, salto, duración, dB, fondo]
   const out = [], add = (data, at, dur, gain, duck) => { const a = Math.max(at, from), b = Math.min(at + dur, until); if (b - a > 0.001) out.push({ data, start: a - from, skip: a - at, duration: b - a, gain, duck, fade: duck ? 0.4 : 0.004 }); };
   shots.forEach((s, i) => s.voice && add(s.voice, start(i) + s.offset, Math.min(s.duration - s.offset, s.voiceDuration || 300), 0, false));
-  for (const x of items) if (x.track !== "title") add(x.data, x.start, x.duration, x.gain, x.track === "music");
+  for (const x of items) if (x.data) add(x.data, x.start, x.duration, x.gain, x.track === "music");
+  for (let i = 0; i < shots.length; i++) if (shots[i].m.video && shots[i].volume > -60 && start(i) < until && start(i) + shots[i].duration > from) { const d = await clipAudio(shots[i]); if (d) add(d, start(i), shots[i].duration, shots[i].volume, false); }
   return out;
+}
+const cuts = new Map();
+async function clipAudio(s) { // el tramo usado del sonido original, ya a su velocidad
+  const a = await soundOf(s.m); if (!a || s.trim >= a.duration) return null; const key = [s.m.id, s.trim, s.duration, s.rate].join(); if (cuts.has(key)) return cuts.get(key);
+  const ac = new OfflineAudioContext(2, Math.ceil(s.duration * 48000), 48000), src = ac.createBufferSource(); src.buffer = a; src.playbackRate.value = s.rate; src.connect(ac.destination); src.start(0, s.trim);
+  const b = await ac.startRendering(), d = await dataURL((await webVoices()).wav([b.getChannelData(0), b.getChannelData(1)], 48000)); if (cuts.size > 40) cuts.clear(); cuts.set(key, d); return d;
 }
 const bytes = (d) => Uint8Array.from(atob(d.split(",")[1]), (c) => c.charCodeAt(0)).buffer;
 async function envelopes(fps) { // volumen por fotograma, solo para voces sin visemas sobre imagen fija
@@ -838,53 +982,67 @@ async function envelopes(fps) { // volumen por fotograma, solo para voces sin vi
 }
 function seek(v, t) { if (Math.abs(v.currentTime - t) < 1e-4 && v.readyState >= 2) return; return new Promise((ok, no) => { const z = setTimeout(() => no(Error("El navegador no pudo situar el vídeo en " + t.toFixed(2) + " s.")), 15000); v.onseeked = () => { clearTimeout(z); ok(); }; v.currentTime = t; }); }
 async function exportExact() {
-  const [a, b] = range(), from = start(a), until = start(b), fps = Number($("fps").value), frames = Math.max(1, Math.round((until - from) * fps)), p = Number($("res").value), long = (p * 16) / 9, v = $("aspect").value === "v", w = v ? p : long, h = v ? long : p, keep = [selected, time];
-  mode = "export"; abortExport = false; busy(true); let id;
+  const [a, b] = range(), from = start(a), until = start(b), fps = Number($("fps").value), frames = Math.max(1, Math.round((until - from) * fps)), p = Number($("res").value), long = (p * 16) / 9, v = $("aspect").value === "v", w = v ? p : long, h = v ? long : p, keep = [selected, time], format = $("format").value, engine = !!token;
+  if (!engine && format === "png") return note("La secuencia PNG necesita el motor en tu equipo. Elige MP4 o WebM.", true);
+  mode = "export"; abortExport = false; lastExport = { status: "en curso" }; busy(true); let id; const readers = new Map();
   try {
-    note("Preparando el audio…"); const env = await envelopes(fps);
-    ({ id } = await (await local("/api/vs/export/start", { width: w, height: h, fps, frames, format: $("format").value, audio: audioCues(from, until), lufs: $("loud").checked ? -16 : undefined })).json());
-    resize(w, h); const t0 = performance.now(); let sent = Promise.resolve();
-    for (let n = 0; n < frames; n++) {
-      if (abortExport) { await sent; throw Error("Exportación cancelada."); }
+    note("Preparando el audio…"); await fonts; const env = await envelopes(fps), cues = await audioCues(from, until), t0 = performance.now();
+    const x = await import("./lib/exportar.js"), paint = async (n) => { // un único camino para el motor y para el navegador
       const at = from + n / fps, i = clamp(locate(at), a, b - 1), s = shots[i], t = at - start(i);
-      if (s.m.video) { const x = clipTime(s, t + 0.5 / fps); await seek(s.m.el, x); }
-      time = at; draw(s, t, env.get(s.voice)?.[Math.round((t - s.offset) * fps)] || 0, at);
-      const px = ctx.getImageData(0, 0, w, h).data; await sent; sent = local(`/api/vs/export/${id}/frame/${n}`, px, true); sent.catch(() => {});
-      $("progress").value = n / frames; if (n % 12 === 0) { updateClock(); const eta = ((performance.now() - t0) / (n + 1)) * (frames - n) / 1000; note(`Fotograma ${n + 1} de ${frames}` + (n > 24 ? `, quedan ${clock(eta)}` : "")); }
+      for (const [e, sec, , m] of videosAt(s, t + 0.5 / fps, at)) {
+        if (!readers.has(m)) readers.set(m, await x.reader(new Blob([bytes(m.data)])).catch(() => null));
+        const r = readers.get(m); if (r) m.frame = await r.at(sec); else await seek(e, sec);
+      } time = at; draw(s, t, env.get(s.voice)?.[Math.round((t - s.offset) * fps)] || 0, at);
+    }, progress = (n) => { $("progress").value = n / frames; if (n % 12 === 0) { updateClock(); const eta = ((performance.now() - t0) / (n + 1)) * (frames - n) / 1000; note(`Fotograma ${n + 1} de ${frames}` + (n > 24 ? `, quedan ${clock(eta)}` : "")); } };
+    let r;
+    if (engine) {
+      ({ id } = await (await local("/api/vs/export/start", { width: w, height: h, fps, frames, format, audio: cues, lufs: $("loud").checked ? -16 : undefined })).json());
+      resize(w, h); let sent = Promise.resolve();
+      for (let n = 0; n < frames; n++) {
+        if (abortExport) { await sent; throw Error("Exportación cancelada."); }
+        await paint(n); const px = ctx.getImageData(0, 0, w, h).data; await sent; sent = local(`/api/vs/export/${id}/frame/${n}`, px, true); sent.catch(() => {}); progress(n);
+      }
+      await sent; note("Codificando y verificando…"); const f = await (await local(`/api/vs/export/${id}/finish`, {})).json(); id = null; r = f.report; link(await (await local(f.url)).blob(), f.name);
+    } else {
+      const audio = cues.length ? x.level(await x.mix(cues, frames / fps, decode), $("loud").checked ? -16 : null) : null; resize(w, h);
+      const f = await x.encode({ canvas: screenCanvas, width: w, height: h, fps, frames, format, audio, paint, progress, aborted: () => abortExport }); r = f.report; link(f.blob, slug() + "." + format);
     }
-    await sent; note("Codificando y verificando…"); const r = await (await local(`/api/vs/export/${id}/finish`, {})).json(); id = null;
-    link(await (await local(r.url)).blob(), r.name); note(`Exportado y verificado: ${r.report.frames} fotogramas, ${r.report.width}×${r.report.height}, ${r.report.fps} fps.`);
-  } catch (e) { if (id) local(`/api/vs/export/${id}/cancel`, {}).catch(() => {}); fail(e); } finally { mode = ""; preview(); busy(false); select(...keep); }
+    lastExport = { status: "terminada", ...r }; note(`Exportado y verificado: ${r.frames} fotogramas, ${r.width}×${r.height}, ${r.fps} fps.` + (r.audio === "opus" && format === "mp4" ? " El audio va en Opus: este navegador no incluye AAC." : ""));
+  } catch (e) { if (id) local(`/api/vs/export/${id}/cancel`, {}).catch(() => {}); lastExport = { status: "fallida", error: e.message || String(e) }; fail(e); } finally { for (const [m, r] of readers) { delete m.frame; r?.close(); } mode = ""; preview(); busy(false); select(...keep); }
 }
 async function run(record) {
   if (mode || !shots.length) return;
   const [ra, rb] = record ? range() : [0, shots.length], from = record ? start(ra) : time >= length() - 0.02 ? 0 : time, until = start(rb), keep = [selected, time];
-  mode = record ? "record" : "play"; abortExport = false; busy(true); let stream, prev, ac;
+  mode = record ? "record" : "play"; abortExport = false; busy(true); let stream, ac; const playing = new Set();
   try {
     ac = new AudioContext(); await ac.resume(); const env = await envelopes(24), out = record ? ac.createMediaStreamDestination() : ac.destination, sources = [];
-    for (const c of audioCues(from, until)) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = await ac.decodeAudioData(bytes(c.data)); g.gain.value = 10 ** (c.gain / 20); src.connect(g).connect(out); sources.push([src, c]); if (abortExport) return; }
+    for (const c of await audioCues(from, until)) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = await decode(c.data); g.gain.value = 10 ** (c.gain / 20); src.connect(g).connect(out); sources.push([src, c, g]); if (abortExport) return; }
     let rec, done; const chunks = [];
     if (record) {
       stream = screenCanvas.captureStream(24); stream.addTrack(out.stream.getAudioTracks()[0]);
       const mimeType = ["video/webm;codecs=vp8,opus", "video/mp4"].find((x) => MediaRecorder.isTypeSupported(x)); if (!mimeType) throw Error("Este navegador no dispone de grabación compatible.");
       rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6e6 }); rec.ondataavailable = (e) => e.data.size && chunks.push(e.data); done = new Promise((ok) => (rec.onstop = ok)); rec.onerror = () => (abortExport = true); rec.start(1000);
     }
+    for (const c of sources.filter(([, c]) => c.duck)) for (const [, v] of sources) if (!v.duck) { const g = c[2].gain, x = 10 ** (c[1].gain / 20), a = Math.max(0, v.start - 0.25); g.setTargetAtTime(x * 0.355, ac.currentTime + 0.05 + a, 0.08); g.setTargetAtTime(x, ac.currentTime + 0.05 + v.start + v.duration + 0.15, 0.12); } // la música baja bajo los diálogos, también al escuchar
     note(record ? "Grabando en tiempo real. Mantén la pestaña visible." : "Reproduciendo"); const base = ac.currentTime + 0.05; let last = -1;
     for (const [src, c] of sources) src.start(base + c.start, c.skip, c.duration);
     while (!abortExport) {
       time = Math.min(until, from + Math.max(0, ac.currentTime - base)); if (time >= until) break;
       const i = locate(time), s = shots[i], t = time - start(i);
-      if (last !== i) { prev?.pause(); prev = s.m.video ? s.m.el : null; if (prev) { prev.onseeked = null; prev.currentTime = clipTime(s, t); if (s.trim + t < prev.duration) await prev.play().catch(() => {}); } last = i; }
-      draw(s, t, env.get(s.voice)?.[Math.round((t - s.offset) * 24)] || 0); updateClock(); $("progress").value = (time - from) / (until - from); await new Promise(requestAnimationFrame);
+      const now = videosAt(s, t, time); // arranca los vídeos que entran y detiene los que salen
+      for (const v of playing) if (last !== i || !now.some((x) => x[0] === v)) { v.pause(); playing.delete(v); }
+      for (const [v, at, speed] of now) if (!playing.has(v)) { playing.add(v); v.onseeked = null; v.currentTime = at; v.playbackRate = speed; if (at < v.duration - 0.01) await v.play().catch(() => {}); } last = i;
+      draw(s, t, env.get(s.voice)?.[Math.round((t - s.offset) * 24)] || 0); updateClock(); follow(); $("progress").value = (time - from) / (until - from); await new Promise(requestAnimationFrame);
     }
     if (rec) { rec.stop(); await done; if (!abortExport && chunks.length) link(new Blob(chunks, { type: rec.mimeType }), slug() + (rec.mimeType.includes("mp4") ? ".mp4" : ".webm")); }
-    note(abortExport ? "Detenido." : record ? "Grabación terminada. Puede haber perdido fotogramas; para una exportación exacta usa el motor local." : "Fin de la reproducción.");
-  } catch (e) { fail(e); } finally { prev?.pause(); stream?.getTracks().forEach((t) => t.stop()); if (ac) await ac.close(); const at = time; mode = ""; busy(false); record ? select(...keep) : select(locate(at), at); }
+    note(abortExport ? "Detenido." : record ? "Grabación terminada. Puede haber perdido fotogramas." : "Fin de la reproducción.");
+  } catch (e) { fail(e); } finally { for (const v of playing) v.pause(); stream?.getTracks().forEach((t) => t.stop()); if (ac) await ac.close(); const at = time; mode = ""; busy(false); record ? select(...keep) : select(locate(at), at); }
 }
-$("play").onclick = () => run(false);
+const follow = () => { const l = $("lanes"), x = time * zoom; if (x < l.scrollLeft || x > l.scrollLeft + l.clientWidth - 40) l.scrollLeft = x - 60; };
+$("play").onclick = () => (mode === "play" ? (abortExport = true) : run(false));
 $("cancel").onclick = () => (abortExport = true);
-$("export").onclick = () => { if (!shots.length) return note("Añade un plano antes de exportar."); if (token) return exportExact(); if ($("aspect").value === "v" || $("format").value !== "webm" || $("res").value !== "720") note("Sin motor local solo se graba en tiempo real a 720p."); run(true); };
-const exportHint = () => ($("exportMode").textContent = token ? "Exportación fotograma a fotograma con FFmpeg. El archivo se verifica antes de entregarlo." : "Sin motor local, la página graba en tiempo real a 720p y puede perder fotogramas.");
+$("export").onclick = () => { if (!shots.length) return note("Añade un plano antes de exportar."); if (token || window.VideoEncoder) return exportExact(); note("Este navegador no permite exportar fotograma a fotograma. Se graba en tiempo real a 720p."); run(true); };
+const exportHint = () => ($("exportMode").textContent = token ? "Exportación fotograma a fotograma con FFmpeg. El archivo se verifica antes de entregarlo." : window.VideoEncoder ? "Exportación fotograma a fotograma en este navegador, sin instalar nada. El archivo se verifica antes de entregarlo." : "Este navegador solo puede grabar en tiempo real a 720p. Con Chrome o Edge la exportación es exacta.");
 $("srt").onclick = () => {
   const f = (t) => { const m = Math.round(t * 1000); return [m / 3600000, (m / 60000) % 60, (m / 1000) % 60].map((x) => String(Math.floor(x)).padStart(2, "0")).join(":") + "," + String(m % 1000).padStart(3, "0"); };
   const out = shots.flatMap((s, i) => cues(s).map(([t, a, b]) => [t, start(i) + a, start(i) + b])); if (!out.length) return note("No hay diálogos."); link(new Blob([out.map(([t, a, b], i) => `${i + 1}\n${f(a)} --> ${f(b)}\n${t}\n`).join("\n")], { type: "application/x-subrip" }), slug() + ".srt");
@@ -1121,7 +1279,7 @@ $("generate").onclick = () =>
 /* ---------- IA: una sola lista de acciones para tu asistente y para los clientes MCP ---------- */
 const shotAt = (n) => { const i = Number(n) - 1; if (!Number.isInteger(i) || !shots[i]) throw Error("No existe el plano " + n + "."); return i; };
 const summary = () => ({ project: $("projectName").value, duration: +length().toFixed(2), cast: { ...cast },
-  shots: shots.map((s, i) => ({ shot: i + 1, ...Object.fromEntries(["scene", "name", "line", "action"].filter((k) => s[k]).map((k) => [k, s[k]])), start: +start(i).toFixed(2), duration: s.duration, transition: s.transition, camera: s.camera, media: s.m.card ? "cartón sin imagen" : s.m.video ? "vídeo" : "imagen", voice: !!s.voice })),
+  shots: shots.map((s, i) => ({ shot: i + 1, ...Object.fromEntries(["scene", "name", "line", "action"].filter((k) => s[k]).map((k) => [k, s[k]])), start: +start(i).toFixed(2), duration: s.duration, transition: s.transition, camera: s.camera, media: s.m.card ? "cartón sin imagen" : s.m.video ? "vídeo" : "imagen", voice: !!s.voice })), ...(lastExport ? { export: lastExport } : {}),
   titles: items.filter((x) => x.track === "title").map((x) => ({ text: x.text, start: x.start, duration: x.duration })) });
 /* Cada acción prepara lo asíncrono con el editor bloqueado y devuelve el cambio, que se aplica de una vez y se puede deshacer. */
 const ACTIONS = {
@@ -1150,6 +1308,15 @@ const ACTIONS = {
     if (a.emotion && ![...$("emotion").options].some((o) => o.value === a.emotion)) throw Error("Emoción desconocida: " + a.emotion);
     const r = await perform(s, v, a.emotion); return async () => { await attachVoice(s, ...r); return { shot: i + 1, voice: v, seconds: +s.voiceDuration.toFixed(2) }; };
   },
+  split_shot: ({ shot, at }) => { const i = shotAt(shot), s = shots[i]; if (at < 0.25 || s.duration - at < 0.25) throw Error("El corte debe quedar a más de 0,25 s de los bordes del plano."); if (s.voice && s.offset + s.voiceDuration > at) throw Error("La voz cruza ese corte."); return () => { picked = null; select(i, start(i) + at); $("split").click(); return { shots: shots.length, first: i + 1, second: i + 2 }; }; },
+  add_render: async ({ job_id, name }) => { const m = await rendered(job_id); return () => { edit(() => { shots.push({ ...make(m), name: (name || "").slice(0, 32) }); refresh(shots.length - 1); }); return { shot: shots.length, duration: +shots.at(-1).duration.toFixed(2) }; }; },
+  show: ({ shot }) => { const i = shotAt(shot); return () => { picked = null; select(i); return { shot: i + 1 }; }; },
+  play: ({ shot }) => { const i = shot === undefined ? 0 : shotAt(shot); if (!shots.length) throw Error("No hay planos."); return () => { select(i); run(false); return { playing: true, from: +start(i).toFixed(2) }; }; },
+  export: (a) => {
+    if (!shots.length) throw Error("No hay planos."); const set = { format: a.format, res: a.resolution, fps: a.fps, aspect: a.aspect };
+    for (const k in set) if (set[k] !== undefined && ![...$(k).options].some((o) => o.value === String(set[k]))) throw Error(`«${set[k]}» no es válido: ${[...$(k).options].map((o) => o.value).join(", ")}.`);
+    return () => { for (const k in set) if (set[k] !== undefined) $(k).value = String(set[k]); $("scope").value = "all"; exportExact(); return { started: true, seconds: +length().toFixed(2) }; };
+  },
   undo: () => { if (!past.length) throw Error("No hay nada que deshacer."); return () => { travel(past, future); return { shots: shots.length }; }; },
 };
 async function act({ action, args }) {
@@ -1158,26 +1325,72 @@ async function act({ action, args }) {
   let apply; mode = "loading"; busy(true); try { apply = await ACTIONS[action](args); } finally { mode = ""; busy(false); }
   return apply();
 }
-let listening = "";
+/* Agentes en directo: cada orden aparece con su autor antes de ejecutarse, se puede frenar, y deja la imagen del resultado */
+let listening = "", paused = false;
+const READS = ["state", "show", "play", "export"], frameShot = () => { const c = el("canvas", { width: 160, height: Math.round((160 * H) / W) }); c.getContext("2d").drawImage(screenCanvas, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.7); };
+function feed(c) {
+  const state = el("span", { className: "dim", textContent: "Trabajando…" }), more = el("div", { className: "row live" }), box = el("article", { className: "step now" }, el("header", {}, el("b", { textContent: c.agent || "Agente" }), el("time", { textContent: new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) })), el("p", { textContent: DESC[c.action]?.(c.args) || c.action }), more, state);
+  if ($("feed").querySelector(".dim:only-child")) $("feed").replaceChildren(); $("feed").prepend(box); while ($("feed").children.length > 80) $("feed").lastChild.remove();
+  return {
+    say: (t) => (state.textContent = t),
+    ask: (until) => new Promise((ok, no) => {
+      const end = (fn, v) => { clearInterval(z); more.replaceChildren(); fn(v); }, z = setInterval(() => { if (Date.now() > until) end(no, Error("La persona no ha respondido a tiempo. No se ha cambiado nada.")); else if (!listening) end(no, Error("La persona ha retirado el permiso.")); }, 200);
+      state.textContent = "Espera tu respuesta"; more.replaceChildren(el("button", { className: "main", textContent: "Permitir", onclick: () => end(ok) }), el("button", { textContent: "Rechazar", onclick: () => end(no, Error("La persona ha rechazado este cambio.")) })); note((c.agent || "Un agente") + " quiere hacer un cambio. Míralo en el módulo IA.");
+    }),
+    done: (undoable) => {
+      box.classList.remove("now"); state.textContent = "Hecho"; if (c.action !== "state") box.insertBefore(el("img", { src: frameShot(), alt: "Resultado" }), more);
+      if (undoable) { const n = past.length, mine = past.at(-1), b = el("button", { textContent: "Deshacer", onclick: () => { if (mode) return; if (past.length !== n || past.at(-1) !== mine) return note("Hay cambios posteriores. Deshazlos antes, en orden."); travel(past, future); b.remove(); state.textContent = "Deshecho"; } }); more.replaceChildren(b); }
+    },
+    fail: (e) => { box.classList.remove("now"); box.classList.add("bad"); state.textContent = e.message || String(e); },
+  };
+}
+function presence(name) { // señala en la línea de tiempo dónde acaba de trabajar el agente
+  if (!shots.length) return; const p = $("presence"); p.textContent = name; p.style.left = start(selected) * zoom + "px"; p.style.width = shots[selected].duration * zoom + "px"; p.hidden = false; clearTimeout(presence.z); presence.z = setTimeout(() => (p.hidden = true), 5000); const l = $("lanes"), x = start(selected) * zoom; if (x < l.scrollLeft || x > l.scrollLeft + l.clientWidth - 60) l.scrollLeft = Math.max(0, x - 80);
+}
+async function obey(c) {
+  const card = feed(c), until = Date.now() + 100000, me = listening, reads = READS.includes(c.action);
+  try {
+    while (paused && c.action !== "state") { card.say("En pausa"); if (Date.now() > until) throw Error("La persona ha pausado a los agentes. Vuelve a intentarlo más tarde."); if (listening !== me) throw Error("La persona ha retirado el permiso."); await sleep(200); }
+    if (!reads && $("aiMode").value === "ask") await card.ask(until);
+    if (listening !== me) throw Error("La persona ha retirado el permiso.");
+    card.say("Trabajando…"); const keep = shots[selected], at = time, n = past.length, top = past.at(-1), data = await act(c), changed = past.length !== n || past.at(-1) !== top;
+    if (!reads) { presence(c.agent || "Agente"); note((c.agent || "Un agente") + " ha cambiado el montaje. Puedes deshacerlo."); }
+    card.done(!reads && changed && c.action !== "undo"); if (!reads && !$("aiFollow").checked && shots.includes(keep)) select(shots.indexOf(keep), at); return { data };
+  } catch (e) { card.fail(e); return { error: e.message || String(e) }; }
+}
 async function listen() {
-  const me = (listening = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join(""));
+  const me = (listening = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("")); $("aiLive").hidden = false;
   while (listening === me) {
     try {
       const c = await (await local("/api/vs/canal/next", { editor: me })).json();
       if (listening !== me) break;
       if (c.replaced) { hush(); note("Otra pestaña del estudio recibe ahora las órdenes de las IA."); break; }
-      if (!c.id) continue;
-      let r; try { r = { data: await act(c) }; if (c.action !== "state") note("Una IA ha cambiado el montaje. Puedes deshacerlo."); } catch (e) { r = { error: e.message || String(e) }; }
-      await local("/api/vs/canal/result", { editor: me, id: c.id, ...r });
-    } catch { await new Promise((r) => setTimeout(r, 3000)); }
+      if (c.id) await local("/api/vs/canal/result", { editor: me, id: c.id, ...(await obey(c)) });
+    } catch { await sleep(3000); }
   }
 }
-function hush() { const me = listening; listening = ""; $("aiAllow").checked = false; if (me && token) local("/api/vs/canal/close", { editor: me }).catch(() => {}); }
+function hush() { const me = listening; listening = ""; $("aiAllow").checked = false; $("aiLive").hidden = true; if (me && token) local("/api/vs/canal/close", { editor: me }).catch(() => {}); }
 $("aiAllow").onchange = () => ($("aiAllow").checked ? (listen(), note("Las IA conectadas ya pueden editar este montaje.")) : (hush(), note("Permiso retirado.")));
+$("aiPause").onclick = () => { paused = !paused; $("aiPause").textContent = paused ? "Reanudar agentes" : "Pausar agentes"; $("aiPause").classList.toggle("main", paused); note(paused ? "Agentes en pausa: sus órdenes esperan." : "Agentes reanudados."); };
+/* Vídeos que produce el motor, los pida un agente o tú */
+async function rendered(id) {
+  const j = (await (await local("/api/vs/jobs")).json()).jobs.find((x) => x.id === id); if (!j) throw Error("No existe esa producción: " + id); if (!j.video) throw Error(j.status === "error" ? "Esa producción falló: " + j.error : "Esa producción aún no ha terminado.");
+  return media(await dataURL((await (await local(j.video)).blob()).slice(0, undefined, "video/mp4")));
+}
+let watching = false;
+async function jobs() {
+  if (watching) return; watching = true;
+  try { while (token && side === "ai") {
+    if (!document.hidden && mode !== "export") {
+      const { jobs: list } = await (await local("/api/vs/jobs")).json(), key = JSON.stringify(list);
+      if (list.length && jobs.key !== key) { jobs.key = key; $("jobs").replaceChildren(...list.map((j) => el("article", { className: "step" + (j.status === "running" ? " now" : j.status === "error" ? " bad" : "") }, el("header", {}, el("b", { textContent: j.name }), el("time", { textContent: { queued: "En cola", running: "Produciendo", done: "Terminado", error: "Falló" }[j.status] || j.status })), el("p", { className: "dim", textContent: j.error || j.step }), ...(j.video ? [el("div", { className: "row" }, el("button", { textContent: "Añadir al montaje", onclick: () => job(async () => { const m = await rendered(j.id); mode = ""; busy(false); edit(() => { shots.push(make(m)); refresh(shots.length - 1); }); note("Vídeo añadido al montaje."); }) }))] : [])))); }
+    } await sleep(3000);
+  } } catch (e) { console.warn(e); } finally { watching = false; }
+}
 
 const DESC = { script: (a) => "Crear planos desde un guion:\n" + a.text, add_shot: (a) => "Añadir plano: " + (a.name ? a.name + ": " : "") + (a.line || a.action || ""), update_shot: ({ shot, ...a }) => `Cambiar plano ${shot}: ` + Object.entries(a).map(([k, v]) => (LABEL[k] || k) + " → " + v).join(", "),
   move_shot: (a) => `Mover plano ${a.shot} a la posición ${a.to}`, remove_shot: (a) => "Quitar plano " + a.shot, add_title: (a) => `Título «${a.text}» en ${a.start} s`, grade: ({ shot, ...g }) => (shot ? "Color del plano " + shot : "Color de todos los planos") + ": " + Object.entries(g).map(([k, v]) => GRADES[k][0] + " " + v).join(", "),
-  voice: (a) => "Generar la voz del plano " + a.shot, undo: () => "Deshacer el último cambio", state: () => "Leer el montaje" };
+  voice: (a) => "Generar la voz del plano " + a.shot, split_shot: (a) => `Dividir el plano ${a.shot} a los ${a.at} s`, add_render: () => "Añadir un vídeo producido por el motor", show: (a) => "Enseñarte el plano " + a.shot, play: () => "Reproducir el montaje", export: () => "Exportar el montaje", undo: () => "Deshacer el último cambio", state: () => "Leer el montaje" };
 const LABEL = { line: "diálogo", action: "acción", name: "personaje", duration: "duración", transition: "transición", camera: "cámara" };
 let talk = [];
 const say = (who, text, ...more) => { const m = el("div", { className: "msg " + who }, el("b", { textContent: who === "me" ? "Tú" : "IA" }), el("p", { textContent: text }), ...more); if (!talk.length) $("aiLog").replaceChildren(); $("aiLog").append(m); m.scrollIntoView({ block: "nearest" }); };
@@ -1217,6 +1430,9 @@ $("mcpUrl").onclick = () => copy(mcp()); $("mcpClaude").onclick = () => copy("cl
 $("mcpJson").onclick = () => copy(JSON.stringify({ mcpServers: { videoscope: { type: "http", url: mcp() } } }, null, 2));
 
 /* ---------- arranque ---------- */
-$("localVoice").hidden = $("engineForm").hidden = !isLocal;
-preview(); go("edit"); refresh(); exportHint();
+$("voiceToken").hidden = $("engineForm").hidden = !isLocal;
+{ let t; try { t = localStorage.getItem("vs-tema"); } catch {} setTheme(t || "dark"); }
+const fonts = document.fonts.load("600 34px Archivo").catch(() => {}); fonts.then(() => { if (!mode) select(selected, time); });
+preview(); go("edit"); refresh(); exportHint(); useWebVoices().catch(() => ($("voiceEngine").textContent = "Este navegador no puede cargar las voces neuronales."));
+if (!location.hash.startsWith("#token=") && !new URLSearchParams(location.search).has("nuevo")) recents().then(async (l) => { if (l[0] && !shots.length && !mode && !dirty) await job(async () => { await openStored(l[0].id); note("Recuperado tu último proyecto: " + $("projectName").value + "."); }); }).catch(() => {}); else recents().catch(() => {});
 { const m = location.hash.match(/^#token=([\w-]+)$/); if (isLocal && m) { history.replaceState(null, "", location.pathname); $("engineToken").value = m[1]; job(() => connect(m[1])); } }

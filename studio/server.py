@@ -21,7 +21,7 @@ Seguridad: toda ruta /api y /out exige el token (cabecera X-Token o ?token=).
 El token sale de BITS_TOKEN o se genera aleatoriamente al arrancar y se imprime.
 La interfaz estática (HTML/JS/iconos) no contiene datos y es pública."""
 from __future__ import annotations
-import hmac, io, json, mimetypes, os, secrets, shutil, threading, time, traceback, uuid
+import hmac, io, json, mimetypes, os, re, secrets, shutil, threading, time, traceback, uuid
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import unquote, urlparse, parse_qs
@@ -74,12 +74,19 @@ class _Cuerpo:
         except OSError: pass
 
 
+EDITOR = {"index.html", "estudio.js", "estudio.css", "studio.png", "fonts/archivo.woff2", "lib/fonemas.js", "lib/voces.js", "lib/voz-worker.js", "lib/exportar.js",
+          "vendor/mediabunny.min.mjs", "vendor/ort.wasm.min.mjs", "vendor/ort-wasm-simd-threaded.mjs", "vendor/ort-wasm-simd-threaded.wasm"}
+SESIONES_MCP = {}      # Mcp-Session-Id → nombre del cliente, para que el editor muestre quién hace cada cambio
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def _send(self, code, body, ctype="application/json"):
+    def _send(self, code, body, ctype="application/json", extra=()):
         if isinstance(body, (dict, list)): body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(body)
+        self.send_header("Cache-Control", "no-store")
+        for k, v in extra: self.send_header(k, v)
+        self.end_headers(); self.wfile.write(body)
     def _file(self, p: Path, base: Path):
         p = p.resolve()
         if base.resolve() not in p.parents or not p.is_file(): return self._send(404, {"error": "no encontrado"})
@@ -180,8 +187,8 @@ class H(BaseHTTPRequestHandler):
         if (path.startswith("/api") or path.startswith("/out")) and not self._authorized():
             return self._send(401, {"error": "token requerido"})
         # Publicar únicamente los recursos del editor, nunca todo docs/.
-        if path in ("/videoscope/", "/videoscope/index.html", "/videoscope/estudio.js", "/videoscope/estudio.css", "/videoscope/studio.png"):
-            return self._file(ROOT / "docs" / (path.rsplit("/", 1)[1] or "index.html"), ROOT / "docs")
+        if path.startswith("/videoscope/") and (path[12:] or "index.html") in EDITOR:
+            return self._file(ROOT / "docs" / (path[12:] or "index.html"), ROOT / "docs")
         if path.startswith("/api/vs/"):
             from . import vsapi
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items() if k != "token"}
@@ -218,6 +225,12 @@ class H(BaseHTTPRequestHandler):
         if path.startswith("/out/"): return self._file(OUTPUT / path[5:], OUTPUT)
         return self._file(WEB / path.lstrip("/"), WEB)
 
+    def do_DELETE(self):
+        """Un cliente MCP cierra su sesión."""
+        if not self._authorized(): return self._send(401, {"error": "token requerido"})
+        if not urlparse(self.path).path.startswith("/mcp"): return self._send(405, {"error": "método no admitido"})
+        SESIONES_MCP.pop(self.headers.get("Mcp-Session-Id") or "", None); return self._send(200, {})
+
     def do_POST(self):
         """Atiende y consume lo que quede del cuerpo: cerrar con datos sin leer corta la conexión y oculta el 401/400."""
         try: resto = max(0, int(self.headers.get("Content-Length", 0)))
@@ -241,8 +254,15 @@ class H(BaseHTTPRequestHandler):
             data = self._json()
             if path == "/mcp" or path.startswith("/mcp/"):
                 from .mcp import handle
+                from .ia import AGENTE
+                extra = ()
+                if isinstance(data, dict) and data.get("method") == "initialize":
+                    info = (data.get("params") or {}).get("clientInfo") or {}; sid = uuid.uuid4().hex
+                    if len(SESIONES_MCP) >= 200: SESIONES_MCP.pop(next(iter(SESIONES_MCP)))
+                    SESIONES_MCP[sid] = re.sub(r"[^\w .()/-]", "", str(info.get("title") or info.get("name") or ""))[:40].strip() or "Agente"; extra = [("Mcp-Session-Id", sid)]
+                AGENTE.set(SESIONES_MCP.get(self.headers.get("Mcp-Session-Id") or "", "Agente"))
                 resp = handle(data)
-                return self._send(202, b"") if resp is None else self._send(200, resp)
+                return self._send(202, b"") if resp is None else self._send(200, resp, extra=extra)
             if path.startswith("/api/v1/"):
                 from . import ops
                 try:

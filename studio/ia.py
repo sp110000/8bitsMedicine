@@ -7,6 +7,7 @@ Las dos vías comparten ACCIONES, una lista cerrada: la IA solo aporta datos y n
 mismo equipo, así que ni el guion sale de él ni puede haber cobros.
 """
 from __future__ import annotations
+import contextvars
 import json
 import os
 import re
@@ -31,8 +32,15 @@ ACCIONES = {
     "grade": ("Corrige el color de un plano, o de todos si no indicas «shot». exposure −2..2, contrast 0.5..1.6, saturation 0..2, temperature −1..1, vignette 0..1, grain 0..1.",
               {"shot": "number", "exposure": "number", "contrast": "number", "saturation": "number", "temperature": "number", "vignette": "number", "grain": "number"}),
     "voice": ("Genera con voz neuronal local el diálogo de un plano. «voice» es un id de list_voices; emotion: neutral, tensa, triste…", {"shot": "number*", "voice": "string", "emotion": "string"}),
+    "split_shot": ("Divide un plano en dos, a «at» segundos de su comienzo.", {"shot": "number*", "at": "number*"}),
+    "add_render": ("Añade al final del montaje un vídeo ya terminado por el motor. «job_id» es el que devolvió la producción.", {"job_id": "string*", "name": "string"}),
+    "show": ("Lleva el visor de la persona a un plano, para enseñárselo.", {"shot": "number*"}),
+    "play": ("Reproduce el montaje en el editor, desde un plano si lo indicas.", {"shot": "number"}),
+    "export": ("Exporta el montaje completo y lo entrega como descarga en el editor. Vuelve enseguida: consulta «export» en state para saber si terminó.",
+               {"format": "string", "resolution": "number", "fps": "number", "aspect": "string"}),
     "undo": ("Deshace el último cambio.", {}),
 }
+AGENTE = contextvars.ContextVar("agente", default="Agente")    # nombre con el que se presentó el cliente MCP
 _TIPO = {"string": str, "number": (int, float)}
 
 
@@ -96,7 +104,7 @@ class Canal:
         with self.c:
             if not self.conectado():
                 raise ValueError("No hay ningún editor abierto con permiso. En VideoScope Studio, módulo IA, activa «Permitir que otras IA editen este montaje».")
-            dueño = self.editor; x = {"id": uuid.uuid4().hex, "action": nombre, "args": args}; self.cola.append(x); self.c.notify_all(); fin = time.time() + espera
+            dueño = self.editor; x = {"id": uuid.uuid4().hex, "action": nombre, "args": args, "agent": AGENTE.get()}; self.cola.append(x); self.c.notify_all(); fin = time.time() + espera
             while x["id"] not in self.res and self.editor == dueño and time.time() < fin:
                 self.c.wait(max(.01, fin - time.time()))
             if x["id"] in self.res:

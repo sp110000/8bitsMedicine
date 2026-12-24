@@ -13,7 +13,7 @@ srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H); threading.Thread(t
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.getenv("VS_BROWSER"), args=["--enable-unsafe-swiftshader"]); p = b.new_page(accept_downloads=True)
     p.goto(f"http://127.0.0.1:{srv.server_port}/videoscope/#token={server.TOKEN}"); listo = lambda t: p.wait_for_function("t=>document.getElementById('status').textContent.includes(t)", arg=t, timeout=120000)
-    listo("voces disponibles"); p.set_input_files("#project", z.proyecto); listo("Proyecto abierto"); p.click("[data-go=deliver]")
+    listo("voces disponibles"); p.set_input_files("#project", z.proyecto); listo("Proyecto abierto"); p.click("[data-tabgo=deliver]")
     p.select_option("#res", z.res); p.select_option("#fps", z.fps); p.select_option("#format", fmt)
     with p.expect_download(timeout=7200000) as d: p.click("#export")
     d.value.save_as(z.salida); listo("verificado"); print(p.inner_text("#status")); b.close()

@@ -26,7 +26,8 @@ def main():
             page.get_by_text("Token incorrecto.",exact=True).wait_for(timeout=5000)
             page.fill("#engineToken",server.TOKEN)
             page.click("#loadVoices")
-            page.locator("#speaker option").first.wait_for(state="attached",timeout=5000)
+            page.wait_for_function("()=>document.getElementById('status').textContent.includes('voces disponibles')",timeout=15000)
+            assert page.locator("#speaker option[value=narrador_es_piper]").count()==1  # voz que solo existe en el motor
             assert page.input_value("#speaker")
             assert not errors,errors
             print("OK",page.locator("#speaker option").count(),"voices")

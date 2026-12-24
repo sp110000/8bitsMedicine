@@ -7,11 +7,13 @@ Crea material sintético con un código binario por fotograma, monta tres cortes
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.request
 import wave
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,7 +25,7 @@ from playwright.sync_api import sync_playwright
 
 os.environ.setdefault("BYSP_PRIVATE", tempfile.mkdtemp(prefix="vs_privado_"))
 os.environ["BYSP_OUTPUT"] = tempfile.mkdtemp(prefix="vs_salida_")
-from studio import mcp, server  # noqa: E402
+from studio import server  # noqa: E402
 
 FPS = 24
 
@@ -88,7 +90,7 @@ def main(capturas=None):
         assert p.evaluate("length()") == 10; foto(p, "montaje")
         p.click("#remove"); assert p.evaluate("shots.length") == 2; p.click("#undo"); assert p.evaluate("shots.length") == 3 and p.evaluate("length()") == 10
 
-        p.click("[data-go=deliver]"); p.select_option("#res", "720"); p.uncheck("#loud"); p.uncheck("#subs"); t0 = time.time()
+        p.click("[data-tabgo=deliver]"); p.select_option("#res", "720"); p.uncheck("#loud"); p.uncheck("#subs"); t0 = time.time()
         with p.expect_download(timeout=240000) as dl: p.click("#export")
         f = d / "salida.mp4"; dl.value.save_as(f); print(f"exportación 720p: 240 fotogramas en {time.time() - t0:.1f} s"); estado("verificado")
         v = cuadros(f); assert len(v) == 240, len(v)
@@ -102,8 +104,8 @@ def main(capturas=None):
         # vertical, un plano, con voz neuronal, color y marca
         p.click("[data-go=edit]"); plano(2); valor("#name", "LEO"); valor("#line", "¿De dónde sacaste esa llave?"); p.click("#localVoice summary"); p.select_option("#speaker", "narrador_es_piper")
         p.select_option("#emotion", "tensa"); p.click("#synthesize"); estado("tiempos de fonema"); assert p.evaluate("shots[2].visemes.length") > 10
-        p.click("[data-go=color]"); p.evaluate("()=>{const g=document.getElementById('g-saturation');g.dispatchEvent(new Event('pointerdown'));g.value=0;g.dispatchEvent(new Event('input'))}"); foto(p, "color")
-        p.click("[data-go=deliver]"); p.select_option("#aspect", "v"); p.select_option("#scope", "one"); p.select_option("#format", "webm"); p.select_option("#res", "1080"); p.check("#subs"); foto(p, "exportar")
+        p.click("[data-tabgo=color]"); p.evaluate("()=>{const g=document.getElementById('g-saturation');g.dispatchEvent(new Event('pointerdown'));g.value=0;g.dispatchEvent(new Event('input'))}"); foto(p, "color")
+        p.click("[data-tabgo=deliver]"); p.select_option("#aspect", "v"); p.select_option("#scope", "one"); p.select_option("#format", "webm"); p.select_option("#res", "1080"); p.check("#subs"); foto(p, "exportar")
         with p.expect_download(timeout=240000) as dl: p.click("#export")
         g = d / "v.webm"; dl.value.save_as(g); v = cuadros(g, 1080, 1920); assert len(v) == 84
         c = v[40, 300, 540].astype(int); assert abs(c[0] - c[2]) < 8, c                                    # color aplicado
@@ -134,7 +136,7 @@ def main(capturas=None):
         p.click("[data-go=script]"); s = p.locator("#castVoices select"); assert s.count() == 2; s.nth(0).select_option("narrador_es_piper"); s.nth(1).select_option("ia_femenina_piper")
         p.click("[data-go=edit]"); p.click("#localVoice summary") if not p.evaluate("document.getElementById('localVoice').open") else None; plano(1); p.click("#synthesizeAll"); estado("2 diálogos generados")
         assert p.evaluate("shots.filter(s=>s.visemes.length).length") == 2; p.set_input_files("#music", str(d / "tono.wav")); estado("Pista añadida"); p.click("#addTitle"); foto(p, "storyboard"); assert p.evaluate("items.length") == 2
-        with p.expect_download() as dl: p.click("[data-go=deliver]"), p.click("#srt")
+        with p.expect_download() as dl: p.click("[data-tabgo=deliver]"), p.click("#srt")
         dl.value.save_as(d / "s.srt"); srt = (d / "s.srt").read_text(); assert "-->" in srt and "pausa" not in srt
 
         # actores privados
@@ -150,10 +152,18 @@ def main(capturas=None):
         p.fill("#aiText", "Acorta el plano 1 y añade otro"); p.click("#aiAsk"); estado("Revisa los cambios"); assert p.evaluate("[shots.length,past.length]") == antes; foto(p, "ia")
         p.click("text=Aplicar cambios"); estado("2 cambios aplicados"); assert p.evaluate("[shots.length,shots[0].duration,shots.at(-1).line]") == [antes[0] + 1, 1.5, "¿Quién anda ahí?"]
         p.click("#undo"); assert p.evaluate("shots.length") == antes[0] and p.evaluate("shots[0].duration") != 1.5       # un solo deshacer
-        def pide(n, **a):
-            caja = {}; h = threading.Thread(target=lambda: caja.update(mcp.handle({"id": 1, "method": "tools/call", "params": {"name": "editor_" + n, "arguments": a}})["result"])); h.start()
+        def rpc(m, sid=None, **x):
+            q = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": m, "params": x}).encode(), {"X-Token": server.TOKEN, **({"Mcp-Session-Id": sid} if sid else {})})
+            with abre(q, timeout=200) as z: return json.loads(z.read())["result"], z.headers.get("Mcp-Session-Id")
+        abre = urllib.request.build_opener(urllib.request.ProxyHandler({})).open; sesion = rpc("initialize", clientInfo={"name": "Agente de prueba"})[1]; llama = lambda n, a: rpc("tools/call", sesion, name="editor_" + n, arguments=a)[0]
+        def pide(n, pulsar=None, **a):
+            caja = {}; h = threading.Thread(target=lambda: caja.update(llama(n, a))); h.start()
+            if pulsar: p.locator("#feed .step").first.get_by_role("button", name=pulsar).click()
             while h.is_alive(): p.wait_for_timeout(50)
             return caja
+        (server.OUTPUT / "api/demo").mkdir(parents=True); shutil.copy(f, server.OUTPUT / "api/demo/video.mp4"); (server.OUTPUT / "jobs").mkdir(exist_ok=True)
+        (server.OUTPUT / "jobs/abc.json").write_text(json.dumps({"id": "abc", "kind": "render", "status": "done", "progress": ["listo"], "created": time.time(), "outdir": str(server.OUTPUT / "api/demo"), "result": {}}))
+        p.locator("#jobs .step", has_text="demo").wait_for(); assert p.locator("#jobs button").count() == 1
         assert "permiso" in pide("state")["content"][0]["text"]
         p.check("#aiAllow"); p.wait_for_timeout(500); assert len(pide("state")["structuredContent"]["shots"]) == antes[0]
         assert pide("script", text="INT. PATIO - DÍA\n\nLa puerta se abre.\n\nLEO: Entra.")["structuredContent"] == {"added": 2, "first": antes[0] + 1}
@@ -162,7 +172,18 @@ def main(capturas=None):
         assert p.evaluate("[shots[0].line,shots[0].camera,shots[0].grade.exposure,!!shots[0].voice]") == ["Entra ya.", "in", .5, True]
         assert pide("remove_shot", shot=1)["structuredContent"]["shots"] == n - 1 and pide("undo")["structuredContent"]["shots"] == n
         for r in (pide("remove_shot", shot=999), pide("update_shot", shot=1, camera="girar"), pide("update_shot", shot=1)): assert r["isError"], r
-        assert p.evaluate("shots.length") == n; p.uncheck("#aiAllow"); p.wait_for_timeout(400); assert pide("state")["isError"]; falso.shutdown()
+        assert p.evaluate("shots.length") == n
+
+        # agentes en directo: autor, imagen, permiso cambio a cambio, pausa y exportación
+        paso = p.locator("#feed .step"); assert paso.count() > 10 and paso.first.locator("header b").inner_text() == "Agente de prueba" and p.locator("#feed img").count() > 5
+        assert not pide("grade", shot=2, contrast=1.2)["isError"] and p.locator("#presence").is_visible(); foto(p, "agentes"); paso.first.get_by_role("button", name="Deshacer").click(); assert p.evaluate("shots[1].grade.contrast") == 1
+        p.select_option("#aiMode", "ask"); assert "rechazado" in pide("remove_shot", "Rechazar", shot=1)["content"][0]["text"] and p.evaluate("shots.length") == n
+        assert not pide("add_title", "Permitir", text="Con permiso", start=1)["isError"] and p.evaluate("items.at(-1).text") == "Con permiso"; p.select_option("#aiMode", "auto")
+        p.click("#aiPause"); caja = {}; h = threading.Thread(target=lambda: caja.update(llama("show", {"shot": 2}))); h.start(); p.wait_for_timeout(900); assert h.is_alive() and p.evaluate("selected") != 1
+        p.click("#aiPause"); p.wait_for_function("()=>selected===1"); h.join(5); assert not caja["isError"]
+        assert pide("export", format="avi")["isError"]; p.evaluate("()=>{shots.length=2;for(const s of shots){s.duration=1;s.voice=''}items.length=0;refresh(0)}")
+        with p.expect_download(timeout=120000): assert pide("export", format="mp4", resolution=720, fps=24, aspect="h")["structuredContent"]["started"]
+        estado("verificado"); assert pide("state")["structuredContent"]["export"]["frames"] == 48; p.uncheck("#aiAllow"); p.wait_for_timeout(400); assert pide("state")["isError"]; falso.shutdown()
 
         # móvil: sin desbordamiento en ningún módulo
         p.set_viewport_size({"width": 390, "height": 844})

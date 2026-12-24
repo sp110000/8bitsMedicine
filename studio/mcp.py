@@ -125,13 +125,15 @@ def puente(url="http://127.0.0.1:8000", token=None):
     import sys, urllib.request
     from .config import env
     from .ia import token_guardado
-    token = token or env("TOKEN") or token_guardado(); abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+    token = token or env("TOKEN") or token_guardado(); abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open; sesion = {}
     for linea in sys.stdin:
         if not linea.strip(): continue
         rid = None
         try:
             m = json.loads(linea); rid = m.get("id") if isinstance(m, dict) else None
-            with abrir(urllib.request.Request(url.rstrip("/") + "/mcp", linea.encode(), {"X-Token": token, "Content-Type": "application/json"}), timeout=900) as r: s = r.read().decode()
+            with abrir(urllib.request.Request(url.rstrip("/") + "/mcp", linea.encode(), {"X-Token": token, "Content-Type": "application/json", **sesion}), timeout=900) as r:
+                s = r.read().decode()
+                if r.headers.get("Mcp-Session-Id"): sesion = {"Mcp-Session-Id": r.headers["Mcp-Session-Id"]}
         except Exception as e:
             s = json.dumps(_err(rid, -32000, f"El estudio no responde en {url}. Ábrelo con: python -m studio serve ({e})"), ensure_ascii=False) if rid is not None else ""
         if s.strip(): sys.stdout.write(s.strip() + "\n"); sys.stdout.flush()

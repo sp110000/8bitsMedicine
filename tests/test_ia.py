@@ -94,3 +94,18 @@ def test_montaje_cabe_en_contexto_pequeno():
     a = ia.extraer(json.dumps({"actions": [{"action": "add_shot", "args": {"name": "INT. COCINA - NOCHE", "action": "Leo: '¿De dónde?'"}}]}))[1][0]["args"]
     assert a == {"name": "Leo", "line": "¿De dónde?", "scene": "INT. COCINA - NOCHE"}
     assert ia.extraer('{"actions":[{"action":"script","args":{"text":"INT. X - DÍA\\n\\nInés: Hola."}}]}')[1][0]["args"]["text"].endswith("INÉS: Hola.")
+
+
+def test_sesion_mcp_identifica_al_agente():
+    """El editor muestra quién hace cada cambio: el nombre viaja de «initialize» a la orden, y se olvida al cerrar."""
+    import urllib.request
+    from studio import server
+    srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    abre = urllib.request.build_opener(urllib.request.ProxyHandler({})).open; u = f"http://127.0.0.1:{srv.server_port}/mcp"
+    def pide(cuerpo, metodo="POST", **h):
+        with abre(urllib.request.Request(u, json.dumps(cuerpo).encode() if cuerpo else None, {"X-Token": server.TOKEN, **h}, method=metodo), timeout=20) as r: return r.headers.get("Mcp-Session-Id")
+    s = pide({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "Claude <b>Code</b>"}}}); assert server.SESIONES_MCP[s] == "Claude bCode/b"
+    ia.CANAL.siguiente("a", 0); visto = {}
+    def editor(): x = ia.CANAL.siguiente("a", 5); visto.update(x); ia.CANAL.resultado("a", x["id"], {})
+    h = threading.Thread(target=editor); h.start(); pide({"id": 2, "method": "tools/call", "params": {"name": "editor_state", "arguments": {}}}, **{"Mcp-Session-Id": s}); h.join()
+    assert visto["agent"] == "Claude bCode/b"; pide(None, "DELETE", **{"Mcp-Session-Id": s}); assert s not in server.SESIONES_MCP; srv.shutdown()
