@@ -1,0 +1,15 @@
+# Puntas de las 14 ramas consolidadas en Main (0d974f5). Restaurar: tools/restaurar_ramas.sh [rama]
+ee79f4b9484ccb32902d979b2cadd8dc9695ba93	bysp/la-llave-v4
+97f0cfba1e9967864c2beeb72053171c37412ef4	bysp/la-llave-v6
+dbe2ec83140d9def97b1f204322230445d00e5f6	bysp/la-llave-v7
+eb2b05fae8493aa5e8cad0ae2d30763b300b47e5	bysp/la-llave-v8
+32edeb2bfdbd04f6d2b788ce2b7571c765e24a0b	ccr-1b54ca19-wp4dvd
+6ae28dbd19e7bc2060b6dc3b3ff1f91eb608fea2	ccr-2fb3f87a-pvsg8a
+9d004b6884ac2009ce9cc102990875862dcb9085	ccr-2fb3f87a-pvsg8a-ep00
+732670255a2fd2a9a7e5df85a11aadb57a4aa626	ccr-2fb3f87a-pvsg8a-fase-a
+3e2fd7d33227f36f1d8f3277f604c0782152f48e	ccr-2fb3f87a-pvsg8a-fase-a2
+2f6b937a6073c312ecb8be1aa4b98815e55a32fe	ccr-2fb3f87a-pvsg8a-fase-a5
+21bd7de4525e8d80dd8215add6dbd9d8b503f3f9	ccr-2fb3f87a-pvsg8a-fase-a6
+fa5aca38540ba35467ab3e1229a106d11897a58d	ccr-5e7e9c03-w46xc3
+f30a2e4f0d0d7d454307c42d43ef6a52390148b1	claude/bysp-studios-v11-bht1rd
+4e6568241f17f2cca4ff0c909579486be5424497	research/bysp-series-v11
