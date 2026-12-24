@@ -3,6 +3,7 @@
 Producción audiovisual y científica con ejecución local, código abierto y sin API de pago. Rama única: `Main`.
 
 - **Editor y motor audiovisual:** [`VIDEOSCOPE_STUDIO.md`](VIDEOSCOPE_STUDIO.md)
+- **Conectar Anticristo y otras IA:** [`docs/CONECTAR_IA.md`](docs/CONECTAR_IA.md)
 - **Modelos y licencias:** [`docs/MODELOS.md`](docs/MODELOS.md)
 - **Motor médico BySP (V11), Génesis y versiones anteriores:** a continuación
 - **La llave (V4–V8):** [`bysp/`](bysp/)

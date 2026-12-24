@@ -706,7 +706,7 @@ function go(p) {
   for (const b of $("pages").children) { b.classList.toggle("on", b.dataset.go === p); b.setAttribute("aria-current", b.dataset.go === p ? "page" : "false"); }
   for (const e of document.querySelectorAll("main [data-page]")) e.hidden = !e.dataset.page.split(" ").includes(p);
   select(selected, time);
-  if (p === "cast" && token) actors().catch(fail); if (p === "generate" && token) hardware().catch(fail); if (p === "science" && token) scenes().catch(fail);
+  if (p === "cast" && token) actors().catch(fail); if (p === "generate" && token) hardware().catch(fail); if (p === "science" && token) scenes().catch(fail); if (p === "ai" && token) aiState().catch(fail);
 }
 for (const b of $("pages").children) b.onclick = () => go(b.dataset.go);
 for (const [k, [label, a, b]] of Object.entries(GRADES)) { const i = el("input", { type: "range", id: "g-" + k, min: a, max: b, step: 0.01 }); i.oninput = () => { const s = shots[selected]; if (s) { s.grade[k] = Number(i.value); draw(s, time - start(selected)); } }; i.onpointerdown = i.onkeydown = () => { past.push(snapshot()); future = []; dirty = true; $("undo").disabled = false; }; $("grades").append(el("label", {}, label, i)); }
@@ -725,11 +725,15 @@ function parseScript(text) {
   }
   flush(); return out;
 }
+const pace = (x) => { const words = (x.line || x.action || "").split(/\s+/).length; return Math.round(clamp(x.line ? words / 2.4 + 0.8 : 3 + words / 12, 2, 20) * 100) / 100; };
+async function storyboard(p) {
+  if (!p.length) throw Error("Escribe al menos una acción o un diálogo."); if (shots.length + p.length > 500) throw Error("Máximo 500 planos por proyecto.");
+  const a = []; for (const x of p) a.push({ ...make(await card(x, shots.length + a.length + 1)), ...x, name: x.name.slice(0, 32), scene: x.scene.slice(0, 120), duration: pace(x) }); return a;
+}
 $("breakdown").onclick = () => job(async () => {
-  const p = parseScript($("script").value); if (!p.length) throw Error("Escribe al menos una acción o un diálogo."); if (p.length > 500) throw Error("Máximo 500 planos por proyecto.");
-  if (shots.length && !confirm("Esto añade " + p.length + " planos al final del montaje actual. ¿Continuar?")) return;
-  const a = [], n = shots.length;
-  for (const x of p) { const words = (x.line || x.action).split(/\s+/).length; a.push({ ...make(await card(x, n + a.length + 1)), ...x, name: x.name.slice(0, 32), scene: x.scene.slice(0, 120), duration: Math.round(clamp(x.line ? words / 2.4 + 0.8 : 3 + words / 12, 2, 20) * 100) / 100 }); }
+  const p = parseScript($("script").value);
+  if (p.length && shots.length && !confirm("Esto añade " + p.length + " planos al final del montaje actual. ¿Continuar?")) return;
+  const a = await storyboard(p), n = shots.length;
   mode = ""; busy(false); edit(() => { shots.push(...a); go("edit"); refresh(n); }); note(p.length + " planos creados. Selecciona uno y añade su imagen o vídeo para sustituir el cartón.");
 });
 function castPanel() {
@@ -759,15 +763,16 @@ async function connect(value) {
     for (const id of ["speaker", "actorVoice"]) { const keep = id === "actorVoice" ? [el("option", { value: "", textContent: "Sin asignar" })] : []; $(id).replaceChildren(...keep, ...voices.map((v) => el("option", { value: v.id, textContent: v.label + (v.available ? "" : " (no disponible)"), disabled: !v.available, title: v.reason || "" }))); }
     $("speaker").value = voices.find((v) => v.id === c.default)?.available ? c.default : voices.find((v) => v.available)?.id || "";
     $("emotion").replaceChildren(...Object.entries(c.emotions).map(([value, textContent]) => el("option", { value, textContent })));
-    $("engine").textContent = "Motor conectado"; $("engine").classList.add("ok"); $("medical").href = "/?token=" + encodeURIComponent(token); exportHint(); castPanel();
+    $("engine").textContent = "Motor conectado"; $("engine").classList.add("ok"); $("engineOff").hidden = true; $("engineOn").hidden = false; $("medical").href = "/?token=" + encodeURIComponent(token); exportHint(); castPanel();
     note(voices.filter((v) => v.available).length + " voces disponibles en este equipo.");
-  } catch (e) { token = ""; $("engine").textContent = "Motor sin conectar"; $("engine").classList.remove("ok"); exportHint(); throw e; }
+  } catch (e) { token = ""; hush(); $("engine").textContent = "Motor sin conectar"; $("engine").classList.remove("ok"); $("engineOff").hidden = false; $("engineOn").hidden = true; exportHint(); throw e; }
 }
-$("engine").onclick = () => { if (!isLocal) return note("Esta página solo edita. Para voces y exportación exacta, abre el servidor local en 127.0.0.1:8000/videoscope/."); go("edit"); if (!shots.length) return note("El token aparece en la consola del servidor. Abre el enlace que imprime para conectar automáticamente."); $("localVoice").open = true; $("engineToken").focus(); };
+$("engine").onclick = () => go("ai");
+$("engineConnect").onclick = () => job(() => connect($("engineToken2").value));
 $("loadVoices").onclick = () => job(() => connect($("engineToken").value));
-async function perform(s, voice) {
+async function perform(s, voice, emotion) {
   if (!s.line.trim() || !voice) throw Error("Hace falta un diálogo y una voz.");
-  const r = await (await local("/api/vs/perform", { text: s.line, voice, speed: Number($("speed").value), emotion: $("emotion").value || "neutral", intensity: Number($("intensity").value), breaths: $("breaths").checked })).json();
+  const r = await (await local("/api/vs/perform", { text: s.line, voice, speed: Number($("speed").value), emotion: emotion || $("emotion").value || "neutral", intensity: Number($("intensity").value), breaths: $("breaths").checked })).json();
   if (!/^\/out\/_say\/[a-f0-9]+\.wav$/.test(r.wav)) throw Error("Ruta de audio inválida.");
   const b = await (await local(r.wav)).blob(); return [b.slice(0, b.size, "audio/wav"), r.visemes];
 }
@@ -1113,7 +1118,105 @@ $("generate").onclick = () =>
     }
   });
 
+/* ---------- IA: una sola lista de acciones para tu asistente y para los clientes MCP ---------- */
+const shotAt = (n) => { const i = Number(n) - 1; if (!Number.isInteger(i) || !shots[i]) throw Error("No existe el plano " + n + "."); return i; };
+const summary = () => ({ project: $("projectName").value, duration: +length().toFixed(2), cast: { ...cast },
+  shots: shots.map((s, i) => ({ shot: i + 1, ...Object.fromEntries(["scene", "name", "line", "action"].filter((k) => s[k]).map((k) => [k, s[k]])), start: +start(i).toFixed(2), duration: s.duration, transition: s.transition, camera: s.camera, media: s.m.card ? "cartón sin imagen" : s.m.video ? "vídeo" : "imagen", voice: !!s.voice })),
+  titles: items.filter((x) => x.track === "title").map((x) => ({ text: x.text, start: x.start, duration: x.duration })) });
+/* Cada acción prepara lo asíncrono con el editor bloqueado y devuelve el cambio, que se aplica de una vez y se puede deshacer. */
+const ACTIONS = {
+  state: () => summary,
+  script: async ({ text }) => { const a = await storyboard(parseScript(text)), n = shots.length; return () => { edit(() => { shots.push(...a); $("script").value = ($("script").value.trim() + "\n\n" + text).trim(); refresh(n); }); return { added: a.length, first: n + 1 }; }; },
+  add_shot: async (a) => {
+    const at = a.after === undefined ? shots.length : a.after; if (!Number.isInteger(at) || at < 0 || at > shots.length) throw Error("Posición inexistente: " + a.after + ".");
+    if (!a.action?.trim() && !a.line?.trim()) throw Error("Un plano necesita acción o diálogo.");
+    const [s] = await storyboard([{ scene: a.scene || "", name: a.name || "", line: (a.line || "").slice(0, 480), action: (a.action || "").slice(0, 600) }]); if (a.duration !== undefined) s.duration = clamp(a.duration, 0.25, 300);
+    return () => { edit(() => { shots.splice(at, 0, s); refresh(at); }); return { shot: at + 1 }; };
+  },
+  update_shot: async (a) => {
+    const i = shotAt(a.shot), s = shots[i], c = {};
+    for (const [k, max] of [["line", 480], ["action", 600], ["name", 32]]) if (a[k] !== undefined) c[k] = a[k].slice(0, max);
+    for (const k of ["transition", "camera"]) if (a[k] !== undefined) { if (![...$(k).options].some((o) => o.value === a[k])) throw Error(`«${a[k]}» no es un valor de ${k}.`); c[k] = a[k]; }
+    if (a.duration !== undefined) c.duration = clamp(a.duration, 0.25, 300);
+    if (s.m.card && (c.line !== undefined || c.action !== undefined || c.name !== undefined)) c.m = await card({ ...s, ...c }, i + 1);
+    return () => { edit(() => { Object.assign(s, c); s.offset = clamp(s.offset, 0, s.duration - 0.05); refresh(i); }); return { shot: i + 1, ...(c.line !== undefined && s.voice ? { warning: "El diálogo cambió: vuelve a generar la voz." } : {}) }; };
+  },
+  move_shot: ({ shot, to }) => { const i = shotAt(shot), j = shotAt(to); return () => { edit(() => { shots.splice(j, 0, shots.splice(i, 1)[0]); refresh(j); }); return { shot: j + 1 }; }; },
+  remove_shot: ({ shot }) => { const i = shotAt(shot); return () => { edit(() => { shots.splice(i, 1); refresh(clamp(i, 0, Math.max(0, shots.length - 1))); }); return { shots: shots.length }; }; },
+  add_title: (a) => { const x = validItem({ track: "title", start: a.start, duration: clamp(a.duration ?? 3, 0.1, 36000), text: a.text.slice(0, 160) }); return () => { edit(() => { items.push(x); refresh(); }); return { ok: true }; }; },
+  grade: ({ shot, ...g }) => { const which = shot === undefined ? shots : [shots[shotAt(shot)]]; if (!which.length) throw Error("No hay planos."); return () => { edit(() => { for (const s of which) for (const k in g) s.grade[k] = num(g[k], s.grade[k], GRADES[k][1], GRADES[k][2]); refresh(); }); return { shots: which.length }; }; },
+  voice: async (a) => {
+    const i = shotAt(a.shot), s = shots[i], v = a.voice || cast[s.name] || $("speaker").value; if (!voices.some((x) => x.id === v && x.available)) throw Error("Voz no disponible: " + v);
+    if (a.emotion && ![...$("emotion").options].some((o) => o.value === a.emotion)) throw Error("Emoción desconocida: " + a.emotion);
+    const r = await perform(s, v, a.emotion); return async () => { await attachVoice(s, ...r); return { shot: i + 1, voice: v, seconds: +s.voiceDuration.toFixed(2) }; };
+  },
+  undo: () => { if (!past.length) throw Error("No hay nada que deshacer."); return () => { travel(past, future); return { shots: shots.length }; }; },
+};
+async function act({ action, args }) {
+  if (!Object.hasOwn(ACTIONS, action)) throw Error("Acción desconocida.");
+  for (let i = 0; mode; i++) { if (i > 300) throw Error("El editor está ocupado."); await new Promise((r) => setTimeout(r, 200)); }
+  let apply; mode = "loading"; busy(true); try { apply = await ACTIONS[action](args); } finally { mode = ""; busy(false); }
+  return apply();
+}
+let listening = "";
+async function listen() {
+  const me = (listening = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join(""));
+  while (listening === me) {
+    try {
+      const c = await (await local("/api/vs/canal/next", { editor: me })).json();
+      if (listening !== me) break;
+      if (c.replaced) { hush(); note("Otra pestaña del estudio recibe ahora las órdenes de las IA."); break; }
+      if (!c.id) continue;
+      let r; try { r = { data: await act(c) }; if (c.action !== "state") note("Una IA ha cambiado el montaje. Puedes deshacerlo."); } catch (e) { r = { error: e.message || String(e) }; }
+      await local("/api/vs/canal/result", { editor: me, id: c.id, ...r });
+    } catch { await new Promise((r) => setTimeout(r, 3000)); }
+  }
+}
+function hush() { const me = listening; listening = ""; $("aiAllow").checked = false; if (me && token) local("/api/vs/canal/close", { editor: me }).catch(() => {}); }
+$("aiAllow").onchange = () => ($("aiAllow").checked ? (listen(), note("Las IA conectadas ya pueden editar este montaje.")) : (hush(), note("Permiso retirado.")));
+
+const DESC = { script: (a) => "Crear planos desde un guion:\n" + a.text, add_shot: (a) => "Añadir plano: " + (a.name ? a.name + ": " : "") + (a.line || a.action || ""), update_shot: ({ shot, ...a }) => `Cambiar plano ${shot}: ` + Object.entries(a).map(([k, v]) => (LABEL[k] || k) + " → " + v).join(", "),
+  move_shot: (a) => `Mover plano ${a.shot} a la posición ${a.to}`, remove_shot: (a) => "Quitar plano " + a.shot, add_title: (a) => `Título «${a.text}» en ${a.start} s`, grade: ({ shot, ...g }) => (shot ? "Color del plano " + shot : "Color de todos los planos") + ": " + Object.entries(g).map(([k, v]) => GRADES[k][0] + " " + v).join(", "),
+  voice: (a) => "Generar la voz del plano " + a.shot, undo: () => "Deshacer el último cambio", state: () => "Leer el montaje" };
+const LABEL = { line: "diálogo", action: "acción", name: "personaje", duration: "duración", transition: "transición", camera: "cámara" };
+let talk = [];
+const say = (who, text, ...more) => { const m = el("div", { className: "msg " + who }, el("b", { textContent: who === "me" ? "Tú" : "IA" }), el("p", { textContent: text }), ...more); if (!talk.length) $("aiLog").replaceChildren(); $("aiLog").append(m); m.scrollIntoView({ block: "nearest" }); };
+$("aiAsk").onclick = () => job(async () => {
+  const text = $("aiText").value.trim(); if (!text) throw Error("Escribe qué quieres hacer.");
+  note("Tu IA está pensando. En un equipo sin GPU puede tardar minutos…");
+  const r = await (await local("/api/vs/ai/ask", { text, state: summary(), history: talk })).json(), more = [];
+  say("me", text); talk.push({ role: "user", content: text }, { role: "assistant", content: r.reply || "Hecho" }); talk = talk.slice(-4); $("aiText").value = "";
+  if (r.actions.length) {
+    const yes = el("button", { className: "main", textContent: "Aplicar cambios" }), no = el("button", { textContent: "Descartar" }), box = el("div", { className: "row" }, yes, no);
+    no.onclick = () => { box.replaceChildren(el("span", { className: "dim", textContent: "Descartado" })); };
+    yes.onclick = async () => {
+      if (mode) return; const before = past.slice(), mark = snapshot(); let n = 0, error = ""; yes.disabled = no.disabled = true;
+      for (const a of r.actions) try { await act(a); n++; } catch (e) { error = e.message; break; }
+      if (n && !r.actions.some((a) => a.action === "undo")) past = [...before.slice(-59), mark]; // un solo paso de deshacer
+      box.replaceChildren(el("span", { className: "dim", textContent: error ? `${n} de ${r.actions.length} aplicados. ${error}` : "Aplicado. Se deshace en un paso." })); error ? note(error, true) : note(n + (n === 1 ? " cambio aplicado." : " cambios aplicados."));
+    };
+    more.push(el("ul", {}, ...r.actions.map((a) => el("li", { textContent: DESC[a.action](a.args) }))), box);
+  }
+  if (r.notice) more.push(el("p", { className: "dim", textContent: r.notice }));
+  if (r.warnings.length) more.push(el("p", { className: "dim", textContent: "Descartado por no ser válido: " + r.warnings.join("; ") }));
+  say("ai", r.reply || (r.actions.length ? "Propongo estos cambios:" : "Sin respuesta."), ...more); note(r.actions.length ? "Revisa los cambios propuestos." : "Respuesta recibida.");
+});
+const HELP = { 8765: "En Anticristo de escritorio: Ajustes → Servidor local (programación). Actívalo y copia el token. La versión web y la de Android no tienen este servidor.", 11434: "No necesita token.", 1234: "Activa el servidor en la pestaña Developer. No suele necesitar token.", 8080: "Arráncalo con llama-server. No suele necesitar token." };
+$("aiPreset").onchange = () => { $("aiUrl").value = $("aiPreset").value; $("aiToken").value = ""; $("aiHelp").textContent = HELP[$("aiPreset").value.match(/:(\d+)/)?.[1]] || "Solo se admiten programas de este mismo equipo."; };
+$("aiPreset").onchange();
+function aiShow(s) {
+  $("aiInfo").textContent = s.configured ? `Configurada: ${s.model} en ${s.url}` : "Sin conectar"; $("aiForget").hidden = !s.configured; $("aiModelBox").hidden = s.models.length < 2;
+  $("aiModel").replaceChildren(...s.models.map((m) => el("option", { value: m, textContent: m }))); if (s.model) $("aiModel").value = s.model;
+}
+const aiState = async () => { const s = await (await local("/api/vs/ai")).json(); aiShow(s); if (s.configured && !$("aiToken").value) { $("aiUrl").value = s.url; $("aiPreset").value = [...$("aiPreset").options].some((o) => o.value === s.url) ? s.url : ""; } };
+const aiConnect = (model) => job(async () => { note("Conectando con tu IA…"); aiShow(await (await local("/api/vs/ai/connect", { url: $("aiUrl").value, token: $("aiToken").value, model })).json()); note("IA conectada."); });
+$("aiConnect").onclick = () => aiConnect(); $("aiModel").onchange = () => aiConnect($("aiModel").value);
+$("aiForget").onclick = () => job(async () => { aiShow(await (await local("/api/vs/ai/forget", {})).json()); $("aiToken").value = ""; note("Conexión y token borrados de este equipo."); });
+const mcp = () => location.origin + "/mcp/" + token, copy = (t) => job(async () => { await navigator.clipboard.writeText(t); note("Copiado. Contiene tu token: no lo compartas."); });
+$("mcpUrl").onclick = () => copy(mcp()); $("mcpClaude").onclick = () => copy("claude mcp add --transport http videoscope " + mcp());
+$("mcpJson").onclick = () => copy(JSON.stringify({ mcpServers: { videoscope: { type: "http", url: mcp() } } }, null, 2));
+
 /* ---------- arranque ---------- */
-$("localVoice").hidden = !isLocal;
+$("localVoice").hidden = $("engineForm").hidden = !isLocal;
 preview(); go("edit"); refresh(); exportHint();
 { const m = location.hash.match(/^#token=([\w-]+)$/); if (isLocal && m) { history.replaceState(null, "", location.pathname); $("engineToken").value = m[1]; job(() => connect(m[1])); } }

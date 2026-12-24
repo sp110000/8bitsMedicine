@@ -191,6 +191,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, r, "image/jpeg" if isinstance(r, bytes) else "application/json")
         if path == "/api/bioscenes":
             return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.bioscene.json"))})
+        if path == "/mcp" or path.startswith("/mcp/"): return self._send(405, {"error": "MCP usa POST"})  # sin flujo SSE del servidor
         if path in ("/", "/index.html"): return self._file(WEB / "index.html", WEB)
         if path == "/api/mkrs":
             return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects" / "mkr").glob("*.mkr.json"))})
@@ -312,6 +313,10 @@ class H(BaseHTTPRequestHandler):
             self._send(500, {"error": str(e)})
 
 def serve(host="0.0.0.0", port=8000):
+    global TOKEN
+    if not _env("TOKEN"):
+        from .ia import token_guardado
+        TOKEN = token_guardado()  # estable entre arranques: los clientes MCP se configuran una sola vez
     OUTPUT.mkdir(parents=True, exist_ok=True)
     from .ops import recover_jobs; recover_jobs()
     srv = ThreadingHTTPServer((host, port), H)

@@ -23,7 +23,7 @@
 </header>
 <nav id="pages" aria-label="Módulos">
   <button data-go="script">Guion</button><button data-go="cast">Actores</button><button data-go="edit">Montaje</button>
-  <button data-go="generate">Generar</button><button data-go="color">Color</button><button data-go="science">Ciencia</button><button data-go="deliver">Exportar</button>
+  <button data-go="generate">Generar</button><button data-go="color">Color</button><button data-go="science">Ciencia</button><button data-go="deliver">Exportar</button><button data-go="ai">IA</button>
 </nav>
 
 <main>
@@ -101,6 +101,16 @@
       <div class="row"><button class="main">Guardar actor</button><button type="button" id="actorNew">Nuevo</button></div></form></div>
     <div data-page="generate"><h2>Tu equipo</h2><div id="hardware" class="dim">Conecta el motor local para analizarlo.</div></div>
     <div data-page="science"><h2>Motor médico</h2><p class="dim">El motor científico BySP y sus herramientas siguen completos en su propia interfaz.</p><a id="medical" href="/" target="_blank" rel="noopener">Abrir motor médico</a></div>
+    <div data-page="ai">
+      <h2>Tu IA</h2>
+      <p id="aiInfo" class="dim">Sin conectar</p>
+      <label>Programa<select id="aiPreset"><option value="http://127.0.0.1:8765/v1">Anticristo</option><option value="http://127.0.0.1:11434/v1">Ollama</option><option value="http://127.0.0.1:1234/v1">LM Studio</option><option value="http://127.0.0.1:8080/v1">llama.cpp</option><option value="">Otro compatible con OpenAI</option></select></label>
+      <label>Dirección<input id="aiUrl" value="http://127.0.0.1:8765/v1" spellcheck="false" /></label>
+      <label>Token<input id="aiToken" type="password" autocomplete="off" /></label>
+      <p id="aiHelp" class="dim"></p>
+      <label id="aiModelBox" hidden>Modelo<select id="aiModel"></select></label>
+      <div class="row"><button id="aiConnect" class="main">Conectar IA</button><button id="aiForget" hidden>Olvidar</button></div>
+    </div>
     <div data-page="deliver">
       <h2>Exportar</h2>
       <div class="cols"><label>Formato<select id="aspect"><option value="h">Horizontal 16:9</option><option value="v">Vertical 9:16</option></select></label>
@@ -143,6 +153,21 @@
       <div class="row"><button id="generate" class="main">Generar plano</button><button id="stopgen" hidden>Dejar de esperar</button></div><output id="job"></output>
       <div class="row bar"><h2>Modelos evaluados</h2><label>Tarea<select id="task"><option value="i2v">Imagen a vídeo</option><option value="t2v">Texto a vídeo</option><option value="v2v">Vídeo a vídeo</option><option value="pose">Control de pose</option><option value="labios">Sincronía labial</option><option value="expresion">Expresión facial</option><option value="t2i">Imagen</option><option value="superresolucion">Superresolución</option><option value="voz">Voz</option></select></label></div>
       <div id="models" class="dim">Conecta el motor local para ver qué cabe en tu equipo.</div></div>
+    <div data-page="ai">
+      <div id="engineOff"><h2>Motor sin conectar</h2>
+        <p>El editor funciona solo en el navegador. El motor es el programa que lo acompaña en tu equipo y añade voces, exportación exacta, actores, ciencia e IA.</p>
+        <ol><li>En la carpeta del proyecto ejecuta <code>python -m studio serve --host 127.0.0.1</code></li><li>Abre el enlace de VideoScope Studio que aparece en esa ventana. Queda conectado al abrirlo.</li></ol>
+        <div id="engineForm" class="row" hidden><input id="engineToken2" type="password" autocomplete="off" aria-label="Token del servidor" placeholder="Token del servidor" /><button id="engineConnect">Conectar motor</button></div></div>
+      <div id="engineOn" hidden>
+        <div class="row bar"><h2>Pedir cambios a tu IA</h2></div>
+        <div id="aiLog" aria-live="polite"><p class="dim">Pide un guion, un plano nuevo o un ajuste. Verás los cambios propuestos antes de aplicarlos.</p></div>
+        <textarea id="aiText" rows="3" maxlength="2000" aria-label="Petición a la IA" placeholder="Escribe una escena de cuatro planos en una cocina, con Inés y Leo."></textarea>
+        <div class="row"><button id="aiAsk" class="main">Pedir</button></div>
+        <div class="row bar" id="aiOthers"><h2>Conectar otras IA al estudio</h2></div>
+        <label class="check"><input type="checkbox" id="aiAllow" /> Permitir que otras IA editen este montaje</label>
+        <p class="dim">Para Claude, Cursor, VS Code y cualquier cliente MCP. Cada cambio se puede deshacer. Quien tenga la dirección controla el estudio: no la compartas.</p>
+        <div class="row"><button id="mcpUrl">Copiar dirección MCP</button><button id="mcpClaude">Copiar orden para Claude Code</button><button id="mcpJson">Copiar configuración JSON</button></div>
+      </div></div>
     <div data-page="science"><div class="row bar"><h2>Escenas científicas</h2></div><div id="bioscenes" class="cards dim">Conecta el motor local para ver las escenas del repositorio.</div></div>
   </section>
 </main>

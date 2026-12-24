@@ -50,3 +50,5 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 10px
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#inspector{max-height:none}.tools{margin-left:0}#workspace{grid-column:auto}button,.file{padding:8px 11px}#screen{max-height:46vh}
  body[data-page=edit] #workspace,body[data-page=script] #workspace,body[data-page=cast] #workspace,body[data-page=generate] #workspace{order:1}#inspector{order:2}#heads{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){button,.file{transition:background .12s,border-color .12s}}
+#aiLog{max-height:44vh;overflow:auto}.msg{padding:8px 0;border-bottom:1px solid var(--line);max-width:80ch}.msg p,.msg ul{margin:4px 0;overflow-wrap:anywhere}.msg p,.msg li{white-space:pre-wrap}.msg.ai b{color:var(--cyan)}
+#aiText{width:100%;margin-top:10px}#aiOthers{margin-top:22px}code{background:var(--raise);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}#engineOff ol{padding-left:20px;line-height:1.9}

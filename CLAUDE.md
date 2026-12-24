@@ -57,6 +57,7 @@ Commits: mensajes en español, identificables por área («V11 núcleo», «V11 
 ## VideoScope Studio
 Editor en `docs/` (una sola fuente web: `estudio.js`, `estudio.css`, `index.html`), rutas en `studio/vsapi.py`, exportación en `studio/exportacion.py`,
 voz con fonemas en `studio/interpretacion.py`, actores privados en `studio/actores.py`, modelos y Kaggle en `studio/generation/`. Estado y límites: `VIDEOSCOPE_STUDIO.md`.
+- IA: `studio/ia.py` (`ACCIONES`) y `ACTIONS` en `docs/estudio.js` son la misma lista cerrada; `tests/test_ia.py` comprueba que coinciden.
 - `draw()` sirve al visor y a la exportación: no crear un segundo dibujo.
 - Un modelo solo pasa a «probado» en `registro.py` tras una ejecución real de extremo a extremo.
 - Prueba obligatoria al tocar el editor: `PYTHONPATH=. python tests/videoscope_e2e.py`.

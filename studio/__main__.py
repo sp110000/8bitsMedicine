@@ -5,6 +5,7 @@
         python -m studio projects/celulas_germinales.json [--no-video]                (formato clásico)
         python -m studio say "texto" -o salida [--voice kokoro:em_alex]
         python -m studio serve [--port 8000]
+        python -m studio mcp [--url http://127.0.0.1:8000]      (puente stdio para clientes MCP)
         python -m studio op <list_voices|preview_voice|validate_project|generate_narration|render_preview|
                              render_video|get_render_status|get_render_result> --clave valor … [--wait]"""
 import argparse, json, sys
@@ -16,6 +17,10 @@ def main(argv=None):
         from .server import serve
         p = argparse.ArgumentParser(); p.add_argument("--port", type=int, default=8000); p.add_argument("--host", default="0.0.0.0")
         a = p.parse_args(argv[1:]); return serve(a.host, a.port)
+    if argv and argv[0] == "mcp":  # puente stdio para clientes MCP sin HTTP
+        from .mcp import puente
+        p = argparse.ArgumentParser(); p.add_argument("--url", default="http://127.0.0.1:8000")
+        return puente(p.parse_args(argv[1:]).url)
     if argv and argv[0] == "say":
         from .tts import synthesize, DEFAULT_VOICE
         from .audio import write_wav, to_mp3, normalize_peak

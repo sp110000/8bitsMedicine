@@ -22,6 +22,7 @@ Hace falta FFmpeg. Abre el enlace `http://127.0.0.1:8000/videoscope/#token=…` 
 | Generar | Puente ComfyUI (Wan 2.1), lanzador Kaggle por consola, catálogo de modelos con licencia | ComfyUI no se ha validado en hardware real |
 | Color | Exposición, contraste, saturación, temperatura, matiz, sombras, luces, viñeta, grano | Sin LUT ni curvas |
 | Ciencia | Producir BioScenes del repositorio y añadirlas al montaje | La edición profunda sigue en el motor médico |
+| IA | Anticristo u otra IA local propone cambios; otras IA editan el montaje por MCP. Guía: `docs/CONECTAR_IA.md` | Solo modelos de este equipo; no maneja actores, generación ni exportación |
 | Exportar | 720p, 1080p, 4K; 24, 25, 30, 60 fps; horizontal y vertical; MP4, WebM, PNG; SRT; por plano, escena o todo | 4K probado desde la interfaz en 3840×2160 y 2160×3840 a 60 fps (30 fotogramas); lento en CPU |
 
 El gesto sobre imagen fija deforma una fotografía para previsualizar. No es actuación.

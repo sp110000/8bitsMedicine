@@ -24,7 +24,9 @@ INSTRUCTIONS = ("Motor de animación médica pixel art 9:16 con voz neuronal Kok
                 "(profile 'auto' elige según el hardware; get_render_profiles lo muestra; look por defecto: atlas = Cinematic Atlas). "
                 "Identidad BySP Studios (marca de agua + cierre de 1,8 s incluido en la duración; sin introducción): "
                 "se añade sola; get_brand / set_brand / preview_brand. "
-                "drive_acceptance certifica la persistencia real en dos fases.")
+                "drive_acceptance certifica la persistencia real en dos fases. "
+                "EDITOR DE VÍDEO (VideoScope Studio): las herramientas editor_* actúan sobre el montaje que la persona tiene abierto. "
+                "Empieza por editor_state; los planos se numeran desde 1. Hace falta que la persona active el permiso en el módulo IA.")
 
 _T = {"string": {"type": "string"}, "number": {"type": "number"}, "boolean": {"type": "boolean"},
       "array": {"type": "array", "items": {"type": "number"}},
@@ -52,7 +54,7 @@ def tools():
                                                              "list_cameras", "list_simulations", "inspect_scene",
                                                              "get_quality_metrics", "request_changes", "create_project",
                                                              "get_capabilities_3d", "validate_plan", "preview_plan",
-                                                             "get_render_profiles", "get_brand", "preview_brand")}})
+                                                             "get_render_profiles", "get_brand", "preview_brand", "editor_state")}})
     return out
 
 
@@ -116,3 +118,20 @@ def handle(msg):
         except Exception as e:  # el error vuelve al director como texto legible
             return _result(rid, {"content": [{"type": "text", "text": f"Error: {e}"}], "isError": True})
     return _err(rid, -32601, f"método no soportado: {method}")
+
+
+def puente(url="http://127.0.0.1:8000", token=None):
+    """Transporte stdio para clientes que lanzan un programa (Claude Desktop y similares): reenvía cada línea al estudio abierto."""
+    import sys, urllib.request
+    from .config import env
+    from .ia import token_guardado
+    token = token or env("TOKEN") or token_guardado(); abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+    for linea in sys.stdin:
+        if not linea.strip(): continue
+        rid = None
+        try:
+            m = json.loads(linea); rid = m.get("id") if isinstance(m, dict) else None
+            with abrir(urllib.request.Request(url.rstrip("/") + "/mcp", linea.encode(), {"X-Token": token, "Content-Type": "application/json"}), timeout=900) as r: s = r.read().decode()
+        except Exception as e:
+            s = json.dumps(_err(rid, -32000, f"El estudio no responde en {url}. Ábrelo con: python -m studio serve ({e})"), ensure_ascii=False) if rid is not None else ""
+        if s.strip(): sys.stdout.write(s.strip() + "\n"); sys.stdout.flush()

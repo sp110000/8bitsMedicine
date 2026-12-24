@@ -14,6 +14,7 @@ import threading
 import time
 import wave
 import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import numpy as np
@@ -22,9 +23,22 @@ from playwright.sync_api import sync_playwright
 
 os.environ.setdefault("BYSP_PRIVATE", tempfile.mkdtemp(prefix="vs_privado_"))
 os.environ["BYSP_OUTPUT"] = tempfile.mkdtemp(prefix="vs_salida_")
-from studio import server  # noqa: E402
+from studio import mcp, server  # noqa: E402
 
 FPS = 24
+
+
+class IA(BaseHTTPRequestHandler):
+    """Modelo de mentira: comprueba el protocolo, no la calidad de una IA."""
+    def log_message(self, *a): pass
+    def _r(self, d, c=200):
+        b = json.dumps(d).encode(); self.send_response(c); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def _ok(self): return self.headers.get("Authorization") == "Bearer secreto" or self._r({"error": {"message": "Token incorrecto"}}, 401)
+    def do_GET(self): self._ok() and self._r({"data": [{"id": "prueba"}]})
+    def do_POST(self):
+        d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        assert d["messages"][0]["role"] == "system" and "MONTAJE ACTUAL" in d["messages"][-1]["content"]
+        self._r({"choices": [{"message": {"content": "Claro:\n```json\n" + json.dumps({"reply": "Hecho", "actions": [{"action": "update_shot", "args": {"shot": "1", "duration": 1.5}}, {"action": "add_shot", "args": {"name": "LEO", "line": "¿Quién anda ahí?"}}, {"action": "borrar_disco", "args": {}}]}) + "\n```"}}]})
 
 
 def ff(*a, **k):
@@ -129,9 +143,30 @@ def main(capturas=None):
         for n in ("generate", "science"): p.click(f"[data-go={n}]"); p.wait_for_timeout(900); foto(p, n)
         assert p.locator("#models tr").count() > 3 and p.locator("#bioscenes .card").count() > 0
 
+        # IA: asistente local (servidor de prueba con el protocolo de OpenAI) y cliente MCP sobre el editor abierto
+        falso = ThreadingHTTPServer(("127.0.0.1", 0), IA); threading.Thread(target=falso.serve_forever, daemon=True).start()
+        p.click("[data-go=ai]"); p.select_option("#aiPreset", ""); p.fill("#aiUrl", f"http://127.0.0.1:{falso.server_port}/v1"); p.fill("#aiToken", "malo"); p.click("#aiConnect"); estado("La IA respondió 401")
+        p.fill("#aiToken", "secreto"); p.click("#aiConnect"); estado("IA conectada"); antes = p.evaluate("[shots.length,past.length]")
+        p.fill("#aiText", "Acorta el plano 1 y añade otro"); p.click("#aiAsk"); estado("Revisa los cambios"); assert p.evaluate("[shots.length,past.length]") == antes; foto(p, "ia")
+        p.click("text=Aplicar cambios"); estado("2 cambios aplicados"); assert p.evaluate("[shots.length,shots[0].duration,shots.at(-1).line]") == [antes[0] + 1, 1.5, "¿Quién anda ahí?"]
+        p.click("#undo"); assert p.evaluate("shots.length") == antes[0] and p.evaluate("shots[0].duration") != 1.5       # un solo deshacer
+        def pide(n, **a):
+            caja = {}; h = threading.Thread(target=lambda: caja.update(mcp.handle({"id": 1, "method": "tools/call", "params": {"name": "editor_" + n, "arguments": a}})["result"])); h.start()
+            while h.is_alive(): p.wait_for_timeout(50)
+            return caja
+        assert "permiso" in pide("state")["content"][0]["text"]
+        p.check("#aiAllow"); p.wait_for_timeout(500); assert len(pide("state")["structuredContent"]["shots"]) == antes[0]
+        assert pide("script", text="INT. PATIO - DÍA\n\nLa puerta se abre.\n\nLEO: Entra.")["structuredContent"] == {"added": 2, "first": antes[0] + 1}
+        n = antes[0] + 2; assert not pide("update_shot", shot=n, line="Entra ya.", camera="in")["isError"] and not pide("grade", shot=n, exposure=.5)["isError"] and not pide("add_title", text="La llave", start=0)["isError"]
+        assert pide("voice", shot=n, voice="narrador_es_piper")["structuredContent"]["seconds"] > .3 and not pide("move_shot", shot=n, to=1)["isError"]
+        assert p.evaluate("[shots[0].line,shots[0].camera,shots[0].grade.exposure,!!shots[0].voice]") == ["Entra ya.", "in", .5, True]
+        assert pide("remove_shot", shot=1)["structuredContent"]["shots"] == n - 1 and pide("undo")["structuredContent"]["shots"] == n
+        for r in (pide("remove_shot", shot=999), pide("update_shot", shot=1, camera="girar"), pide("update_shot", shot=1)): assert r["isError"], r
+        assert p.evaluate("shots.length") == n; p.uncheck("#aiAllow"); p.wait_for_timeout(400); assert pide("state")["isError"]; falso.shutdown()
+
         # móvil: sin desbordamiento en ningún módulo
         p.set_viewport_size({"width": 390, "height": 844})
-        for n in ("script", "cast", "edit", "generate", "color", "science", "deliver"):
+        for n in ("script", "cast", "edit", "generate", "color", "science", "deliver", "ai"):
             p.click(f"[data-go={n}]"); assert p.evaluate("document.documentElement.scrollWidth") <= 390, n
         p.click("[data-go=edit]"); foto(p, "movil"); b.close()
     srv.shutdown(); assert not errores, errores; print("OK")

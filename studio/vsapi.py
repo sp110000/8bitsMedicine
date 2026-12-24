@@ -20,6 +20,9 @@ def get(ruta, q):
         if "task" in q:
             h = detectar(); return {"models": elegir(q["task"], h["vram_gb"], h["ram_gb"], q.get("all") != "1")}
         return {"models": [{"id": k, **v} for k, v in MODELOS.items()]}
+    if ruta == "ai":
+        from . import ia
+        return ia.estado()
     if ruta == "actors":
         from . import actores
         return {"actors": actores.listar()}
@@ -51,6 +54,14 @@ def post(ruta, d, url):
                 e.cancelar()
             return {"cancelled": True}
         r = sesion(m[1]).terminar(); return {"url": url(r["file"]), "name": r["file"].name, "report": r["report"]}
+    if ruta.startswith(("ai/", "canal/")):
+        from . import ia
+        if ruta == "ai/connect": return ia.conectar(d)
+        if ruta == "ai/ask": return ia.preguntar(d)
+        if ruta == "ai/forget": return ia.olvidar()
+        if ruta == "canal/next": return ia.CANAL.siguiente(str(d["editor"])[:64])
+        if ruta == "canal/result": return ia.CANAL.resultado(str(d["editor"])[:64], str(d["id"]), d.get("data"), d.get("error"))
+        if ruta == "canal/close": return ia.CANAL.cerrar(str(d["editor"])[:64])
     if ruta.startswith("actors/"):
         from . import actores
         op = ruta[7:]

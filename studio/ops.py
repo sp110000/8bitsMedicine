@@ -928,6 +928,19 @@ OPS = {
 }
 
 
+def _editor(accion):
+    from . import ia
+    return lambda **k: ia.CANAL.pedir(accion, k)
+
+
+def _registrar_editor():
+    from .ia import ACCIONES
+    OPS.update({"editor_" + k: (_editor(k), "Editor de vídeo abierto. " + d, dict(a)) for k, (d, a) in ACCIONES.items()})
+
+
+_registrar_editor()
+
+
 def call(name, args=None):
     if name not in OPS:
         raise OpError(f"operación desconocida: {name}")
