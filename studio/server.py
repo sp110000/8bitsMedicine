@@ -141,6 +141,9 @@ class H(BaseHTTPRequestHandler):
             return self._download(self.path.split("?")[0])
         if (path.startswith("/api") or path.startswith("/out")) and not self._authorized():
             return self._send(401, {"error": "token requerido"})
+        # Publicar únicamente los tres recursos del editor, nunca todo docs/.
+        if path in ("/videoscope/", "/videoscope/index.html", "/videoscope/estudio.js", "/videoscope/studio.png"):
+            return self._file(ROOT / "docs" / (path.rsplit("/", 1)[1] or "index.html"), ROOT / "docs")
         if path == "/api/bioscenes":
             return self._send(200, {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "projects").glob("*.bioscene.json"))})
         if path in ("/", "/index.html"): return self._file(WEB / "index.html", WEB)
