@@ -431,8 +431,8 @@ def _labios(d, n, ps):
 
 
 def _guiado(p, rapido=False):
-    """Rostros que hablan o reaccionan: los anima la propia voz. La acción entre varias personas o con objetos va con Wan (ahí el otro falló)."""
-    return p["tipo"] in ("dialogo", "reaccion") or rapido and p["tipo"] != "detalle" and len(p["en_cuadro"]) < 2
+    """Rostros que hablan o reaccionan: los anima la propia voz. La acción entre varias personas o con objetos va con Wan (ahí el otro falló), y los decorados vacíos también: el otro desvió la cámara."""
+    return p["tipo"] in ("dialogo", "reaccion") or rapido and p["tipo"] == "accion" and len(p["en_cuadro"]) == 1
 
 
 def _voz_b64(f):

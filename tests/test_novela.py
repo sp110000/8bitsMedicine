@@ -185,3 +185,11 @@ def test_kaggle_respeta_la_espera_y_no_repite_envios(monkeypatch):
     with pytest.raises(RuntimeError, match="429"):
         k._call("a", body={})
     assert len(pedidas) == 1
+
+
+def test_rapido_solo_pasa_al_motor_de_rostros_la_accion_de_una_persona():
+    """En la prueba real, el motor de rostros desvió la cámara en el decorado vacío."""
+    from studio.novela import _guiado
+    a = lambda *c: {"tipo": "accion", "en_cuadro": list(c)}
+    assert [_guiado(x, True) for x in (a(), a("x"), a("x", "y"), {"tipo": "detalle", "en_cuadro": ["x"]})] == [False, True, False, False]
+    assert not _guiado(a("x"))
