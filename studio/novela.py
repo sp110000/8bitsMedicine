@@ -96,9 +96,9 @@ def _plano(t):                                                # sin tildes ni ma
 def validar(n):
     e = next(iter(sorted(_esquema().iter_errors(n), key=lambda x: list(map(str, x.path)))), None)
     if e: raise ValueError(f"Novela no válida en «{'.'.join(map(str, e.path)) or 'raíz'}»: {e.message[:200]}")
-    from . import tts
+    from . import tts, voces_creadas
     for p in n["personajes"].values():
-        if tts.VOICES.get(p["voz"], {}).get("engine") not in ("kokoro", "piper"): raise ValueError(f"{p['nombre']}: la voz «{p['voz']}» no sirve para diálogos")
+        if tts.VOICES.get(p["voz"], {}).get("engine") not in ("kokoro", "piper") and not voces_creadas.ficha(p["voz"]): raise ValueError(f"{p['nombre']}: la voz «{p['voz']}» no sirve para diálogos")
     if len({_plano(p["nombre"]) for p in n["personajes"].values()}) != len(n["personajes"]): raise ValueError("Hay dos personajes con el mismo nombre")
     for k, e in enumerate(n["escenas"], 1):
         if e["lugar"] not in n["lugares"]: raise ValueError(f"Escena {k}: el lugar «{e['lugar']}» no existe")
@@ -410,12 +410,16 @@ def _marca(d, etapa, **x):
 
 def _voces(d, n, ps):
     from .audio import write_wav
+    from . import voces_creadas as vc
     from .interpretacion import interpretar
-    (d / "voces").mkdir(exist_ok=True); h = [p for p in ps if p["habla"]]
+    (d / "voces").mkdir(exist_ok=True); h = [p for p in ps if p["habla"]]; voz = lambda p: n["personajes"][p["habla"]]["voz"]
+    c = [(p["id"], p["dialogo"], voz(p)) for p in h if vc.ficha(voz(p)) and not (d / "voces" / f"{p['id']}.json").is_file()]
+    if c: _marca(d, "voces", estado="en curso", paso=f"{len(c)} frases con voz creada")
+    tomas = vc.generar(c, d / "voces" / "tomas") if c else {}
     for k, p in enumerate(h, 1):
         b = d / "voces" / p["id"]
         if not b.with_suffix(".json").is_file():
-            r = interpretar(p["dialogo"], n["personajes"][p["habla"]]["voz"], 1.0, p["emocion"]); a = r.pop("audio")
+            r = vc.interpretar(p["dialogo"], voz(p), tomas[p["id"]]) if p["id"] in tomas else interpretar(p["dialogo"], voz(p), 1.0, p["emocion"]); a = r.pop("audio")
             fin = min(len(a), int((r["phonemes"][-1][2] + .12) * SR)); write_wav(b.with_suffix(".wav"), a[:fin]); _escribir(b.with_suffix(".json"), {"duration": fin / SR, "visemes": r["visemes"], "words": r["words"]})
         _marca(d, "voces", estado="en curso", paso=f"{k} de {len(h)}")
 

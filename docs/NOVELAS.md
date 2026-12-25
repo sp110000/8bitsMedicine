@@ -50,6 +50,17 @@ Emociones: neutral, íntima, triste, tensa, enfadada, alegre y solemne. Las desc
 - **Serie** (`serie`): los episodios con el mismo nombre de serie reutilizan los retratos ya hechos.
 - `rapido`: planos solo tan largos como hacen falta, y el motor de rostros también para la acción de una sola persona. Probado en Kaggle: un diálogo de 3 s baja de unos 15 a unos 7 min por tarjeta sin pérdida visible; la acción de una persona sale en unos 11 min, pero hay que revisarla (la cámara se movió y apareció una segunda lámpara). Los decorados vacíos siguen con Wan: el motor de rostros desvió la cámara. Desactivado por defecto; si un episodio de la `serie` lo tiene activo, los episodios nuevos lo heredan (salvo `"rapido": false`).
 
+## Voces creadas
+
+Para personajes que el catálogo no cubre (por ejemplo, un niño), `"voz": "creada:<id>"` usa una voz inventada con [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0) a partir de una descripción.
+
+- La muestra elegida se guarda en la carpeta privada: `~/.videoscope/voces/<id>/ref.wav` y `voz.json` (`texto`: lo que dice la muestra; `guia`: voz de Kokoro de la que salen los tiempos).
+- El modelo necesita su propio entorno de Python (`qwen-tts`): su ruta va en `VIDEOSCOPE_QWEN`. Funciona sin tarjeta gráfica, varias veces más lento que el audio.
+- De cada frase se generan 3 tomas y se queda la más parecida a la muestra en altura, timbre y duración.
+- Los labios usan los tiempos de la misma frase dicha por Kokoro, trasladados a la voz creada. Son aproximados, no los del propio modelo.
+- La emoción escrita en el guion no se aplica a estas voces.
+- No uses como muestra la voz de una persona real sin su permiso.
+
 ## Agentes
 
 Cualquier IA conectada por MCP puede usar `novel_guide`, `novel_save`, `novel_list`, `novel_get` y `novel_produce`. Solo puede lanzar Kaggle si tú ya has escrito tu usuario en el módulo.
