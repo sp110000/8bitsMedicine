@@ -24,7 +24,8 @@ sala = {k: ref_de("ref_sala" + (k and "_" + k), f"{E['estilo']}. Empty set, no p
 for p in E["planos"]:
     lug = p.get("lugar", "")
     quien = "; ".join(f"the person from image {i+1} is {E['personajes'][c]['nombre']}, {E['personajes'][c]['referencia']}" for i, c in enumerate(p["en_cuadro"]))
+    n = len(p["en_cuadro"]); cuida = (f" Exactly {n} {'person' if n == 1 else 'people'} in the image, each appears only once, nobody else." if n and "lugares" in E else "") + (" Tears stay only in the eyes; forehead and temples dry." if "tears" in p["clave"] else "")
     for s in E.get("tomas") or (1, 2, 3):
-        gen(f"{p['id']}_{s}", f"{E['estilo']}. {p['clave']}. Location, from the last reference image: {lugares[lug]}. Keep identical face, hair and clothes: {quien}. No text.", [ref[c] for c in p["en_cuadro"]] + [sala[lug]], seed=100 * s + (int(p["id"][1:7], 16) if "lugares" in E else 0))
+        gen(f"{p['id']}_{s}", f"{E['estilo']}. {p['clave']}. Location, from the last reference image: {lugares[lug]}. Keep identical face, hair and clothes: {quien}.{cuida} No text.", [ref[c] for c in p["en_cuadro"]] + [sala[lug]], seed=100 * s + (int(p["id"][1:7], 16) if "lugares" in E else 0))
 rep["vram_max_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
 json.dump(rep, open(OUT + "/informe.json", "w"), indent=1); print(rep)

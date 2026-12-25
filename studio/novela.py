@@ -193,7 +193,7 @@ def guardar(n):
     with _L:
         viejo = {p["id"]: p for p in _leer(d / "planos.json", [])}; planos = planificar(n)
         for p in planos:                                      # conserva la toma elegida
-            p["toma"] = viejo.get(p["id"], {}).get("toma") or _primera(d, p["id"])
+            p["toma"] = viejo.get(p["id"], {}).get("toma") or _mejor_toma(d, p, _leer(d / "calidad.json", {}))
         _escribir(d / "novela.json", n); _escribir(d / "planos.json", planos)
     return estado(i)
 
@@ -244,8 +244,26 @@ def _tomas(d, i):
     return sorted((f.stem for f in (d / "claves").glob(i + "_*.png")), key=lambda t: int(t.split("_")[1]))
 
 
-def _primera(d, i):
-    return next(iter(_tomas(d, i)), "")
+def _calificar(d, n, ps):
+    """Mide cada toma nueva (caras, parecido con el retrato, nitidez) → {toma: resultado}. Sin OpenCV no hay nota y se usa la primera."""
+    q = _leer(d / "calidad.json", {}); faltan = [(p, t) for p in ps for t in _tomas(d, p["id"]) if t not in q]
+    if not faltan: return q
+    try:
+        from PIL import Image
+        from .generation import control
+        abrir = lambda f: np.array(Image.open(f).convert("RGB")); refs = {}
+        for k in n["personajes"]:                       # solo ref_<personaje>: las copias ref_<personaje>-<huella> son la misma persona
+            try: refs[k] = control.retrato(abrir(d / "claves" / f"ref_{k}.png"))
+            except (ValueError, OSError): pass
+        for p, t in faltan:
+            ver = [p["habla"]] if p["habla"] else [] if p["tipo"] == "general" else p["en_cuadro"]; ver = {k: refs[k] for k in ver if k in refs}      # en general las caras son pequeñas: solo se cuentan
+            q[t] = control.evaluar(abrir(d / "claves" / f"{t}.png"), ver, [v for k, v in refs.items() if k not in ver], len(p["en_cuadro"]))
+    except Exception as e: print("Control de calidad no disponible:", str(e)[:200])
+    _escribir(d / "calidad.json", q); return q
+
+
+def _mejor_toma(d, p, q):
+    return max(_tomas(d, p["id"]), key=lambda t: (q.get(t, {}).get("nota", 0), -int(t.split("_")[1])), default="")
 
 
 def _voz(d, p):
@@ -264,8 +282,8 @@ def _dur(p, v):
 
 
 def estado(i):
-    d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", []); t = _leer(d / "trabajos.json", {}); h = [p for p in ps if p["habla"]]; vs = {p["id"]: _voz(d, p) for p in h}
-    lista = [{**{k: p.get(k) for k in ("id", "num", "escena", "tipo", "habla", "dialogo", "emocion", "texto", "toma")}, "segundos": _dur(p, vs.get(p["id"])), "etapa": _mejor(d, p)[0], "tomas": _tomas(d, p["id"])} for p in ps]
+    d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", []); t = _leer(d / "trabajos.json", {}); h = [p for p in ps if p["habla"]]; vs = {p["id"]: _voz(d, p) for p in h}; q = _leer(d / "calidad.json", {})
+    lista = [{**{k: p.get(k) for k in ("id", "num", "escena", "tipo", "habla", "dialogo", "emocion", "texto", "toma")}, "segundos": _dur(p, vs.get(p["id"])), "etapa": _mejor(d, p)[0], "tomas": _tomas(d, p["id"]), "avisos": {t: q[t]["avisos"] for t in _tomas(d, p["id"]) if q.get(t, {}).get("avisos")}} for p in ps]
     return {"id": i, "titulo": n["titulo"], "segundos": round(sum(x["segundos"] for x in lista), 1), "planos_total": len(ps), "planos": lista, "trabajos": t, "kaggle": _kaggle_listo(),
             "hechos": {"voces": [sum(v is not None for v in vs.values()), len(h)], "claves": [sum(bool(x["tomas"]) for x in lista), len(ps)],
                        "video": [sum((d / "video" / f"{p['id']}.mp4").is_file() for p in ps), len(ps)], "labios": [sum((d / "final" / f"{p['id']}.mp4").is_file() for p in h), len(h)]}}
@@ -394,7 +412,7 @@ def refrescar(i):
                     if e == "video": (d / "final" / r.name).unlink(missing_ok=True)          # los labios se rehacen sobre el vídeo nuevo
                     r.replace(d / e / r.name); m += 1
             if e == "claves":
-                ps = _leer(d / "planos.json"); [p.update(toma=p["toma"] or _primera(d, p["id"])) for p in ps]; _escribir(d / "planos.json", ps)
+                n = _leer(d / "novela.json"); ps = _leer(d / "planos.json"); q = _calificar(d, n, ps); [p.update(toma=p["toma"] or _mejor_toma(d, p, q)) for p in ps]; _escribir(d / "planos.json", ps)
             _marca(d, e, estado="hecho" if s == "complete" else "error", paso=f"{m} archivos recibidos", error=None if s == "complete" else "El cuaderno se detuvo. Vuelve a lanzar la etapa: solo hará lo que falta.")
         finally: _VIVOS.discard((i, e))
     return estado(i)

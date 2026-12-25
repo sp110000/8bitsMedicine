@@ -1,4 +1,4 @@
-"""Lanza una etapa de generación en un cuaderno privado de Kaggle.   python -m studio.generation.kaggle_lanzar claves|video escena.json --usuario U [--esperar carpeta]"""
+"""Lanza una etapa de generación en un cuaderno privado de Kaggle.   python -m studio.generation.kaggle_lanzar claves|video|actua escena.json --usuario U [--esperar carpeta]"""
 import argparse
 import base64
 import json
@@ -12,7 +12,7 @@ AQUI = Path(__file__).parent / "kaggle"
 def codigo(etapa, escena):
     e = json.loads(Path(escena).read_text(encoding="utf-8"))
     c = (AQUI / f"{etapa}.py").read_text(encoding="utf-8").replace("__ESCENA__", json.dumps(e, ensure_ascii=False).replace("\\", "\\\\").replace("'''", ""))
-    if etapa != "video":
+    if etapa == "claves":
         return c
     # el trabajador de cada GPU es este mismo texto: viaja incrustado porque Kaggle no expone la ruta del script
     c = c.replace("__YO__", base64.b64encode(c.encode()).decode(), 1)
@@ -20,8 +20,8 @@ def codigo(etapa, escena):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("etapa", choices=["claves", "video"]); a.add_argument("escena"); a.add_argument("--usuario", required=True); a.add_argument("--esperar")
+    a = argparse.ArgumentParser(); a.add_argument("etapa", choices=["claves", "video", "actua"]); a.add_argument("escena"); a.add_argument("--usuario", required=True); a.add_argument("--esperar")
     z = a.parse_args(); n = "videoscope-" + z.etapa
-    r = k.lanzar(z.usuario, n, codigo(z.etapa, z.escena), [f"{z.usuario}/videoscope-claves"] if z.etapa == "video" else []); print("Lanzado:", r["url"])
+    r = k.lanzar(z.usuario, n, codigo(z.etapa, z.escena), [f"{z.usuario}/videoscope-claves"] if z.etapa != "claves" else []); print("Lanzado:", r["url"])
     if z.esperar:
         print(k.esperar(z.usuario, n, 36000, 60)); print(*k.salida(z.usuario, n, z.esperar)[0], sep="\n")

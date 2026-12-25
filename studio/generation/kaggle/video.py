@@ -13,7 +13,9 @@ if len(sys.argv) < 2:
     print(subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv"], capture_output=True, text=True).stdout, flush=True)
     for i in range(g):
         ps.append(subprocess.Popen([sys.executable, "/tmp/w.py", ",".join(ids[i::g])], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(i), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})); time.sleep(120)
-    [p.wait() for p in ps]; faltan = [i for i in ids if not os.path.exists(f"{OUT}/{i}.mp4")]; print("faltan:", faltan)
+    [p.wait() for p in ps]; faltan = [i for i in ids if not os.path.exists(f"{OUT}/{i}.mp4")]; print("códigos:", [p.returncode for p in ps], "faltan:", faltan)
+    if faltan and any(p.returncode for p in ps):  # un proceso murió (lo habitual: RAM para dos modelos). Lo que falta, con uno solo
+        subprocess.run([sys.executable, "/tmp/w.py", ",".join(faltan)], env={**os.environ, "CUDA_VISIBLE_DEVICES": "0", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}); faltan = [i for i in ids if not os.path.exists(f"{OUT}/{i}.mp4")]
     if len(faltan) == len(ids) or faltan and not E.get("lugares"): raise SystemExit("Planos sin generar: " + ", ".join(faltan))
 import numpy as np, torch
 from PIL import Image, ImageOps
@@ -33,10 +35,13 @@ vae = AutoencoderKLWan.from_pretrained(M, subfolder="vae", torch_dtype=torch.flo
 tr = WanTransformer3DModel.from_pretrained(M, subfolder="transformer", torch_dtype=torch.float16, low_cpu_mem_usage=True)
 from diffusers import UniPCMultistepScheduler
 pipe = WanImageToVideoPipeline(tokenizer=None, text_encoder=None, vae=vae, scheduler=UniPCMultistepScheduler.from_pretrained(M, subfolder="scheduler"), image_encoder=None, transformer=tr, transformer_2=None, boundary_ratio=None, expand_timesteps=True)
-pipe.enable_model_cpu_offload()
+pipe.enable_model_cpu_offload(); bloques = False
 def generar(**k):
+    global bloques
+    if bloques: vae.to("cuda"); return pipe(**k).frames
     try: return pipe(**k).frames
     except torch.cuda.OutOfMemoryError: print("poca VRAM: transformador por bloques", flush=True)
+    bloques = True  # los dos modos de descarga no se pueden mezclar: ya no se vuelve al anterior
     pipe.remove_all_hooks(); pipe.to("cpu"); torch.cuda.empty_cache()
     tr.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"), offload_type="block_level", num_blocks_per_group=6); vae.to("cuda")
     k["generator"].manual_seed(7); return pipe(**k).frames
@@ -56,6 +61,7 @@ for pid in sys.argv[1].split(","):
         f = ((v.permute(1, 2, 3, 0).clamp(-1, 1) + 1) * 127.5).round().byte().numpy(); assert np.isfinite(v.numpy()).all()
         q = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{f.shape[2]}x{f.shape[1]}", "-r", "24", "-i", "-", "-c:v", "libx264", "-crf", "10", "-pix_fmt", "yuv420p", f"{OUT}/{pid}.mp4"], stdin=subprocess.PIPE); q.communicate(f.tobytes())
         json.dump({"id": pid, "gpu": torch.cuda.get_device_name(0), "muestreo_s": round(t1 - t), "total_s": round(time.time() - t), "vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2), "fotogramas": len(f), "pasos": PASOS}, open(f"{OUT}/{pid}.json", "w")); print("LISTO", pid, round(time.time() - t), flush=True)
-        vae.to("cpu"); torch.cuda.empty_cache(); pipe.enable_model_cpu_offload()
+        vae.to("cpu"); torch.cuda.empty_cache()
+        if not bloques: pipe.enable_model_cpu_offload()
     except Exception:
         traceback.print_exc(); torch.cuda.empty_cache()
