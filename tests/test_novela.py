@@ -74,6 +74,26 @@ def test_kaggle_por_tandas(monkeypatch):
     with pytest.raises(ValueError, match="voces"): v.producir(i, "video")
 
 
+def test_actuacion_repartida_entre_dos_motores(monkeypatch):
+    from studio.audio import write_wav
+    from studio.generation import kaggle_api as k
+    s = v.guardar(copia()); i = s["id"]; d = v.carpeta(i); lanz = []; est = {}; [(d / x).mkdir() for x in ("claves", "voces")]; ps = v._leer(d / "planos.json")
+    for p in ps:
+        p["toma"] = p["id"] + "_11"; (d / "claves" / f"{p['toma']}.png").write_bytes(b"x")
+        if p["habla"]: write_wav(d / "voces" / f"{p['id']}.wav", np.zeros(24000, np.float32)); v._escribir(d / "voces" / f"{p['id']}.json", {"duration": 1.0, "visemes": [], "words": []})
+    v._escribir(d / "planos.json", ps); monkeypatch.setattr(k, "lanzar", lambda *a, **q: lanz.append(a)); monkeypatch.setattr(k, "estado", lambda u, c: {"status": est.get(c, "running")})
+    v.producir(i, "video", "alguien"); a, b = lanz; assert not a[1].endswith("accion") and b[1].endswith("accion"); [compile(x[2], "c", "exec") for x in lanz]
+    ga, gb = (json.loads((d / f"kaggle_{x}.json").read_text(encoding="utf-8"))["planos"] for x in ("video", "accion"))
+    assert sorted(p["id"] for p in ga + gb) == sorted(p["id"] for p in ps) and all(p["cuadros"] == 121 for p in ga) and sum("voz_b64" in p for p in ga) == s["hechos"]["voces"][1] and not any("voz_b64" in p for p in gb)
+
+    def salida(u, c, destino):
+        destino.mkdir(parents=True, exist_ok=True); fs = [destino / f"{p['id']}.mp4" for p in (gb if c.endswith("accion") else ga)]; [f.write_bytes(b"v") for f in fs]; return fs, ""
+    monkeypatch.setattr(k, "salida", salida); est[a[1]] = "complete"; e = v.refrescar(i)
+    assert e["hechos"]["video"][0] == len(ga) and e["trabajos"]["video"]["estado"] == "en curso" and "accion" not in e["trabajos"]
+    with pytest.raises(ValueError, match="en marcha"): v.producir(i, "video")
+    est[b[1]] = "complete"; e = v.refrescar(i); assert e["hechos"]["video"] == [len(ps)] * 2 and e["trabajos"]["video"]["estado"] == "hecho"
+
+
 def test_montaje_incompleto_es_valido_y_el_corto_no_pasa_de_un_minuto():
     s = v.guardar(copia()); p = v.montar(s["id"]); assert len(p["shots"]) == s["planos_total"] and all(x["m"] == -1 for x in p["shots"])
     assert [x["track"] for x in p["items"]] == ["music", "music", "title", "title"] and abs(sum(x["duration"] for x in p["shots"]) - s["segundos"]) < .1

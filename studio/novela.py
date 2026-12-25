@@ -281,10 +281,18 @@ def _dur(p, v):
     return round(max(p["seg"] if not v else 2.0, (v["duration"] + .45) if v else 0) * FPS) / FPS
 
 
+def _junta(t):
+    """La actuación se reparte en dos cuadernos; hacia fuera es una sola etapa: en curso mientras lo esté cualquiera, y con el error que haya."""
+    a, v = t.get("accion"), t.get("video")
+    if not a: return t
+    x = a if not v or (a["estado"] == "en curso", a["estado"] == "error") > (v["estado"] == "en curso", v["estado"] == "error") else v
+    return {**{k: y for k, y in t.items() if k != "accion"}, "video": x}
+
+
 def estado(i):
     d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", []); t = _leer(d / "trabajos.json", {}); h = [p for p in ps if p["habla"]]; vs = {p["id"]: _voz(d, p) for p in h}; q = _leer(d / "calidad.json", {})
     lista = [{**{k: p.get(k) for k in ("id", "num", "escena", "tipo", "habla", "dialogo", "emocion", "texto", "toma")}, "segundos": _dur(p, vs.get(p["id"])), "etapa": _mejor(d, p)[0], "tomas": _tomas(d, p["id"]), "avisos": {t: q[t]["avisos"] for t in _tomas(d, p["id"]) if q.get(t, {}).get("avisos")}} for p in ps]
-    return {"id": i, "titulo": n["titulo"], "segundos": round(sum(x["segundos"] for x in lista), 1), "planos_total": len(ps), "planos": lista, "trabajos": t, "kaggle": _kaggle_listo(),
+    return {"id": i, "titulo": n["titulo"], "segundos": round(sum(x["segundos"] for x in lista), 1), "planos_total": len(ps), "planos": lista, "trabajos": _junta(t), "kaggle": _kaggle_listo(),
             "hechos": {"voces": [sum(v is not None for v in vs.values()), len(h)], "claves": [sum(bool(x["tomas"]) for x in lista), len(ps)],
                        "video": [sum((d / "video" / f"{p['id']}.mp4").is_file() for p in ps), len(ps)], "labios": [sum((d / "final" / f"{p['id']}.mp4").is_file() for p in h), len(h)]}}
 
@@ -292,7 +300,7 @@ def estado(i):
 def elegir(i, plano, toma):
     d = carpeta(i); ps = _leer(d / "planos.json"); p = next((x for x in ps if x["id"] == plano), None)
     if not p or not re.fullmatch(rf"{re.escape(plano)}_\d+", str(toma)) or not (d / "claves" / f"{toma}.png").is_file(): raise ValueError("Esa toma no existe")
-    if _leer(d / "trabajos.json", {}).get("video", {}).get("estado") == "en curso": raise ValueError("Espera a que termine el vídeo para cambiar de imagen.")
+    if any(_leer(d / "trabajos.json", {}).get(x, {}).get("estado") == "en curso" for x in ("video", "accion")): raise ValueError("Espera a que termine el vídeo para cambiar de imagen.")
     if p["toma"] != toma:
         p["toma"] = toma; _escribir(d / "planos.json", ps)
         for s in ("video", "final"): (d / s / f"{plano}.mp4").unlink(missing_ok=True)     # ese vídeo partía de otra imagen
@@ -337,12 +345,22 @@ def _labios(d, n, ps):
         _marca(d, "labios", estado="en curso", paso=f"{k} de {len(h)}")
 
 
-def escena_kaggle(n, ps, d, tomas=2, tanda=1):
+def _guiado(p):
+    """Rostros que hablan o reaccionan: los anima la propia voz. La acción entre varias personas o con objetos va con Wan (ahí el otro falló)."""
+    return p["tipo"] in ("dialogo", "reaccion")
+
+
+def _voz_b64(f):
+    import base64, subprocess
+    return base64.b64encode(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-c:a", "libvorbis", "-q:a", "5", "-f", "ogg", "-"], capture_output=True, check=True).stdout).decode()
+
+
+def escena_kaggle(n, ps, d, tomas=2, tanda=1, guiado=False):
     """Documento que leen los cuadernos de imagen y vídeo. Solo lleva descripciones de personajes inventados."""
     out = []
     for p in ps:
         v = _voz(d, p) if p["habla"] else None; c = min(121, max(49, 4 * int(np.ceil((_dur(p, v) + .1) * FPS / 4)) + 1))
-        out.append({**{k: p[k] for k in ("id", "lugar", "en_cuadro", "clave", "accion", "toma", "espejo")}, "cuadros": c})
+        out.append({**{k: p[k] for k in ("id", "lugar", "en_cuadro", "clave", "accion", "toma", "espejo")}, "cuadros": 121 if guiado else c, **({"dialogo": p["dialogo"], "voz_b64": _voz_b64(d / "voces" / f"{p['id']}.wav"), "inicio_voz": .2} if guiado and v else {})})
     return {"titulo": n["titulo"], "fps": FPS, "ancho": 1280, "alto": 704, "tomas": [10 * tanda + t for t in range(1, tomas + 1)], "estilo": n.get("estilo") or ESTILO, "personajes": n["personajes"], "lugares": {k: v["decorado"] for k, v in n["lugares"].items()}, "planos": out}
 
 
@@ -367,6 +385,7 @@ def producir(i, etapa, usuario=None, planos=None):
     if planos is not None:
         if not isinstance(planos, list) or not planos or set(planos) - {p["id"] for p in ps}: raise ValueError("Esos planos no existen")
         ps = [p for p in ps if p["id"] in planos]
+    if etapa == "video" and _leer(d / "trabajos.json", {}).get("accion", {}).get("estado") == "en curso": raise ValueError("Esa etapa ya está en marcha.")
     if _leer(d / "trabajos.json", {}).get(etapa, {}).get("estado") == "en curso" and (etapa in ("claves", "video") or (i, etapa) in _VIVOS): raise ValueError("Esa etapa ya está en marcha.")
     if etapa in ("voces", "labios"):
         _VIVOS.add((i, etapa)); _marca(d, etapa, estado="en curso", paso="Preparando", error=None)
@@ -384,8 +403,12 @@ def producir(i, etapa, usuario=None, planos=None):
         ps = [p for p in ps if planos or not (d / "video" / f"{p['id']}.mp4").is_file()]
     else: ps = [p for p in ps if planos or not _tomas(d, p["id"])]
     if not ps: raise ValueError("Esa etapa ya está completa.")
-    f = d / f"kaggle_{etapa}.json"; _escribir(f, {**escena_kaggle(n, ps, d, tanda=len(previas) + 1), "semilla": 7 + t.get("video", {}).get("veces", 0)}); k.lanzar(u, nombre, kaggle_lanzar.codigo(etapa, f), [f"{u}/{c}" for c in previas])   # las tandas anteriores aportan retratos y tomas
-    _marca(d, etapa, estado="en curso", paso=f"{len(ps)} planos en Kaggle", error=None, usuario=u, cuaderno=nombre, veces=t.get(etapa, {}).get("veces", 0) + 1, **({"cuadernos": previas + [nombre]} if etapa == "claves" else {})); return estado(i)
+    partes = [("claves", "claves", nombre, ps)] if etapa == "claves" else [x for x in (("video", "actua", nombre, [p for p in ps if _guiado(p)]), ("accion", "video", nombre + "-accion", [p for p in ps if not _guiado(p)])) if x[3]]
+    for marca, cuaderno, nombre, qs in partes:
+        f = d / f"kaggle_{marca}.json"; _escribir(f, {**escena_kaggle(n, qs, d, tanda=len(previas) + 1, guiado=cuaderno == "actua"), "semilla": 7 + t.get(marca, {}).get("veces", 0)})
+        k.lanzar(u, nombre, kaggle_lanzar.codigo(cuaderno, f), [f"{u}/{c}" for c in previas])   # las tandas anteriores aportan retratos y tomas
+        _marca(d, marca, estado="en curso", paso=f"{len(qs)} planos en Kaggle", error=None, usuario=u, cuaderno=nombre, veces=t.get(marca, {}).get("veces", 0) + 1, **({"cuadernos": previas + [nombre]} if etapa == "claves" else {}))
+    return estado(i)
 
 
 _VIVOS = set()
@@ -405,16 +428,17 @@ def refrescar(i):
         with _L:
             if (i, e) in _VIVOS: continue
             _VIVOS.add((i, e))
+        marca, e = e, "video" if e == "accion" else e
         try:
-            rs, _ = k.salida(t["usuario"], t["cuaderno"], d / "kaggle"); (d / e).mkdir(exist_ok=True); m = 0      # lo hecho se aprovecha aunque el cuaderno fallara al final
+            rs, _ = k.salida(t["usuario"], t["cuaderno"], d / f"kaggle_{marca}"); (d / e).mkdir(exist_ok=True); m = 0      # lo hecho se aprovecha aunque el cuaderno fallara al final
             for r in rs:
                 if r.suffix == {"claves": ".png", "video": ".mp4"}[e] and r.stat().st_size:
                     if e == "video": (d / "final" / r.name).unlink(missing_ok=True)          # los labios se rehacen sobre el vídeo nuevo
                     r.replace(d / e / r.name); m += 1
             if e == "claves":
                 n = _leer(d / "novela.json"); ps = _leer(d / "planos.json"); q = _calificar(d, n, ps); [p.update(toma=p["toma"] or _mejor_toma(d, p, q)) for p in ps]; _escribir(d / "planos.json", ps)
-            _marca(d, e, estado="hecho" if s == "complete" else "error", paso=f"{m} archivos recibidos", error=None if s == "complete" else "El cuaderno se detuvo. Vuelve a lanzar la etapa: solo hará lo que falta.")
-        finally: _VIVOS.discard((i, e))
+            _marca(d, marca, estado="hecho" if s == "complete" else "error", paso=f"{m} archivos recibidos", error=None if s == "complete" else "El cuaderno se detuvo. Vuelve a lanzar la etapa: solo hará lo que falta.")
+        finally: _VIVOS.discard((i, marca))
     return estado(i)
 
 

@@ -41,7 +41,8 @@ def pedir(p):
     """Texto en el formato con el que se entrenó: lo hablado entre <S><E> y el sonido entre <AUDCAP><ENDAUDCAP>."""
     d = f" The words are spoken in Spanish: <S>{p['dialogo']}<E>" if p.get("dialogo") else ""
     s = "A clear, close, natural Spanish voice in a quiet room." if d else p.get("sonido", "Quiet room tone, soft natural movement sounds. No music, no speech.")
-    return f"{E['estilo']}. {p['accion']}{d} <AUDCAP>{s}<ENDAUDCAP>"
+    c = " The other person in the foreground stays still and silent, seen from behind." if len(p.get("en_cuadro", [])) > 1 else ""
+    return f"{E['estilo']}. {p['accion']}{c} The camera is static and the framing does not change.{d} <AUDCAP>{s}<ENDAUDCAP>"
 
 
 def congelar_audio(pipe, z):
@@ -112,14 +113,14 @@ def main():
                 pipe.transformer.to("cuda"); im = imagen(p, W, H)
                 if z is not None: fijar, soltar = congelar_audio(pipe, z)
                 k = {"callback_on_step_end": fijar, "callback_on_step_end_tensor_inputs": ["audio_latents"], "audio_latents": z} if fijar else {}
-                r = pipe(image=im, prompt_embeds=emb[pid][0], pooled_prompt_embeds=emb[pid][1], height=H, width=W, num_frames=n, num_inference_steps=PASOS, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(p.get("semilla", 7)), output_type="latent", **k); soltar()
+                r = pipe(image=im, prompt_embeds=emb[pid][0], pooled_prompt_embeds=emb[pid][1], height=H, width=W, num_frames=n, num_inference_steps=PASOS, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(p.get("semilla", E.get("semilla", 7))), output_type="latent", **k); soltar()
                 if torch.isfinite(r.frames).all(): break
                 print("fp16 desborda: se pasa a bfloat16", flush=True); pipe.transformer.to(torch.bfloat16)
             t1 = time.time(); pipe.transformer.to("cpu"); torch.cuda.empty_cache()
             with torch.no_grad():
                 v = pipe.vae.decode(r.frames.to("cuda", pipe.vae.dtype) / pipe.vae.config.scaling_factor).sample[0].float().cpu()
                 if z is None: sf.write(wav, pipe.vocoder(pipe.audio_vae.decode(r.audio.float().cuda() / pipe.audio_vae.config.scaling_factor).sample, return_dict=False)[0][0, 0].float().cpu().numpy(), sr)
-            assert torch.isfinite(v).all(); guardar(((v.permute(1, 2, 3, 0).clamp(-1, 1) + 1) * 127.5).round().byte().numpy(), f"{OUT}/{pid}.mp4", wav)
+            assert torch.isfinite(v).all(); guardar(((v.permute(1, 2, 3, 0).clamp(-1, 1) + 1) * 127.5).round().byte().numpy(), f"{OUT}/{pid}.mp4", None if "lugares" in E else wav)  # en una novela la voz la pone el montaje
             json.dump({"id": pid, "motor": "kandinsky-6-lite-distill", "gpu": torch.cuda.get_device_name(0), "tipo": str(pipe.transformer.dtype), "voz_propia": z is not None, "muestreo_s": round(t1 - t), "total_s": round(time.time() - t), "vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2), "fotogramas": n, "pasos": PASOS}, open(f"{OUT}/{pid}.json", "w")); print("LISTO", pid, round(time.time() - t), flush=True)
         except Exception: traceback.print_exc(); torch.cuda.empty_cache()
 

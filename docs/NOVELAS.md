@@ -24,8 +24,8 @@ Se estudiaron los títulos, duraciones, portadas y fotogramas de muestra públic
 2. **Producción**, en orden:
    - **Voces**: en tu equipo. Fijan la duración de cada plano.
    - **Imágenes**: FLUX.2 klein 4B (Apache-2.0) en Kaggle, dos por plano. El programa propone la mejor y avisa si falta alguien o no se parece a su retrato. Elige tú o pide otras.
-   - **Actuación en vídeo**: Wan 2.2 5B (Apache-2.0) en Kaggle.
-   - **Labios**: MuseTalk 1.5 (MIT) en tu equipo.
+   - **Actuación en vídeo**, en Kaggle: Kandinsky 6.0 Lite (MIT) para quien habla o reacciona, guiado por la voz del plano, y Wan 2.2 5B (Apache-2.0) para la acción.
+   - **Labios** (repaso opcional de la boca): MuseTalk 1.5 (MIT) en tu equipo.
 3. **Abrir en el montaje** en cualquier momento. Lo que aún no tiene vídeo aparece como imagen fija o cartón de storyboard.
 
 Los cuadernos de Kaggle son privados y usan tu cuota gratuita. Reciben descripciones y diálogos de personajes inventados, nunca retratos ni voces tuyas. Si una sesión se queda sin tiempo, «Continuar» genera solo lo que falta. Al cambiar una frase se rehace únicamente ese plano y los que dependan de él.
@@ -51,5 +51,5 @@ Probado con la novela original de ejemplo `projects/novelas/la_silla_vacia.json`
 |---|---|
 | Planificación, voces, música, subtítulos, montaje y corto | Funciona |
 | Imágenes | Funciona: 30 imágenes, 13 de 15 planos aprovechables a la primera |
-| Actuación en vídeo | El motor funciona en la escena piloto (3 planos; 2 aprovechables), a 76 min por plano. Aún no se ha usado en una novela |
+| Actuación en vídeo | Los dos motores funcionan en la escena piloto. Primera novela, en marcha |
 | Labios | Preparada; sin resultado validado todavía |
