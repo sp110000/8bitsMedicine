@@ -230,7 +230,9 @@ def planificar(n):
 def guardar(n):
     n = dict(n); i = n.pop("id", None); validar(n)
     if i: d = carpeta(i)
-    else: i = "nov_" + uuid.uuid4().hex[:12]; d = carpeta() / i; d.mkdir()
+    else:
+        if n.get("serie") and "rapido" not in n and any(x.get("serie") == n["serie"] and x.get("rapido") for x in (_leer(f, {}) for f in carpeta().glob("nov_*/novela.json"))): n["rapido"] = True   # los episodios nuevos siguen el modo de su serie
+        i = "nov_" + uuid.uuid4().hex[:12]; d = carpeta() / i; d.mkdir()
     with _L:
         viejo = {p["id"]: p for p in _leer(d / "planos.json", [])}; planos = planificar(n)
         for p in planos:                                      # conserva la toma elegida

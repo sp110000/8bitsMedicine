@@ -48,7 +48,7 @@ Emociones: neutral, íntima, triste, tensa, enfadada, alegre y solemne. Las desc
 - **Personaje reservado** (`local`): ni sus planos, ni su nombre, ni su descripción se envían a Kaggle. Si aparecen en otro sitio del guion, el envío se detiene. Sus planos quedan pendientes de material propio.
 - **Aprobación por fases** (`por_fases`): guion, personajes, voces, imágenes y vídeo. Ninguna etapa arranca sin las anteriores, y un cambio posterior anula la aprobación. Los agentes no pueden aprobar.
 - **Serie** (`serie`): los episodios con el mismo nombre de serie reutilizan los retratos ya hechos.
-- `rapido`: planos solo tan largos como hacen falta, y el motor de rostros también para la acción de una sola persona. Probado en Kaggle: un diálogo de 3 s baja de unos 15 a unos 7 min por tarjeta sin pérdida visible; la acción de una persona sale en unos 11 min, pero hay que revisarla (la cámara se movió y apareció una segunda lámpara). Los decorados vacíos siguen con Wan: el motor de rostros desvió la cámara. Desactivado por defecto.
+- `rapido`: planos solo tan largos como hacen falta, y el motor de rostros también para la acción de una sola persona. Probado en Kaggle: un diálogo de 3 s baja de unos 15 a unos 7 min por tarjeta sin pérdida visible; la acción de una persona sale en unos 11 min, pero hay que revisarla (la cámara se movió y apareció una segunda lámpara). Los decorados vacíos siguen con Wan: el motor de rostros desvió la cámara. Desactivado por defecto; si un episodio de la `serie` lo tiene activo, los episodios nuevos lo heredan (salvo `"rapido": false`).
 
 ## Agentes
 

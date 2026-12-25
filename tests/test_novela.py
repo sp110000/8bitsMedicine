@@ -193,3 +193,11 @@ def test_rapido_solo_pasa_al_motor_de_rostros_la_accion_de_una_persona():
     a = lambda *c: {"tipo": "accion", "en_cuadro": list(c)}
     assert [_guiado(x, True) for x in (a(), a("x"), a("x", "y"), {"tipo": "detalle", "en_cuadro": ["x"]})] == [False, True, False, False]
     assert not _guiado(a("x"))
+
+
+def test_los_episodios_nuevos_heredan_el_modo_rapido_de_su_serie():
+    n = lambda s: v.abrir(s["id"])["novela"].get("rapido")
+    v.guardar(guionada(serie="costa", rapido=True))
+    assert n(v.guardar(guionada(serie="costa", titulo="Segundo"))) is True
+    assert n(v.guardar(guionada(serie="costa", titulo="Tercero", rapido=False))) is False
+    assert n(v.guardar(guionada(serie="otra", titulo="Ajeno"))) is None
