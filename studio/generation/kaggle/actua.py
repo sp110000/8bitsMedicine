@@ -16,7 +16,7 @@ if len(sys.argv) < 2:
         for i in range(g):
             if ids[i::g]: ps.append(subprocess.Popen([sys.executable, "/tmp/a.py", motor, ",".join(ids[i::g])], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(i), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})); time.sleep(60)
         [p.wait() for p in ps]
-    ids = [p["id"] for p in E["planos"]]
+    ids = [p["id"] for p in E["planos"] if not p.get("solo_fastwan")]
     for motor, x in (("kandinsky", ids), ("fastwan", E.get("fastwan", []))):
         try: tanda(motor, x)
         except Exception: traceback.print_exc()
