@@ -42,7 +42,7 @@ def pedir(p):
     d = f" The words are spoken in Spanish: <S>{p['dialogo']}<E>" if p.get("dialogo") else ""
     s = "A clear, close, natural Spanish voice in a quiet room." if d else p.get("sonido", "Quiet room tone, soft natural movement sounds. No music, no speech.")
     c = " The other person in the foreground stays still and silent, seen from behind." if len(p.get("en_cuadro", [])) > 1 else ""
-    return f"{E['estilo']}. {p['accion']}{c} The camera is static and the framing does not change.{d} <AUDCAP>{s}<ENDAUDCAP>"
+    return f"{E['estilo']}. {p['accion']}{c} {p.get('camara') or 'The camera is static and the framing does not change.'}{d} <AUDCAP>{s}<ENDAUDCAP>"
 
 
 def congelar_audio(pipe, z):

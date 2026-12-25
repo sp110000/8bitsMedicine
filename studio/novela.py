@@ -31,7 +31,12 @@ ESTILO = "Photorealistic cinematic film still, contemporary Latin American famil
 CARAS = {"neutral": "calm attentive expression", "intima": "tender vulnerable expression", "triste": "eyes wet with held-back tears, sorrowful expression", "tensa": "tense worried expression, tight jaw",
          "enfadada": "angry contemptuous expression, furrowed brow", "alegre": "warm genuine smile", "solemne": "dignified serene and firm expression"}
 FUERTES = {"enfadada", "triste", "solemne"}
-ETAPAS = ("voces", "claves", "video", "labios")
+ETAPAS = ("voces", "retratos", "claves", "video", "labios")
+FASES = ("guion", "personajes", "voces", "imagenes", "video")            # lo que aprueba la persona cuando la novela va por fases
+EXIGE = {"voces": ("guion",), "retratos": ("guion",), "claves": ("guion", "personajes", "voces"), "video": ("guion", "personajes", "voces", "imagenes"), "labios": ("guion", "personajes", "voces", "imagenes")}
+CAMARA = {"fija": "", "acercar": "The camera slowly pushes in.", "alejar": "The camera slowly pulls back.", "izquierda": "The camera slowly pans left.", "derecha": "The camera slowly pans right.", "subir": "The camera slowly tilts up.",
+          "bajar": "The camera slowly tilts down.", "seguir": "The camera gently follows the subject."}
+PLANOS = {"general": "Wide shot", "medio": "Medium shot", "primero": "Close-up", "detalle": "Extreme close-up insert"}
 _L = threading.RLock()
 
 GUIA = """Escribe una novela corta en español para VideoScope Studio y devuelve SOLO un JSON con esta forma:
@@ -44,6 +49,10 @@ El «texto» de cada escena va por líneas:
   NOMBRE (emoción): diálogo.        emociones: neutral, intima, triste, tensa, enfadada, alegre, solemne
   [DETALLE] un objeto que cuenta algo (carta, móvil, llave).
   [REACCION NOMBRE] cómo escucha.
+  [NEGRO] rótulo opcional sobre fondo negro.
+  Al final de una línea, indicaciones opcionales entre llaves: {4s, 85mm, primero, acercar, solo}. Duración (2 a 5 s), lente, tamaño (general, medio, primero, detalle),
+  cámara (fija, acercar, alejar, izquierda, derecha, subir, bajar, seguir) y «solo» para que no salga el hombro de quien escucha.
+  Un personaje con "sin_rostro": true solo se oye. Lo que se ve mientras habla va tras [SE VE], en inglés.
 Las acciones, los detalles y las reacciones van EN INGLÉS: los lee el generador de imágenes. El diálogo, en español.
 Reglas:
 - Historia original. Nada de personas reales, marcas ni tramas copiadas.
@@ -98,27 +107,48 @@ def validar(n):
     return n
 
 
+def _indicaciones(l, k):
+    """«… {4s, 85mm, acercar}» → (línea sin llaves, indicaciones). Lo que no se entiende es un error: nada se ignora en silencio."""
+    m = re.search(r"\s*\{([^{}]*)\}\s*$", l)
+    if not m: return l, {}
+    r = {}
+    for t in filter(None, re.split(r"[\s,;]+", _plano(m[1]))):
+        if x := re.fullmatch(r"(\d+(?:\.\d+)?)s", t):
+            r["seg"] = float(x[1])
+            if not 2 <= r["seg"] <= MAX_SEG: raise ValueError(f"Escena {k}: un plano dura entre 2 y {MAX_SEG:g} s, no {x[1]}")
+        elif x := re.fullmatch(r"(\d{2,3})mm", t): r["lente"] = int(x[1])
+        elif t in PLANOS: r["plano"] = t
+        elif t in CAMARA: r["camara"] = t
+        elif t == "solo": r["solo"] = True
+        else: raise ValueError(f"Escena {k}: no entiendo la indicación «{t}» de {{{m[1]}}}")
+    return l[:m.start()], r
+
+
 def lineas(n, e, k=0):
-    """Texto de la escena → [(tipo, personaje, emoción, texto)]."""
+    """Texto de la escena → [(tipo, personaje, emoción, texto, indicaciones)]."""
     from .interpretacion import EMOCIONES
     quien = {_plano(p["nombre"]): i for i, p in n["personajes"].items()}; out = []
     for cruda in e["texto"].splitlines():
-        l = cruda.strip()
+        l, ind = _indicaciones(cruda.strip(), k)
         if not l: continue
-        m = re.match(r"\[(DETALLE|GENERAL|REACCI[OÓ]N)(?:\s+([^\]]+))?\]\s*(.*)", l, re.I)
+        m = re.match(r"\[(DETALLE|GENERAL|NEGRO|REACCI[OÓ]N)(?:\s+([^\]]+))?\]\s*(.*)", l, re.I)
         if m:
             t = _plano(m[1]); i = quien.get(_plano(m[2] or ""))
             if t == "reaccion" and i is None: raise ValueError(f"Escena {k}: «{l[:50]}» no dice quién reacciona")
-            out.append((t, i, "neutral", m[3])); continue
+            out.append((t, i, "neutral", m[3], ind)); continue
         m = re.match(r"([^\W\d_][^:()\[\]]{0,29}?)\s*(?:\(([^)]*)\))?\s*:\s*(\S.*)", l)
         if m and (_plano(m[1]) in quien or m[1].isupper()):
             i = quien.get(_plano(m[1])); emo = _plano(m[2] or "neutral")
             if i is None: raise ValueError(f"Escena {k}: «{m[1]}» no está en el reparto")
-            if i not in e["presentes"]: raise ValueError(f"Escena {k}: {m[1]} habla pero no está entre los presentes")
+            voz = n["personajes"][i].get("sin_rostro")
+            if not voz and i not in e["presentes"]: raise ValueError(f"Escena {k}: {m[1]} habla pero no está entre los presentes")
             if emo not in EMOCIONES: raise ValueError(f"Escena {k}: emoción desconocida «{m[2]}». Usa {', '.join(EMOCIONES)}")
             if len(m[3]) > 470: raise ValueError(f"Escena {k}: réplica de más de 470 caracteres")
-            out.append(("dialogo", i, emo, m[3])); continue
-        out.append(("accion", None, "neutral", l))
+            dicho, _, ve = m[3].partition("[SE VE]")
+            if ve and not voz: raise ValueError(f"Escena {k}: [SE VE] es para personajes sin rostro")
+            if not dicho.strip(): raise ValueError(f"Escena {k}: {m[1]} no dice nada")
+            out.append(("voz" if voz else "dialogo", i, emo, dicho.strip(), {**ind, "ve": ve.strip()} if voz else ind)); continue
+        out.append(("accion", None, "neutral", l, ind))
     return out
 
 
@@ -142,45 +172,56 @@ def planificar(n):
     """Novela → lista de planos. Determinista: la misma novela da siempre los mismos planos."""
     P, out, lados, antes, veces = n["personajes"], [], {}, None, {}
     for k, e in enumerate(n["escenas"], 1):
-        ls = lineas(n, e, k); orden = [i for t, i, *_ in ls if t == "dialogo"]; orden = list(dict.fromkeys(orden + e["presentes"]))
+        ls = lineas(n, e, k); orden = [i for t, i, *_ in ls if t == "dialogo"]; orden = [a for a in dict.fromkeys(orden + e["presentes"]) if not P[a].get("sin_rostro")]
         lado = lados.setdefault(e["lugar"], {})                                    # en un mismo lugar cada uno conserva su lado: no se cruza el eje
         for i in orden: lado.setdefault(i, "left" if sum(v == "left" for v in lado.values()) <= len(lado) / 2 else "right")
         total = max(1, sum(t == "dialogo" for t, *_ in ls)); dichas, ultimo, j = 0, None, 0
 
         def plano(tipo, en, clave, accion, seg, **x):
             nonlocal j
-            j += 1; accion += " Natural blinking and breathing, continuous restrained acting. Static camera."
-            huella = json.dumps([k if tipo == "general" else 0, n.get("estilo"), n["lugares"][e["lugar"]]["decorado"], [[a, P[a]["nombre"], P[a]["referencia"]] for a in en], clave, accion, x.get("dialogo"), x.get("emocion"), P[x["habla"]]["voz"] if x.get("habla") else ""], ensure_ascii=False)
+            ind = x.pop("ind", {}); mueve = CAMARA[ind.get("camara", "fija")]; j += 1
+            accion += (" Natural blinking and breathing, continuous restrained acting." if en or not n.get("literal") else "") + " " + (mueve or "Static camera.")
+            if ind.get("lente"): clave += f", {ind['lente']}mm lens"
+            if mueve: x["camara"] = mueve
+            if ind.get("seg"): x["fijo"] = seg = ind["seg"]
+            if any(P[a].get("local") for a in en): x["local"] = True
+            huella = json.dumps([k if tipo == "general" else 0, n.get("estilo"), n["lugares"][e["lugar"]]["decorado"], [[a, P[a]["nombre"], P[a]["referencia"], *([P[a]["semilla"]] if P[a].get("semilla") else [])] for a in en], clave, accion, x.get("dialogo"), x.get("emocion"), P[x["habla"]]["voz"] if x.get("habla") else ""], ensure_ascii=False)
             i = "p" + hashlib.sha256(huella.encode()).hexdigest()[:10]          # el nombre sale del contenido: añadir una frase no obliga a rehacer los demás planos
             while any(q["id"] == i for q in out): i = "p" + hashlib.sha256(i.encode()).hexdigest()[:10]
             out.append({"id": i, "num": f"{k}.{j}", "escena": k, "lugar": e["lugar"], "tipo": tipo, "en_cuadro": en, "habla": None, "dialogo": None, "emocion": "neutral", "seg": round(max(2.0, min(MAX_SEG, seg)), 2),
                         "clave": clave, "accion": accion, "toma": "", "espejo": False, "encuadre": .5, **x})
 
-        def reaccion(i, texto=""):
+        def reaccion(i, texto="", ind={}):
             otro = "right" if lado[i] == "left" else "left"
             plano("reaccion", [i], f"Close-up of {P[i]['nombre']} listening in silence, on the {lado[i]} side of frame, looking toward the {otro}, mouth closed, {texto or 'holding back emotion'}",
-                  f"The person listens in silence, swallows and the expression slowly changes. {texto}", 2.4, texto=texto, encuadre=.42 if lado[i] == "left" else .58)
-        if ls[0][0] not in ("accion", "general") and antes != e["lugar"]:
+                  f"The person listens in silence, swallows and the expression slowly changes. {texto}", 2.4, texto=texto, encuadre=.42 if lado[i] == "left" else .58, ind=ind)
+        if not n.get("literal") and ls[0][0] not in ("accion", "general", "negro") and antes != e["lugar"] and orden:
             plano("general", orden[:3], f"Wide establishing shot of the scene with {', '.join(P[i]['nombre'] for i in orden[:3])} facing each other, full bodies visible, {e.get('momento', '')}", "The people hold a tense silence and shift their weight.", 2.4, texto=n["lugares"][e["lugar"]]["nombre"])
         antes = e["lugar"]
-        for q, (t, i, emo, x) in enumerate(ls):
-            if t == "detalle": plano(t, [], f"Extreme close-up insert, no faces: {x}. {e.get('momento', '')}", f"{x}. Subtle realistic movement of the hands or object.", 2.6, texto=x)
-            elif t == "reaccion": reaccion(i, x)
+        for q, (t, i, emo, x, ind) in enumerate(ls):
+            if t == "detalle": plano(t, [], f"Extreme close-up insert, no faces: {x}. {e.get('momento', '')}", f"{x}. Subtle realistic movement of the hands or object.", 2.6, texto=x, ind=ind)
+            elif t == "negro": plano(t, [], "Black screen", "", 2.5, texto=x, ind=ind)
+            elif t == "voz":                                                     # se oye a quien no se ve: la imagen es lo que indique [SE VE], o el lugar vacío
+                for tr in _trozos(x): plano(t, [], f"{PLANOS[ind.get('plano', 'general')]}: {ind['ve'] or n['lugares'][e['lugar']]['decorado']}. No people. {e.get('momento', '')}", ind["ve"] or "Subtle natural movement of light and air.", _segundos(tr) + .45, habla=i, dialogo=tr, emocion=emo, ind=ind)
+            elif t == "reaccion": reaccion(i, x, ind)
             elif t in ("accion", "general"):
-                en = [a for a in e["presentes"] if re.search(rf"\b{re.escape(_plano(P[a]['nombre']))}\b", _plano(x))] or orden[:3]
-                plano(t, en[:3], f"{'Wide shot' if t == 'general' or q == 0 else 'Medium shot'}: {x} {e.get('momento', '')}", x, _segundos(x) * .8, texto=x)
+                en = [a for a in e["presentes"] if re.search(rf"\b{re.escape(_plano(P[a]['nombre']))}\b", _plano(x))]
+                en = [a for a in en if not P[a].get("sin_rostro")] or ([] if n.get("literal") else orden[:3])         # al pie de la letra: solo sale quien se nombra
+                plano(t, en[:3], f"{PLANOS[ind['plano']] if 'plano' in ind else 'Wide shot' if t == 'general' or q == 0 else 'Medium shot'}: {x} {e.get('momento', '')}", x, _segundos(x) * .8, texto=x, ind=ind)
             else:
                 dichas += 1; otro = next((a for a in ([ultimo] if ultimo and ultimo != i else []) + orden if a != i), None); mira = "right" if lado[i] == "left" else "left"
-                cerca = emo in FUERTES and dichas / total > .5 or dichas / total > .8 or otro is None
-                for c, tr in enumerate(_trozos(x)):
-                    angulo = ("eye level", "slightly low angle", "tighter framing", "slightly wider framing")[veces.get(i, 0) % 4]; veces[i] = veces.get(i, 0) + 1
+                cerca = emo in FUERTES and dichas / total > .5 or dichas / total > .8 or otro is None or ind.get("solo") or ind.get("plano") == "primero"
+                trozos = _trozos(x)
+                if len(trozos) > 1 and ind.get("seg"): raise ValueError(f"Escena {k}: «{x[:40]}…» no cabe en {ind['seg']:g} s. Parte la frase o quita la duración")
+                for c, tr in enumerate(trozos):
+                    angulo = "eye level" if n.get("literal") else ("eye level", "slightly low angle", "tighter framing", "slightly wider framing")[veces.get(i, 0) % 4]; veces[i] = veces.get(i, 0) + 1
                     if cerca or c % 2:
                         en, clave = [i], f"Close-up of {P[i]['nombre']}, on the {lado[i]} side of frame, three-quarter view facing {mira}, whole face visible, {CARAS[emo]}, mouth closed, {angulo}"
                     else:
                         en, clave = [i, otro], f"Over-the-shoulder medium close-up of {P[i]['nombre']}, on the {lado[i]} side of frame facing {mira}, whole face visible and in focus, {CARAS[emo]}, mouth closed; in the {mira} foreground edge the blurred back of the head and shoulder of {P[otro]['nombre']}, {angulo}"
-                    plano("dialogo", en, clave, f"The person in focus speaks with {CARAS[emo]}, small natural head movements.", _segundos(tr) + .45, habla=i, dialogo=tr, emocion=emo, encuadre=.4 if lado[i] == "left" else .6)
+                    plano("dialogo", en, clave, f"The person in focus speaks with {CARAS[emo]}, small natural head movements.", _segundos(tr) + .45, habla=i, dialogo=tr, emocion=emo, encuadre=.4 if lado[i] == "left" else .6, ind=ind)
                 sigue = ls[q + 1] if q + 1 < len(ls) else None
-                if emo == "enfadada" and otro and (sigue is None or sigue[0] == "dialogo" and sigue[1] == i): reaccion(otro)   # el golpe se ve en quien lo recibe
+                if not n.get("literal") and emo == "enfadada" and otro and (sigue is None or sigue[0] == "dialogo" and sigue[1] == i): reaccion(otro)   # el golpe se ve en quien lo recibe
                 ultimo = i
     return out
 
@@ -278,7 +319,7 @@ def _mejor(d, p):
 
 
 def _dur(p, v):
-    return round(max(p["seg"] if not v else 2.0, (v["duration"] + .45) if v else 0) * FPS) / FPS
+    return round(max(p["seg"] if not v else p.get("fijo", 2.0), (v["duration"] + .45) if v else 0) * FPS) / FPS
 
 
 def _junta(t):
@@ -290,11 +331,55 @@ def _junta(t):
 
 
 def estado(i):
-    d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", []); t = _leer(d / "trabajos.json", {}); h = [p for p in ps if p["habla"]]; vs = {p["id"]: _voz(d, p) for p in h}; q = _leer(d / "calidad.json", {})
-    lista = [{**{k: p.get(k) for k in ("id", "num", "escena", "tipo", "habla", "dialogo", "emocion", "texto", "toma")}, "segundos": _dur(p, vs.get(p["id"])), "etapa": _mejor(d, p)[0], "tomas": _tomas(d, p["id"]), "avisos": {t: q[t]["avisos"] for t in _tomas(d, p["id"]) if q.get(t, {}).get("avisos")}} for p in ps]
-    return {"id": i, "titulo": n["titulo"], "segundos": round(sum(x["segundos"] for x in lista), 1), "planos_total": len(ps), "planos": lista, "trabajos": _junta(t), "kaggle": _kaggle_listo(),
-            "hechos": {"voces": [sum(v is not None for v in vs.values()), len(h)], "claves": [sum(bool(x["tomas"]) for x in lista), len(ps)],
-                       "video": [sum((d / "video" / f"{p['id']}.mp4").is_file() for p in ps), len(ps)], "labios": [sum((d / "final" / f"{p['id']}.mp4").is_file() for p in h), len(h)]}}
+    d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", []); t = _leer(d / "trabajos.json", {}); h = [p for p in ps if p["habla"]]; vs = {p["id"]: _voz(d, p) for p in h}; g = [p for p in ps if _generable(p)]; b = [p for p in h if p["tipo"] != "voz"]; q = _leer(d / "calidad.json", {})
+    lista = [{**{k: p.get(k) for k in ("id", "num", "escena", "tipo", "habla", "dialogo", "emocion", "texto", "toma")}, "segundos": _dur(p, vs.get(p["id"])), "local": bool(p.get("local")), "etapa": _mejor(d, p)[0], "tomas": _tomas(d, p["id"]), "avisos": {t: q[t]["avisos"] for t in _tomas(d, p["id"]) if q.get(t, {}).get("avisos")}} for p in ps]
+    return {"id": i, "titulo": n["titulo"], "segundos": round(sum(x["segundos"] for x in lista), 1), "planos_total": len(ps), "planos": lista, "trabajos": _junta(t), "kaggle": _kaggle_listo(), "retratos": _retratos(d, n), "fases": fases(i) if n.get("por_fases") else None,
+            "hechos": {"voces": [sum(v is not None for v in vs.values()), len(h)], "retratos": [sum(_retratos(d, n).values()), len(_retratos(d, n))], "claves": [sum(bool(_tomas(d, p["id"])) for p in g), len(g)],
+                       "video": [sum((d / "video" / f"{p['id']}.mp4").is_file() for p in g), len(g)], "labios": [sum((d / "final" / f"{p['id']}.mp4").is_file() for p in b), len(b)]}}
+
+
+def _generable(p):
+    """Planos que se hacen en Kaggle: ni los rótulos en negro ni los de personajes reservados a este equipo."""
+    return p["tipo"] != "negro" and not p.get("local")
+
+
+def _retratos(d, n):
+    """Personajes que necesitan retrato generado → si ya lo tienen con su descripción y su semilla actuales."""
+    q = _leer(d / "retratos.json", {})
+    return {k: (d / "claves" / f"ref_{k}.png").is_file() and q.get(k, _firma(n, p)) == _firma(n, p) for k, p in n["personajes"].items() if not p.get("local") and not p.get("sin_rostro")}
+
+
+def _firma(n, p): return hashlib.sha256(json.dumps([n.get("estilo"), p["referencia"], p.get("semilla")], ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def _huellas(i):
+    """Qué se aprueba en cada fase. Si cambia después, la aprobación deja de valer."""
+    d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", []); P = n["personajes"]
+    arch = lambda fs: [[f.name, f.stat().st_size, f.stat().st_mtime_ns] for f in fs if f.is_file()]
+    x = {"guion": [n["titulo"], n["gancho"], n.get("moraleja"), n.get("estilo"), n["lugares"], n["escenas"], n.get("literal")], "personajes": [[k, {a: b for a, b in p.items() if a != "voz"}] for k, p in P.items()] + arch(d / "claves" / f"ref_{k}.png" for k in P),
+         "voces": [[k, p["voz"]] for k, p in P.items()] + arch(d / "voces" / f"{p['id']}.wav" for p in ps if p["habla"]), "imagenes": [p["toma"] for p in ps if _generable(p)], "video": arch(_mejor(d, p)[1] or d / "-" for p in ps)}
+    return {k: hashlib.sha256(json.dumps(v, ensure_ascii=False).encode()).hexdigest()[:16] for k, v in x.items()}
+
+
+def fases(i):
+    a, h = _leer(carpeta(i) / "aprobaciones.json", {}), _huellas(i)
+    return {f: "aprobada" if a.get(f, {}).get("huella") == h[f] else "cambiada" if f in a else "pendiente" for f in FASES}
+
+
+def aprobar(i, fase, si=True):
+    """La persona da o retira su visto bueno. No está entre las operaciones de los agentes."""
+    d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json", [])
+    if fase not in FASES: raise ValueError("Fases: " + ", ".join(FASES))
+    if si:
+        falta = {"guion": False, "personajes": not all(_retratos(d, n).values()), "voces": any(_voz(d, p) is None for p in ps if p["habla"]), "imagenes": any(not (d / "claves" / f"{p['toma'] or '-'}.png").is_file() for p in ps if _generable(p)),
+                 "video": any(not (d / "video" / f"{p['id']}.mp4").is_file() for p in ps if _generable(p))}[fase]
+        if falta: raise ValueError(f"Todavía falta generar parte de «{fase}»: no hay nada completo que aprobar.")
+    with _L:
+        a = _leer(d / "aprobaciones.json", {})
+        if si: a[fase] = {"huella": _huellas(i)[fase], "hora": time.time()}
+        else: a.pop(fase, None)
+        _escribir(d / "aprobaciones.json", a)
+    return estado(i)
 
 
 def elegir(i, plano, toma):
@@ -335,7 +420,7 @@ def _voces(d, n, ps):
 
 def _labios(d, n, ps):
     from .generation import labios
-    (d / "final").mkdir(exist_ok=True); h = [p for p in ps if p["habla"] and (d / "video" / f"{p['id']}.mp4").is_file()]
+    (d / "final").mkdir(exist_ok=True); h = [p for p in ps if p["habla"] and p["tipo"] != "voz" and (d / "video" / f"{p['id']}.mp4").is_file()]
     if not h: raise ValueError("Primero hace falta el vídeo de los planos con diálogo.")
     for k, p in enumerate(h, 1):
         f = d / "final" / f"{p['id']}.mp4"; v = _voz(d, p)
@@ -345,9 +430,9 @@ def _labios(d, n, ps):
         _marca(d, "labios", estado="en curso", paso=f"{k} de {len(h)}")
 
 
-def _guiado(p):
+def _guiado(p, rapido=False):
     """Rostros que hablan o reaccionan: los anima la propia voz. La acción entre varias personas o con objetos va con Wan (ahí el otro falló)."""
-    return p["tipo"] in ("dialogo", "reaccion")
+    return p["tipo"] in ("dialogo", "reaccion") or rapido and p["tipo"] != "detalle" and len(p["en_cuadro"]) < 2
 
 
 def _voz_b64(f):
@@ -357,11 +442,17 @@ def _voz_b64(f):
 
 def escena_kaggle(n, ps, d, tomas=2, tanda=1, guiado=False):
     """Documento que leen los cuadernos de imagen y vídeo. Solo lleva descripciones de personajes inventados."""
-    out = []
+    fuera = {k for k, p in n["personajes"].items() if p.get("local")}; P = {k: {a: p[a] for a in ("nombre", "referencia", "semilla") if a in p} for k, p in n["personajes"].items() if k not in fuera and not p.get("sin_rostro")}
+    ps = [p for p in ps if _generable(p)]; out = []
     for p in ps:
         v = _voz(d, p) if p["habla"] else None; c = min(121, max(49, 4 * int(np.ceil((_dur(p, v) + .1) * FPS / 4)) + 1))
-        out.append({**{k: p[k] for k in ("id", "lugar", "en_cuadro", "clave", "accion", "toma", "espejo")}, "cuadros": 121 if guiado else c, **({"dialogo": p["dialogo"], "voz_b64": _voz_b64(d / "voces" / f"{p['id']}.wav"), "inicio_voz": .2} if guiado and v else {})})
-    return {"titulo": n["titulo"], "fps": FPS, "ancho": 1280, "alto": 704, "tomas": [10 * tanda + t for t in range(1, tomas + 1)], "estilo": n.get("estilo") or ESTILO, "personajes": n["personajes"], "lugares": {k: v["decorado"] for k, v in n["lugares"].items()}, "planos": out}
+        out.append({**{k: p[k] for k in ("id", "lugar", "en_cuadro", "clave", "accion", "toma", "espejo")}, **({"camara": p["camara"]} if p.get("camara") else {}), "cuadros": 121 if guiado and not n.get("rapido") else c, **({"dialogo": p["dialogo"], "voz_b64": _voz_b64(d / "voces" / f"{p['id']}.wav"), "inicio_voz": .2} if guiado and v and p["tipo"] != "voz" else {})})
+    e = {"titulo": n["titulo"], "fps": FPS, "ancho": 1280, "alto": 704, "tomas": [10 * tanda + t for t in range(1, tomas + 1)], "estilo": n.get("estilo") or ESTILO, "personajes": P, "lugares": {k: v["decorado"] for k, v in n["lugares"].items()}, "planos": out}
+    texto = _plano(json.dumps(e, ensure_ascii=False))                       # última barrera: ni su nombre ni su descripción salen del equipo
+    for k in fuera:
+        p = n["personajes"][k]
+        if re.search(rf"\b{re.escape(_plano(p['nombre']))}\b", texto) or p.get("referencia") and _plano(p["referencia"]) in texto: raise ValueError(f"{p['nombre']} está reservado a este equipo y aparece en lo que se enviaría a Kaggle. Quita su nombre del título, los lugares y los planos de los demás.")
+    return e
 
 
 def _kaggle_listo():
@@ -385,8 +476,12 @@ def producir(i, etapa, usuario=None, planos=None):
     if planos is not None:
         if not isinstance(planos, list) or not planos or set(planos) - {p["id"] for p in ps}: raise ValueError("Esos planos no existen")
         ps = [p for p in ps if p["id"] in planos]
+        if etapa in ("claves", "video") and not any(map(_generable, ps)): raise ValueError("Ese plano no se genera en Kaggle: es un rótulo o sale un personaje reservado a este equipo.")
+    if n.get("por_fases"):
+        f = fases(i); falta = [x for x in EXIGE[etapa] if f[x] != "aprobada"]
+        if falta: raise ValueError("Falta tu aprobación de: " + ", ".join(falta) + ".")
     if etapa == "video" and _leer(d / "trabajos.json", {}).get("accion", {}).get("estado") == "en curso": raise ValueError("Esa etapa ya está en marcha.")
-    if _leer(d / "trabajos.json", {}).get(etapa, {}).get("estado") == "en curso" and (etapa in ("claves", "video") or (i, etapa) in _VIVOS): raise ValueError("Esa etapa ya está en marcha.")
+    if _leer(d / "trabajos.json", {}).get(etapa, {}).get("estado") == "en curso" and (etapa in ("retratos", "claves", "video") or (i, etapa) in _VIVOS): raise ValueError("Esa etapa ya está en marcha.")
     if etapa in ("voces", "labios"):
         _VIVOS.add((i, etapa)); _marca(d, etapa, estado="en curso", paso="Preparando", error=None)
 
@@ -396,18 +491,39 @@ def producir(i, etapa, usuario=None, planos=None):
             finally: _VIVOS.discard((i, etapa))
         threading.Thread(target=hilo, daemon=True).start(); return estado(i)
     from .generation import kaggle_api as k, kaggle_lanzar
-    u = usuario_kaggle(usuario); t = _leer(d / "trabajos.json", {}); previas = t.get("claves", {}).get("cuadernos", []); nombre = f"vs-{i.replace('_', '-')}-{etapa}" + (f"-{len(previas) + 1}" if etapa == "claves" else "")
+    u = usuario_kaggle(usuario); t = _leer(d / "trabajos.json", {}); previas = t.get("claves", {}).get("cuadernos", []); hermanas = _hermanas(i, n, u); nombre = f"vs-{i.replace('_', '-')}-{etapa}" + (f"-{len(previas) + 1}" if etapa in ("retratos", "claves") else "")
+    if etapa in ("retratos", "claves") and any(t.get(x, {}).get("estado") == "en curso" for x in ("retratos", "claves")): raise ValueError("Espera a que termine la otra tanda de imágenes.")
+    ps = [p for p in ps if _generable(p)]
     if etapa == "video":
         if any(p["habla"] and _voz(d, p) is None for p in ps): raise ValueError("Genera antes las voces: fijan cuánto dura cada plano.")
         if any(not (d / "claves" / f"{p['toma']}.png").is_file() for p in ps): raise ValueError("Genera antes las imágenes.")
         ps = [p for p in ps if planos or not (d / "video" / f"{p['id']}.mp4").is_file()]
-    else: ps = [p for p in ps if planos or not _tomas(d, p["id"])]
-    if not ps: raise ValueError("Esa etapa ya está completa.")
-    partes = [("claves", "claves", nombre, ps)] if etapa == "claves" else [x for x in (("video", "actua", nombre, [p for p in ps if _guiado(p)]), ("accion", "video", nombre + "-accion", [p for p in ps if not _guiado(p)])) if x[3]]
+    elif etapa == "claves": ps = [p for p in ps if planos or not _tomas(d, p["id"])]
+    else: ps = []
+    if not ps and (etapa != "retratos" or all(_retratos(d, n).values())): raise ValueError("Esa etapa ya está completa.")
+    r = n.get("rapido"); partes = [(etapa, "claves", nombre, ps)] if etapa in ("retratos", "claves") else [x for x in (("video", "actua", nombre, [p for p in ps if _guiado(p, r)]), ("accion", "video", nombre + "-accion", [p for p in ps if not _guiado(p, r)])) if x[3]]
     for marca, cuaderno, nombre, qs in partes:
         f = d / f"kaggle_{marca}.json"; _escribir(f, {**escena_kaggle(n, qs, d, tanda=len(previas) + 1, guiado=cuaderno == "actua"), "semilla": 7 + t.get(marca, {}).get("veces", 0)})
-        k.lanzar(u, nombre, kaggle_lanzar.codigo(cuaderno, f), [f"{u}/{c}" for c in previas])   # las tandas anteriores aportan retratos y tomas
-        _marca(d, marca, estado="en curso", paso=f"{len(qs)} planos en Kaggle", error=None, usuario=u, cuaderno=nombre, veces=t.get(marca, {}).get("veces", 0) + 1, **({"cuadernos": previas + [nombre]} if etapa == "claves" else {}))
+        k.lanzar(u, nombre, kaggle_lanzar.codigo(cuaderno, f), [f"{u}/{c}" for c in previas + (hermanas if cuaderno == "claves" else [])])   # las tandas anteriores aportan retratos y tomas
+        _marca(d, marca, estado="en curso", paso=f"{len(qs)} planos en Kaggle" if qs else "Retratos en Kaggle", error=None, usuario=u, cuaderno=nombre, veces=t.get(marca, {}).get("veces", 0) + 1, **({"cuadernos": previas + [nombre]} if etapa == "claves" else {}))
+        if etapa == "retratos": _marca(d, "claves", cuadernos=previas + [nombre], **({} if t.get("claves", {}).get("estado") else {"estado": ""}))
+    return estado(i)
+
+
+def _hermanas(i, n, u):
+    """Cuadernos de imágenes de los demás episodios de la serie: de ahí sale el mismo retrato para la misma descripción."""
+    r = []
+    for f in sorted(carpeta().glob("nov_*/novela.json")) if n.get("serie") else []:
+        t = _leer(f.parent / "trabajos.json", {}).get("claves", {})
+        if f.parent.name != i and _leer(f).get("serie") == n["serie"] and t.get("usuario", u) == u: r += t.get("cuadernos", [])
+    return r[-20:]
+
+
+def cancelar(i):
+    """Deja de esperar lo que esté en Kaggle y no recoge su resultado. Kaggle no permite detener el cuaderno desde aquí: se cancela en su web."""
+    d = carpeta(i)
+    for e, t in _leer(d / "trabajos.json", {}).items():
+        if t.get("estado") == "en curso" and t.get("cuaderno"): _marca(d, e, estado="cancelado", paso="", error="Cancelado. Si el cuaderno sigue en marcha en Kaggle, detenlo allí.")
     return estado(i)
 
 
@@ -428,7 +544,7 @@ def refrescar(i):
         with _L:
             if (i, e) in _VIVOS: continue
             _VIVOS.add((i, e))
-        marca, e = e, "video" if e == "accion" else e
+        marca, e = e, {"accion": "video", "retratos": "claves"}.get(e, e)
         try:
             rs, _ = k.salida(t["usuario"], t["cuaderno"], d / f"kaggle_{marca}"); (d / e).mkdir(exist_ok=True); m = 0      # lo hecho se aprovecha aunque el cuaderno fallara al final
             for r in rs:
@@ -436,7 +552,9 @@ def refrescar(i):
                     if e == "video": (d / "final" / r.name).unlink(missing_ok=True)          # los labios se rehacen sobre el vídeo nuevo
                     r.replace(d / e / r.name); m += 1
             if e == "claves":
-                n = _leer(d / "novela.json"); ps = _leer(d / "planos.json"); q = _calificar(d, n, ps); [p.update(toma=p["toma"] or _mejor_toma(d, p, q)) for p in ps]; _escribir(d / "planos.json", ps)
+                n = _leer(d / "novela.json"); E = _leer(d / f"kaggle_{marca}.json", {}); Q = E.get("personajes", {})
+                _escribir(d / "retratos.json", {**_leer(d / "retratos.json", {}), **{x: _firma({"estilo": n.get("estilo")}, Q[x]) for x in Q if any(r.name == f"ref_{x}.png" for r in rs)}})
+                ps = _leer(d / "planos.json"); q = _calificar(d, n, ps); [p.update(toma=p["toma"] or _mejor_toma(d, p, q)) for p in ps]; _escribir(d / "planos.json", ps)
             _marca(d, marca, estado="hecho" if s == "complete" else "error", paso=f"{m} archivos recibidos", error=None if s == "complete" else "El cuaderno se detuvo. Vuelve a lanzar la etapa: solo hará lo que falta.")
         finally: _VIVOS.discard((i, marca))
     return estado(i)
@@ -470,16 +588,20 @@ def montar(i, corto=False):
     from PIL import Image
     from .audio import write_wav
     d = carpeta(i); n = _leer(d / "novela.json"); ps = _leer(d / "planos.json"); media, shots, items, t, tramos = [], [], [], 0.0, []
+    negros = []
     for p in ps:
         v = _voz(d, p) if p["habla"] else None; dur = _dur(p, v)
         if corto and t + dur > 55: break
         e, f = _mejor(d, p); m = -1
+        if p["tipo"] == "negro":
+            b = BytesIO(); Image.new("RGB", (1280, 720)).save(b, "JPEG"); media.append(_data(b.getvalue(), "image/jpeg")); m = len(media) - 1; e = "negro"
+            if p.get("texto"): negros.append((p["texto"], t, dur))
         if f:
             if f.suffix == ".png": b = BytesIO(); Image.open(f).convert("RGB").save(b, "JPEG", quality=92); media.append(_data(b.getvalue(), "image/jpeg"))
             else: media.append(_data(f.read_bytes(), "video/mp4"))
             m = len(media) - 1
         s = {"m": m, "name": n["personajes"][p["habla"]]["nombre"] if p["habla"] else "", "line": p["dialogo"] or "", "action": (p.get("texto") or "")[:600], "scene": f"{p['escena']}. {n['lugares'][p['lugar']]['nombre']}", "duration": dur, "trim": 0, "rate": 1, "volume": -60,
-             "transition": "cut", "camera": "in" if e == "claves" else "fixed", "gesture": "still", "strength": .8, "size": 230, "mouth": [480, 252], "hand": [500, 415], "events": [], "visemes": v["visemes"] if v else [], "words": v["words"] if v else [], "focus": p["encuadre"],
+             "transition": "cut", "camera": "in" if e == "claves" else "fixed", "gesture": "still", "strength": .8, "size": 230, "mouth": [480, 252], "hand": [500, 415], "events": [], "visemes": v["visemes"] if v and p["tipo"] != "voz" else [], "words": v["words"] if v else [], "focus": p["encuadre"],
              "offset": .2 if v else 0, "voice": _data((d / "voces" / f"{p['id']}.wav").read_bytes(), "audio/wav") if v else "", "voiceDuration": v["duration"] if v else 0, "grade": {}}
         shots.append(s); ani = n["escenas"][p["escena"] - 1].get("musica", "tension")
         if tramos and tramos[-1][0] == p["escena"]: tramos[-1][3] = t + dur
@@ -489,9 +611,10 @@ def montar(i, corto=False):
         if ani != "ninguna" and b - a > 1:
             w = write_wav(d / "musica.wav", musica(ani, b - a)); items.append({"track": "music", "start": a, "duration": b - a, "gain": -13, "data": _data(Path(w).read_bytes(), "audio/wav"), "name": "Música: " + ani})
     titulo = lambda x, a, dur, **k: items.append({"track": "title", "text": x[:160], "start": round(max(0, a), 3), "duration": round(dur, 3), **k})
+    for x in negros: titulo(*x, pos="center", size=64)
     if corto: titulo(n["gancho"], 0, t, pos="top", size=40, box=True); titulo("Historia completa en el canal", t - 2.6, 2.6, pos="center", size=46, box=True)
-    else:
+    elif not n.get("literal"):
         titulo(n["gancho"], 0, min(4.5, t), pos="top", size=40, box=True)
         if n.get("moraleja"): titulo(n["moraleja"], t - 3.5, min(3.5, t), pos="center", size=52)
     return {"version": 2, "name": n["titulo"] + (" (corto)" if corto else ""), "script": "", "cast": {p["nombre"]: p["voz"] for p in n["personajes"].values()}, "media": media, "shots": shots, "items": items,
-            "settings": {"aspect": "v" if corto else "h", "res": "1080", "fps": str(FPS), "format": "mp4", "subs": True, "loud": True, "caps": "word"}}
+            "settings": {"aspect": "v" if corto else "h", "res": "1080", "fps": str(FPS), "format": "mp4", "subs": True, "loud": True, "caps": "line" if n.get("literal") else "word"}}

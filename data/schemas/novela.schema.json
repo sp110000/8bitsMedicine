@@ -2,11 +2,12 @@
  "required":["titulo","gancho","personajes","lugares","escenas"],
  "properties":{
   "id":{"type":"string","pattern":"^nov_[0-9a-f]{12}$"},
-  "titulo":{"type":"string","minLength":3,"maxLength":120},"gancho":{"type":"string","minLength":3,"maxLength":160},"moraleja":{"type":"string","maxLength":160},"estilo":{"type":"string","maxLength":400},
-  "personajes":{"type":"object","minProperties":1,"maxProperties":12,"propertyNames":{"pattern":"^[a-z][a-z0-9_]{0,19}$"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["nombre","voz","referencia"],
-   "properties":{"nombre":{"type":"string","pattern":"^[^\\W\\d_][^:\\[\\]()\\n]{0,29}$"},"voz":{"type":"string","maxLength":60},"referencia":{"type":"string","minLength":10,"maxLength":500}}}},
+  "titulo":{"type":"string","minLength":3,"maxLength":120},"gancho":{"type":"string","minLength":3,"maxLength":160},"moraleja":{"type":"string","maxLength":160},"serie":{"type":"string","pattern":"^[a-z0-9_]{1,40}$"},"literal":{"type":"boolean"},"por_fases":{"type":"boolean"},"rapido":{"type":"boolean"},
+  "estilo":{"type":"string","maxLength":400},
+  "personajes":{"type":"object","minProperties":1,"maxProperties":12,"propertyNames":{"pattern":"^[a-z][a-z0-9_]{0,19}$"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["nombre","voz"],"anyOf":[{"required":["referencia"]},{"properties":{"sin_rostro":{"const":true}},"required":["sin_rostro"]}],
+   "properties":{"nombre":{"type":"string","pattern":"^[^\\W\\d_][^:\\[\\]()\\n]{0,29}$"},"voz":{"type":"string","maxLength":60},"referencia":{"type":"string","minLength":10,"maxLength":500},"local":{"type":"boolean"},"sin_rostro":{"type":"boolean"},"semilla":{"type":"integer","minimum":1,"maximum":9999}}}},
   "lugares":{"type":"object","minProperties":1,"maxProperties":12,"propertyNames":{"pattern":"^[a-z][a-z0-9_]{0,19}$"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["nombre","decorado"],
    "properties":{"nombre":{"type":"string","minLength":1,"maxLength":60},"decorado":{"type":"string","minLength":10,"maxLength":500}}}},
   "escenas":{"type":"array","minItems":1,"maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["lugar","presentes","texto"],
-   "properties":{"lugar":{"type":"string"},"momento":{"type":"string","maxLength":40},"presentes":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"type":"string"}},
+   "properties":{"lugar":{"type":"string"},"momento":{"type":"string","maxLength":40},"presentes":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"type":"string"}},
     "musica":{"enum":["tension","triste","calida","misterio","triunfo","ninguna"]},"texto":{"type":"string","minLength":3,"maxLength":12000}}}}}}

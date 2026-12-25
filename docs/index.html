@@ -69,11 +69,14 @@
         <label>Título<input id="nvTitle" maxlength="120" /></label>
         <label>Gancho: el conflicto, en una frase que deje una pregunta<textarea id="nvHook" rows="2" maxlength="160"></textarea></label>
         <label>Frase final<input id="nvMoral" maxlength="160" /></label>
+        <label class="check"><input id="nvLiteral" type="checkbox" /> Seguir el guion al pie de la letra: sin planos, carteles ni reacciones añadidas</label>
+        <label class="check"><input id="nvPhases" type="checkbox" /> Pedir mi aprobación en cada fase</label>
         <h3>Personajes</h3><div id="nvCast"></div><button id="nvAddCast">Añadir personaje</button>
         <h3>Lugares</h3><div id="nvPlaces"></div><button id="nvAddPlace">Añadir lugar</button>
-        <h3>Escenas</h3><p class="dim">Diálogo: «NOMBRE (enfadada): texto». Entre corchetes, [DETALLE] y [REACCION NOMBRE]. El resto es acción.</p><div id="nvScenes"></div><button id="nvAddScene">Añadir escena</button>
+        <h3>Escenas</h3><p class="dim">Diálogo: «NOMBRE (enfadada): texto». Entre corchetes, [DETALLE], [REACCION NOMBRE] y [NEGRO]. El resto es acción. Al final de la línea puedes indicar {4s, 85mm, primero, acercar}.</p><div id="nvScenes"></div><button id="nvAddScene">Añadir escena</button>
         </div><div id="nvMake" hidden><p id="nvLength" class="dim"></p>
-        <ol id="nvStages"></ol>
+        <div id="nvPhaseBox" hidden><h3>Tu aprobación</h3><div id="nvPhaseList"></div></div>
+        <ol id="nvStages"></ol><div id="nvFaces" class="takes"></div><button id="nvCancel" hidden>Cancelar lo que está en Kaggle</button>
         <label id="nvUserBox">Usuario de Kaggle<input id="nvUser" maxlength="50" autocomplete="off" /></label>
         <div class="row"><button id="nvOpen" class="main">Abrir en el montaje</button><button id="nvShort">Crear corto vertical</button></div>
         <h3>Planos</h3><div id="nvShots"></div></div>

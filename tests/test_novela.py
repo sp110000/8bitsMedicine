@@ -114,3 +114,54 @@ def test_operaciones_para_agentes():
     assert "escenas" in ops.call("novel_guide")["guide"]; s = ops.call("novel_save", {"novel": copia()}); assert ops.call("novel_list")["novels"][0]["id"] == s["id"]
     assert ops.call("novel_get", {"novel_id": s["id"]})["novela"]["titulo"] == N["titulo"]
     with pytest.raises(ops.OpError, match="Etapas"): ops.call("novel_produce", {"novel_id": s["id"], "stage": "borrar"})
+
+
+def guionada(**x):
+    r = {"referencia": "a tall adult with short grey hair and a plain linen coat"}
+    return {"titulo": "Prueba guionada", "gancho": "Sin cartel", "literal": True, "personajes": {"eva": {"nombre": "Eva", "voz": "f_calida", **r}, "raul": {"nombre": "Raúl", "voz": "m_calida", "referencia": "a real actor kept on this computer", "local": True}, "eco": {"nombre": "Eco", "voz": "m_pausada", "sin_rostro": True}},
+            "lugares": {"faro": {"nombre": "Faro", "decorado": "an old stone lighthouse at night"}},
+            "escenas": [{"lugar": "faro", "presentes": ["eva"], "musica": "ninguna", "texto": "Eva climbs the stairs. {4s, 35mm, seguir}\nEVA (enfadada): No subas. {5s, 85mm, primero}\nECO: Te oigo. [SE VE] The empty sea from above {4s}\nWaves hit the rocks. {3s, general}\n[NEGRO] FIN {3s}"},
+                        {"lugar": "faro", "presentes": ["raul", "eva"], "musica": "ninguna", "texto": "RAÚL: Ya es tarde. {solo}"}], **x}
+
+
+def test_guion_al_pie_de_la_letra():
+    ps = v.planificar(guionada()); assert [p["tipo"] for p in ps] == ["accion", "dialogo", "voz", "accion", "negro", "dialogo"]          # ni general ni reacción añadidos
+    assert [p["seg"] for p in ps[:5]] == [4, 5, 4, 3, 3] and "35mm lens" in ps[0]["clave"] and "follows" in ps[0]["camara"] and "Static" not in ps[0]["accion"] and ps[1]["clave"].startswith("Close-up")
+    assert ps[2]["habla"] == "eco" and ps[2]["en_cuadro"] == [] and "empty sea" in ps[2]["clave"] and ps[3]["en_cuadro"] == [] and ps[5]["local"]
+    s = v.guardar(guionada()); assert s["hechos"]["claves"][1] == 4 and s["hechos"]["labios"][1] == 2 and s["hechos"]["retratos"] == [0, 1]
+    m = v.montar(s["id"]); assert [x["text"] for x in m["items"]] == ["FIN"] and m["shots"][4]["m"] >= 0 and m["settings"]["caps"] == "line"
+
+
+@pytest.mark.parametrize("linea, dice", [("Eva waits. {9s}", "entre 2 y 5"), ("Eva waits. {volando}", "volando"), ("EVA: " + "palabra " * 30 + "{4s}", "no cabe"), ("EVA: Hola. [SE VE] sea", "sin rostro")])
+def test_indicaciones_mal_escritas(linea, dice):
+    n = guionada(); n["escenas"][0]["texto"] = linea
+    with pytest.raises(ValueError, match=dice): v.guardar(n)
+
+
+def test_personaje_reservado_nunca_sale_del_equipo(monkeypatch):
+    from studio.generation import kaggle_api as k
+    lanz = []; monkeypatch.setattr(k, "lanzar", lambda *a, **q: lanz.append(a)); s = v.guardar(guionada()); suyo = s["planos"][-1]["id"]
+    with pytest.raises(ValueError, match="reservado"): v.producir(s["id"], "claves", "alguien", [suyo])
+    v.producir(s["id"], "claves", "alguien"); assert suyo not in lanz[0][2] and "real actor" not in lanz[0][2] and "Raúl" not in lanz[0][2] and "Ra\\u00fal" not in lanz[0][2]
+    for cambio in (lambda n: n.update(titulo="Raúl vuelve"), lambda n: n["escenas"][0].update(texto="Eva looks at Raúl. {4s}"), lambda n: n["lugares"]["faro"].update(decorado="the room of Raul, stone walls")):
+        n = guionada(); cambio(n); s = v.guardar(n)
+        with pytest.raises(ValueError, match="reservado"): v.producir(s["id"], "claves", "alguien")
+    assert len(lanz) == 1
+
+
+def test_aprobacion_por_fases_y_retratos_de_la_serie(monkeypatch):
+    from studio.generation import kaggle_api as k
+    lanz = []; monkeypatch.setattr(k, "lanzar", lambda *a, **q: lanz.append(a)); monkeypatch.setattr(k, "estado", lambda *a: {"status": "complete"})
+    s = v.guardar(guionada(por_fases=True, serie="costa")); i = s["id"]; assert set(s["fases"].values()) == {"pendiente"}
+    with pytest.raises(ValueError, match="aprobación de: guion"): v.producir(i, "voces")
+    with pytest.raises(ValueError, match="nada completo"): v.aprobar(i, "personajes")
+    v.aprobar(i, "guion"); v.producir(i, "retratos", "alguien"); assert '"planos": []' in lanz[0][2]; compile(lanz[0][2], "c", "exec")
+
+    def salida(u, c, destino): destino.mkdir(parents=True, exist_ok=True); f = destino / "ref_eva.png"; f.write_bytes(b"x"); return [f], ""
+    monkeypatch.setattr(k, "salida", salida); e = v.refrescar(i); assert e["retratos"] == {"eva": True} and e["trabajos"]["retratos"]["estado"] == "hecho"
+    with pytest.raises(ValueError, match="completa"): v.producir(i, "retratos")
+    assert v.aprobar(i, "personajes")["fases"]["personajes"] == "aprobada"
+    with pytest.raises(ValueError, match="voces"): v.producir(i, "claves")
+    n = {**guionada(por_fases=True, serie="costa"), "id": i}; n["personajes"]["eva"]["semilla"] = 12; e = v.guardar(n); assert e["fases"]["personajes"] == "cambiada" and e["fases"]["guion"] == "aprobada" and e["retratos"] == {"eva": False}
+    o = v.guardar(guionada(serie="costa", titulo="Otro episodio")); v.producir(o["id"], "claves", "alguien"); assert lanz[-1][3] == [f"alguien/{lanz[0][1]}"]
+    assert v.cancelar(o["id"])["trabajos"]["claves"]["estado"] == "cancelado" and "approve" not in str(ops.OPS if hasattr(ops, "OPS") else "")

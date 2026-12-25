@@ -962,7 +962,7 @@ OPS.update({
     "novel_save": (_novela("guardar"), "Guarda una novela y planifica sus planos. Con novel_id, sustituye la existente y conserva lo ya generado de los planos que no cambian.", {"novel": "object|string*", "novel_id": "string"}),
     "novel_list": (_novela("listar"), "Novelas guardadas y cuánto hay producido de cada una.", {}),
     "novel_get": (_novela("abrir"), "Una novela completa: texto, planos, etapas y trabajos en marcha.", {"novel_id": "string*"}),
-    "novel_produce": (_novela("producir"), "Lanza una etapa, en este orden: voces, claves (imágenes), video, labios. Imágenes y vídeo usan la cuota gratuita de Kaggle de la persona.", {"novel_id": "string*", "stage": "string*"}),
+    "novel_produce": (_novela("producir"), "Lanza una etapa, en este orden: voces, retratos, claves (imágenes de los planos), video, labios. Si la novela va por fases, la persona aprueba cada una en el editor. Imágenes y vídeo usan la cuota gratuita de Kaggle de la persona.", {"novel_id": "string*", "stage": "string*"}),
 })
 
 

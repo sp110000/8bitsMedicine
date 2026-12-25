@@ -13,12 +13,12 @@ def gen(nombre, prompt, imgs=None, w=1248, h=720, seed=0):
     im = pipe(prompt=prompt, width=w, height=h, num_inference_steps=4, guidance_scale=1.0,
               generator=torch.Generator("cpu").manual_seed(seed), **k).images[0]
     im.save(f"{OUT}/{nombre}.png"); rep["tiempos"][nombre] = round(time.time() - t, 1); print(nombre, rep["tiempos"][nombre], flush=True); return im
-def ref_de(nombre, prompt, **k):  # un retrato ya hecho en una tanda anterior con la misma descripción se reutiliza: mismo rostro
-    h = hashlib.sha256(prompt.encode()).hexdigest()[:10]
+def ref_de(nombre, prompt, variante="", **k):  # un retrato ya hecho en una tanda anterior con la misma descripción se reutiliza: mismo rostro
+    h = hashlib.sha256((prompt + variante).encode()).hexdigest()[:10]
     f = glob.glob(f"/kaggle/input/**/{nombre}-{h}.png", recursive=True)
     im = Image.open(f[0]).convert("RGB") if f else gen(nombre, prompt, **k)
     im.save(f"{OUT}/{nombre}-{h}.png"); return im
-ref = {k: ref_de("ref_" + k, f"{E['estilo']}. Medium close-up portrait of {p['referencia']}, neutral expression, looking at camera, plain dark background", w=768, h=768, seed=11) for k, p in E["personajes"].items()}
+ref = {k: ref_de("ref_" + k, f"{E['estilo']}. Medium close-up portrait of {p['referencia']}, neutral expression, looking at camera, plain dark background", w=768, h=768, seed=p.get("semilla", 11), variante=str(p.get("semilla", ""))) for k, p in E["personajes"].items()}
 lugares = E.get("lugares") or {"": E["decorado"]}
 sala = {k: ref_de("ref_sala" + (k and "_" + k), f"{E['estilo']}. Empty set, no people: {d}", seed=5) for k, d in lugares.items()}
 for p in E["planos"]:

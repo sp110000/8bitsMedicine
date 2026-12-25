@@ -106,6 +106,8 @@ def post(ruta, d, url):
         if op == "write": return novela.guardar(novela.escribir(d["idea"], d.get("minutes", 3)))
         if op == "take": return novela.elegir(d["id"], str(d["shot"]), str(d["take"]))
         if op == "produce": return novela.producir(d["id"], d["stage"], d.get("user"), d.get("shots"))
+        if op == "approve": return novela.aprobar(d["id"], str(d["phase"]), d.get("ok") is not False)
+        if op == "cancel": return novela.cancelar(d["id"])
         if op == "delete": return novela.borrar(d["id"])
     if ruta.startswith("actors/"):
         from . import actores
