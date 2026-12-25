@@ -19,6 +19,7 @@ PESOS = {"unet.pth": HF + "TMElyralab/MuseTalk/resolve/main/musetalkV15/unet.pth
          "face_landmarker.task": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"}
 OVALO = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
 LABIOS = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]
+INTERIOR = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191]
 NARIZ, BARBILLA = 5, 152
 
 
@@ -99,11 +100,27 @@ def _realzar(r, ref):
     return g + (k - 1) * hg
 
 
+def _precision(dev):
+    """float16 en GPU; bfloat16 solo en procesadores con soporte propio (sin él es más lento que float32)."""
+    import torch
+    if dev == "cuda": return torch.float16
+    try: return torch.bfloat16 if "amx_bf16" in Path("/proc/cpuinfo").read_text() else torch.float32
+    except OSError: return torch.float32
+
+
+def _tono(parche, ref, P, caja):
+    """Diferencia media de color de la piel de los labios (sin el interior de la boca) entre el rostro original y el generado."""
+    import cv2
+    q = lambda k: (P[k] - np.array(caja[:2])).round().astype(np.int32); m = np.zeros(ref.shape[:2], np.uint8)
+    cv2.fillPoly(m, [q(LABIOS)], 1); cv2.fillPoly(m, [q(INTERIOR)], 0)
+    return ref[m > 0].mean(0) - parche[m > 0].mean(0) if m.sum() > 20 else np.zeros(3)
+
+
 def sincronizar(video, wav, salida, pesos, desfase=0.0, habla=None, lote=4):
     import cv2
     import torch
     from diffusers import AutoencoderKL, UNet2DConditionModel
-    d = _pesos(pesos); dev = "cuda" if torch.cuda.is_available() else "cpu"; dt = torch.float16 if dev == "cuda" else torch.float32
+    d = _pesos(pesos); dev = "cuda" if torch.cuda.is_available() else "cpu"; dt = _precision(dev)
     F, fps = leer(video); n, h, w = F.shape[:3]; P = puntos(F, fps, d / "face_landmarker.task"); C = cajas(P, w, h)
     A = audio_por_cuadro(wav, n, fps, desfase, dev, dt)
     vae = AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse").to(dev, dt).eval()
@@ -113,18 +130,22 @@ def sincronizar(video, wav, salida, pesos, desfase=0.0, habla=None, lote=4):
     peso = np.ones(n, np.float32)
     if habla:                                        # entrada y salida graduales: fuera del diálogo queda la actuación original
         t = np.arange(n) / fps; peso = np.clip(np.minimum((t - habla[0] + 0.12) / 0.12, (habla[1] + 0.16 - t) / 0.16), 0, 1).astype(np.float32)
-    idx = np.flatnonzero(peso > 0); out = F.copy(); tiempo = torch.tensor([0], device=dev)
+    idx = np.flatnonzero(peso > 0); out = F.copy(); R = {}; tiempo = torch.tensor([0], device=dev)
     with torch.no_grad():
         for s in range(0, len(idx), lote):
-            I = idx[s:s + lote]; crops = [cv2.resize(F[i, C[i, 1]:C[i, 3], C[i, 0]:C[i, 2]], (256, 256), interpolation=cv2.INTER_LANCZOS4) for i in I]
-            x = torch.from_numpy(np.stack(crops)).permute(0, 3, 1, 2).to(dev, dt) / 127.5 - 1; m = x.clone(); m[:, :, 128:] = -1
+            I = idx[s:s + lote]; recorte = lambda K: torch.from_numpy(np.stack([cv2.resize(F[i, C[i, 1]:C[i, 3], C[i, 0]:C[i, 2]], (256, 256), interpolation=cv2.INTER_LANCZOS4) for i in K])).permute(0, 3, 1, 2).to(dev, dt) / 127.5 - 1
+            x = recorte(I); m = x.clone(); m[:, :, 128:] = -1
             z = lambda v: vae.encode(v).latent_dist.mean * vae.config.scaling_factor
             y = un(torch.cat([z(m), z(x)], 1), tiempo, encoder_hidden_states=A[I]).sample
             r = ((vae.decode(y / vae.config.scaling_factor).sample.float().clamp(-1, 1) + 1) * 127.5).permute(0, 2, 3, 1).cpu().numpy()
             for j, i in enumerate(I):
-                x1, y1, x2, y2 = C[i]; g = out[i].astype(np.float32); parche = cv2.resize(r[j], (x2 - x1, y2 - y1), interpolation=cv2.INTER_LANCZOS4); parche = _realzar(parche, F[i, y1:y2, x1:x2])
-                a = (_mascara(P[i], C[i], h, w)[y1:y2, x1:x2] * peso[i])[..., None]; g[y1:y2, x1:x2] = g[y1:y2, x1:x2] * (1 - a) + parche * a
-                out[i] = g.clip(0, 255).round().astype(np.uint8)
+                x1, y1, x2, y2 = C[i]; R[i] = cv2.resize(r[j], (x2 - x1, y2 - y1), interpolation=cv2.INTER_LANCZOS4)
+    # un único ajuste de color para todo el plano: el modelo tiende a pintar los labios, y corregir cuadro a cuadro parpadearía
+    tono = np.median([_tono(R[i], F[i, C[i, 1]:C[i, 3], C[i, 0]:C[i, 2]], P[i], C[i]) for i in R], 0) if R else 0
+    for i, parche in R.items():
+        x1, y1, x2, y2 = C[i]; g = out[i].astype(np.float32); parche = _realzar(parche, F[i, y1:y2, x1:x2]) + tono
+        a = (_mascara(P[i], C[i], h, w)[y1:y2, x1:x2] * peso[i])[..., None]; g[y1:y2, x1:x2] = g[y1:y2, x1:x2] * (1 - a) + parche * a
+        out[i] = g.clip(0, 255).round().astype(np.uint8)
     q = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "10", "-pix_fmt", "yuv420p", str(salida)], stdin=subprocess.PIPE)
     q.communicate(out.tobytes())
     if q.returncode:
