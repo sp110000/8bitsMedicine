@@ -165,3 +165,23 @@ def test_aprobacion_por_fases_y_retratos_de_la_serie(monkeypatch):
     n = {**guionada(por_fases=True, serie="costa"), "id": i}; n["personajes"]["eva"]["semilla"] = 12; e = v.guardar(n); assert e["fases"]["personajes"] == "cambiada" and e["fases"]["guion"] == "aprobada" and e["retratos"] == {"eva": False}
     o = v.guardar(guionada(serie="costa", titulo="Otro episodio")); v.producir(o["id"], "claves", "alguien"); assert lanz[-1][3] == [f"alguien/{lanz[0][1]}"]
     assert v.cancelar(o["id"])["trabajos"]["claves"]["estado"] == "cancelado" and "approve" not in str(ops.OPS if hasattr(ops, "OPS") else "")
+
+
+def test_kaggle_respeta_la_espera_y_no_repite_envios(monkeypatch):
+    """Ante un 429 las lecturas esperan lo que pide Kaggle; un envío nunca se repite solo."""
+    import io, urllib.error
+    from studio.generation import kaggle_api as k
+    pedidas, esperas = [], []
+
+    def abre(req, timeout):
+        pedidas.append(req)
+        if len(pedidas) == 1:
+            raise urllib.error.HTTPError(req.full_url, 429, "x", {"Retry-After": "10"}, io.BytesIO(b"{}"))
+        return io.BytesIO(b'{"ok": 1}')
+    monkeypatch.setattr(k.urllib.request, "urlopen", abre)
+    monkeypatch.setattr(k.time, "sleep", esperas.append)
+    assert k._call("a") == {"ok": 1} and esperas == [10]
+    pedidas.clear()
+    with pytest.raises(RuntimeError, match="429"):
+        k._call("a", body={})
+    assert len(pedidas) == 1

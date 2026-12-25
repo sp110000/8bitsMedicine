@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 API = "https://www.kaggle.com/api/v1/"
+REINTENTOS = 8
 
 
 def _auth():
@@ -28,11 +29,17 @@ def _call(path, body=None, raw=False, **q):
     url = API + path + ("?" + urllib.parse.urlencode(q) if q else "")
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data, {"Content-Type": "application/json", **_auth()})
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            b = r.read()
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Kaggle {e.code}: {e.read()[:400].decode('utf8', 'replace')}") from None
+    for i in range(REINTENTOS + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                b = r.read()
+            break
+        except urllib.error.HTTPError as e:
+            espera = e.headers.get("Retry-After", "") if e.code == 429 and body is None else ""
+            if i < REINTENTOS and espera.isdigit() and int(espera) <= 120:
+                time.sleep(int(espera) + 2 * i)     # la espera que pide Kaggle, algo mayor cada vez; solo en lecturas
+                continue
+            raise RuntimeError(f"Kaggle {e.code}: {e.read()[:400].decode('utf8', 'replace')}") from None
     return b if raw else json.loads(b)
 
 
